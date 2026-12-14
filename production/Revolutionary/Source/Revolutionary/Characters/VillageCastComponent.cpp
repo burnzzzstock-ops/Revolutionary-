@@ -1,4 +1,5 @@
 #include "VillageCastComponent.h"
+#include "AlliedPatrol.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -132,6 +133,7 @@ void UVillageCastComponent::ResetPoses() {
 
 void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied) {
     rev::cast::project(Village, Frame,Occupied);
+    if(!Occupied)rev::cast::appendPatrols(Village, Frame);
     for (auto &Pair : Figures)
         Pair.Value.bVisibleThisFrame = false;
     for (const auto &Person : Frame) {
@@ -142,7 +144,7 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied) {
         auto &M = Row.Motion;
         const int32 OldTick = M.tick;
         M.update(Person, Village.ticks);
-        const bool Deck = FMath::Abs(M.at.x - rev::Crossing.x) <= 5. && FMath::Abs(M.at.y) <= 1.5;
+        const bool Deck = FMath::Abs(M.at.x - rev::Crossing.x) <= 5. && FMath::Abs(M.at.y) <= 4.4;
         const FVector Feet(M.at.x * 100., M.at.y * 100., Deck ? 7. : FMath::Abs(M.at.y) < 2.5 ? 1.5 : 0.);
         if (Row.Skin) {
             Row.Skin->SetWorldLocationAndRotation(Feet, FRotator(0, M.yaw - FrontYaw, 0));

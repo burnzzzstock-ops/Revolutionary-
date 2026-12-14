@@ -3,6 +3,7 @@
 #include "Company.h"
 #include "StoryContent.h"
 #include "Haul.h"
+#include "GeneralBridge.h"
 #include "Record.h"
 #include "Recovery.h"
 #include <sstream>
@@ -23,6 +24,52 @@ struct Story : Village {
 
 #include "StoryRecovery.inl"
 
+    // The signed public slip is the single durable source of this agreement, also in
+    // pre-0.9 saves. Never infer it from a mutable loyalty score or a limited history.
+    static constexpr int Sawyer = 8, Jonas = 3;
+    int fare() const { return trail.size()<3?0:trail[2]=='A'?1:trail[2]=='B'?2:0; }
+    int jonasLot() const {
+        int start=0, available=workers();
+        for(int lot=0;lot<int(buildings.size()) && start<available;++lot) {
+            const int end=std::min(available,start+staffingTarget(lot));
+            for(;start<end;++start) if(laborOrder[start]==Jonas)return lot;
+        }
+        return -1;
+    }
+    bool fareDelivered() const {
+        return trips>1 || (trips==1 && (wagon==0 || wagon>=haul::Leg));
+    }
+    economy::CartHelp householdWork() const {
+        if(!fare() || occupied() || !fareDelivered())return {};
+        const int lot=jonasLot();
+        if(lot<0)return {};
+        const auto work=buildings[lot].kind;
+        if(fare()==1 && work==Kind::Farm)return {lot,50,0};
+        if(fare()==2 && work==Kind::Lumber)return {lot,0,40};
+        return {};
+    }
+    economy::CartHelp nextWorkHelp() const {
+        // Production precedes the wagon on a shared tick. If an interrupted first
+        // delivery may arrive sooner, replay only the intervening fraction of a
+        // second on a copy. This also handles a full store or a suspended route.
+        const int left=Hz-ticks%Hz-1;
+        if(trips==1 && wagon>0 && wagon<haul::Leg && haul::Leg-wagon<=left && !blocked && !closed()) {
+            Story next=*this;
+            next.paused=false;
+            next.step(left);
+            return next.householdWork();
+        }
+        return householdWork();
+    }
+    int fareBonus(int lot) const {
+        const auto help=householdWork();
+        return lot==help.lot?help.food+help.timber:0;
+    }
+    int roadTrust(int id) const { return id==Sawyer && fare()==2?85:generals::Trust; }
+    int roadLeader() const {
+        for(const auto& f:forces) if(f.leader==leader)return f.strategy.leader;
+        return 0;
+    }
     const story::Scene& scene() const { return story::scenes[std::clamp(page,0,5)]; }
     const Member* present(int id) const {
         const auto* m=find(id);
@@ -89,7 +136,9 @@ struct Story : Village {
             const bool pausedByPlayer=blocked;
             const auto previous=defense;
             blocked=blocked||closed();
-            Village::step();
+            const int signer=reply?roadLeader():0;
+            Village::step(1,ticks%Hz==Hz-1?householdWork():economy::CartHelp{});
+            if(reply && roadLeader()!=signer)recallText();
             if(hold) --hold;
             blocked=pausedByPlayer || (previous!=Defense::Lost && defense==Defense::Lost) ||
                 (page==4 && (defense==Defense::Approaching || defense==Defense::Won));
@@ -113,7 +162,7 @@ struct Story : Village {
         const auto& option=scene().options[ix];
         o.label=option.label;
         o.cost=option.army?"Camp   ":"Village   ";
-        auto add=[&](int n,const char* what){ if(n) o.cost+=std::to_string(n)+what; };
+        auto add=[&](int n,const char* what){ if(n) o.cost+="-"+std::to_string(n)+what; };
         add(option.cost.food," food   ");add(option.cost.timber," timber   ");
         add(option.cost.funds," funds   ");add(option.cost.ammunition," supplies   ");
         o.cost+="Support "+sign(option.support);
@@ -166,16 +215,30 @@ struct Story : Village {
     void recallText() {
         receipt=page?story::scenes[page-1].options[trail.back()-'A'].receipt:"";
         answer=reply==1?story::reply_defer:reply==2?story::reply_accept:reply==3?story::reply_decline:"";
+        // Old letters with no dispatched request remain the original historical replies.
+        for(const auto& f:forces) if(leader==f.leader && reply && f.strategy.lastSerial>0) {
+            if(reply==1)answer="Too few hands or provisions. I have to see to my own people first.";
+            if(reply==2)answer=f.strategy.leader==Sawyer && fare()==1?
+                "You kept your word to my family. We will take the bridge watch while our stores hold.":
+                "We can spare a watch at the bridge. I must put my own people first if supplies run short.";
+            if(reply==3)answer=f.strategy.leader==Sawyer && fare()==2?
+                "Feed settled the bill, but my daughter kept the slip. I will choose my own road.":
+                "My people have heard promises before. I will choose our road.";
+        }
         if(recovery.active() && page<6)receipt=recoveryReceipt();
     }
     bool letter() {
+        using namespace generals;
         if(page!=6 || !leader || reply)return false;
         for(const auto& f:forces) if(f.leader==leader) {
-            const int size=int(std::count_if(people.begin(),people.end(),
-                [this](const Member& m){return m.force==leader && m.health>0;}));
-            if(!size)return false;
-            reply=f.stores.food<2*size?1:f.strategy.mission==generals::Mission::GuardRoute?2:3;
-            recallText();return true;
+            const auto& plan=f.strategy;
+            const auto* sender=find(plan.leader);
+            if(!sender || sender->health<=0 || plan.lastSerial!=0)return false;
+            const Reply response=deliver(*this,leader,{plan.lastSerial+1,Petition::ProtectRoute},roadTrust(sender->id));
+            if(response==Reply::None || response==Reply::NoSurvivors)return false;
+            reply=response==Reply::Shortage?1:response==Reply::Agreed?2:3;
+            recallText();
+            return true;
         }
         return false;
     }
@@ -201,6 +264,15 @@ struct Story : Village {
            !temp.Village::load(record.body.substr(eol+1)))return false;
         if((temp.page==6 && temp.trail.back()=='A')!=(temp.leader>0))return false;
         if(temp.leader && (!temp.find(temp.leader) || temp.find(temp.leader)->role!=Role::General))return false;
+        // The authored road letter can only be issued once. A pre-0.9 letter has
+        // no request serial, so keep it as written and never dispatch it again.
+        for(const auto& force:temp.forces) if(temp.leader==force.leader && force.strategy.lastSerial) {
+            const auto& plan=force.strategy;
+            const int expected=plan.answer==generals::Reply::Agreed?2:plan.answer==generals::Reply::Shortage?1:3;
+            if(plan.lastSerial!=1 || plan.petition!=generals::Petition::ProtectRoute ||
+               temp.reply!=expected || plan.answer==generals::Reply::NoSurvivors ||
+               plan.answer==generals::Reply::Danger)return false;
+        }
         if((temp.page>=1 || temp.buildings.size()==16)&&!temp.hasFarm())return false;
         if(temp.page>=2&&temp.people.size()<=24)return false;
         if(temp.page<3&&(temp.wagon||temp.trips))return false;

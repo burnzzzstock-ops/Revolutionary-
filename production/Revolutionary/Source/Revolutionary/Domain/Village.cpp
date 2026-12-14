@@ -260,13 +260,13 @@ bool Village::defend() {
 }
 double Village::enemyX() const { return 79.-36.*std::min(1.,raid/(30.*Hz)); }
 Point Village::wagonPosition() const {return haul::position(wagon);}
-void Village::step(int n) {
-    advanceTicks(n,false,false);
+void Village::step(int n,economy::CartHelp help) {
+    advanceTicks(n,false,false,help);
 }
-void Village::stepRecovery(int n,bool occupied) {
-    advanceTicks(n,occupied,true);
+void Village::stepRecovery(int n,bool occupied,economy::CartHelp help) {
+    advanceTicks(n,occupied,true,help);
 }
-void Village::advanceTicks(int n,bool occupied,bool recovering) {
+void Village::advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp help) {
     if(paused || n<=0) return;
     haul::Manifest manifest{trips,static_cast<haul::Priority>(priority)};
     auto route=haul::bind(*this,manifest);
@@ -285,7 +285,7 @@ void Village::advanceTicks(int n,bool occupied,bool recovering) {
         }
         if(ticks%Hz==0 && !occupied) {
             economy::Report report;
-            economy::second(town,pack,carry,{workers(),0},personal,buildings,false,report);
+            economy::second(town,pack,carry,{workers(),0},personal,buildings,false,report,help);
             if(report.townHungry) message="Stores empty. Build a farm or retain more food.";
         }
         const auto event=occupied?haul::Event::Obstructed:route.step(personal);
@@ -536,5 +536,3 @@ bool Village::load(const std::string& data) {
     v.message="Village restored."; *this=std::move(v); return true;
 }
 }
-
-

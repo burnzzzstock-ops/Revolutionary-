@@ -99,10 +99,48 @@ class Offline(unittest.TestCase):
                 manifest.verify(self.data, dest, "artifact")
 
     def test_lfs_pointer_and_empty(self):
-        for value in (b"version https://git-lfs.github.com/spec/v1", b""):
-            put(self.data / "Content/Village.umap", value)
-            with self.assertRaises(ValueError):
-                manifest.inventory(self.data, "source")
+        for path in ("Content/Village.umap", "Campaign/refuge.jpg", "Campaign/preview.JPEG"):
+            for value in (b"version https://git-lfs.github.com/spec/v1", b""):
+                put(self.data / path, value)
+                with self.subTest(path=path, value=value), self.assertRaisesRegex(ValueError, path):
+                    manifest.inventory(self.data, "source")
+            put(self.data / path)
+
+    def test_kit_inputs_only_required_for_package(self):
+        self.opts.kit = self.root / "kit"
+        self.opts.receipt = self.root / "receipt.json"
+        art = dict(destination="Kit", assets=1, imported=["fixture"])
+        with patch.object(r, "validate", return_value=art), patch.object(r, "invoke") as invoke:
+            for action in ("plan", "check"):
+                self.opts.action = action
+                self.opts.run = self.root / action
+                r.main(self.opts)
+            invoke.assert_not_called()
+            self.opts.action = "package"
+            driver = "Content/Revolutionary/Characters/Teamster/"
+            inputs = ("Campaign/alder_brook.jpg", "Campaign/company_13_24.jpg",
+                      "Campaign/company_portraits_sheet.jpg", "Campaign/refuge.jpg",
+                      driver + "M_RV_Teamster.uasset", driver + "SM_RV_Teamster.uasset")
+            for path in inputs:
+                put(self.data / path)
+            for i, path in enumerate(inputs):
+                self.opts.run = self.root / f"missing-{i}"
+                (self.data / path).unlink()
+                with self.subTest(path=path), self.assertRaisesRegex(ValueError, path):
+                    r.main(self.opts)
+                put(self.data / path)
+            invoke.assert_not_called()
+            self.opts.run = self.run_dir
+            def staged(run, step, cmd):
+                if step == "tests":
+                    put(run / "automation/index.json", report())
+                if step == "package":
+                    fake_archive(run / "archive")
+            invoke.side_effect = staged
+            r.main(self.opts)
+            self.assertTrue(assets.read(self.run_dir / "complete.json")["kit_checked"])
+            for path in inputs:
+                self.assertEqual((self.run_dir / r.GAME / path).read_bytes(), b"fixture")
 
     def test_lease_does_not_steal(self):
         put(self.lease, b"other")
@@ -181,6 +219,10 @@ class Offline(unittest.TestCase):
             assets.png(path)
 
     def test_mock_package_and_powershell_verification(self):
+        saves = ("Schemas/interrupted.sav", "Schemas/succession.sav")
+        for save in saves:
+            put(self.data / save)
+
         def fake(run, step, cmd):
             self.assertTrue(self.lease.is_file())
             if step == "tests":
@@ -200,6 +242,8 @@ class Offline(unittest.TestCase):
         test = Path("Source/Revolutionary/Tests/ReleaseSmoke.cpp")
         self.assertFalse((self.data / test).exists())
         self.assertEqual(manifest.sha(self.run_dir / r.GAME / test), manifest.sha(r.HERE / test.name))
+        for save in saves:
+            self.assertEqual((self.run_dir / r.GAME / save).read_bytes(), b"fixture")
         manifest.verify(self.data, self.run_dir / "input.json", "source")
         manifest.verify(self.run_dir / r.GAME, self.run_dir / "source.json", "source")
         cmd = [shutil.which("pwsh.exe") or "powershell.exe", "-NoProfile", "-File",

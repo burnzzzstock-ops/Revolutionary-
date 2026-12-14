@@ -101,6 +101,11 @@ struct Carry {
     }
 };
 
+// Computed from the current shift just before production. Never saved as another worker.
+struct CartHelp {
+    int lot = -1;
+    int food = 0, timber = 0; // thousandths per second on this lot
+};
 struct Report {
     Staffing crew;
     int workshopSeconds = 0; // Paid artisan-seconds this tick.
@@ -123,7 +128,7 @@ inline bool split(long long amount, int& whole, int& fraction) {
 // closes worksites and tax collection, but both groups continue eating.
 template<class Stock, class Lots>
 bool second(Stock& town, Stock& army, Carry& carry, Population pop, int personal,
-            const Lots& lots, bool occupied, Report& report) {
+            const Lots& lots, bool occupied, Report& report, CartHelp help = {}) {
     if (&town == &army || !pop.valid() || personal < 0 || !carry.valid()
         || !affordable(town,{}) || !affordable(army,{})) return false;
     Report next{};
@@ -134,7 +139,10 @@ bool second(Stock& town, Stock& army, Carry& carry, Population pop, int personal
     long long arms = town.arms*1000LL + carry.arms;
     long long ammo = town.ammunition*1000LL + carry.ammunition;
     long long armyFood = army.food*1000LL + carry.armyFood;
+    int plot = -1;
+    if (help.food < 0 || help.timber < 0) return false;
     for (const auto& lot : lots) {
+        ++plot;
         using K = decltype(lot.kind);
         if (occupied) {
             if (plan(lot.kind).jobs < 0) return false;
@@ -142,8 +150,8 @@ bool second(Stock& town, Stock& army, Carry& carry, Population pop, int personal
         }
         const int hands = assign(next.crew,lot.kind,detail::requested(lot,0));
         if (hands < 0) return false;
-        if (lot.kind == K::Farm) food += 220LL*hands;
-        if (lot.kind == K::Lumber) timber += 120LL*hands;
+        if (lot.kind == K::Farm) food += 220LL*hands + (hands && plot == help.lot ? help.food : 0);
+        if (lot.kind == K::Lumber) timber += 120LL*hands + (hands && plot == help.lot ? help.timber : 0);
         if (lot.kind == K::Workshop) {
             int paid = hands;
             while (paid > 0 && (timber < paid*80 || funds < paid*18)) --paid;

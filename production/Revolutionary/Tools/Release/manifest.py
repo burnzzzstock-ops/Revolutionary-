@@ -6,7 +6,8 @@ from pathlib import Path
 import stat
 import sys
 
-ROOTS = {"Config", "Source", "Content", "Build", "Plugins", "ArtPipeline", "Tests", "Tools", "Preview", "Shaders", "Platforms"}
+ROOTS = {"Campaign", "Config", "Source", "Content", "Build", "Plugins", "ArtPipeline", "Tests",
+         "Tools", "Preview", "Shaders", "Platforms", "Schemas"}
 GENERATED = {"Binaries", "DerivedDataCache", "Intermediate", "Saved", "__pycache__", ".git", ".vs"}
 # UE writes these two order traces during editor/cooker startup. Other Build
 # files and every Config file remain source inputs and must match exactly.
@@ -47,7 +48,8 @@ def inventory(root, mode):
             elif path.is_file():
                 if path.suffix.lower() in {".pfx", ".pem", ".key", ".p12", ".keystore"} or path.name == ".env":
                     raise ValueError(f"Keep private configuration outside release inputs: {rel}")
-                if mode == "source" and path.suffix.lower() in {".uasset", ".umap", ".ubulk", ".uexp", ".fbx", ".wav", ".png"}:
+                if mode == "source" and path.suffix.lower() in {
+                        ".uasset", ".umap", ".ubulk", ".uexp", ".fbx", ".wav", ".png", ".jpg", ".jpeg"}:
                     with path.open("rb") as stream:
                         if not info.st_size or stream.read(64).startswith(b"version https://git-lfs.github.com/spec/"):
                             raise ValueError(f"Empty asset or LFS placeholder: {rel}")

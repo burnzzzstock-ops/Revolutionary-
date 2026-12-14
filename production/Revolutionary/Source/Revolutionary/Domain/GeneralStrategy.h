@@ -62,12 +62,15 @@ inline Reply consider(Petition ask, int living, int ready, int food, int loyalty
     return Reply::Agreed;
 }
 
-inline Reply respond(State& s, Request ask, int living, int ready, int food, int loyalty, bool danger) {
+inline Reply respond(State& s, Request ask, int living, int ready, int food, int loyalty, bool danger,
+                     int requiredTrust = Trust) {
     if (ask.serial <= s.lastSerial || ask.kind <= Petition::None || ask.kind > Petition::PatrolRoad)
         return Reply::None;
     s.lastSerial = ask.serial;
     s.petition = ask.kind;
     s.answer = consider(ask.kind, living, ready, food, loyalty, danger);
+    // Relationship costs affect the initial decision only. A grant never overrides a shortage.
+    if (s.answer == Reply::Agreed && loyalty < requiredTrust) s.answer = Reply::LowTrust;
     s.commitment = s.answer == Reply::Agreed ? AgreementSeconds : 0;
     return s.answer;
 }

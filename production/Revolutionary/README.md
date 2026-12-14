@@ -1,8 +1,10 @@
-# Revolutionary 0.8 development | The Return Fare
+# Revolutionary 0.9 development | The Return Fare
 
-**The village and crossing.** The Work Book lets you transfer civilian labor, inspect forecasts and follow the selected person with **Show site**. The **F** camera follows the supply wagon. The defense now shares a timer, progress, orders, carried stores and camp reserves between overhead and officer views. The village includes original woodland, a flowing brook and revised bridge geometry.
+**A promise to the Sawyers.** The new **K** family book connects Daniel Sawyer's fare to his son-in-law Jonas Fiske's actual work. Cash payment adds 0.05 food per simulation second at Jonas's farm. Feed in place of wages adds 0.04 timber at his timber yard. Both begin after the first successful delivery and depend on his current employment and village access. The choice also changes the trust Daniel needs before accepting a later bridge-watch request.
 
-The scenario still uses one map, six petitions, a 100-person company limit and a timed defense. The full family campaign, large battles and intercolonial travel are development targets. [Validation](../../docs/VALIDATION.md) and [performance](../../docs/PERFORMANCE.md) describe the exact evidence.
+The **J** Work Book transfers named workers and forecasts real output. The **F** camera follows the supply wagon, now carrying an original seated Blender driver through curved turns. After the commission and letter, **G** on the chronicle follows the small independent command. Its people use their own stores and strategy. The defense shares its timer, progress, orders and separate inventories between overhead and officer views.
+
+The scenario uses one village, six petitions, a 100-person company limit and a timed abstract defense. The household link covers one authored family. The full family campaign, large battles and intercolonial travel remain development targets. [Validation](../../docs/VALIDATION.md) records test evidence. The [performance report](../../docs/PERFORMANCE.md) records both resolutions and separates the main camera views from the household studies.
 
 The [Windows play guide](PLAY-WINDOWS.md) covers the current Unreal controls and chapter. The [OpenGL preview](Preview/README.md) is a separate host with different controls and save files.
 
@@ -12,10 +14,15 @@ Extract the complete game folder from the Windows Development ZIP and run `Revol
 
 Open **J** to pause and inspect the Work Book. Release one hand from plot 3, release the last hand from plot 1, then fill the opening at plot 3. Check that **Jonas Fiske** moves from the farm to the timber yard and that the forecasts change. Select Jonas and press **J** again to frame the worker. **Esc** closes the book without requesting a camera move. Save with **F5**, reload with **F9**, and check the same assignment. Recruiting a local should remove a civilian from the workforce and retain their name in the company. The [step-by-step guide](PLAY-WINDOWS.md#give-jonas-a-new-job) explains this check and the subsequent petitions and wagon journey.
 
+Open **K**, then **J** to select Jonas's exact place. After the defense and repairs, **K**, **N**, then **1** reviews Daniel for a commission with six volunteers. The grant still costs real stores and requires 60 loyalty. The chronicle's **Y** requests a bridge watch. Daniel needs 60 loyalty after the cash fare or 85 after the feed agreement, plus fit people and provisions. **G** follows his command after the reply. **K**, then **I** retains his portrait and service history after departure or incapacity. Reopening the book or restoring a save cannot repeat the payment or request.
+
 | Control | Unreal action |
 | --- | --- |
 | F | Follow the wagon from command view or restore the previous camera |
 | J | Open the Work Book, or show its selected workplace |
+| K | Open or close the Sawyer family book |
+| J / N / I in the family book | Jonas's shift / petition / Daniel's service record |
+| Y / G on the completed chronicle | Request a reply / follow the independent command after its reply |
 | Arrows in the Work Book | Browse plots and named crew positions |
 | Minus / equals in the Work Book | Release / assign one worker |
 | WASD, left Shift, wheel | Move faster with Shift and zoom in command view |
@@ -28,13 +35,13 @@ Open **J** to pause and inspect the Work Book. Release one hand from plot 3, rel
 | X / V / B | Route or blocking petition / supply priority / defense or return |
 | Space / Z | Pause / quarter-speed time |
 | F5 / F9 / Shift + F9 | Save / latest / previous generation |
-| F10 | Clean view; camera remains available, desk actions are hidden |
+| F10 | Clean view with camera controls available and desk actions disabled |
 
-Book-specific bindings take precedence. Close a book before field commands. Restore the HUD with F10 before saving, issuing orders or changing time controls. First-person play currently provides officer movement, presence and command; defense uses a timed holding-and-supply calculation.
+Book-specific bindings take precedence. Close a book before field commands. Restore the HUD with F10 before saving, issuing orders or changing time controls. First-person play currently provides officer movement, presence and command. Defense uses a timed holding-and-supply calculation.
 
 ## Portable tests and save inspection
 
-Run PowerShell 7 from this project directory. Use 64-bit LLVM-MinGW and Python. The portable compiler configuration uses C++17 with warnings as errors.
+Run PowerShell 7 from this project directory. Use 64-bit LLVM-MinGW and **Python 3.11 or later**, including for the release scripts. The portable compiler configuration uses C++17 with warnings as errors.
 
 ```powershell
 $Compiler = (Get-Command clang++.exe).Source
@@ -43,7 +50,9 @@ python -B ./Schemas/validate.py ./Schemas/interrupted.sav ./Schemas/succession.s
 ./Tests/build/InspectSave.exe $SaveFile
 ```
 
-`Test-Portable.ps1` rebuilds and runs 20 programs covering woodland placement, the defense display, workforce allocation and stress, staffing serialization, the draft team, work paths, Work Book input, village and campaign rules, journals, generals, inventories, recovery, clock and family candidates. It also builds `InspectSave.exe` and checks the two committed legacy fixtures. The clock and family candidate tests do not establish a completed family campaign in the playable host.
+`Test-Portable.ps1` rebuilds and runs **24 suites**. They cover household economics, family-book keyboard and mouse actions, allied patrols, wagon turns, woodland placement, the defense display, workforce allocation, staffing serialization, work paths, journals, generals, inventories and recovery. It also builds `InspectSave.exe` and checks the two committed legacy fixtures. The separate clock and family candidate suites do not establish a completed family campaign in the playable host.
+
+The five Unreal 5.9 automation tests passed in the current verification run. They cover VillageRoundTrip, IndependentGeneral, ReturnFare, Workforce and SawyerHousehold. Their results belong with [validation](../../docs/VALIDATION.md). Automation does not replace packaged play, image inspection or frame measurements.
 
 Set `$SaveFile` to the save you want to inspect. **InspectSave is read-only** and uses the live native codecs for village 1/3/4 and ALDER1/ALDER2, including nested workforce and recovery constraints. Exit 0 means valid, 1 means rejected or unreadable, 2 means unsupported and protected, and 3 means no filename was supplied. It accepts multiple files and reports counts without printing character names or history text.
 
@@ -51,12 +60,16 @@ The Python inspector independently checks village 1/3/4 and ALDER1. For ALDER2 i
 
 ## Build the Unreal candidate
 
-Use Unreal **5.9** for production. [The isolated-engine procedure](Tools/DUAL-UE.md) describes separate 5.9 and 5.8 compile copies. The 0.8 editor target also compiled in a separate 5.8 project. Packaging and rendered tests used 5.9 only.
+Use Unreal **5.9** for the production project, imports, packaging and visual checks. Use [the isolated-engine procedure](Tools/DUAL-UE.md) only for the separate **5.8 compilation check**. That clone is not the art import or packaged-play project. The earlier 0.8 editor target compiled in 5.8, which does not establish 0.9 packaging or rendering compatibility there.
 
 Set `$EngineRoot` to the installed folder containing `Engine`, `$CacheRoot` to writable cache storage, and `$Lease` to the absolute shared `gpu-production.lock` path in an existing directory. The Windows toolchain uses Visual Studio 2022 Build Tools, MSVC, a Windows SDK and the .NET Framework SDK.
 
 ```powershell
-$UE = @{ EngineRoot=$EngineRoot; LockPath=$Lease; CacheRoot=$CacheRoot }
+$UE = @{
+    EngineRoot=$EngineRoot
+    LockPath=$Lease
+    CacheRoot=$CacheRoot
+}
 ./Tools/Unreal.ps1 @UE -Action Plan
 ./Tools/Unreal.ps1 @UE -Action Smoke
 ./Tools/Unreal.ps1 @UE -Action Play
@@ -64,9 +77,22 @@ $UE = @{ EngineRoot=$EngineRoot; LockPath=$Lease; CacheRoot=$CacheRoot }
 
 Plan inspects the engine. Smoke builds the editor target and runs the scripted village with NullRHI, requiring a successful exit and its pass marker. Play builds and opens the editor game. These checks are separate from cooked-package validation.
 
-Import the [Blender kit](ArtPipeline/README.md), [character assets](ArtPipeline/Characters/README.md) and generated ground content before packaging. Build the [woodland and surface set](ArtPipeline/Woodland/README.md) in the same project. The normal village measurement checks for all seven species, all three landscape materials and a marked person at the timber yard in workforce mode. Retain the successful kit import receipt. Generated assets, caches and binaries stay out of source control. The controller uses engine primitives as fallbacks; missing imports can therefore produce a runnable but visually incomplete scene.
+Complete the art imports in the production project before packaging. Start from the original [Blender village sources](../../art/README.md) and [character sources](../../art/characters/README.md), then follow these required steps.
 
-For the release workflow, supply **absolute paths**: `$Run` is a fresh output directory outside the project and engine; `$Kit` contains the Blender manifest; `$Receipt` is its successful KitImport JSON. Use a distinct run directory for each attempt.
+1. Validate and import the [village kit and ground](ArtPipeline/README.md) with `Stage.ps1` and `Stage-Ground.ps1`. Keep the kit's successful import receipt.
+2. Import the [skeletal cast](ArtPipeline/Characters/README.md) with `Stage-Cast.ps1 -Action Import`, then run its smoke check.
+3. Stage both [woodland jobs](ArtPipeline/Woodland/README.md) with `Stage-Woodland.ps1 -Job Surfaces` and `-Job Foliage`. Keep the seven meshes and three landscape materials in the same project.
+4. Generate, validate and import the [seated teamster](ArtPipeline/Teamster/README.md). Set `$TeamsterMeshes` to its generated folder and `$ProjectDir` to this production project.
+
+```powershell
+./ArtPipeline/Teamster/Stage-Teamster.ps1 -EngineRoot $EngineRoot -LockPath $Lease -ProjectDir $ProjectDir -MeshRoot $TeamsterMeshes
+```
+
+Retain each successful receipt and verify the imported assets before packaging. Both `SM_RV_Teamster` and `M_RV_Teamster` must be present under `/Game/Revolutionary/Characters/Teamster`. The teamster is decorative seated art attached to the wagon, without a separate citizen simulation or skeletal animation. Generated Unreal assets, caches and binaries stay out of source control. Primitive fallbacks can keep an incomplete checkout runnable, so a successful launch alone does not establish that the art is present.
+
+Keep the four original campaign images with the project. `Campaign/company_portraits_sheet.jpg` and `company_13_24.jpg` supply the 24 fixed portrait bindings. `alder_brook.jpg` and `refuge.jpg` supply the village and camp illustrations. The module stages these files as runtime dependencies and the widget reads them from `Campaign`. They do not need a separate texture import.
+
+For the release workflow, supply **absolute paths**. `$Run` is a fresh output directory outside the project and engine. `$Kit` contains the Blender manifest, and `$Receipt` is its successful KitImport JSON. Use a distinct run directory for each attempt.
 
 ```powershell
 $Project = (Resolve-Path ./Revolutionary.uproject).Path
@@ -75,7 +101,7 @@ $Project = (Resolve-Path ./Revolutionary.uproject).Path
 $GameDir = Join-Path $Run 'archive/Windows'
 ```
 
-Retain the completion digest printed by a successful package as `$RetainedDigest`. Packaging snapshots the source, builds and runs automation, cooks, checks the matching engine prerequisites, and verifies source and archive inventories. Source configuration changes remain failures. Only the two known generated editor/cooker file-order logs are excluded from source inventory. Verification establishes package bytes and build evidence; interactive play and rendering are separate checks.
+Retain the completion digest printed by a successful package as `$RetainedDigest`. Packaging snapshots the source, builds and runs automation, cooks, checks the matching engine prerequisites, and verifies source and archive inventories. Source configuration changes remain failures. Only the two known generated editor/cooker file-order logs are excluded from source inventory. Verification establishes package bytes and build evidence. Interactive play and rendering are separate checks.
 
 ## Packaged play tests and measurements
 
@@ -89,12 +115,23 @@ Run these **after a successful package and archive verification**. Every output 
 
 `Test-Workforce.ps1` runs village and cast smoke checks plus separate save and restore processes using NullRHI. It requires their pass markers and uses an isolated test user directory and unique save identifier. This verifies packaged logic and persistence, not graphics.
 
-`-WorkFrames` captures **work-book, timber-yard, delivery and officer** views. Omitting it selects **overview, village-close, panorama and crossing** instead:
+`-WorkFrames` captures **work-book, timber-yard, delivery and officer** views. Omitting it selects **overview, village-close, panorama and crossing** instead.
 
 ```powershell
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/village-2160" -LockPath $Lease -Height 2160
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/village-1440" -LockPath $Lease -Height 1440
 ```
+
+The 0.9 journey modes exercise the fare agreement, feed agreement, moving wagon and independent command. Each writes four views with its gameplay markers. Run them separately from `-WorkFrames`.
+
+```powershell
+./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/fare-1440" -LockPath $Lease -Height 1440 -Journey Fare
+./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/feed-1440" -LockPath $Lease -Height 1440 -Journey Feed
+./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/haul-1440" -LockPath $Lease -Height 1440 -Journey Haul
+./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/watch-1440" -LockPath $Lease -Height 1440 -Journey Watch
+```
+
+Repeat with `-Height 2160` and fresh output folders for 4K. Visual sign-off requires **Measure-Village.ps1** on the cooked package at both resolutions, inspection of the resulting journey images, and matching gameplay and import markers. Keep the source revision, receipts and timings together. The new results will be added to [docs/PERFORMANCE.md](../../docs/PERFORMANCE.md) after verification.
 
 The measurement tool uses the cooked Development executable, D3D12, the quality settings in `Play 4K.cmd`, native 3840×2160 or 2560×1440 output, 100% render scale and disabled dynamic resolution. It checks four full-size PNGs and frame sample records. Outputs include `timing.csv` with mean and percentile frame intervals, peak process working set, and device samples when `nvidia-smi` is available. Captures are under the output's isolated `TestUser/Saved/VillageFrames` directory. The scenarios start fresh and do not load player saves. Inspect the images and pass markers. Frame intervals include game work and scheduling delays.
 
@@ -108,11 +145,11 @@ To verify compatibility, point `$PriorRun` at the 0.7 `Test-Workforce.ps1` resul
 
 ## Save continuity and the preview
 
-Unchanged workforce defaults keep the original village-3 bytes. Managed targets or a changed civilian priority register use village 4 inside the existing ALDER1/ALDER2 story envelopes. Civilian IDs form their own persistent register; companion casualties do not erase civilians with the same numeric ID. Original local-recruit names remain readable alongside retained civilian names.
+Unchanged workforce defaults keep the original village-3 bytes. Managed targets or a changed civilian priority register use village 4 inside the existing ALDER1/ALDER2 story envelopes. Civilian IDs form their own persistent register. Companion casualties do not erase civilians with the same numeric ID. Original local-recruit names remain readable alongside retained civilian names. The household agreement derives from the saved fare choice. Loading it neither charges the fare again nor resends an answered letter.
 
-Unreal writes `Revolutionary_Workforce_v1_A/B`. It reads the old `Revolutionary_ReturnFare_v1_A/B` only when both new slots are absent, and never writes those older slots. A previous-generation restore changes memory; the next save rotates the journal normally. Unsupported future records and unreadable slots block writes. Keep both slots when backing up a campaign.
+Unreal writes `Revolutionary_Workforce_v1_A/B`. It reads the old `Revolutionary_ReturnFare_v1_A/B` only when both new slots are absent, and never writes those older slots. A previous-generation restore changes memory. The next save rotates the journal normally. Unsupported future records and unreadable slots block writes. Keep both slots when backing up a campaign.
 
-The separate OpenGL preview can be rebuilt with the 0.7 domain and preserves workforce data, but its interface and worker presentation are not the Unreal Work Book. **J still gives council relief there.** Its new single slot is `%LOCALAPPDATA%\Revolutionary\ReturnFare-v3.sav`, with read-only fallback to older preview files only when newer files are absent. The shipped 0.6 preview retains its original behavior. Unreal, preview and Godot saves are separate.
+The separate OpenGL preview shares the portable domain and preserves workforce data, with its own interface and worker presentation. **J still gives council relief there.** Its new single slot is `%LOCALAPPDATA%\Revolutionary\ReturnFare-v3.sav`, with read-only fallback to older preview files only when newer files are absent. The shipped 0.6 preview retains its original behavior. Unreal, preview and Godot saves are separate.
 
 ```powershell
 ./Preview/Build.ps1 -Compiler $Compiler -Output ./Preview/Generated/Village.exe
@@ -122,6 +159,6 @@ Omitting the optional kit and audio inputs builds a silent preview with procedur
 
 ## Scope and original assets
 
-This remains one village chapter with fixed construction plots, six petitions and a recovery branch. The personal company has 100 living places. Commissioned companions take six volunteers and become independent commands. The larger thirteen-colony world, battles of up to 5,000 total combatants and full family campaign remain development goals. The current defense can wound companions. Tests inject permanent casualties to verify persistence and succession.
+This remains one village chapter with fixed construction plots, six petitions and a recovery branch. The personal company has 100 living places. Commissioned companions take six volunteers and become independent commands. The visible local patrol demonstrates a small command using its existing identities and strategy. It does not establish large autonomous armies or full battles. The larger thirteen-colony world, battles of up to 5,000 total combatants and full family campaign remain development goals. The current defense can wound companions. Tests inject permanent casualties to verify persistence and succession.
 
-The original fiction and founding profiles are in `Campaign`; validate with `python -B Campaign/validate.py` and regenerate shared content with `python -B Campaign/generate_story.py`. [The Blender source bundle](../../art/README.md), [Unreal import tools](ArtPipeline/README.md), [character pipeline](ArtPipeline/Characters/README.md) and `Audio` generators provide the original asset inputs. Preview illustrations and embedded audio have separate integration paths. Preserve the authoritative simulation in metres at 20 Hz. The Unreal host converts scene positions to centimetres.
+The original fiction, founding profiles and illustrations are in `Campaign`. Validate with `python -B Campaign/validate.py` and regenerate shared content with `python -B Campaign/generate_story.py`. [The Blender village sources](../../art/README.md), [character sources](../../art/characters/README.md), [Unreal import tools](ArtPipeline/README.md), [teamster pipeline](ArtPipeline/Teamster/README.md) and `Audio` generators provide the original asset inputs. Preview illustrations and embedded audio have separate integration paths. Preserve the authoritative simulation in metres at 20 Hz. The Unreal host converts scene positions to centimetres.

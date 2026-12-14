@@ -4,9 +4,23 @@
 
 Use [the current decisions](SLICE_DECISIONS.md) and [test results](VALIDATION.md) before interpreting the historic staging paths below. The production project is tracked under production/Revolutionary. The working reference is Godot 0.6. A staged file is eligible for review only after its private checks pass. Only the coordinator merges into shared sources. These lanes describe responsibilities, independent of how many can run concurrently.
 
-The user requested twenty concurrent workstreams and fast build-play-fix cycles. Three lead threads already own Unreal integration, Blender village assets, and campaign writing/history. The seventeen lanes below have exclusive staging folders. They hand tested artifacts to the coordinator; only the Unreal integration owner edits the production project.
+## Unreal 0.9 handoff
 
-Iteration rule: implement the smallest visible or executable increment first, run the check that matters, report it, then improve it. Avoid prolonged architecture/planning or broad tests before a first artifact exists. Preserve user data and the last working build.
+The coordinator and up to three specialists shared the work. One person owned each change at a time. Packaged GPU tests ran in sequence. Gemini 4 Neon High provided two separate image reviews for this milestone.
+
+| Owner | Integrated work | Evidence |
+| --- | --- | --- |
+| Unreal integration | Household choices, village output, camera controls, image loading, materials, Windows packaging | Five editor tests and [packaged checks](VALIDATION.md) |
+| Independent commands | Living members on the road, commander changes, patrol poses and the release input audit | AlliedPatrolTests and the full kit preflight |
+| Household and testing | Family book controls, paired fare scenarios and player instructions | FamilyBook, HouseholdTests and [play guide](../production/Revolutionary/PLAY-WINDOWS.md) |
+| Blender and motion | Seated driver, color transfer and editable art handoff | FBX round trip, [Unreal import](../production/Revolutionary/ArtPipeline/Teamster/README.md) and the four wagon views |
+| Neon review | Read the fare and crew values, examine the driver on the road | [Jobs 14 and 15](NEON_REPORT.md) |
+
+For the next iteration, assign the named absence and return to one simulation owner. A second owner stages a clearer way to identify the independent group among villagers. A third checks reins, turnout and wheel contact on the existing route. The coordinator joins the changes, runs both household paths and compares the [camera measurements](PERFORMANCE.md). Preserve the last working build.
+
+## Historical staging assignments
+
+The original plan split the work between three leads for Unreal integration, Blender village assets and campaign writing, plus the following seventeen specialties.
 
 | Lane | Ownership |
 | --- | --- |

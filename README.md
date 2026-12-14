@@ -1,18 +1,22 @@
 # Revolutionary
 
-**Unreal 0.8 · Alder Brook in May** is the current Windows development build. Manage a Patriot village, take charge of a company drawn from its households and decide who gets paid when the supply wagon reaches the crossing.
+**Unreal 0.9 · A promise to the Sawyers** is the current Windows development version. Manage a Patriot village, take charge of a company drawn from its households and see how a paid promise changes a working family's help and an independent general's reply.
 
-Press **Enter** to begin. Open **J** for the Work Book, select a person and use **Show site** to follow their shift. In command view **F** follows the wagon and **F** again restores the previous view. **Tab** enters the lieutenant’s view. During the defense the clock, progress and order status stay visible in both views.
+Press **Enter** to begin and **K** for the Sawyer family book. Paying 16 funds gives Jonas Fiske a harvest cart, adding 0.05 food per simulation second while he works on a farm. Paying 16 food instead helps his timber work by 0.04 per second. Both need the first wagon delivery and his actual employment. **K**, then **J** selects his place in the Work Book. Moving or recruiting him changes the result.
 
-The settlement now has a hand-authored woodland kit, worn roads, a moving brook and a timber bridge with bracing and plank wear. The foliage uses seven original Blender models. The draft team and characters still need a closer animation pass.
+After the repairs, **K**, **N**, then **1** reviews Daniel Sawyer for an independent commission with six volunteers. The chronicle's **Y** requests a bridge watch. He needs 60 loyalty after cash payment or 85 after the feed agreement, plus fit people and provisions. **G** follows the resulting independent command in the village. Its small visible patrol follows its own strategy and stores. It remains outside your direct orders. **K**, then **I** keeps Daniel's portrait and service record available after he leaves.
 
-[Play the chapter](production/Revolutionary/PLAY-WINDOWS.md) · [Build in Unreal](production/Revolutionary/README.md) · [Blender woodland](production/Revolutionary/ArtPipeline/Woodland/README.md) · [Test coverage](docs/VALIDATION.md) · [Measured frame times](docs/PERFORMANCE.md)
+**J** manages village jobs. **F** follows the wagon and its two horses, and **Tab** enters the lieutenant's view. A new seated Blender teamster travels with the wagon as it turns through the delivery route. The village retains its seven-model woodland kit, moving brook and detailed timber bridge. The horses remain procedural, and character animation still needs work.
 
-Launch `Revolutionary.exe` in the extracted Windows game folder. The optional `Play 1440p.cmd` and `Play 4K.cmd` launchers request fixed resolutions with the same quality settings. All three use the same saves. The 0.7 workforce slots carry forward.
+[Play the chapter](production/Revolutionary/PLAY-WINDOWS.md) · [Build and test Unreal](production/Revolutionary/README.md) · [Blender teamster](production/Revolutionary/ArtPipeline/Teamster/README.md) · [Test coverage](docs/VALIDATION.md) · [Performance evidence](docs/PERFORMANCE.md)
 
-**The village at work in Godot 0.6** brings named officers, working villagers and a two-horse supply wagon to Alder Brook. Press **V** to move workers between sites and **J** to inspect what the village repaired. The [integration decisions](docs/SLICE_DECISIONS.md) cover the founder, succession and regional travel. [Measured performance](docs/PERFORMANCE.md) covers the current 50-person crossing.
+The portable runner now contains **24 test suites**, including household consequences, family-book input, wagon turns and allied patrols. All **five Unreal 5.9 automation tests** passed in the current verification run. The [performance report](docs/PERFORMANCE.md) covers 24 packaged views at both native 4K and 1440p.
 
-A single-player Revolutionary War game in development: build a colonial village into a city, lead a personal band of familiar people, and support trusted companions as they become independent leaders of the Revolution.
+Launch `Revolutionary.exe` in the extracted Windows game folder. The optional `Play 1440p.cmd` and `Play 4K.cmd` launchers request fixed resolutions with the same quality settings. All three use the same saves. The 0.7 and 0.8 workforce test saves both loaded in 0.9.
+
+**The village at work in Godot 0.6** remains a separate runnable reference with named officers, working villagers and a two-horse supply wagon. Press **V** to move workers between sites and **J** to inspect repairs. The [integration decisions](docs/SLICE_DECISIONS.md) cover the founder, succession and regional travel. Its older crossing measurements remain in the [performance record](docs/PERFORMANCE.md).
+
+A single-player Revolutionary War game in development. Build a colonial village into a city, lead a personal band of familiar people, and support trusted companions as they become independent leaders of the Revolution.
 
 **Play version 0.6 in Godot 4.7.2.** Choose **Begin the story** for *The Return Fare*. Your son promised to pay a wagoner for the trip home. The council paid for the trip out. Keep a working farm, choose who gets paid, and find out who will still follow you at the bridge. Press **J** for your journal and **P** for your company. Read the [chapter guide](docs/PLAY.md).
 
@@ -20,15 +24,15 @@ At the defense journal, **Evacuate to ridge camp** opens *After the Crossing*. A
 
 The Godot reference includes 24 illustrated founding companions, six decisions, an independent command and a reply that can go against your wishes. Its packaged Windows build uses twelve original Blender meshes. The [source kit](art/README.md) and [art importer](prototype/assets/README.md) reproduce the village. A fresh checkout uses procedural buildings until you generate the kit. The [Unreal project](production/Revolutionary/README.md) contains the C++ chapter, village simulation and controller integration. The separate [Windows OpenGL preview](production/Revolutionary/Preview/README.md) shares the simulation and retains its own controls and saves. Its **J** key invokes relief. The Work Book is available in the Unreal interface.
 
-**Current design scope:** Manor Lords-like village and economic management is the main game. Battles take their personal stakes and posse atmosphere from The Patriot, with a Bannerlord-like band of at most **100 members** and a maximum major-battle target of **5,000 soldiers total across all factions**. Named companies, appointments, council policies and independent commissions are implemented. Generals recruit and report through campaign records. Visible autonomous armies, richer relationships, negotiation and live family succession remain development targets.
+Manor Lords-like village and economic management is the main game. Battles take their personal stakes and posse atmosphere from The Patriot, with a Bannerlord-like band of at most **100 members** and a maximum major-battle target of **5,000 soldiers total across all factions**. Named companies, appointments, council policies and independent commissions are implemented. Generals recruit and report through campaign records, with a small local patrol visible in Unreal 0.9. Larger autonomous armies, richer relationships, negotiation and live family succession remain development targets.
 
-The continuous Skyrim-like thirteen-colony world and seven starts remain the world direction. Godot supplies seven starts on a compressed continuous scaffold. Unreal 0.8 contains one village and its crossing, with fixed construction plots and a timed abstract defense. First-person play there provides officer movement and command. The larger world and individual battle simulation remain unfinished.
+The continuous Skyrim-like thirteen-colony world and seven starts remain the world direction. Godot supplies seven starts on a compressed continuous scaffold. Unreal 0.9 contains one village and its crossing, with fixed construction plots and a timed abstract defense. First-person play there provides officer movement and command. The household feature covers one authored family. The larger world, individual battle simulation and full family campaign remain unfinished.
 
-**Second build target:** [Spawn development project](https://www.spawn.co/@burnzzz0/game-2@dev). Its separate Spawn 7 implementation is live in the dev room at commit `138c6776d9dc758ac309df801c2349f639ca0b96`: clean compile, 20 actual gameplay checks and pure-rule conservation checks passed. It includes the basic village, named band, officer control, supplies, council choices, independent commissions and a 16-raider encounter. Public publication has not occurred. [Controls and exact boundaries](docs/SPAWN_STATUS.md).
+The separate [Spawn development project](https://www.spawn.co/@burnzzz0/game-2@dev) uses Spawn 7 and is live in the dev room at commit `138c6776d9dc758ac309df801c2349f639ca0b96`. Its clean compile, 20 actual gameplay checks and pure-rule conservation checks passed. It includes the basic village, named band, officer control, supplies, council choices, independent commissions and a 16-raider encounter. Public publication has not occurred. [Controls and exact boundaries](docs/SPAWN_STATUS.md).
 
 ## Play the Godot 0.6 reference
 
-Use Godot **4.7.2**. Open `prototype/project.godot` and press F6/F5, or on Windows run:
+Use Godot **4.7.2**. Open `prototype/project.godot` and press F6/F5, or run it from PowerShell.
 
 ```powershell
 ./tools/run.ps1
@@ -38,16 +42,16 @@ Use Godot **4.7.2**. Open `prototype/project.godot` and press F6/F5, or on Windo
 
 For free play, choose one of seven starting villages. Build farms, timber yards, workshops, houses and supply depots. Recruit local townspeople or outside volunteers, observe the automatic supply wagon, and start a village defense. Lead the lieutenant or sergeant personally, or direct the militia from overhead.
 
-Press **P** for Company & council. Inspect companions, appoint officers, set supply priority, make council decisions, or commission a loyal companion with six volunteers. Commissioned people leave the personal company and remain mobilized; local workers do not magically return to civilian jobs. You can suspend or resume each independent force's recruitment funding, but cannot issue it tactical orders.
+Press **P** for Company & council. Inspect companions, appoint officers, set supply priority, make council decisions, or commission a loyal companion with six volunteers. Commissioned people leave the personal company and remain mobilized. Local workers remain unavailable for civilian jobs. You can suspend or resume each independent force's recruitment funding, but cannot issue it tactical orders.
 
 | Control | Action |
 | --- | --- |
-| WASD | Pan in command view; walk in officer view |
+| WASD | Pan in command view or walk in officer view |
 | Shift | Faster pan / run |
 | Mouse wheel | Command camera zoom |
 | Middle mouse drag | Pan |
-| Right click | Move militia; aim in officer view |
-| Left click | Place selected building; fire in officer view |
+| Right click | Move militia or aim in officer view |
+| Left click | Place selected building or fire in officer view |
 | Tab | Switch officer / command view |
 | Escape | Cancel placement or return to command |
 | Space | Tactical pause |
@@ -63,24 +67,24 @@ Extract the Windows ZIP completely and open Revolutionary.exe. The story and san
 ## Implemented in the Godot reference
 
 - Seven selectable starts on one continuous **compressed terrain scaffold**, with no region-switch loading. Only the selected home village has detailed gameplay content.
-- Farms, timber and arms production; construction costs; workforce changes; local and outside recruitment.
+- Farms, timber and arms production, construction costs, workforce changes, and local and outside recruitment.
 - Separate city stores, wagon cargo and army reserve. Route interruption preserves undelivered cargo. Soldiers receive actual cartridges from army reserve.
 - Named founder, adult-son lieutenant and trusted sergeant, with persistent wounds and loyalty records. Dynasty mechanics are a later milestone.
 - A personal company capped at 100 distinct members, stable identities, backgrounds, trades, traits, skills, loyalty and wounds. Casualties remain attached to the correct people.
-- Lieutenant and sergeant appointments; independent commissions transfer a leader, six companions and real resources exactly once. Independent forces recruit using resources, send reports and have individual funding controls.
+- Lieutenant and sergeant appointments. Independent commissions transfer a leader, six companions and real resources exactly once. Independent forces recruit using resources, send reports and have individual funding controls.
 - Harvest protection, war levy and relief policies affect treasury, food, community support and companion loyalty differently. The council pauses time while open.
 - Command movement, courier delays based on distance to troops, first-person officer movement/aim/fire, finite cartridges, 18-second reload, shared health, pause and slow motion.
-- Formation-based simplified combat and casualties. The current targeting model approximates combat statistically; realistic ballistics, cover and full tactical AI are not complete.
-- Save/load including city state, cargo, battle state, officers and pending orders; validated data before applying a save.
+- Formation-based simplified combat and casualties. The current targeting model approximates combat statistically. Realistic ballistics, cover and full tactical AI are not complete.
+- Save/load including city state, cargo, battle state, officers and pending orders. Data is validated before applying a save.
 - Archived CPU simulation and GPU instancing stress tests for 15,000 primitive soldiers. These are technical history outside the current 5,000-total product scope, and do not establish full-game performance.
 
 ## Next priorities
 
-1. Show how a promise to one household changes a named companion’s next decision.
-2. Give the wagon a visible driver and improve weight, gait and contact on both banks.
+1. Extend the Sawyer consequence into richer household relationships and requests for support.
+2. Improve the draft team's weight, gait and ground contact with the new driver in place.
 3. Replace the abstract defense with coordinated movement, readable withdrawals and persistent consequences. Keep measuring the full scene at 1440p and 4K.
 
-The [roadmap](docs/ROADMAP.md) keeps clock and family integration, adjoining settlements, streaming and the wider historical campaign behind this playable village work. Occupation and recapture already exist in the chapter. Broader resistance campaigns, visible independent armies, advanced tactics and finished art remain future work. Spawn has its own verification status.
+The [roadmap](docs/ROADMAP.md) keeps clock and family integration, adjoining settlements, streaming and the wider historical campaign behind this playable village work. Occupation and recapture already exist in the chapter. Broader resistance campaigns, large independent armies, advanced tactics and finished art remain future work. Spawn has its own verification status.
 
 ## Design and Google production handoff
 
@@ -104,13 +108,13 @@ The tests cover recruitment and labor, resources, interrupted convoy conservatio
 ```powershell
 # Legacy technical stress test, outside current product battle scope:
 godot --headless --path prototype --script res://tests/benchmark_battle.gd
-# Archived scale-rendering test; use a desktop session:
+# Archived scale-rendering test requires a desktop session
 godot --path prototype --script res://tests/benchmark_render.gd
 ```
 
 ## Export Windows
 
-The export preset uses workspace-local Windows templates. From the repository directory:
+The export preset uses workspace-local Windows templates. Run these commands from the repository directory.
 
 ```powershell
 python tools/fetch_windows_template.py --destination ../godot-templates

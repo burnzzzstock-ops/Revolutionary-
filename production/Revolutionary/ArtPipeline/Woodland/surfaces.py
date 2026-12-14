@@ -37,10 +37,15 @@ float3 clay = lerp(float3(.16,.098,.052),float3(.426,.313,.185),saturate(.68*tuf
 float center = .15*sin(.28*p.x)+.065*sin(.72*p.x);
 float across = abs(p.y-center);
 float w = across + .62*(tufts-.5) + .31*(grain-.5);
-float road = 1.-smoothstep(2.08,2.96,w);
+// Broad clay turning spaces beyond the shop and house. Ease the grass edge
+// into the wheel strip and let the existing field noise break up each curve.
+float2 apronXY = p.x < 28. ? p-float2(2.2,2.1) : p-float2(53.8,-2.1);
+float apron = length(apronXY*float2(.79,1.)) + .56*(tufts-.5) + .38*(grain-.5);
+float road = max(1.-smoothstep(2.08,2.96,w),1.-smoothstep(3.40,4.72,apron));
 float rut = 1.-smoothstep(.058,.168,abs(across-.812+.064*(grain-.5)));
 float verge = smoothstep(1.82,2.66,w);
-clay *= 1.08-.32*rut-.26*verge;
+float scuff = 1.-smoothstep(.044,.195,min(abs(apron-2.16),abs(apron-2.97)));
+clay *= 1.08-.32*rut-.23*verge-.16*scuff*verge;
 clay = lerp(clay,meadow,.23*(1.-smoothstep(.12,.55,across))*smoothstep(.41,.71,tufts));
 float3 earth = lerp(meadow,float3(.115,.090,.047),shore*(.67+.25*grain));
 float along = abs(p.x-Approach.x-.155*sin(p.y*.67)-.085*sin(p.x));

@@ -18,6 +18,15 @@ from manifest import create, sha, verify, write_json
 
 HERE = Path(__file__).resolve().parent
 GAME = "Revolutionary"
+# These runtime assets are staged separately from the Blender kit receipt.
+FULL_KIT_INPUTS = {
+    "Campaign/alder_brook.jpg",
+    "Campaign/company_13_24.jpg",
+    "Campaign/company_portraits_sheet.jpg",
+    "Campaign/refuge.jpg",
+    "Content/Revolutionary/Characters/Teamster/M_RV_Teamster.uasset",
+    "Content/Revolutionary/Characters/Teamster/SM_RV_Teamster.uasset",
+}
 
 
 def arguments(argv=None):
@@ -64,6 +73,9 @@ def commands(o):
         "package": [str(batch / "RunUAT.bat"), "BuildCookRun", f"-project={project}",
                     "-noP4", "-unattended", "-utf8output", "-platform=Win64",
                     f"-clientconfig={o.config}", "-build", "-cook", "-stage", "-pak",
+                    # Keep the cooked payload beside this snapshot. A separate UnrealPak
+                    # process can attach to a different local Zen instance during handoff.
+                    "-AdditionalCookerOptions=-SkipZenStore",
                     "-iostore", "-package", "-prereqs", "-archive", "-nodebuginfo",
                     f"-archivedirectory={o.run / 'archive'}"],
     }
@@ -238,6 +250,8 @@ def main(o):
         if o.action == "package":
             check(art["destination"] == "Kit" and len(art["imported"]) == art["assets"],
                   "For a full kit package import every mesh to the normal Kit destination")
+            missing = FULL_KIT_INPUTS.difference(row["path"] for row in sources["files"])
+            check(not missing, "Missing full kit package inputs: " + ", ".join(sorted(missing)))
     if o.action == "check":
         print("Input checks complete. No engine commands executed.")
         return

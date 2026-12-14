@@ -187,7 +187,7 @@ private:
         const bool inCamp=occupied();
         std::vector<std::pair<int,Point>> working;
         for(const auto& p:people)if(busy(p.id))working.push_back({p.id,p.pos});
-        blocked=true;Village::stepRecovery(1,inCamp);
+        blocked=true;Village::stepRecovery(1,inCamp,ticks%Hz==Hz-1?householdWork():economy::CartHelp{});
         for(const auto& p:working)people[p.first-1].pos=p.second;
         if(inCamp) {
             ++recovery.occupiedTicks;

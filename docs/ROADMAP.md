@@ -1,18 +1,18 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.8 for Windows
+## Current milestone · Unreal 0.9 for Windows
 
-The village has seven new Blender assets, a procedural pasture, paths that follow built lots, animated water, a more detailed bridge and a new sky. Woodland placement reserves current and future work plots. **Show site** frames a named civilian from the live roster. **F** temporarily follows the draft team. Both views share the active defense countdown, order status, supply figures and return objective. The camera never owns an inventory or advances a separate simulation.
+The Return Fare links one family to civilian work, the wagon and an independent command. The third petition changes Daniel Sawyer's loyalty. After the first delivery, Jonas Fiske can help a farm or timber crew according to the promise. The family book opens his assigned shift and Daniel's service record. A later commission gives Daniel six volunteers. He may accept or decline a request to watch the bridge. The player can follow the group without controlling it.
 
 [Play the chapter](../production/Revolutionary/PLAY-WINDOWS.md) · [Validation](VALIDATION.md) · [Performance](PERFORMANCE.md)
 
 ## Next priorities
 
-1. **A promise to the crew.** Tie one existing petition to a specific household and companion. Show the promise, the immediate village cost and how the companion remembers it in their service record. Carry the effect through occupation, a commission and a save round trip.
-2. **A credible journey.** Seat a driver, give the horses natural transitions and grounded steps and make the wagon turn at the end of its trip. Check all six camera directions through the bridge, an interrupted trip and an unloading stop.
-3. **Defense and retreat.** Replace the timer-led defense with full encounters. Show people falling back, taking losses and returning to civilian work. Demonstrate that an ally’s separate objective changes what the village can count on.
+1. **Who comes home?** Give the player a choice to recall a named worker before danger. Make absence, a replacement, an injury and a return visible at the workplace and in the book. Preserve them through retreat, reload and recapture.
+2. **At the crossing.** Replace the timer-led defense with a moving encounter and a visible retreat. Let an independent command's actual presence change the village outcome. Keep its separate food and objectives.
+3. **A longer journey.** Soften the angular reins over the far horse, widen the clay turnout and check the crossbar at a walk. Distinguish Daniel’s group from the company when they share the bridge. Check wheel contact, camera obstruction and long-frame stalls during an extended interactive session. Keep the existing 4K and 1440p views comparable.
 
-After this village pass, integrate the tested clock and family candidates into a versioned live campaign. Exercise succession, unavailable officers and interrupted saves. Then connect two settlements with a continuous road and measured travel costs before extending the colonial world.
+Then integrate the tested clock and family candidates into a versioned live campaign. Exercise succession and interrupted saves. Connect two settlements with a continuous road and measured travel costs before extending the colonial world.
 
 ## Playable references and current limits
 
@@ -20,9 +20,9 @@ After this village pass, integrate the tested clock and family candidates into a
 
 The [standalone OpenGL preview](../production/Revolutionary/Preview/README.md) shares portable campaign rules and keeps its own interface. **J** invokes relief there. Its 0.7 source writes a new save filename and reads older files only when newer slots are absent. The Unreal Work Book is not part of that preview interface.
 
-Unreal currently contains one village and crossing, fixed construction plots and a timed defense resolved through presence and supplies. Officer view provides movement and command. Named wounds, real inventories and chapter recovery exist, while full individual combat, richer relationships and active family succession remain unfinished. Independent generals operate through campaign records. The horses and some scenery remain procedural art.
+Unreal currently contains one village and crossing, fixed construction plots and a timed defense resolved through presence and supplies. Officer view provides movement and command. Named wounds, real inventories and chapter recovery exist, while full individual combat, richer relationships and active family succession remain unfinished. The camera shows up to 12 living people in each of the first two active independent commands. Their campaign decisions run separately from the player. The horses and some scenery remain procedural art.
 
-The Godot reference supplies seven starts on a compressed continuous scaffold. The complete historical landscape, streaming cities, visible independent armies and wider alternate-history campaign remain future work. The [Spawn development version](SPAWN_STATUS.md) has a separate implementation and verification record. Keep public publication separate from development updates.
+The Godot reference supplies seven starts on a compressed continuous scaffold. The complete historical landscape, streaming cities, larger autonomous armies and wider alternate-history campaign remain future work. The [Spawn development version](SPAWN_STATUS.md) has a separate implementation and verification record. Keep public publication separate from development updates.
 
 ## Locked direction
 

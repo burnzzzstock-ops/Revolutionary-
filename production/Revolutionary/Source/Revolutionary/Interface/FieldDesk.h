@@ -21,6 +21,7 @@ struct Ink {
     std::string text; // Empty for filled rectangles
     int size;
     bool bold;
+    int plate = 0; // 1..24 use the original roster order. 25 is the village, 26 is the ridge camp.
 };
 enum class Act {
     Farm, Lumber, Workshop, House, Local, Outside, Defend, CrossingOrder, Recall,

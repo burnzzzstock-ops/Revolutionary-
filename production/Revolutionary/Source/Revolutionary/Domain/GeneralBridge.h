@@ -52,7 +52,7 @@ inline bool bindCommission(const Village& v, const Force& f, State& out) {
 
 // Deliver a political request on the campaign thread, including from a paused council.
 // No time, movement, hiring or supply transfer occurs here. The next second can override it.
-inline Reply deliver(Village& v, int forceId, Request ask) {
+inline Reply deliver(Village& v, int forceId, Request ask, int requiredTrust = Trust) {
     for (auto& f : v.forces) {
         State& s = f.strategy;
         if (s.force != forceId || !linked(v, f, s)) continue;
@@ -64,7 +64,7 @@ inline Reply deliver(Village& v, int forceId, Request ask) {
         }
         if (!leader || (living && !leader->health)) return Reply::None; // election pending
         return respond(s, ask, living, ready, f.stores.food, leader->loyalty,
-                       v.blocked || v.defense == Defense::Approaching);
+                       v.blocked || v.defense == Defense::Approaching, requiredTrust);
     }
     return Reply::None;
 }

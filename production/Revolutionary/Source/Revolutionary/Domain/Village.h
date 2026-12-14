@@ -62,14 +62,14 @@ struct Village {
     bool fund(int leader,bool enable);
     bool council(Policy policy);
     bool defend();
-    void step(int n=1); // simulation ticks, pause respected. caller clocks slow motion
-    void stepRecovery(int n,bool occupied); // Same movement/general clocks; no remote pickup.
+    void step(int n=1, economy::CartHelp help={}); // simulation ticks, pause respected. caller clocks slow motion
+    void stepRecovery(int n,bool occupied, economy::CartHelp help={}); // Same movement/general clocks; no remote pickup.
     Point wagonPosition() const;
     double enemyX() const;
     std::string save() const;
     bool load(const std::string& data); // validate before commit
 private:
-    void advanceTicks(int n,bool occupied,bool recovering);
+    void advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp help);
     std::string saveLayout(bool legacy) const; // Canonical v1 comparison during migration only.
 };
 }

@@ -48,11 +48,45 @@ inline Goods reserve(Priority p) {
     if(p==Priority::Reserve) return {120,500};
     return {40,120};
 }
-inline Point position(int tick) {
+inline Point roadCenter(int tick) {
     const double fraction=static_cast<double>(tick<=Leg ? tick : 2*Leg-tick)/Leg;
     return {Depot.x+(Camp.x-Depot.x)*fraction,Depot.y+(Camp.y-Depot.y)*fraction};
 }
 
+// Both store contacts remain exact, including the cargo hand-off clock. Run
+// slightly past each stop to swing the pole toward clear ground, away from
+// the depot house and the camp smithy. The crossing uses the straight road.
+// This projection is shared by physical inventory, crew and presentation.
+inline Point position(int tick) {
+    if(tick==0 || tick==2*Leg) return Depot;
+    if(tick==Leg) return Camp;
+    const bool inbound=tick>=Leg;
+    const int elapsed=tick%Leg;
+    const bool leaving=elapsed<=Leg/2;
+    const int k=leaving?elapsed:Leg-elapsed;
+    constexpr double radius=1.85, deg=.017453292519943295;
+    constexpr double stopAngle=48.*deg, pace=(Camp.x-Depot.x)/Leg;
+    const double blend=leaving?96.:72.;
+    if(k>=blend) return roadCenter(tick);
+    const double side=leaving?1.:-1.;
+    const double corner=leaving?40.:12.;
+    const double rate=(90.*deg+side*stopAngle)/corner;
+    const double axis=radius*std::cos(stopAngle), rise=radius*std::sin(stopAngle);
+    double x,y;
+    if(k<=corner) {
+        const double angle=side*rate*k-stopAngle;
+        x=axis-radius*std::cos(angle);
+        y=rise+radius*std::sin(angle);
+    } else {
+        // Hermite speed blend on X. Taper Y without a lateral kick.
+        const double span=blend-corner;
+        const double u=(k-corner)/span, v=1.-u;
+        x=axis+(blend*pace-axis)*u*u*(3.-2.*u)+span*u*v*(v*radius*rate-u*pace+(leaving?.33:0.)*u*v*(1.-2.*u));
+        y=(rise+side*radius)*v*v*v*v*(1.+4.*u+10.*u*u);
+    }
+    if(inbound==leaving) return {Camp.x-x,Camp.y-y};
+    return {Depot.x+x,Depot.y+y};
+}
 // Short-lived view over existing campaign fields. Do not retain across a load.
 struct Route {
     Stock& town;
@@ -116,4 +150,3 @@ inline Route bind(World& world, Manifest& m) {
     return {world.town,world.army,world.cargo,world.wagon,world.blocked,m};
 }
 } // namespace rev::haul
-

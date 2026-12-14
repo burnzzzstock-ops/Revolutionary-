@@ -55,6 +55,10 @@ private:
     void ShowWorkSite(int32 Index);
     void FollowTeam(bool Enable);
     void ShowWorkerMarker();
+    void FollowPatrol();
+    bool bPatrolCamera = false;
+    bool bWatchFrames = false;
+    bool SetupWatch(int32 Index);
     bool bPointerMode = false, bCleanView = false;
     double Orbit = 0, Obliquity = .65;
     TArray<double> FrameSamples;
@@ -63,6 +67,7 @@ private:
     int32 DisplayCount = -1;
     UPROPERTY(Transient) TObjectPtr<UVillageCastComponent> VillageCast;
     bool bVillageFrame=false, bVillageFramePending=false, bVillageFrameDone=false, bWorkFrames=false;
+    bool bFareFrames=false, bFeedFrames=false, bHaulFrames=false;
     int32 VillageFrameIndex=0, VillageFrameWarmup=0, VillageFrameWidth=0, VillageFrameHeight=0;
     double VillageFrameStarted=0, VillageFramePhaseStarted=0;
     FString VillageFrameDirectory, VillageFramePath;
@@ -77,4 +82,3 @@ private:
                                 uint32 Tint, double Heading=0, const TCHAR* KitId=nullptr);
     void MovePiece(int32 Index, rev::Point At, double Z, bool bVisible=true, double Heading=0);
 };
-

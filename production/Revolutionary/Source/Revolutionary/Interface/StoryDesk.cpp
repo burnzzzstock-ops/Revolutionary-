@@ -16,6 +16,9 @@ struct PageArt {
     Frame f;
     float mx, my;
     void block(Bounds r, unsigned color) { f.items.push_back({r, color, {}, 0, false}); }
+    void picture(Bounds r, int plate) {
+        f.items.push_back({r, leaf, {}, 0, false, plate});
+    }
     void panel(Bounds r, unsigned color) {
         f.panels.push_back(r);
         block(r, color);
@@ -249,20 +252,80 @@ void campFrame(PageArt &a, const Story &s) {
 }
 
 void titlePage(PageArt &a) {
-    a.panel({310, 142, 980, 616}, pine);
-    a.block({310, 142, 980, 4}, gold);
-    a.line(384, 206, 832, "ALDER BROOK     /     MASSACHUSETTS", 18, gold, true);
-    a.line(382, 254, 826, "The Return Fare", 52, white, true);
-    a.prose(
-        384, 350, 808,
-        "A teamster has a promise for both halves of the road. Only one fare is in the book. Six petitions "
-        "decide who pays. If the crossing falls, lead the survivors home.",
-        22, white);
-    a.button({384, 524, 318, 56}, "Enter", "Begin in the village");
-    a.line(738, 539, 476, "F9   Continue a saved chapter", 18, muted, true);
-    a.line(384, 633, 818, "N   Petitions         I   Service records         P   Company and council", 18,
-           gold);
-    a.line(384, 674, 818, "F5   Save          F9   Load          Shift + F9   Previous save", 17, muted);
+    a.panel({0, 0, 1600, 900}, dark);
+    a.picture({0,0,1600,900},25);
+    a.block({68,72,596,756},pine);
+    a.block({68,72,596,5},gold);
+    a.line(114,123,502,"R E V O L U T I O N A R Y",20,gold,true);
+    a.line(112,197,506,"The Return Fare",49,white,true);
+    a.line(115,276,504,"ALDER BROOK    /    MASSACHUSETTS    /    MAY 1775",15,muted,true);
+    a.block({115,326,494,1},0x50716a);
+    a.prose(115,366,484,"Your son signed for a wagon to make the trip home. The village book shows just one fare. Who will pay the Sawyers?",22,white);
+    a.button({115,535,490,62},"Enter","Begin in the village");
+    a.line(115,622,498,"F9     Continue a saved chapter",19,white,true);
+    a.line(115,668,504,"Shift + F9     Return to the previous save",17,muted);
+    a.line(115,759,504,"J   Jobs         K   Household         N   Petitions         I   Records",16,gold,true);
+}
+
+Text workPlace(const Story& s) {
+    const int lot=s.jonasLot();
+    if(lot>=0)return jobs::kindName(s.buildings[lot].kind)+"   /   Plot "+number(lot+1);
+    if(std::find(s.laborOrder.begin(),s.laborOrder.begin()+s.workers(),Story::Jonas)!=s.laborOrder.begin()+s.workers())
+        return "Available for work";
+    return "Left for service";
+}
+Text fareStatus(const Story& s) {
+    if(!s.fare())return "The fare is still before the council.";
+    if(s.occupied())return "The village is occupied. Work has stopped.";
+    if(!s.fareDelivered())return "The first load must reach the far bank.";
+    if(s.fareBonus(s.jonasLot()))return s.fare()==1?"The harvest cart adds 0.05 food per second.":"The timber team adds 0.04 timber per second.";
+    return s.fare()==1?"The extra harvest needs Jonas on a farm.":"The extra haul needs Jonas in a timber yard.";
+}
+Text familyTrust(const Story& s) {
+    const auto* daniel=s.find(Story::Sawyer);
+    if(!daniel || !daniel->health)return "Daniel is no longer able to serve.";
+    if(s.busy(daniel->id))return "Daniel is occupied with camp duties.";
+    if(daniel->force && s.roadLeader()!=daniel->id)return "Daniel answers to a separate command.";
+    if(s.roadLeader()==daniel->id && s.reply)
+        return s.reply==2?"Daniel agreed to a watch at the bridge.":s.reply==1?"His people need relief before they can help.":"Daniel declined the request for a watch.";
+    if(s.page==6 && !daniel->force)return "The committee has closed its roll.";
+    return !s.fare()?"The agreement will shape his trust in you.":
+        "To agree to a watch as general, Daniel needs "+number(s.roadTrust(daniel->id))+" loyalty and a fit, supplied crew.";
+}
+void familyPage(PageArt &a,const Story& s) {
+    const auto* daniel=s.find(Story::Sawyer);
+    const int lot=s.jonasLot();
+    a.panel({100,54,1400,792},pine);
+    a.block({100,54,1400,4},gold);
+    a.block({560,137,940,709},paper);
+    a.line(146,80,385,"The Sawyer household",25,white,true);
+    a.line(606,85,480,"ALDER BROOK     /     FAMILY BOOK",16,gold,true);
+    a.button({1258,73,204,44},"K","Back to village");
+    a.block({165,157,330,330},gold);
+    a.picture({168,160,324,324},Story::Sawyer);
+    a.line(164,519,360,"Daniel Sawyer",30,white,true);
+    a.line(165,571,365,daniel && daniel->health?
+           (daniel->force?Text("Separate command"):roleLabel(daniel->role))+"   /   Loyalty "+number(daniel->loyalty):
+           "Out of service",18,gold,true);
+    a.prose(166,633,334,familyTrust(s),18,white);
+    a.line(166,789,364,"Clock held    /    Esc to close",16,muted);
+    a.line(612,182,816,"The price of a promise",33,ink,true);
+    a.prose(614,250,790,"Daniel keeps the hire book. His brother Eli drives the team. At dusk Daniel's daughter cuts one notch for every trip. Her husband, Jonas Fiske, has a place in the village register.",19,leaf);
+    a.block({614,361,830,1},rule);
+    a.line(614,393,836,"THE RETURN FARE",16,sepia,true);
+    a.line(614,430,834,s.fare()==1?"16 funds paid    /    The signed slip is public":
+        s.fare()==2?"16 food issued    /    Grain in place of wages":"No terms signed yet",22,ink,true);
+    a.prose(614,481,796,!s.fare()?"Pay both fares for harvest work, or supply feed for help hauling timber.":
+        s.fare()==1?"The Sawyers lend Jonas their small harvest cart. Daniel remembers who kept Nathaniel's word.":
+        "The Sawyers put the extra feed toward timber work. Daniel's daughter keeps the signed slip.",18,leaf);
+    a.block({614,576,830,116},0xe9d9b9);
+    a.block({614,576,5,116},s.fareBonus(lot)?leaf:0xac7643);
+    a.line(639,598,782,"Jonas Fiske     /     "+workPlace(s),20,ink,true);
+    a.line(639,644,779,fareStatus(s),18,leaf);
+    const auto label=s.page==5 && s.present(Story::Sawyer)?"Review Daniel":s.page>=6?"Village record":"Petitions";
+    a.button({614,742,263,53},"J",lot>=0?"Jonas's shift":"Work Book");
+    a.button({895,742,266,53},"N",label);
+    a.button({1179,742,264,53},"I","Service records");
 }
 void binding(PageArt &a, const Story &s, bool records) {
     a.panel({100, 54, 1400, 792}, pine);
@@ -298,32 +361,43 @@ void binding(PageArt &a, const Story &s, bool records) {
             : s.receipt.empty() ? "The flour account is open at the mill."
                                 : s.receipt,
             18, white);
+    a.button({138,646,312,48},"K","Sawyer household");
     a.line(138, 731, 312, "Clock held", 18, gold, true);
     a.line(138, 766, 320, sealed ? "Esc   Return to camp" : "Esc   Return to the village", 17, muted);
 }
 void recordsPage(PageArt &a, const Story &s, int selected) {
-    const auto *m = s.present(selected);
+    const auto *m = s.find(selected);
     if (!m) {
         a.line(544, 188, 848, "No serving companions.");
         return;
     }
-    a.line(544, 172, 882, m->name, 33, ink, true);
+    if(m->id<=24) {
+        a.block({1235,157,207,207},0xb79054);
+        a.picture({1238,160,201,201},m->id);
+    }
+    a.line(544, 172, 674, m->name, 33, ink, true);
     a.line(544, 230, 886, roleLabel(m->role) + "    /    " + m->trade + "    /    " + m->trait, 20, sepia);
     a.line(544, 270, 886,
            m->relation + "    /    Health " + number(m->health) + "    /    Loyalty " + number(m->loyalty),
            18, ink);
     if (m->id >= 1 && m->id <= 24) {
         const auto &profile = story::profiles[m->id - 1];
-        a.prose(544, 326, 870, number(profile.age) + " years old.   " + profile.line, 19, leaf);
+        a.prose(544, 326, 655, number(profile.age) + " years old.   " + profile.line, 19, leaf);
     }
     a.line(544, 422, 850, "RECENT SERVICE", 16, sepia, true);
     const int n = int(m->history.size());
     for (int j = std::max(0, n - 3); j < n; ++j)
         a.line(544, 466 + 34 * (j - std::max(0, n - 3)), 886, m->history[j], 17);
+    if(m->id==Story::Sawyer)
+        a.line(544,564,896,s.fare()==1?"Paid both fares. Jonas has the harvest cart.  /  K   Household":
+            s.fare()==2?"Took feed instead of pay. Jonas has the timber team.  /  K   Household":
+            "The return slip is unsigned in the public book.  /  K   Household",16,leaf,true);
     a.button({544, 610, 224, 50}, "Q", "Previous");
     a.button({782, 610, 224, 50}, "E", "Next");
     a.line(1044, 624, 360, "Member   " + number(m->id), 18, sepia);
-    const Text reason = s.busy(m->id)                       ? "This member is on camp duty."
+    const Text reason = !m->health                          ? "This service record is closed."
+                        : m->force                          ? "Independent service. Appointment is unavailable."
+                        : s.busy(m->id)                       ? "This member is on camp duty."
                         : s.defense == Defense::Approaching ? "Wait until the defense is over."
                         : m->role != Role::Companion        ? "Choose a companion to fill an office."
                                                             : "";
@@ -346,13 +420,34 @@ void chronicle(PageArt &a, const Story &s) {
         a.prose(544, 637, 855, s.receipt, 19);
         return;
     }
-    a.line(544, 569, 882, "Independent command    /    " + personName(s.find(s.leader)), 21, leaf, true);
-    if (!s.answer.empty())
-        a.prose(544, 632, 868, "\"" + s.answer + "\"", 22);
+    const auto *commander=s.find(s.roadLeader());
+    a.line(544, 569, 882, "Independent command    /    " + personName(commander), 21, leaf, true);
+    for(const auto& force:s.forces) if(force.leader==s.leader) {
+        int living=0,ready=0;
+        for(const auto& m:s.people) if(m.force==force.leader && m.health>0) {
+            ++living;
+            if(m.health>=generals::MinHealth)++ready;
+        }
+        const Text account="Their own stores    /    Food "+number(force.stores.food)+" of "+number(living)+
+            " needed    /    Fit "+number(ready)+" of "+number((living+1)/2)+" needed";
+        a.line(544,713,874,account,16,sepia,true);
+    }
+    if (!s.answer.empty()) {
+        if(commander && commander->health && !s.occupied())
+            a.button({1162,741,282,54},"G","Follow command");
+        a.prose(544, 615, 856, '"'+s.answer+'"', 20);
+        for(const auto& force:s.forces) if(force.leader==s.leader && force.strategy.lastSerial) {
+            const auto& road=force.strategy;
+            const Text status=road.commitment?"Bridge watch   /   "+number(road.commitment)+" s left of 25":
+                Text(generals::objective(road.mission));
+            a.line(544,755,604,status+"     /     Road "+number(road.metres)+" of 38 m",18,leaf,true);
+        }
+    }
     else {
-        a.prose(544, 627, 868, "Will you put the home road first when you next set out?", 21);
-        a.line(544, 694, 862, "The general decides whether to help.", 18, sepia);
-        a.button({544, 749, 382, 52}, "Y", "Send a letter");
+        a.prose(544, 619, 868, "Will you put the home road first when you next set out?", 21);
+        a.line(544, 667, 862, "Watch includes travel   /   25 seconds   /   Loyalty "+number(commander?commander->loyalty:0)+
+            " of "+number(s.roadTrust(s.roadLeader()))+" needed", 18, leaf,true);
+        a.button({544, 749, 382, 52}, "Y", "Send a letter",commander && commander->health?"":"No acting leader");
     }
 }
 void petitionPage(PageArt &a, const Story &s, int selected) {
@@ -362,7 +457,9 @@ void petitionPage(PageArt &a, const Story &s, int selected) {
     }
     const auto &scene = s.scene();
     a.line(544, 156, 880, scene.title, 31, ink, true);
-    a.prose(544, 209, 904, scene.situation, 18);
+    a.prose(544,209,904,s.page==2?
+        "Daniel Sawyer holds Nathaniel's promise. His brother Eli is waiting with the wagon. The family can lend a cart to Daniel's son-in-law, Jonas Fiske. Where do you need his help?":
+        scene.situation,18);
     if (s.speaker()) {
         a.line(544, 304, 890, s.speaker()->name, 17, sepia, true);
         a.prose(544, 335, 900, "\"" + Text(scene.line) + "\"", 18, leaf);
@@ -395,8 +492,14 @@ void petitionPage(PageArt &a, const Story &s, int selected) {
         a.button({544, y, 902, 46}, number(j + 1), o.label, o.reason);
         a.line(548, y + 54, 892, o.cost, 17, ink, true);
         a.line(548, y + 82, 896, o.reactions, 16, leaf);
+        if(s.page==2) {
+            a.line(548,y+110,892,j?"After delivery, Jonas adds 0.04 timber/s at a yard. A watch needs 85 loyalty.":
+                "After delivery, Jonas adds 0.05 food/s on a farm. A watch needs 60 loyalty.",16,leaf,true);
+        }
         if (!o.reason.empty())
-            a.line(548, y + 108, 890, o.reason, 16, rust, true);
+            a.line(548, y + (s.page==2?136:108), 890, o.reason, 16, rust, true);
+        else if(nominate && !j && selected==Story::Sawyer)
+            a.line(548,y+108,890,"Daniel needs "+number(s.roadTrust(selected))+" loyalty to consider a later request for a watch.",16,leaf,true);
     }
 }
 } // namespace
@@ -409,6 +512,8 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
         jobs::paint(a, s, workLot, workSeat);
     else if (panel == Page::Ledger)
         ledger(a, s);
+    else if (panel == Page::Household)
+        familyPage(a,s);
     else if (panel != Page::Village) {
         binding(a, s, panel == Page::Records);
         if (panel == Page::Records)
@@ -453,9 +558,10 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
                 a.button({759, y + 8, 137, 34}, "Y", "Ledger");
             a.button({906, y + 8, 147, 34}, "N", current ? "Ledger" : retreat ? "Retreat" : "Petitions");
             a.button({1061, y + 8, 146, 34}, "I", "Records");
+            a.button({906, y + 62, 147, 34}, "K", "Household");
             a.button({1061, y + 62, 146, 34}, "J", "Jobs");
             const auto objective = current ? recoveryHint(s) : s.objective();
-            a.prose(420, y + 50, 618,
+            a.prose(420, y + 50, 472,
                     !objective.empty()     ? objective
                     : s.page < 6           ? "A petition awaits your decision."
                     : s.leader && !s.reply ? "Send a letter to the independent command."
@@ -472,7 +578,7 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
 }
 void StoryDesk::open(const Story &s, Page next) {
     field.reset();
-    if (!s.present(selected))
+    if (!s.present(selected) && !(next==Page::Records && selected==Story::Sawyer && s.find(selected)))
         selected = s.nextCandidate(0, 1);
     if (next == Page::Petition && (recovering(s) || openingRaid(s) || lostOpening(s)))
         next = Page::Ledger;
@@ -574,6 +680,26 @@ bool StoryDesk::key(Story &s, const Text &k) {
         }
         return true;
     }
+    if (k == "K" && !field.holdsClock()) {
+        open(s,panel==Page::Household?Page::Village:Page::Household);
+        return true;
+    }
+    if (panel==Page::Household) {
+        if(k=="Esc")open(s,Page::Village);
+        else if(k=="J") {
+            focusLot=-1;
+            const auto lot=s.jonasLot();
+            if(lot>=0) {
+                workLot=lot;
+                for(int n=0;n<s.handsAt(lot);++n)if(s.workerAt(lot,n)==Story::Jonas)workSeat=n;
+            }
+            open(s,Page::Jobs);
+        } else if(k=="N" || k=="I") {
+            if(k=="I" || s.present(Story::Sawyer))selected=Story::Sawyer;
+            open(s,k=="N"?Page::Petition:Page::Records);
+        }
+        return true;
+    }
     if (panel == Page::Jobs)
         return jobsKey(s, k);
     if (k == "J" && !field.reviewing()) {
@@ -601,6 +727,13 @@ bool StoryDesk::key(Story &s, const Text &k) {
             panel = Page::Village;
         else if ((k == "Q" || k == "E") && (panel == Page::Records || s.page == 5))
             selected = s.nextCandidate(selected, k == "Q" ? -1 : 1);
+        else if(k=="G" && panel==Page::Petition && s.page==6 && s.reply && !s.occupied()) {
+            const auto* commander=s.find(s.roadLeader());
+            if(commander && commander->health && commander->force==s.leader) {
+                roadView=true;
+                panel=Page::Village;
+            }
+        }
         else if (k == "Y" && panel == Page::Petition && s.page == 6 && s.leader && !s.reply) {
             if (!s.letter())
                 notice = "No reply is available from this command.";

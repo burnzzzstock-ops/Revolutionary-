@@ -1,54 +1,85 @@
 #pragma once
-#include "Domain/Haul.h"
+#include "CartPath.h"
+#include <algorithm>
 #include <cmath>
 
 // Stage-local metres. Forward is the Blender tongue (-Y), imported as Unreal +X.
 // Keep the profile procedural so both the packed and editor builds use identical art.
 namespace rev::draft {
-constexpr double Lead=2.96, Track=.555, Stride=1.64;
+
 struct V {
     double x,y,z;
     V operator+(V b) const { return {x+b.x,y+b.y,z+b.z}; }
     V operator-(V b) const { return {x-b.x,y-b.y,z-b.z}; }
     V operator*(double s) const { return {x*s,y*s,z*s}; }
 };
-inline double deck(double x) { return x>=33.01 && x<=43.015 ? .07 : .015; }
-inline double distance(int wagon) {
-    return wagon*std::hypot(Camp.x-Depot.x,Camp.y-Depot.y)/haul::Leg;
+// Find the world-space centre of a stance. Each hoof remains at its own
+// contact point until liftoff, even while the pole swings around a bend.
+inline Point anchor(int n,double cycle,double fore,double lateral) {
+    const auto& d=path::table().progress[n];
+    const double lapCycles=std::round(d.back()/Stride);
+    const double frac=(cycle-n*.43)/lapCycles;
+    const double target=(frac-std::floor(frac))*d.back();
+    const int j=std::clamp(int(std::lower_bound(d.begin(),d.end(),target)-d.begin()),1,Lap);
+    auto resting=[&](int t) {
+        const auto& q=cartPose(t);
+        const double c=std::cos(q.steer),s=std::sin(q.steer);
+        return q.world(Lead+c*fore-s*lateral,(n?1.:-1.)*(Track+.55*std::abs(s))+.25*s*fore+c*lateral);
+    };
+    const auto a=resting(j-1),b=resting(j);
+    const double f=(target-d[j-1])/(d[j]-d[j-1]);
+    return {a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f};
 }
-struct Step {double reach,lift;};
-inline Step step(double cycles) {
-    const double t=cycles-std::floor(cycles);
+
+inline V hoof(int wagon,int n,int front,double side,double blend) {
+    const auto& cart=cartPose(wagon);
+    const double phase=horseCycles(wagon,n), offset=(side>0?.5:0)+front*.25;
+    const double start=std::floor(phase+offset)-offset;
     constexpr double stance=.58;
-    if(t<=stance) return {Stride*(stance*.5-t),0};
-    const double f=(t-stance)/(1-stance);
-    return {Stride*stance*(f*f*(3-2*f)-.5),.158*std::sin(f*3.141592653589793)};
+    const double fore=front?.569:-.572, lateral=.211*side;
+    const auto a=anchor(n,start+stance*.5,fore,lateral);
+    const double swing=std::clamp((phase-start-stance)/(1.-stance),0.,1.);
+    const auto b=swing>0?anchor(n,start+1.+stance*.5,fore,lateral):a;
+    const double f=swing*swing*(3.-2.*swing);
+    const double dx=a.x+(b.x-a.x)*f-cart.at.x,dy=a.y+(b.y-a.y)*f-cart.at.y;
+    const double c=std::cos(cart.steer),s=std::sin(cart.steer);
+    const double restX=Lead+c*fore-s*lateral+.047*side;
+    const double restY=(n?Track:-Track)+s*fore+c*lateral;
+    const double x=restX+blend*(cart.c*dx+cart.s*dy-restX);
+    const double sign=n?1.:-1.;
+    const double y=restY+blend*(sign*std::max(.126,sign*(-cart.s*dx+cart.c*dy))-restY);
+    const auto spot=cart.world(x,y);
+    return {x,y,deck(spot.x,spot.y)+blend*.158*std::sin(swing*180.*Radians)};
 }
 enum class Shape {Oval, Bar, Block, Pointed};
 struct Part {Shape shape; unsigned rgb; V a,b; double width,depth;};
 
 // Principal diameter runs from a to b. Width is transverse, depth is dorsoventral.
 template<class Emit>
-void build(double x,double headingCos,int ticks,int wagon,bool walking,Emit emit) {
+void build(int ticks,int wagon,double blend,Emit emit) {
+    const auto& cart=cartPose(wagon);
+    const double turn=cart.steer,cs=std::cos(turn),sn=std::sin(turn);
+    const double z=cart.z;
     constexpr unsigned ink=0x241914, tack=0x48281a, brass=0xc49950, flax=0xe3cfad;
     auto bar=[&](V a,V b,double d,unsigned c){emit(Part{Shape::Bar,c,a,b,d,d});};
     auto oval=[&](V a,V b,double w,double h,unsigned c){emit(Part{Shape::Oval,c,a,b,w,h});};
     auto bead=[&](V p,double d,unsigned c){oval(p-V{0,0,d*.5},p+V{0,0,d*.5},d,d,c);};
     // Coupling ring at 3.634 m and equalizer at 1.574 m on both wagon loads.
-    bar({3.59,0,.79},{3.87,0,.82},.073,ink);
-    bar({3.855,-.694,.82},{3.855,.694,.82},.059,0x83502c);
+    bar({3.59,0,z+.79},{3.87,0,z+.82},.073,ink);
+    bar({3.855,-.694,z+.82},{3.855,.694,z+.82},.059,0x83502c);
     for(int n=0;n<2;++n) {
         const double y=n ? Track : -Track;
         const unsigned coat=n ? 0x995234 : 0x64311f;
-        const double time=double(ticks)/Hz, phase=distance(wagon)/Stride+n*.43;
+        const double time=double(ticks)/Hz, phase=horseCycles(wagon,n);
         const double cycle=phase*6.283185307179586, breath=std::sin(time*1.86+n*2.7);
-        const double bob=walking?.019*std::cos(2*cycle):.005*breath;
-        const double nod=walking?.042*std::sin(2*cycle):.022*std::sin(time*1.12+n*3.);
-        const double sway=walking?.019*std::sin(cycle):.009*breath;
-        const double ground=deck(x+headingCos*Lead);
+        const double bob=blend*.019*std::cos(2*cycle)+(1.-blend)*.005*breath;
+        const double nod=blend*.042*std::sin(2*cycle)+(1.-blend)*.022*std::sin(time*1.12+n*3.);
+        const double sway=blend*.019*std::sin(cycle)+(1.-blend)*.009*breath;
+        const auto groundPoint=cart.world(Lead,y);
+        const double ground=deck(groundPoint.x,groundPoint.y);
         const V base{Lead,y+sway,ground+bob};
-        auto p=[&](double a,double b,double h){return base+V{a,b,h};};
-        auto head=[&](double a,double b,double h){return p(a-.3*nod,b,h+nod);};
+        auto p=[&](double a,double b,double h){return base+V{cs*a-sn*b,sn*a+cs*b,h};};
+        auto head=[&](double a,double b,double h){return p(a-.3*nod,b+turn*.28,h+nod);};
         oval(p(-.92,0,1.25),p(.88,0,1.26),.79,.81,coat);
         oval(p(-.98,0,1.33),p(-.05,0,1.36),.78,.73,coat);
         oval(p(.01,0,1.30),p(.94,0,1.23),.76,.79,coat);
@@ -58,7 +89,7 @@ void build(double x,double headingCos,int ticks,int wagon,bool walking,Emit emit
         for(int k=0;k<8;++k) {
             const double f=k/8.;
             const V root=p(.25,0,1.64)*(1-f)+head(.88,0,1.993)*f;
-            oval(root,root+V{-.11,-.205,.0-.214-.035*(k%2)},.127,.096,ink);
+            oval(root,root+V{-.11,-.205,-.214-.035*(k%2)},.127,.096,ink);
         }
         oval(head(.79,0,1.995),head(1.255,0,1.588),.36,.398,coat);
         oval(head(.98,0,1.917),head(1.408,0,1.456),.279,.285,coat);
@@ -66,10 +97,13 @@ void build(double x,double headingCos,int ticks,int wagon,bool walking,Emit emit
         if(n) oval(head(1.126,0,1.97),head(1.407,0,1.596),.074,.042,flax);
         oval(head(.887,0,2.003),head(1.151,-.018,1.93),.153,.122,ink);
         const double flick=.096*std::sin(time*2.6+n)*(.72+.59*breath);
-        const V rump=p(-.87,0,1.51), tail=p(-1.102,flick,1.014);
+        // The iron footboard spans +/- .25 m. Deflect the inside tail away
+        // from the driver's boots when the team leans into a turn.
+        auto hair=[&](V v) {v.y=n?std::max(.385,v.y):std::min(-.385,v.y);return v;};
+        const V rump=hair(p(-.87,0,1.51)), tail=hair(p(-1.102,flick,1.014));
         oval(rump+V{.09,0,.073},tail-V{.03,0,.17},.19,.18,ink);
-        oval(tail+V{.04,0,.235},p(-1.15,2*flick,.36+bob),.149,.157,ink);
-        bar({1.606,y-.34,.664},{1.606,y+.34,.664},.047,0x83502c);
+        oval(tail+V{.04,0,.235},hair(p(-1.15,2*flick,.36+bob)),.149,.157,ink);
+        bar({1.606,y-.34,z+.664},{1.606,y+.34,z+.664},.047,0x83502c);
         for(double side:{-1.,1.}) {
             const V ear=head(.889,.098*side,1.94);
             emit(Part{Shape::Pointed,coat,ear,ear+V{.039+.023*breath,.042*side,.225},.096,.105});
@@ -90,7 +124,7 @@ void build(double x,double headingCos,int ticks,int wagon,bool walking,Emit emit
             bar(tug,bottom,.103,tack);
             bar(shoulder+V{.017,.045*side,.091},tug+V{.019,.05*side,-.043},.034,brass);
             bead(tug,.132,tack);
-            bar(tug,{3.855,y+.093*side,.82},.032,tack);
+            bar(tug,{3.855,y+.093*side,z+.82},.032,tack);
             const V girth=p(.012,.409*side,1.247);
             bar(p(.015,0,1.69),p(.013,.332*side,1.555),.065,tack);
             bar(p(.013,.332*side,1.555),girth,.068,tack);
@@ -100,21 +134,24 @@ void build(double x,double headingCos,int ticks,int wagon,bool walking,Emit emit
             bar(girth,ring,.031,tack);
             bead(ring,.067,brass);
             bar(tug,ring,.034,tack);
-            bar(ring,{1.606,y+.319*side,.664},.032,tack);
+            bar(ring,{1.606,y+.319*side,z+.664},.032,tack);
             const V rein=p(.434,.345*side,1.551);
             bar(bit,rein,.017,tack);
-            bar(rein,p(-.56,.294*side,1.646),.018,tack);
-            bar(p(-.56,.294*side,1.646),{1.02,y*.60+.093*side,1.375},.017,tack);
+            const V guide=p(-.37,.246*side,1.76);
+            bar(rein,guide,.018,tack);
+            bar(guide,{1.84,n?.16:-.16,z+1.98},.017,tack);
             for(int front=0;front<2;++front) {
-                const Step s=walking?step(phase+(side>0?.5:0)+front*.25):Step{.047*side,0};
                 const double lateral=.211*side;
-                const double xf=Lead+(front?.569:-.572)+s.reach;
-                const V foot{xf,y+lateral,deck(x+headingCos*xf)+s.lift};
+                const V foot=hoof(wagon,n,front,side,blend);
                 const V ankle=foot+V{-.055,0,.194};
-                const V knee=p((front?.52:-.704)+s.reach*.48+(front?1.:-.44)*s.lift,
-                               lateral,.599+s.lift*.68);
+                const auto spot=cart.world(foot.x,foot.y);
+                const double lift=foot.z-deck(spot.x,spot.y);
+                const V rest=p(front?.569:-.572,lateral,0);
+                const double reach=foot.x-rest.x;
+                const V knee=p(front?.52:-.704,lateral,.599+lift*.68)
+                    +V{reach*.48+(front?1.:-.44)*lift,(foot.y-rest.y)*.56,0};
                 const V upper=p(front?.499:-.565,lateral,1.293);
-                const V elbow=p((front?.375:-.358)+s.reach*.22,lateral,.917+s.lift*.4);
+                const V elbow=p((front?.375:-.358)+reach*.22,lateral,.917+lift*.4);
                 oval(upper+V{0,0,.204},elbow-V{0,0,.143},.324,.458,coat);
                 oval(elbow+V{0,0,.143},knee-V{0,0,.093},.19,.229,coat);
                 bead(knee,.145,ink);

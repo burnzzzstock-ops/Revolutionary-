@@ -5,6 +5,26 @@
 #include "Rendering/DrawElementTypes.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
+#include "ImageUtils.h"
+#include "Engine/Texture2D.h"
+#include "Misc/Paths.h"
+
+void URevolutionaryDeskWidget::PreparePaintings()
+{
+    if (!Paintings.IsEmpty() || !FApp::CanEverRender()) return;
+    int32 Verified=0;
+    for (const TCHAR* File : {TEXT("company_portraits_sheet.jpg"),TEXT("company_13_24.jpg"),
+                              TEXT("alder_brook.jpg"),TEXT("refuge.jpg")})
+    {
+        UTexture2D* Plate=FImageUtils::ImportFileAsTexture2D(FPaths::Combine(FPaths::ProjectDir(),TEXT("Campaign"),File));
+        const bool Sheet=Paintings.Num()<2;
+        const bool Ok=Plate && Plate->GetSizeX()==(Sheet?1152:1344) && Plate->GetSizeY()==(Sheet?864:756);
+        Paintings.Add(Ok?Plate:nullptr);
+        if (Ok) ++Verified;
+        else UE_LOG(LogTemp, Warning, TEXT("Missing campaign image or unexpected size %s"),File);
+    }
+    UE_LOG(LogTemp,Display,TEXT("RV_CAMPAIGN_IMAGES count=%d"),Verified);
+}
 
 void URevolutionaryDeskWidget::ResetDesk()
 {
@@ -22,6 +42,7 @@ void URevolutionaryDeskWidget::UpdateDesk(APlayerController &PC, rev::Story &Vil
     int32 W = 0, H = 0;
     PC.GetViewportSize(W, H);
     if (W <= 0 || H <= 0) { bConsumed = bOverPanel = true; return; }
+    PreparePaintings();
     const rev::desk::Fit Fit(static_cast<float>(W), static_cast<float>(H));
     float X = -1, Y = -1;
     if (PC.bShowMouseCursor && PC.GetMousePosition(X, Y))
@@ -46,7 +67,7 @@ void URevolutionaryDeskWidget::UpdateDesk(APlayerController &PC, rev::Story &Vil
         };
         static const FBinding Bindings[] = {{EKeys::Escape, "Esc"},  {EKeys::P, "P"},
                                             {EKeys::N, "N"},         {EKeys::Y, "Y"},
-                                            {EKeys::E, "E"},         {EKeys::J, "J"},
+                                            {EKeys::E, "E"},         {EKeys::J, "J"},         {EKeys::K, "K"},
                                             {EKeys::Hyphen, "Minus"}, {EKeys::Equals, "Equals"},
                                             {EKeys::Subtract, "Minus"}, {EKeys::Add, "Equals"},
                                             {EKeys::Tab, "Tab"},     {EKeys::One, "1"},
@@ -137,6 +158,26 @@ int32 URevolutionaryDeskWidget::NativePaint(const FPaintArgs &Args, const FGeome
                                                              static_cast<uint8>(Item.rgb >> 8),
                                                              static_cast<uint8>(Item.rgb), 255));
         ++Top;
+        if (Item.plate>0 && Item.plate<=26)
+        {
+            const int32 Cell=Item.plate-1;
+            const int32 Atlas=Cell<24?Cell/12:Cell-22;
+            if (Paintings.IsValidIndex(Atlas) && Paintings[Atlas])
+            {
+                FSlateBrush Picture;
+                Picture.DrawAs=ESlateBrushDrawType::Image;
+                Picture.SetResourceObject(Paintings[Atlas].Get());
+                if (Cell<24)
+                {
+                    // Half-texel inset stops the adjacent portrait bleeding into the frame.
+                    const float X=(Cell%4)*288.f,Y=((Cell%12)/4)*288.f;
+                    Picture.SetUVRegion(FBox2f(FVector2f((X+.5f)/1152.f,(Y+.5f)/864.f),
+                                               FVector2f((X+287.5f)/1152.f,(Y+287.5f)/864.f)));
+                }
+                FSlateDrawElement::MakeBox(Elements,Top,PaintGeo,&Picture,ESlateDrawEffect::None,FLinearColor::White);
+                continue;
+            }
+        }
         if (Item.text.empty())
         {
             FSlateDrawElement::MakeBox(Elements, Top, PaintGeo, White, ESlateDrawEffect::None, Tint);

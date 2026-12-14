@@ -5,7 +5,8 @@ param(
     [Parameter(Mandatory)][string]$OutputDir,
     [Parameter(Mandatory)][string]$LockPath,
     [ValidateSet('2160','1440')][string]$Height='2160',
-    [switch]$WorkFrames
+    [switch]$WorkFrames,
+    [ValidateSet('Fare','Feed','Haul','Watch')][string]$Journey
 )
 # Measure a freshly started chapter in the cooked Development build.
 $ErrorActionPreference = 'Stop'
@@ -25,6 +26,16 @@ $flags = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Play 4K.cmd') -Raw
 if ($flags -notmatch '-ExecCmds="([A-Za-z0-9., ]+)"') {throw 'Missing expected quality settings.'}
 $mode = if ($WorkFrames) {'-WorkFrames'} else {'-VillageFrame'}
 $views = if ($WorkFrames) {@('work-book','timber-yard','delivery','officer')} else {@('overview','village-close','panorama','crossing')}
+if ($Journey) {
+    if ($WorkFrames) {throw 'Choose one capture sequence at a time.'}
+    $mode = "-${Journey}Frames"
+    $views = switch($Journey) {
+        'Fare' {@('title','fare','harvest','agreement')}
+        'Feed' {@('record','shift','household','decline')}
+        'Haul' {@('driver','unloading','turn','home')}
+        'Watch' {@('bridge-watch','general','patrol','companion')}
+    }
+}
 $options = @($mode,'-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY=$Height",
     '-ForceRes','-NoSaveConfig','-NoSplash','-nop4','-nosound','-unattended','-NoVSync','-NoLoadingScreen',
     ('-ExecCmds="t.IdleWhenNotForeground 0,'+$Matches[1]+'"'),('-UserDir="'+$profile+'"'),('-abslog="'+$log+'"'))
@@ -54,8 +65,13 @@ $options = @($mode,'-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY
     $lines = Get-Content -LiteralPath $log
     if (!($lines -match 'RV_SURFACES_READY count=3') -or !($lines -match 'RV_WOODLAND_READY instances=') -or
         @($lines -match 'RV_PLANTED kind=').Count -ne 7 -or
+        !($lines -match 'RV_CAMPAIGN_IMAGES count=4') -or !($lines -match 'RV_TEAMSTER_READY seats=1') -or
+        ($Journey -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
+        ($Journey -eq 'Watch' -and @($lines -match 'RV_PATROL members=7 commander=8 ').Count -ne 2) -or
+        ($Journey -eq 'Fare' -and !($lines -match 'RV_JOURNEY view=3 fare=1 jonas=0 bonus=50 .*leader=8 reply=2')) -or
+        ($Journey -eq 'Feed' -and !($lines -match 'RV_JOURNEY view=3 fare=2 jonas=2 bonus=40 .*leader=8 reply=3')) -or
         ($WorkFrames -and (!($lines -match 'RV_WORKER_MARKER id=3 plot=3') -or !($lines -match 'RV_WORKER_CAPTURE id=3 plot=3')))) {
-        throw "Missing 0.8 art or worker marker. See $log"
+        throw "Missing 0.9 art, household decision or worker marker. See $log"
     }
     if (!($lines -match 'REVOLUTIONARY_FRAME_PASS count=4 ') -or
         !($lines -match 'r.ScreenPercentage = "100"') -or !($lines -match 'r.DynamicRes.OperationMode = "0"')) {

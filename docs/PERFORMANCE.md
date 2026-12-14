@@ -1,5 +1,116 @@
 # Measured game performance
 
+## Unreal 0.9 · The Sawyer household
+
+The packaged game loaded all four campaign images, the seated driver, 34,079 woodland instances, seven species and three landscape surfaces. We inspected the 4K captures. The primary comparison uses the same eight views at both resolutions. Sixteen additional scenes at each resolution document chapter decisions, production and the stages of the delivery.
+
+**2160p** averaged 124.5–201.6 FPS by scene. At the 16.67 ms budget for 60 FPS, 8/8 views met it at p95 and 8/8 at p99. The longest measured interval was 27.14 ms during panorama.
+
+**1440p** averaged 76.3–194.0 FPS by scene. At the 16.67 ms budget for 60 FPS, 6/8 views met it at p95 and 2/8 at p99. The longest measured interval was 40.55 ms during village-close.
+
+**Hitches outside the primary views.** The 4K title averaged 39.9 FPS with p95 of 162.31 ms. A held 1440p home view had a 527.56 ms interval. The 1440p bridge watch averaged just 17.1 FPS. Across that run the whole adapter showed 31,550–31,937 MiB in use at 99–100% utilization, compared with 24,944–26,188 MiB during the 4K watch. The measurements cannot assign a cause to these stalls. The 4K and 1440p runs took place at different times under changing load. The higher 4K average in some matched views does not establish a resolution advantage. Repeat under controlled load and trace the stalls before choosing a sustained quality preset.
+
+### Primary timing runs
+
+| Resolution | Scene | Intervals | Seconds | FPS | Mean ms | p50 ms | p95 ms | p99 ms | Max ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 3840 × 2160 | work-book | 1,008 | 5.00 | 201.5 | 4.96 | 4.15 | 9.23 | 12.29 | 14.30 |
+| 3840 × 2160 | timber-yard | 1,009 | 5.01 | 201.6 | 4.96 | 4.29 | 9.01 | 10.39 | 14.73 |
+| 3840 × 2160 | delivery | 917 | 5.00 | 183.3 | 5.45 | 5.04 | 9.25 | 10.49 | 11.91 |
+| 3840 × 2160 | officer | 712 | 5.00 | 142.2 | 7.03 | 7.13 | 12.24 | 14.22 | 17.33 |
+| 2560 × 1440 | work-book | 836 | 5.00 | 167.2 | 5.98 | 5.62 | 9.54 | 11.35 | 21.49 |
+| 2560 × 1440 | timber-yard | 971 | 5.00 | 194.0 | 5.15 | 4.61 | 9.09 | 11.43 | 20.33 |
+| 2560 × 1440 | delivery | 389 | 5.00 | 77.8 | 12.86 | 12.10 | 20.73 | 27.55 | 29.10 |
+| 2560 × 1440 | officer | 641 | 5.00 | 128.2 | 7.80 | 6.95 | 16.48 | 20.37 | 22.44 |
+| 3840 × 2160 | overview | 623 | 5.00 | 124.5 | 8.03 | 8.08 | 11.94 | 13.14 | 19.80 |
+| 3840 × 2160 | village-close | 837 | 5.00 | 167.3 | 5.98 | 5.56 | 9.26 | 10.64 | 12.91 |
+| 3840 × 2160 | panorama | 689 | 5.00 | 137.7 | 7.26 | 7.23 | 10.53 | 12.74 | 27.14 |
+| 3840 × 2160 | crossing | 688 | 5.00 | 137.6 | 7.27 | 7.34 | 11.47 | 14.25 | 19.34 |
+| 2560 × 1440 | overview | 546 | 5.00 | 109.1 | 9.16 | 8.85 | 16.44 | 19.44 | 21.40 |
+| 2560 × 1440 | village-close | 382 | 5.01 | 76.3 | 13.11 | 12.64 | 21.15 | 25.20 | 40.55 |
+| 2560 × 1440 | panorama | 566 | 5.00 | 113.2 | 8.84 | 8.57 | 16.09 | 20.43 | 22.40 |
+| 2560 × 1440 | crossing | 629 | 5.00 | 125.8 | 7.95 | 7.25 | 15.08 | 19.93 | 26.72 |
+
+### Additional visual checks
+
+| Resolution | Scene | Intervals | Seconds | FPS | Mean ms | p50 ms | p95 ms | p99 ms | Max ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 3840 × 2160 | title | 200 | 5.01 | 39.9 | 25.04 | 11.43 | 162.31 | 175.51 | 185.50 |
+| 3840 × 2160 | fare | 454 | 5.01 | 90.7 | 11.03 | 10.40 | 17.94 | 23.02 | 25.79 |
+| 3840 × 2160 | harvest | 429 | 5.01 | 85.6 | 11.69 | 11.68 | 18.41 | 23.16 | 30.73 |
+| 3840 × 2160 | agreement | 438 | 5.01 | 87.4 | 11.44 | 10.97 | 18.75 | 25.14 | 32.80 |
+| 3840 × 2160 | record | 617 | 5.01 | 123.2 | 8.12 | 8.14 | 11.76 | 13.50 | 15.36 |
+| 3840 × 2160 | shift | 618 | 5.01 | 123.4 | 8.11 | 8.12 | 12.40 | 14.05 | 17.01 |
+| 3840 × 2160 | household | 623 | 5.00 | 124.5 | 8.03 | 8.15 | 11.34 | 13.14 | 15.58 |
+| 3840 × 2160 | decline | 602 | 5.01 | 120.3 | 8.31 | 8.18 | 12.16 | 13.83 | 23.02 |
+| 3840 × 2160 | driver | 787 | 5.00 | 157.3 | 6.36 | 6.11 | 10.38 | 12.48 | 16.55 |
+| 3840 × 2160 | unloading | 781 | 5.00 | 156.1 | 6.41 | 6.07 | 10.41 | 12.18 | 13.71 |
+| 3840 × 2160 | turn | 818 | 5.00 | 163.5 | 6.12 | 5.88 | 9.62 | 11.79 | 17.96 |
+| 3840 × 2160 | home | 842 | 5.00 | 168.3 | 5.94 | 5.33 | 9.50 | 11.71 | 13.40 |
+| 3840 × 2160 | bridge-watch | 809 | 5.01 | 161.5 | 6.19 | 5.89 | 9.60 | 11.74 | 13.99 |
+| 3840 × 2160 | general | 795 | 5.00 | 159.0 | 6.29 | 6.00 | 9.92 | 11.88 | 13.31 |
+| 3840 × 2160 | patrol | 781 | 5.01 | 155.8 | 6.42 | 6.27 | 9.97 | 11.96 | 12.55 |
+| 3840 × 2160 | companion | 780 | 5.00 | 156.0 | 6.41 | 6.21 | 10.04 | 13.28 | 14.85 |
+| 2560 × 1440 | title | 883 | 5.01 | 176.4 | 5.67 | 5.22 | 9.10 | 11.58 | 13.74 |
+| 2560 × 1440 | fare | 845 | 5.00 | 168.9 | 5.92 | 5.37 | 9.56 | 11.96 | 16.35 |
+| 2560 × 1440 | harvest | 858 | 5.00 | 171.5 | 5.83 | 5.36 | 9.27 | 11.49 | 12.81 |
+| 2560 × 1440 | agreement | 834 | 5.01 | 166.4 | 6.01 | 5.66 | 9.62 | 11.81 | 17.65 |
+| 2560 × 1440 | record | 849 | 5.00 | 169.6 | 5.89 | 5.49 | 9.42 | 11.81 | 19.77 |
+| 2560 × 1440 | shift | 870 | 5.01 | 173.7 | 5.76 | 5.34 | 9.34 | 11.68 | 19.49 |
+| 2560 × 1440 | household | 848 | 5.00 | 169.5 | 5.90 | 5.37 | 9.78 | 12.47 | 14.16 |
+| 2560 × 1440 | decline | 834 | 5.01 | 166.6 | 6.00 | 5.60 | 9.54 | 11.59 | 17.51 |
+| 2560 × 1440 | driver | 966 | 5.00 | 193.1 | 5.18 | 4.95 | 8.53 | 10.76 | 13.61 |
+| 2560 × 1440 | unloading | 980 | 5.00 | 195.9 | 5.10 | 4.62 | 8.85 | 11.05 | 15.68 |
+| 2560 × 1440 | turn | 980 | 5.33 | 183.8 | 5.44 | 4.18 | 10.19 | 14.50 | 439.84 |
+| 2560 × 1440 | home | 594 | 5.02 | 118.4 | 8.45 | 2.96 | 19.36 | 34.94 | 527.56 |
+| 2560 × 1440 | bridge-watch | 96 | 5.63 | 17.1 | 58.62 | 15.77 | 244.56 | 294.28 | 294.28 |
+| 2560 × 1440 | general | 356 | 5.00 | 71.2 | 14.05 | 13.79 | 22.88 | 31.51 | 34.61 |
+| 2560 × 1440 | patrol | 362 | 5.01 | 72.2 | 13.84 | 13.64 | 22.66 | 26.75 | 32.39 |
+| 2560 × 1440 | companion | 335 | 5.01 | 66.8 | 14.96 | 14.33 | 24.77 | 30.86 | 34.71 |
+
+### Workload and method
+
+We measured a starter village with six plots, 24 personal companions and an active cast. The workforce run adds a farm, transfers Jonas Fiske to a timber yard, inspects the paused Work Book, follows the crew and delivery in motion and switches to a lieutenant during a timed defense. The two additional household runs hold the clock on each page and advance the campaign between captures. The watch study checks seven members in each outcome at the same time after the letter. It also captures two service records. The haul study freezes four simulation positions, including the unloaded stop and both turns. We exclude these sixteen additional views per resolution from the eight-view performance range.
+
+Windows 11, Ryzen 9 9950X3D2, 64 GB RAM, GeForce RTX 5090. Each run opened a new 5.9 Windows Development process with offscreen D3D12 at 100% internal resolution. VSync and dynamic resolution were off. The script reuses the quality settings of the launchers. The first camera waited five seconds and 30 frames and later views waited at least one second and 30 frames. Each sample then covered at least 96 controller tick intervals and five seconds. FPS uses the interval count divided by elapsed time. The test excludes startup, the explicit warm-up and screenshot writes. Other background work can still affect the measurements.
+
+The tests measure short frame intervals in a single settlement under the current machine load. They do not establish sustained play, input latency, GPU-only render times, presented frame pacing or battle-scale performance. The earlier 0.8 overview showed a severe slowdown on a repeat. A short run cannot rule out further stalls.
+
+### Memory and GPU load
+
+- 2160p workforce reached 1,266 MiB of process working set. Across 13 device samples, 14,992–31,344 MiB of adapter memory was in use. GPU utilization was 97–100% (median 99%).
+- 1440p workforce reached 1,192 MiB of process working set. Across 12 device samples, 24,962–31,217 MiB of adapter memory was in use. GPU utilization was 98–100% (median 99%).
+- 2160p village reached 1,620 MiB of process working set. Across 13 device samples, 30,089–31,334 MiB of adapter memory was in use. GPU utilization was 98–100% (median 99%).
+- 1440p village reached 1,389 MiB of process working set. Across 13 device samples, 26,238–31,187 MiB of adapter memory was in use. GPU utilization was 37–99% (median 98%).
+- 2160p fare reached 2,036 MiB of process working set. Across 14 device samples, 30,539–31,899 MiB of adapter memory was in use. GPU utilization was 99–100% (median 99%).
+- 2160p feed reached 1,269 MiB of process working set. Across 12 device samples, 24,953–26,256 MiB of adapter memory was in use. GPU utilization was 99–100% (median 99%).
+- 2160p haul reached 1,272 MiB of process working set. Across 13 device samples, 24,960–26,247 MiB of adapter memory was in use. GPU utilization was 98–100% (median 99%).
+- 2160p watch reached 1,229 MiB of process working set. Across 12 device samples, 24,944–26,188 MiB of adapter memory was in use. GPU utilization was 98–100% (median 99%).
+- 1440p fare reached 1,193 MiB of process working set. Across 12 device samples, 29,954–30,983 MiB of adapter memory was in use. GPU utilization was 98–100% (median 99%).
+- 1440p feed reached 1,215 MiB of process working set. Across 12 device samples, 29,971–30,982 MiB of adapter memory was in use. GPU utilization was 98–100% (median 99%).
+- 1440p haul reached 1,172 MiB of process working set. Across 13 device samples, 29,945–32,076 MiB of adapter memory was in use. GPU utilization was 81–100% (median 99%).
+- 1440p watch reached 1,780 MiB of process working set. Across 13 device samples, 31,550–31,937 MiB of adapter memory was in use. GPU utilization was 99–100% (median 99%).
+
+The working set measures resident system memory. Whole-adapter measurements cover other applications as well as loading and capture. Variation in concurrent work makes direct speedup claims unreliable.
+
+### Reproduce
+
+From the Unreal project in PowerShell 7, point $GameDir at the extracted development folder, $Lease at the shared GPU lock path and $Run at a new results folder.
+
+~~~powershell
+foreach ($height in 2160,1440) {
+    ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/crew-$height" -Height $height -LockPath $Lease -WorkFrames
+    ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/village-$height" -Height $height -LockPath $Lease
+}
+foreach ($height in 2160,1440) {
+    foreach ($journey in "Fare","Feed","Haul","Watch") {
+        ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/$journey-$height" -Height $height -LockPath $Lease -Journey $journey
+    }
+}
+~~~
+
+Build input manifest SHA-256 is 90e67e68d0592af180799601785aa4c113ae6346de62cd100afb6faa3fae73b0.
+
 ## Unreal 0.8 · Woodland and crossing
 
 The 0.8 Windows Development game loaded the seven original Blender models, three new landscape materials and 34,118 static instances. Each capture verified those loads. The workforce sequence also required the selected civilian marker in the timber yard.

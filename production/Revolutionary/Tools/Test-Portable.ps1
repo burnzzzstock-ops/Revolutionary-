@@ -51,13 +51,13 @@ Invoke-PortableCompiler -Arguments ($flags + @('-c', (Join-Path $source 'Interfa
 $storyObject = Join-Path $build 'StoryDesk.o'
 Invoke-PortableCompiler -Arguments ($flags + @('-c', (Join-Path $source 'Interface\StoryDesk.cpp'), '-o', $storyObject))
 
-foreach ($name in @('WoodlandTests', 'FieldWatch', 'Workforce', 'WorkforceStress', 'StaffingCodec', 'DraftTeamTests', 'WorkPathsTests', 'WorkBookTests', 'VillageTests', 'Stress', 'DeskJournal', 'Generals', 'Continuity', 'StoryTests', 'StoryInterface', 'CarriedInventory', 'RecoveryTests', 'RecoveryInterface', 'ClockTests', 'FamilyTests')) {
+foreach ($name in @('AlliedPatrolTests','HouseholdTests', 'FamilyBook', 'CartPathTests', 'WoodlandTests', 'FieldWatch', 'Workforce', 'WorkforceStress', 'StaffingCodec', 'DraftTeamTests', 'WorkPathsTests', 'WorkBookTests', 'VillageTests', 'Stress', 'DeskJournal', 'Generals', 'Continuity', 'StoryTests', 'StoryInterface', 'CarriedInventory', 'RecoveryTests', 'RecoveryInterface', 'ClockTests', 'FamilyTests')) {
     Write-Output "Running $name"
     $exe = Join-Path $build "$name.exe"
     $inputs = @((Join-Path $tests "$name.cpp"))
     # Domain candidates compile independently; they do not enable new runtime rules.
     if ($name -notin @('ClockTests','FamilyTests')) { $inputs += $villageObject }
-    if ($name -in @('StoryInterface','RecoveryInterface','Workforce','WorkBookTests','FieldWatch')) { $inputs += @($deskObject, $storyObject) }
+    if ($name -in @('StoryInterface','RecoveryInterface','Workforce','WorkBookTests','FieldWatch','FamilyBook')) { $inputs += @($deskObject, $storyObject) }
     if ($name -eq 'DeskJournal') { $inputs += $deskObject }
     Invoke-PortableCompiler -Arguments ($flags + $inputs + @('-static', '-o', $exe))
     if ($name -eq 'CarriedInventory') {

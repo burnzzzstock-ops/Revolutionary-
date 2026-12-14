@@ -42,6 +42,7 @@ struct Forecast {
 // Hauling, council spending and company consumption are deliberately separate.
 inline Forecast forecast(const Story& s) {
     Forecast out;
+    const auto help=s.nextWorkHelp();
     long long timber = s.town.timber * 1000LL + s.carry.timber;
     long long funds = s.town.funds * 1000LL + s.carry.funds;
     for (int i = 0; i < int(s.buildings.size()); ++i) {
@@ -49,8 +50,8 @@ inline Forecast forecast(const Story& s) {
         if (!s.occupied()) {
             lot.hands = s.handsAt(i);
             const Kind kind = s.buildings[i].kind;
-            if (kind == Kind::Farm) lot.food = 220LL * lot.hands;
-            if (kind == Kind::Lumber) lot.timber = 120LL * lot.hands;
+            if (kind == Kind::Farm) lot.food = 220LL * lot.hands + (i==help.lot?help.food:0);
+            if (kind == Kind::Lumber) lot.timber = 120LL * lot.hands + (i==help.lot?help.timber:0);
             if (kind == Kind::Workshop) {
                 lot.shortTimber = timber < 80LL * lot.hands;
                 lot.shortFunds = funds < 18LL * lot.hands;
@@ -152,13 +153,16 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
             hands?"The current crew has the inputs for the next work second.":
             "No workshop crew assigned. Releasing a worker leaves more inputs in village stores.";
     }
+    if(s.nextWorkHelp().lot==index)detail=s.fare()==1?
+        "Includes 0.05 food from the Sawyer harvest cart. Jonas Fiske must keep working this field.":
+        "Includes 0.04 timber from the Sawyer team. Jonas Fiske must keep working this yard.";
     a.line(540,419,545,output,20,bookInk,true);
     if (!cost.empty()) a.line(540,450,545,cost,17,bookInk);
     a.prose(540,483,530,detail,17,(s.occupied()||(o.paid<hands&&kind==Kind::Workshop))?bookRust:bookInk);
     a.line(540,573,540,"VILLAGE BALANCE / SECOND",14,0x755432,true);
-    a.line(540,600,545,signedAmount(outlook.food)+" food    "+signedAmount(outlook.timber)+
+    a.line(540,600,545,s.occupied()?"Village stores frozen during occupation.":signedAmount(outlook.food)+" food    "+signedAmount(outlook.timber)+
         " timber    "+signedAmount(outlook.funds)+" funds",18,bookInk,true);
-    a.line(540,629,545,"Includes households and tax. Wagon transfers are separate.",14,0x755432);
+    a.line(540,629,545,s.occupied()?"The camp draws on its own supplies.":"Includes households and tax. Wagon transfers are separate.",14,0x755432);
     a.block({1110,286,350,355},0xe7d8bb);
     a.line(1130,303,310,"THE NAMED SHIFT",15,0x755432,true);
     for (int seat=0; seat<capacity; ++seat) {

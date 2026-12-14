@@ -18,13 +18,13 @@ class FTeam {
     TMap<uint32,FGroup> Groups;
     bool Ready=false;
     int LastTick=-1,LastWagon=-1;
-    double LastX=0,LastY=0,LastHeading=0;
+    double LastX=0,LastY=0,LastHeading=0,Blend=0;
 
-    void Pose(double X,double Y,double Heading,int Tick,int Wagon,bool Moving) {
+    void Pose(double X,double Y,double Heading,int Tick,int Wagon,double Amount) {
         for(auto& Pair:Groups) Pair.Value.Poses.Reset();
         const FQuat Rotation=FRotator(0,Heading,0).Quaternion();
         const FVector Offset(X,Y,0);
-        build(X,Rotation.GetAxisX().X,Tick,Wagon,Moving,[&](const Part& P){
+        build(Tick,Wagon,Amount,[&](const Part& P){
             const V Mid=(P.a+P.b)*.5, Span=P.b-P.a;
             const FVector Axis(Span.x,Span.y,Span.z);
             const FVector Cross=FMath::Abs(Axis.Y)>.99*Axis.Size()?FVector::ForwardVector:FVector::RightVector;
@@ -35,14 +35,16 @@ class FTeam {
         });
     }
 public:
+    void Reset() { LastTick=LastWagon=-1; Blend=0.; }
     void Setup(AActor* Stage,UMaterialInterface* Tint) {
         for(auto& Pair:Groups)
             if(auto* Old=Pair.Value.Mesh.Get()) Old->DestroyComponent();
         Groups.Reset();
         Ready=false;
-        LastTick=LastWagon=-1;
+        LastTick=LastWagon=-1; Blend=0;
         if(!Stage || !Stage->GetRootComponent()) return;
-        Pose(0,0,0,0,0,false);
+        const auto& Start=cartPose(0);
+        Pose(Start.at.x,Start.at.y,Start.yaw,0,0,0.);
         if(Tint && !Tint->CheckMaterialUsage(MATUSAGE_InstancedStaticMeshes)) Tint=nullptr;
         const TCHAR* Names[]={TEXT("Sphere"),TEXT("Cylinder"),TEXT("Cube"),TEXT("Cone")};
         UStaticMesh* Shapes[4]={};
@@ -71,8 +73,11 @@ public:
     }
     void Update(double X,double Y,double Heading,int Tick,int Wagon) {
         if(!Ready || (Tick==LastTick && Wagon==LastWagon && Heading==LastHeading && X==LastX && Y==LastY)) return;
-        const bool Moving=Tick>LastTick && LastTick>=0 && Wagon!=LastWagon;
-        Pose(X,Y,Heading,Tick,Wagon,Moving);
+        const int Elapsed=Tick-LastTick;
+        if(LastTick<0 || Elapsed<=0 || Elapsed>Hz) Blend=0.;
+        else if(Wagon!=LastWagon) Blend=std::min(1.,Blend+.35*Elapsed);
+        else Blend=std::max(0.,Blend-.20*Elapsed);
+        Pose(X,Y,Heading,Tick,Wagon,Blend);
         for(auto& Pair:Groups)
             if(auto* C=Pair.Value.Mesh.Get())
                 C->BatchUpdateInstancesTransforms(0,Pair.Value.Poses,false,true,true);

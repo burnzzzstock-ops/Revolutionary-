@@ -6,6 +6,7 @@
 #include "RevolutionaryDeskWidget.generated.h"
 
 class APlayerController;
+class UTexture2D;
 
 // Single-player, full viewport, polled before world input. No stored simulation pointer.
 UCLASS()
@@ -29,6 +30,8 @@ protected:
         const FSlateRect& Culling, FSlateWindowElementList& Elements, int32 Layer,
         const FWidgetStyle& Style, bool bParentEnabled) const override;
 private:
+    UPROPERTY(Transient) TArray<TObjectPtr<UTexture2D>> Paintings;
+    void PreparePaintings();
     rev::desk::StoryDesk Desk;
     rev::desk::Frame FrameData;
     rev::desk::Frame Tag;

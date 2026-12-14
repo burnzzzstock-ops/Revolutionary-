@@ -30,13 +30,19 @@ def leaves(tools):
     graph=ue.MaterialEditingLibrary
     source=graph.create_material_expression(mat,ue.MaterialExpressionVertexColor,-550,0)
     pigment=graph.create_material_expression(mat,ue.MaterialExpressionMultiply,-220,0)
-    pigment.set_editor_property('const_b',.83)
+    # Keep the blades in shadow distinct without making the whole verge glow.
+    # Per-instance variation works for all seven instanced species.
+    random=graph.create_material_expression(mat,ue.MaterialExpressionPerInstanceRandom,-875,300)
+    shade=graph.create_material_expression(mat,ue.MaterialExpressionLinearInterpolate,-550,300)
+    configure(shade,const_a=.36,const_b=.66)
+    check(graph.connect_material_expressions(random,"",shade,"Alpha"),"Variation")
+    check(graph.connect_material_expressions(shade,"",pigment,"B"),"Shade")
     check(graph.connect_material_expressions(source,"",pigment,"A"),"Missing RGB")
     check(graph.connect_material_property(pigment,"",ue.MaterialProperty.MP_BASE_COLOR),"Missing output")
     # The standalone village uses two directional lights. A small amount of
     # diffuse colour remains on the shaded side of grass blades and needles.
     back=graph.create_material_expression(mat,ue.MaterialExpressionMultiply,-240,350)
-    back.set_editor_property('const_b',.24)
+    back.set_editor_property('const_b',.065)
     check(graph.connect_material_expressions(source,"",back,"A"),"Missing leaf fill")
     check(graph.connect_material_property(back,"",ue.MaterialProperty.MP_EMISSIVE_COLOR),"Missing foliage fill")
     rough=graph.create_material_expression(mat,ue.MaterialExpressionConstant,-230,220)

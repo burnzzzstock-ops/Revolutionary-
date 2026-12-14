@@ -22,6 +22,8 @@ inline constexpr Site Lots[]={
 inline bool openLand(double x,double y,double margin) {
     const double ay=std::abs(y), river=std::abs(x-38.);
     if(x< -118 || x>134 || ay>87 || ay<3.45+margin || river<3.71+margin) return false;
+    // Both draft teams swing off the centerline at the stops.
+    if(((x> -3.-margin && x<8.+margin) || (x>48.-margin && x<59.+margin)) && ay<7.+margin) return false;
     if(river<7.5+margin && ay<6.35+margin) return false;
     if(std::abs(x)<5.6+margin && y<0 && y> -10.6-margin) return false;
     if(std::abs(x-56.)<5.6+margin && y>0 && y<11.4+margin) return false;

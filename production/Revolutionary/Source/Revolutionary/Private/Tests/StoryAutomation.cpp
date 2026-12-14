@@ -5,6 +5,23 @@
 #include "Interface/UnrealStorySlots.h"
 #include "StorySmoke.h"
 #include "ShiftSmoke.h"
+#include "FareSmoke.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRevolutionaryFamilyBookTest, "Revolutionary.Campaign.SawyerHousehold",
+                                 EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FRevolutionaryFamilyBookTest::RunTest(const FString &) {
+    for (int Route=0;Route<3;++Route) {
+        rev::Story Live;
+        rev::desk::StoryDesk Desk;
+        for (int View=0;View<4;++View) {
+            const bool Ok=Route==2?rev::desk::haulFrame(Live,Desk,View):
+                rev::desk::fareFrame(Live,Desk,Route==1,View);
+            if(!TestTrue(FString::Printf(TEXT("Route %d, step %d"),Route,View),Ok))return false;
+        }
+    }
+    return true;
+}
+
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRevolutionaryWorkforceTest, "Revolutionary.Campaign.Workforce",
                                  EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
