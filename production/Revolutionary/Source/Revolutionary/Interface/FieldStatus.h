@@ -9,7 +9,8 @@ template<class State>
 inline std::string civilianStatus(const State& v,int id,bool closed=false) {
     if(!id)return "Unfilled place";
     if(closed)return "Work suspended";
-    if(v.site.active() && (v.site.crew[0]==id || v.site.crew[1]==id))return "Building a house";
+    if(v.site.active() && (v.site.crew[0]==id || v.site.crew[1]==id))
+        return v.site.kind==Kind::Lumber?"Building a timber yard":"Building a house";
     const auto* resident=v.resident(id);
     if(resident && resident->journeyElapsed<resident->journeyDuration) {
         if(v.defense==Defense::Approaching)return "Journey on hold";

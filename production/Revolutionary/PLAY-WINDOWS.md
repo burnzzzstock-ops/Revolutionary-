@@ -1,10 +1,21 @@
-# Revolutionary 0.14 · A Call Home
+# Revolutionary 0.15 · The Timber Yard
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
 Extract the whole game folder and open `Revolutionary.exe`. Keep its neighboring folders together. Press **Enter** to begin, or **F9** to continue your saved chapter.
 
 Press **K** to meet the Sawyer household. The family book connects your promise to Daniel Sawyer, the wagon crew and Jonas Fiske's work in the village. It holds the clock while you read.
+
+## Open a timber yard
+
+1. Press **Enter**, then **2**. The stakes outline a proposed yard. White lines mark the storage bay and four work lanes. The gold line runs from the store to the delivery point. Read the route length, ready time and names of your two builders before you commit.
+2. Use **Q** and **E** to compare clear sites. Or point at the ground and adjust the stakes with the arrow keys. **Home** recenters the survey. A blocked outline explains what needs to stay clear. **Esc** or right click cancels.
+3. Press **Enter** to confirm. Two free workers take 25 timber from storage and the treasury pays 15 funds. The western site at (−11, −12) opens after about 46 seconds. The eastern site at (27, −14) takes about 63 seconds. Either crew spends the last 30 seconds on the foundation and frame. While construction is in progress, **2** locates the crew. An attack can interrupt the work.
+4. When the roof is on, open **J**. The new plot starts empty. Use **Left** and **Right** to change plots and **+** or **−** to change staffing. Each hand who reaches work contributes 0.12 timber per second before bonuses. The yard has four places. Releasing a builder does not automatically give them one of those places.
+
+### Follow one worker through a family emergency
+
+Start a fresh chapter. Build the suggested home with **Enter**, **4**, **Enter**. Once the roof is on, open **2** and accept the proposed eastern yard with **Enter**. After both buildings are complete, close any open book with **Esc**. Press **L**, **Left**, **Enter**, then **F**. The first resident is now on the way to the new yard, plot 8. While following, use **End** to get closer and **F10** to hide or restore the desk. Once Enoch reaches work, restore the desk if hidden and press **U**. **2** inside the request pays for a substitute. Press **G** to follow Reuben. Watch plot 8 in **J** and check **U** again once Enoch returns. **F5** and **F9** save and restore the chapter, including unfinished deliveries.
 
 ## Build your first home
 
@@ -13,7 +24,7 @@ Press **K** to meet the Sawyer household. The family book connects your promise 
 3. Watch the handcart leave the store. The village pays 30 timber and 15 funds up front. Press **4** again to find the crew after panning away. The load reaches the site after 30 seconds of work, the frame goes up at 45 seconds and the roof closes at 60. A defense or occupation can interrupt the job.
 4. Try **F5** in mid-delivery. Reload with **F9**, press **4** to find the same builders, then let them finish. Both hands return to the village. Four new residents join them. Check the available workers in **J**.
 
-One house can be under construction at a time. The village reserves space for work buildings and their access routes. Homes face the road. Farms, timber yards and workshops still open on fixed plots. Saving during a survey keeps only accepted work. A completed home saved in 0.11 gets its household record when loaded. A 0.12 save keeps the same people and destinations. Continue playing it with this build.
+One crew builds either a house or a timber yard at a time. The village reserves space for work buildings and their access routes. Homes face the road. Farms and workshops still use fixed plots. Saving during a survey keeps only accepted work. A completed home saved in 0.11 gets its household record when loaded. A 0.12 save keeps the same people and destinations. Continue playing it with this build.
 
 ## Meet the neighbors
 
@@ -77,7 +88,7 @@ Try this after the first playthrough. On a fresh chapter, build one farm, use **
 
 ## Give Jonas a new job
 
-Start a fresh chapter with **Enter**, then press **J** for **Jobs**. The Work Book stops the clock while you plan. Use the left and right arrows to change plots. The timber yard is the building called **Lumber** on the command desk.
+Start a fresh chapter with **Enter**, then press **J** for **Jobs**. The Work Book stops the clock while you plan. Use the left and right arrows to change plots. Plot 3 is the original timber yard. **Place timber yard** on the command desk starts a new site survey.
 
 1. Choose plot 3, the timber yard. Release one worker with the minus key. A place opens at the yard.
 2. Choose plot 1, the farm. Release the last hand. Watch the food forecast fall by 0.22 per second. **Jonas Fiske** should now be first in line for work.
@@ -151,7 +162,9 @@ The keys shown on a book or button apply to that screen. Number keys choose prop
 | Right mouse button | Send the company toward a point on the ground from command view |
 | Tab | Enter the lieutenant’s view or return to command |
 | Q | Enter the sergeant’s view from command, switch officers while in person |
-| 1 / 2 / 3 | Build a farm, lumber works or workshop on the next open plot |
+| 1 / 3 | Build a farm or workshop on the next fixed plot |
+| 2 | Survey a timber yard or find its builders |
+| Q / E while surveying a yard | Cycle to another clear site |
 | 4 | Plan a house or follow the active construction crew |
 | Arrows / Enter / Esc | While surveying, move the footprint, confirm or cancel |
 | R / T | Recruit a local / outside volunteer |
@@ -195,9 +208,9 @@ Choose **Play 4K Ultra.cmd** for 3840 × 2160 with the highest shadow, foliage, 
 
 ## Saves
 
-Version 0.14 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain the family request, substitute and journeys as well as Jonas's absence, relief hand and remaining recovery time.
+Version 0.15 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain the family request, substitute and journeys as well as Jonas's absence, relief hand and remaining recovery time.
 
-This build contains one village chapter, six petitions and a recovery branch. You can position homes on open ground. Other buildings use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
+This build contains one village chapter, six petitions and a recovery branch. You can choose sites for homes and timber yards. Farms and workshops use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
 
 ## Follow an independent command
 

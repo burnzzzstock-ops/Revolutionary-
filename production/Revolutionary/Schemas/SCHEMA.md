@@ -1,5 +1,20 @@
 # Revolutionary save format · RVSL 1, Village 1/3/4/5/6/7/8
 
+## Village 9 · adjustable timber yards
+
+The writer uses version 9 for an active timber yard or a finished lumber workplace away from its original indexed site. The ordinary building record already includes the center and staffing target. A finished yard exactly on its original fixed lot can use an older layout. Earlier buildings stay in place.
+
+After HOME and before SITEPOSE, read the following line, then exactly the indicated number of x y lines.
+
+```
+SITEWORK kind deliveryTicks pointCount
+```
+
+Kind 1 is an active timber yard, with two named builders, a route of 2 to 12 points from the store to the delivery apron and 1 to 3,600 travel ticks. Its 600 assembly ticks follow the delivery. An inactive site or a house uses kind 3 with zero delivery ticks and zero extra points. The standard house timings remain unchanged. Version 9 always includes the CARE and RESIDENTS records, even when no request or household exists.
+
+The native inspector checks these against the world, labor register, stage and calculated poses. A matching checksum alone cannot establish that a route, delivered quantities or people are valid. The test runner creates six disposable records with YardJourney. They cover both journal generations, a village with no new residents, a paid substitute and a worker back on duty. The mutation suite recalculates the envelope checksums to exercise the validation inside them.
+
+
 ## Village 8 · care and temporary cover
 
 The outer RVSL envelope and ALDER1/ALDER2 wrappers are unchanged. Until a household request is opened, the writer still chooses the prior minimal layout. Once opened, the village uses version 8. The only new row follows SITEPOSE.

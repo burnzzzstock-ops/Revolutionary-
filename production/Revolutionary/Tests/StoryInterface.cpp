@@ -111,8 +111,9 @@ int main() {
 
     g = Story{};
     g.town.timber = g.town.funds = 1000;
+    // Populate legacy fixed lots without using the live timber-yard survey.
     for (int i = 0; i < 9; ++i)
-        EXPECT(tap("2"));
+        EXPECT(g.build(Kind::Lumber));
     EXPECT(g.buildings.size() == 15 && tap("4") && key("3") && g.buildings.size() == 15);
     EXPECT(tap("1") && g.buildings.size() == 16 && g.hasFarm());
 

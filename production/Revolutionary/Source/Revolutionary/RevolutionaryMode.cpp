@@ -1,4 +1,5 @@
 #include "RevolutionaryMode.h"
+#include "GameFramework/HUD.h"
 #include "WorkerLens.h"
 #include "Characters/CartPath.h"
 #include "Private/Tests/FareSmoke.h"
@@ -59,6 +60,11 @@ ARevolutionaryMode::ARevolutionaryMode()
     HUDClass = nullptr;
 }
 
+void ARevolutionaryMode::InitializeHUDForPlayer_Implementation(APlayerController* NewPlayer)
+{
+    if (HUDClass) Super::InitializeHUDForPlayer_Implementation(NewPlayer);
+}
+
 void ARevolutionaryController::BeginPlay()
 {
     Super::BeginPlay();
@@ -71,13 +77,16 @@ void ARevolutionaryController::BeginPlay()
     bCareFrames=FParse::Param(FCommandLine::Get(),TEXT("CareFrames"));
     bShiftFrames=bCareFrames || FParse::Param(FCommandLine::Get(),TEXT("ShelterFrames"));
     bStandFrames=FParse::Param(FCommandLine::Get(),TEXT("StandFrames"));
+    bYardFrames=FParse::Param(FCommandLine::Get(),TEXT("YardFrames"));
+    bRaisingFrames=FParse::Param(FCommandLine::Get(),TEXT("RaisingFrames"));
+    bSawyerFrames=FParse::Param(FCommandLine::Get(),TEXT("SawyerFrames"));
     bSiteFrames=FParse::Param(FCommandLine::Get(),TEXT("SiteFrames"));
     bHouseFrames=FParse::Param(FCommandLine::Get(),TEXT("HouseFrames"));
     bResidentsFrames=FParse::Param(FCommandLine::Get(),TEXT("ResidentsFrames"));
     bTradesFrames=FParse::Param(FCommandLine::Get(),TEXT("TradesFrames"));
     bCallFrames=FParse::Param(FCommandLine::Get(),TEXT("CallFrames"));
     bPortraitFrames=FParse::Param(FCommandLine::Get(),TEXT("PortraitFrames"));
-    bVillageFrame=bCallFrames || bPortraitFrames || bTradesFrames || bResidentsFrames || bSiteFrames || bHouseFrames || bShiftFrames || bStandFrames || bWatchFrames || bFareFrames || bHaulFrames || bWorkFrames || FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
+    bVillageFrame=bYardFrames || bRaisingFrames || bSawyerFrames || bCallFrames || bPortraitFrames || bTradesFrames || bResidentsFrames || bSiteFrames || bHouseFrames || bShiftFrames || bStandFrames || bWatchFrames || bFareFrames || bHaulFrames || bWorkFrames || FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
     if (bVillageFrame)
     {
         VillageFrameStarted=VillageFramePhaseStarted=FPlatformTime::Seconds();
@@ -115,7 +124,7 @@ void ARevolutionaryController::BeginPlay()
     SetView(0);
     DrawVillage();
     UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_STAGE_READY members=%d"),State.count());
-    if (TestCall() || TestResidents()) return;
+    if (TestYard() || TestCall() || TestResidents()) return;
     FString TestId;
     const bool Laying=FParse::Value(FCommandLine::Get(),TEXT("HomeSave="),TestId);
     if (Laying || FParse::Value(FCommandLine::Get(),TEXT("HomeRestore="),TestId))
@@ -193,7 +202,11 @@ void ARevolutionaryController::BeginPlay()
     if (bVillageFrame)
     {
         // Enter the fresh in-memory chapter through the real HUD; never read a save.
-        if (bCallFrames || bPortraitFrames)
+        if (bYardFrames || bRaisingFrames || bSawyerFrames)
+        {
+            if(!SetupYard(VillageFrameIndex)){ FinishVillageFrame(46,TEXT("Yard preparation failed.")); return; }
+        }
+        else if (bCallFrames || bPortraitFrames)
         {
             if (!SetupCall(0)) { FinishVillageFrame(43,TEXT("No household request.")); return; }
         }
@@ -496,7 +509,8 @@ void ARevolutionaryController::UpdateLots()
         Lots.Add(Approach);
         if (Wood)
         {
-            Scenery.Timber(B.pos.x,B.pos.y);
+            if (auto* Model=YardMesh(B.pos,false)) Lots.Add(Model);
+            else Scenery.Timber(B.pos.x,B.pos.y);
             continue;
         }
         const TCHAR* Asset=Farm?TEXT("EnglishBarn"):
@@ -1072,7 +1086,11 @@ void ARevolutionaryController::TickVillageFrame()
         ++VillageFrameIndex;
         VillageFrameWarmup=0;VillageFramePhaseStarted=Now;
         FrameSamples.Reset();PreviousFrameTime=0;
-        if (bCallFrames || bPortraitFrames)
+        if (bYardFrames || bRaisingFrames || bSawyerFrames)
+        {
+            if(!SetupYard(VillageFrameIndex)){ FinishVillageFrame(46,TEXT("Yard preparation failed.")); return; }
+        }
+        else if (bCallFrames || bPortraitFrames)
         {
             if(!SetupCall(VillageFrameIndex)) { FinishVillageFrame(44,TEXT("Care journey failed.")); return; }
         }
@@ -1189,6 +1207,7 @@ void ARevolutionaryController::TickVillageFrame()
     else SampleStarted=Now;
     PreviousFrameTime=Now;
     if (FrameSamples.Num()<96 || Now-SampleStarted<(bStandFrames?12.:5.)) return;
+    if ((bYardFrames || bRaisingFrames || bSawyerFrames) && !CaptureYard(VillageFrameIndex)) return;
     if ((bCallFrames || bPortraitFrames) && !CaptureCall(VillageFrameIndex)) return;
     if (bTradesFrames && !CaptureTrade(VillageFrameIndex)) return;
     if(bStandFrames && VillageFrameIndex==3 && State.defense==rev::Defense::Approaching)return;
@@ -1265,7 +1284,10 @@ void ARevolutionaryController::TickVillageFrame()
     const TCHAR* TradeViews[]={TEXT("on-the-road.png"),TEXT("furrows.png"),TEXT("shavings.png"),TEXT("at-the-bench.png")};
     const TCHAR* CallViews[]={TEXT("a-call-home.png"),TEXT("homeward.png"),TEXT("cover-shift.png"),TEXT("home-again.png")};
     const TCHAR* PortraitViews[]={TEXT("enoch.png"),TEXT("beside-the-furrows.png"),TEXT("taking-over.png"),TEXT("family-history.png")};
-    const auto* Views=bCallFrames?CallViews:bPortraitFrames?PortraitViews:bTradesFrames?TradeViews:bResidentsFrames?ResidentsViews:bSiteFrames?SiteViews:bHouseFrames?HouseViews:bStandFrames?Stand:bShiftFrames?(bCareFrames?Injury:Shelter):bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
+    const TCHAR* YardViews[]={TEXT("held-ground.png"),TEXT("timber-survey.png"),TEXT("from-stores.png"),TEXT("stone-feet.png")};
+    const TCHAR* BuildViews[]={TEXT("last-turn.png"),TEXT("sleepers.png"),TEXT("raising-bents.png"),TEXT("timber-shed.png")};
+    const TCHAR* SawViews[]={TEXT("yard-register.png"),TEXT("first-boards.png"),TEXT("relief-hand.png"),TEXT("back-on-shift.png")};
+    const auto* Views=bYardFrames?YardViews:bRaisingFrames?BuildViews:bSawyerFrames?SawViews:bCallFrames?CallViews:bPortraitFrames?PortraitViews:bTradesFrames?TradeViews:bResidentsFrames?ResidentsViews:bSiteFrames?SiteViews:bHouseFrames?HouseViews:bStandFrames?Stand:bShiftFrames?(bCareFrames?Injury:Shelter):bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
     if (bFareFrames || bHaulFrames || bWatchFrames)
         UE_LOG(LogTemp,Display,TEXT("RV_JOURNEY view=%d fare=%d jonas=%d bonus=%d wagon=%d leader=%d reply=%d"),
             VillageFrameIndex,State.fare(),State.jonasLot(),State.fareBonus(State.jonasLot()),State.wagon,State.leader,State.reply);

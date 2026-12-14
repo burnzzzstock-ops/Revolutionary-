@@ -1,5 +1,43 @@
 # Game validation
 
+## Unreal 0.15 · The Timber Yard
+
+### One delivery, one working family
+
+In a fresh chapter, build the suggested home, wait 60 simulation seconds, then choose the timber yard to the east. Gideon Wheeler and Daniel Avery take 25 timber from the store. The treasury pays 15 funds. The 29.708 m route has four waypoints. It takes 661 simulation ticks to deliver the timber and 600 more to lay the foundation and raise the frame. Plot 8 opens after 63.05 seconds. The desk rounds up to 64 seconds. A west-side delivery on the initial map took 314 ticks before construction.
+
+The [journey test](../production/Revolutionary/Tests/YardJourney.cpp) resumes two generations of the same site, one in transit and one under construction. Both finish on tick 2,461. The new plot starts with four vacancies. Enoch Pike, resident 73, reaches his assigned job. Reuben Fiske, resident 75, fills in during paid leave. Enoch returns to his own job on tick 5,776. The [player guide](../production/Revolutionary/PLAY-WINDOWS.md) gives the input sequence.
+
+The [combined test](../production/Revolutionary/Tests/CombinedYard.cpp) interrupts a delivery with a defense. The cart keeps all 25 timber and resumes. In a second defense, the staffed yard produces 5.400 more timber than the vacant yard in 45 seconds. Both branches reach 98 progress and a peak of ten ready allied guards. Recruiting Enoch leaves the position open and preserves his history on company member 29. This is one controlled comparison. It does not establish campaign balance.
+
+### Coverage and limits
+
+| Check | Observed result |
+|---|---|
+| Portable C++ | All 49 programs passed. YardTests passed 3,395 checks, YardInterface 215,978 and CombinedYard 2,810. The interface cases include survey cycling, pointer placement, invalid sites, closing a book early, staffing and saves. |
+| [Site sweep](../tools/Test-Yards.ps1) | Two grids of 3,600 points. The one-metre grid offered 14 possible centers for one yard in a fresh village and four after the suggested house. 2,610,914 checks, 112 canonical save round trips and 19,506 sampled crew placements. No static placement issues found. |
+| [Frontage](../tools/Test-Frontage.ps1) | 160,964 assertions, 50,689 save round trips, 372 chapter completions and 42 near-capacity building sequences. |
+| [Households](../tools/Test-Households.ps1) | 45,217 geometry checks across 555 homes. Replay covered 24,619 checks, 227 mutations and 303 canonical restores. |
+| Schema, campaign and packaging | 238 schema checks, 384 opening budgets, 20 rejected mutations and 28 release-tool tests passed. |
+| Unreal 5.9 Development on Windows | Eight automation passes with no failed or warning results. 303 original build inputs, 53 imported assets, 44 verified runtime files. Smoke and cast launches plus five separate save and restore pairs passed in an isolated profile. Four further launches restored copies of all eight 0.14 slots. All eight file hashes stayed intact. |
+| Unreal 5.8 compatibility | The editor target compiled in an isolated project with byte-identical game source. Runtime checks were on 5.9 only. |
+
+The [traffic test](../production/Revolutionary/Tests/YardTraffic.cpp) passed 13,293,646 checks with 24 and 25 members, with and without a new house. Personal company figures make room for the delivery when rendered. This adjustment excludes the controlled officer, leaves saved positions unchanged and cannot prevent collisions during officer control. All distances here measure horizontal separation between the centers of people. The smallest observed distance from a company member to a builder was 1.105 m. The largest step was 0.210 m in one 20 Hz simulation tick. In the 4K departure view, the nearest of the 24 company members was 2.551 m from a builder.
+
+**Known movement defect.** The standing formation held 1.24 m spacing. During the march to the crossing Nathaniel Mercer and Caleb Warren passed within 0.018 m of each other 8.35 seconds after the order in all twelve moving cases. Compressed rows can also settle 0.55 m apart. The traffic check prevents the yard adjustment from creating new close pairs or worsening gaps below 0.70 m. The underlying march still needs collision-aware movement and replay tests.
+
+A separate local prototype queued adjacent files into three columns. Across the same twelve outward marches, it measured at least 0.600 m of horizontal center separation through each step and completed arrival in 163 ticks. The next step after reloading the stored positions matched exactly. This experiment is excluded from the Windows build and its performance numbers. It still needs tests for larger rosters, changing orders, possessed officers and actual battle results.
+
+### Assets and presentation
+
+The [Blender generator](../art/timberyards/README.md) produces the open frame and finished shed. Two generations matched across 56 decoded arrays and both 2048 × 2048 maps. The [five imported assets](../production/Revolutionary/ArtPipeline/TimberYard/README.md) include two meshes with two detail levels each. The frame has 2,180 and 588 triangles with four collision hulls. The shed has 23,488 and 2,610 with eight hulls. The two builders work at benches during construction. The staffed yard uses the existing civilian skeleton and shared face. A separate two-head Blender study remains outside the game.
+
+The [performance report](PERFORMANCE.md) covers nine packaged runs, 36 timed windows and 16 distinct Ultra views. Captures checked the two construction meshes, the eight campaign illustrations, working residents and switching from command to Nathaniel and back. The earlier empty HUD actor warning was absent. An engine toolset warning about PerfToolset.CsvProfilerToolset remains. Frame timings came from the game's own sampler.
+
+The [Spawn development game](SPAWN_STATUS.md) has three surveyed sites and a separate implementation. The official player passed 41 checks with nine captures. Those tests skipped sections of construction and travel. CPU tests covered 21 complete yard journeys across seven starts. Live reconnect is unverified.
+
+Build input SHA-256 is `d26eccd6b3745ae7df390879a6621fe8a42026901bacaf516f544c8d766855e9`. The separate local completion receipt has SHA-256 `ce0f5fd41d794377c02f80d8f6467795c1c6be400a84a6a9a4a1a9a8c41bcc71`.
+
 ## Unreal 0.14 · A Call Home
 
 Build the suggested house with **Enter**, **4**, **Enter**. Give the crew a minute. Open the register with **L**, assign Enoch Pike to the first farm with **Enter**, then follow him with **F**. Let him reach the field before pressing **U** in command view. Choosing **2** spends two food and eight funds. Follow Reuben Fiske with **G** from the request. Use **End** twice while following for a portrait. Check the farm in **J** before and after arrival. After the home visit, check **U** and **I** for the outcome and history.

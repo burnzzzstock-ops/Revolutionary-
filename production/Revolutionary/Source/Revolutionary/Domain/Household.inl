@@ -89,6 +89,13 @@ Point Village::residentPosition(int id) const {
     return r->journey.back();
 }
 bool Village::refreshJourneys() {
+    // A yard foundation is already solid ground claimed for construction.
+    // New shift/care journeys must route around it before the finished lot exists.
+    std::optional<Village> construction;
+    if(site.active() && site.kind==Kind::Lumber) {
+        construction=*this;construction->buildings.push_back({Kind::Lumber,site.pos,0});
+    }
+    const Village& streets=construction?*construction:*this;
     for(auto& r:residents) {
         if(r.member)continue;
         if(site.active() && (site.crew[0]==r.id || site.crew[1]==r.id))continue;
@@ -99,7 +106,7 @@ bool Village::refreshJourneys() {
         const Point target=lot>=0?cast::houseWorkAnchor(*this,lot,seat,r.id):cast::houseIdle(*this,r.home,seat);
         if(r.journeyLot==lot && !r.journey.empty() && distance(r.journey.back(),target)<1e-8)continue;
         const Point from=residentPosition(r.id);
-        auto route=cast::houseRoute(*this,from,target);
+        auto route=cast::houseRoute(streets,from,target);
         if(route.empty() || route.size()>12)return false;
         double length=0;for(size_t i=1;i<route.size();++i)length+=distance(route[i-1],route[i]);
         const int duration=int(std::ceil(length*Hz/1.2));

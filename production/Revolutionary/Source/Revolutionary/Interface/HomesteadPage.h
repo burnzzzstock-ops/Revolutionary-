@@ -44,6 +44,11 @@ inline std::string builders(const Village& v) {
 }
 inline std::string stage(const Village& v) {
     if(v.defense==Defense::Approaching)return "On hold";
+    if(v.site.kind==Kind::Lumber) {
+        if(v.site.elapsed<home::delivery(v.site))return "Yard delivery";
+        if(v.site.elapsed<home::frameAt(v.site))return "Yard foundation";
+        return "Yard timber frame";
+    }
     switch(v.site.stage()) {
         case 0:return "Delivery";
         case 1:return "Foundation";
@@ -51,7 +56,7 @@ inline std::string stage(const Village& v) {
     }
 }
 inline std::string remaining(const Village& v) {
-    return seconds(home::Duration-v.site.elapsed);
+    return seconds(home::duration(v.site)-v.site.elapsed);
 }
 
 template<class Art>

@@ -129,6 +129,12 @@ struct Story : Village {
     bool startHouse(Point center) {
         return houseProblem(center).empty() && Village::startHouse(center);
     }
+    std::string yardProblem(Point center) const {
+        if(occupied())return "Recover the village before building a timber yard.";
+        if(!page && buildings.size()>=14 && !hasFarm())return "Open the promised farm before using the last work plot.";
+        return Village::yardProblem(center);
+    }
+    bool startYard(Point center) {return yardProblem(center).empty() && Village::startYard(center);}
     std::string objective() const {
         if(recovery.active() && (recovery.phase!=recovery::Phase::Complete || recovery.repairHold))return recoveryObjective();
         if(page==0 && !hasFarm())return "Open another farm [1] to feed the arrivals from Boston.";

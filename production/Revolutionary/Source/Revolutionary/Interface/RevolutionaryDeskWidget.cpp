@@ -14,7 +14,7 @@ void URevolutionaryDeskWidget::PreparePaintings()
     if (!Paintings.IsEmpty() || !FApp::CanEverRender()) return;
     int32 Verified=0;
     for (const TCHAR* File : {TEXT("company_portraits_sheet.jpg"),TEXT("company_13_24.jpg"),
-                              TEXT("alder_brook.jpg"),TEXT("refuge.jpg"),TEXT("doorstep.jpg"),TEXT("workday.jpg"),TEXT("care.jpg")})
+                              TEXT("alder_brook.jpg"),TEXT("refuge.jpg"),TEXT("doorstep.jpg"),TEXT("workday.jpg"),TEXT("care.jpg"),TEXT("yard.jpg")})
     {
         UTexture2D* Plate=FImageUtils::ImportFileAsTexture2D(FPaths::Combine(FPaths::ProjectDir(),TEXT("Campaign"),File));
         const bool Sheet=Paintings.Num()<2;

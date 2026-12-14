@@ -2,6 +2,10 @@
 
 Run the commands below in PowerShell 7 from the directory containing `Revolutionary.uproject`. Set `REV_ART_ROOT` to the directory containing the separate `blender-kit` and `production-lanes` folders. Use Python 3.11 or newer for offline work. The scripts use the standard library. They accept the project’s own Blender kit, schema `revolutionary.alderbrook.1`. The binary FBX reader targets this flat, static export format specifically.
 
+## Timber yard
+
+Follow the [yard import instructions](TimberYard/README.md) for the frame, finished yard, shared material and two texture maps. The [Blender source](../../../art/timberyards/README.md) is separate from the original building kit. Import and verify it before packaging the full village. The packaged render checks require the actual two-level meshes at their lot centers.
+
 ## Check the kit before importing
 
 ```powershell

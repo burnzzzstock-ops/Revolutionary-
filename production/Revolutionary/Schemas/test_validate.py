@@ -221,7 +221,7 @@ def homestead_checks(binary, native, temporary):
     reject_native(damaged)
     reject_native(active+b"\n")
 
-    future = mutate_village(active,lambda rows: rows.__setitem__(0,rows[0].replace("VILLAGE 6", "VILLAGE 9")))
+    future = mutate_village(active,lambda rows: rows.__setitem__(0,rows[0].replace("VILLAGE 6", "VILLAGE 10")))
     try:
         validate(future,native=native,scratch=temporary)
     except NativeValidationRequired:
@@ -320,10 +320,45 @@ def run():
                 else:
                     raise AssertionError("accepted corrupt care field")
         check(seen=={1:2,2:4})
+        journeys = Path(os.environ.get("REV_YARD_EXE",binary.parent/"YardJourney.exe")).resolve()
+        yards = [Path(temporary)/f"yard-{n}.sav" for n in range(6)]
+        subprocess.run([str(journeys), *map(str,yards)],check=True)
+        for index, path in enumerate(yards):
+            raw = path.read_bytes()
+            item = validate(raw,native=native,scratch=temporary)
+            check(item["schema"]==9 and item["native_canonical"])
+            active = index<3
+            check(item["home_active"]==active and item["custom_yards"]==int(not active))
+            check(item["residents"]==(0 if index in (2,3) else 4))
+            check(item["site_kind"]==(1 if active else 3))
+            check(item["care_phase"]==(3 if index==4 else 5 if index==5 else 0))
+            if active:
+                check(len(item["delivery_route"])>=4 and item["delivery_ticks"]==661)
+            changes=[("SITEWORK ",0,1,"2"),("SITEWORK ",0,2,"3601"),("SITEWORK ",0,3,"13")]
+            if active:
+                changes.extend([("SITEWORK ",1,0,"1"),("SITEWORK ",2,1,"1"),
+                                ("SITEWORK ",0,2,"659"),("SITEPOSE ",0,1,"-36")])
+            if index<4:
+                changes.append(("CARE ",0,3,"74"))
+            for key, offset, column, token in changes:
+                def corrupt_work(rows):
+                    row = next(i for i,v in enumerate(rows) if v.startswith(key))+offset
+                    parts = rows[row].split()
+                    assert parts[column]!=token
+                    parts[column] = token
+                    rows[row] = " ".join(parts)
+                try:
+                    validate(mutate_village(raw,corrupt_work),native=native,scratch=temporary)
+                except NativeValidationRequired:
+                    raise AssertionError("unverified timber yard")
+                except ValueError:
+                    check(True)
+                else:
+                    raise AssertionError(f"accepted corrupt yard record {index}, {key}, {column}")
 
     for name, raw in originals.items():
         check((HERE/name).read_bytes()==raw)
-    print(f"PASS | {checks} schema checks; legacy fixtures unchanged; live v6/v7/v8 and canonical mutation checks passed; temporary files removed.")
+    print(f"PASS | {checks} schema checks; legacy fixtures unchanged; live v6/v7/v8/v9 and canonical mutation checks passed; temporary files removed.")
 
 if __name__=="__main__":
     run()

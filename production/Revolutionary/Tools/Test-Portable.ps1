@@ -51,13 +51,13 @@ Invoke-PortableCompiler -Arguments ($flags + @('-c', (Join-Path $source 'Interfa
 $storyObject = Join-Path $build 'StoryDesk.o'
 Invoke-PortableCompiler -Arguments ($flags + @('-c', (Join-Path $source 'Interface\StoryDesk.cpp'), '-o', $storyObject))
 
-foreach ($name in @('CareTests','CallPage','CallJourney','LensTests','ShiftYield','ShiftPage','WorkMotion','OnSiteTests','HouseholdPaths','ResidentsInterface','HomesteadTests','HomesteadCast','HomesteadInterface','CampVisit','ShiftInterfaceTests','ShiftReliefTests','CrossingDefenseTests','CrossingCastTests','AlliedPatrolTests','HouseholdTests', 'FamilyBook', 'CartPathTests', 'WoodlandTests', 'FieldWatch', 'Workforce', 'WorkforceStress', 'StaffingCodec', 'DraftTeamTests', 'WorkPathsTests', 'WorkBookTests', 'VillageTests', 'Stress', 'DeskJournal', 'Generals', 'Continuity', 'StoryTests', 'StoryInterface', 'CarriedInventory', 'RecoveryTests', 'RecoveryInterface', 'HouseholdRoster', 'HouseholdUpgrade', 'ClockTests', 'FamilyTests')) {
+foreach ($name in @('YardTraffic','CombinedYard','YardJourney','YardTests','YardInterface','CareTests','CallPage','CallJourney','LensTests','ShiftYield','ShiftPage','WorkMotion','OnSiteTests','HouseholdPaths','ResidentsInterface','HomesteadTests','HomesteadCast','HomesteadInterface','CampVisit','ShiftInterfaceTests','ShiftReliefTests','CrossingDefenseTests','CrossingCastTests','AlliedPatrolTests','HouseholdTests', 'FamilyBook', 'CartPathTests', 'WoodlandTests', 'FieldWatch', 'Workforce', 'WorkforceStress', 'StaffingCodec', 'DraftTeamTests', 'WorkPathsTests', 'WorkBookTests', 'VillageTests', 'Stress', 'DeskJournal', 'Generals', 'Continuity', 'StoryTests', 'StoryInterface', 'CarriedInventory', 'RecoveryTests', 'RecoveryInterface', 'HouseholdRoster', 'HouseholdUpgrade', 'ClockTests', 'FamilyTests')) {
     Write-Output "Running $name"
     $exe = Join-Path $build "$name.exe"
     $inputs = @((Join-Path $tests "$name.cpp"))
     # Domain candidates compile independently; they do not enable new runtime rules.
     if ($name -notin @('ClockTests','FamilyTests')) { $inputs += $villageObject }
-    if ($name -in @('CallPage','CallJourney','ShiftPage','OnSiteTests','ResidentsInterface','HomesteadInterface','CampVisit','ShiftInterfaceTests','StoryInterface','RecoveryInterface','Workforce','WorkBookTests','FieldWatch','FamilyBook')) { $inputs += @($deskObject, $storyObject) }
+    if ($name -in @('CombinedYard','YardJourney','YardInterface','CallPage','CallJourney','ShiftPage','OnSiteTests','ResidentsInterface','HomesteadInterface','CampVisit','ShiftInterfaceTests','StoryInterface','RecoveryInterface','Workforce','WorkBookTests','FieldWatch','FamilyBook')) { $inputs += @($deskObject, $storyObject) }
     if ($name -eq 'DeskJournal') { $inputs += $deskObject }
     Invoke-PortableCompiler -Arguments ($flags + $inputs + @('-static', '-o', $exe))
     if ($name -eq 'HouseholdUpgrade') {

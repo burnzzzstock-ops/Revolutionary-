@@ -109,7 +109,8 @@ struct VillageCodec {
             bytes.compare(0,13,"RV-VILLAGE 5 ") != 0 &&
             bytes.compare(0,13,"RV-VILLAGE 6 ") != 0 &&
             bytes.compare(0,13,"RV-VILLAGE 7 ") != 0 &&
-            bytes.compare(0,13,"RV-VILLAGE 8 ") != 0) return Status::Unsupported;
+            bytes.compare(0,13,"RV-VILLAGE 8 ") != 0 &&
+            bytes.compare(0,13,"RV-VILLAGE 9 ") != 0) return Status::Unsupported;
         Village next;
         if (!next.load(pack(1,bytes)) || !validVillage(next)) return Status::Invalid;
         scratch=std::move(next);

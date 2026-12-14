@@ -1,24 +1,24 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.14 for Windows
+## Current milestone · Unreal 0.15 for Windows
 
-A Call Home connects the family register to village production. Follow a caregiver, pay a named substitute or bear the cost of refusing. Watch two people change places, save during the crossing of their paths and check who goes back to the job. Use **End** twice on a worker to see the new civilian clothes and face at eye level.
+Choose a timber yard, commit village supplies and follow two named builders with their cart. Once the crew has raised the shed, open a job for a neighbor, arrange relief during a family emergency and see what the yard contributes during a defense.
 
-[Play the chapter](../production/Revolutionary/PLAY-WINDOWS.md) · [Validation](VALIDATION.md) · [Performance](PERFORMANCE.md)
+[Player guide](../production/Revolutionary/PLAY-WINDOWS.md) · [Validation](VALIDATION.md) · [Performance](PERFORMANCE.md) · [Spawn](SPAWN_STATUS.md)
 
 ## Next priorities
 
-1. **Place a workplace.** Give the timber yard an adjustable site and mark the footprint, storage access and the spaces where workers actually stand. Deliver materials and pay real workers. Preserve the old village layout and keep the planned farm plots accessible.
-2. **Recognize individual residents.** Vary hair, clothing, builds and ages while preserving identity across work, care, volunteering and service. Improve faces and wrist motion up close. Add household schedules and a second request with a different cost.
-3. **Make a second defense matter.** Keep the company visible behind the command desk. Show when a distant request can arrive in time and when an independent commander has competing needs. Profile the moving village, patrol and crossing together at street level and overhead.
+1. **Make room for farms.** The current grid permits 14 yard centers before the first house and four afterward at the suggested home site. Replace some reserved plots with checked alternatives. Fit a farm with fence gates, planted beds, worker aisles, a clear cart approach and a route to the store. Preserve old sites and all in-flight journeys.
+2. **Distinguish the workforce.** Give Enoch and Reuben distinct faces, hair and builds. Keep identities recognizable in care, work and volunteer roles. Improve the fit of hands on the tools and make a second family decision matter.
+3. **Keep people separated in motion.** The opening company makes space for eastern yard deliveries. Reproduce the near-overlap of Nathaniel and Caleb 8.35 seconds after ordering a crossing. Test staggered arrivals and avoid changing existing save outcomes. Extend this to moving traffic, the independent patrol and larger companies. Keep the camera, collision and simulation consistent while passing command between officers.
 
-### Testing workplace placement
+### Reproduce the site survey
 
-Run [the placement pilot](../tools/Test-Placement.ps1) from the repository root using PowerShell 7, LLVM-MinGW and a fresh output path.
+Run [Test-Yards.ps1](../tools/Test-Yards.ps1) with a fresh output path and an LLVM-MinGW compiler.
 
-    ./tools/Test-Placement.ps1 -Compiler clang++.exe -OutDir ../workplace-check
+    ./tools/Test-Yards.ps1 -Compiler clang++.exe -OutDir ../yard-survey
 
-Two timber yards fit independently at (-11, -12) and (27, -14), preserving all future fixed plots. For the larger test, reserve the first site for a new home and put the yard at (27, -14). A full farm fits at (-22, 28) if those two future plots have already been used. The ordinary cart approach strikes a fence there. The alternate cargo route clears it. The worker path goes around to the headland and down the aisle. The longest of 93 test paths uses 10 of the 12 available waypoints. This CPU test checks geometry. The live game still limits free placement to homes.
+The runner checks both starting layouts over 3,600 integer centers each. The CSV lists the accepted sites, delivery times in ticks and route point counts. The earlier [placement pilot](../tools/Test-Placement.ps1) is a geometry study for a larger site and future farms. It does not certify live placement. Its experimental field at (−22, 28) needs separate approaches for the handcart and farmhands. The ordinary straight approach hits the fence.
 
 Then bring the tested clock and founder rules into the live save. Exercise succession and interrupted orders. Connect two settlements by a continuous road with measured travel costs before extending the colonial world.
 
@@ -28,7 +28,7 @@ Then bring the tested clock and founder rules into the live save. Exercise succe
 
 The [standalone OpenGL preview](../production/Revolutionary/Preview/README.md) shares portable campaign rules and keeps its own interface. **J** invokes relief there. Its 0.7 source writes a new save filename and reads older files only when newer slots are absent. The Unreal Work Book is not part of that preview interface.
 
-Unreal currently contains one village and crossing, player-sited homes and fixed workplaces and a timed defense resolved through presence and supplies. Officer view provides movement and command. Named wounds, real inventories and chapter recovery exist, while full individual combat, richer relationships and active family succession remain unfinished. The camera shows up to 12 living people in each of the first two active independent commands. Their campaign decisions run separately from the player. The horses and some scenery remain procedural art.
+Unreal currently contains one village and crossing, adjustable house and timber yard sites, fixed farms and workshops, and a timed defense resolved through presence and supplies. Officer view provides movement and command. Named wounds, real inventories and chapter recovery exist, while full individual combat, richer relationships and active family succession remain unfinished. The camera shows up to 12 living people in each of the first two active independent commands. Their campaign decisions run separately from the player. The horses and some scenery remain procedural art.
 
 The Godot reference supplies seven starts on a compressed continuous scaffold. The complete historical landscape, streaming cities, larger autonomous armies and wider alternate-history campaign remain future work. The [Spawn development version](SPAWN_STATUS.md) has a separate implementation and verification record. Keep public publication separate from development updates.
 

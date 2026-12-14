@@ -3,6 +3,7 @@
 #include "WorkBook.h"
 #include "FieldWatch.h"
 #include "HomesteadPage.h"
+#include "YardPage.h"
 #include "ResidentsPage.h"
 #include <sstream>
 #include <utility>
@@ -276,7 +277,7 @@ Text workPlace(const Story& s) {
     if(s.shift.duty==Duty::Shelter)return "At home    /    Away from plot "+number(s.shift.lot+1);
     if(s.shift.duty==Duty::Hurt)return "Injured    /    Resting at home";
     if(s.site.active() && (s.site.crew[0]==Story::Jonas || s.site.crew[1]==Story::Jonas))
-        return "Homestead crew    /    "+homestead::stage(s);
+        return (s.site.kind==Kind::Lumber?"Timber yard crew    /    ":"Homestead crew    /    ")+homestead::stage(s);
     const int lot=s.jonasLot();
     if(lot>=0)return jobs::kindName(s.buildings[lot].kind)+"   /   Plot "+number(lot+1);
     if(std::find(s.laborOrder.begin(),s.laborOrder.begin()+s.workers(),Story::Jonas)!=s.laborOrder.begin()+s.workers())
@@ -570,7 +571,8 @@ void petitionPage(PageArt &a, const Story &s, int selected) {
 Frame StoryDesk::paint(const Story &s, float mx, float my) const {
     PageArt a{{}, mx, my};
     if (placing) {
-        homestead::preview(a,s,houseCenter);
+        if(survey==Kind::Lumber)timberyard::preview(a,s,houseCenter,int(yardSites.size()));
+        else homestead::preview(a,s,houseCenter);
         return std::move(a.f);
     }
     if (atTitle())
@@ -889,10 +891,18 @@ bool StoryDesk::key(Story &s, const Text &k) {
     if (placing) {
         if (k=="Esc") {
             placing=houseView=false;
-        } else if (k=="Enter" && homestead::problem(s,houseCenter).empty()) {
-            if (s.startHouse(houseCenter)) {
+        } else if(survey==Kind::Lumber && (k=="Q" || k=="E") && !yardSites.empty()) {
+            int current=-1;
+            for(size_t i=0;i<yardSites.size();++i)
+                if(yardSites[i].x==houseCenter.x && yardSites[i].y==houseCenter.y)current=int(i);
+            const int count=int(yardSites.size());
+            const int next=current<0?(k=="E"?0:count-1):(current+count+(k=="E"?1:-1))%count;
+            houseCenter=yardSites[next];houseView=true;
+        } else if (k=="Enter" && placementProblem(s).empty()) {
+            if (survey==Kind::Lumber?s.startYard(houseCenter):s.startHouse(houseCenter)) {
                 placing=false;
                 houseCenter=s.site.pos;
+                if(survey==Kind::Lumber)workLot=pendingYardLot=int(s.buildings.size());
                 houseView=true;
             }
         }
@@ -943,11 +953,12 @@ bool StoryDesk::key(Story &s, const Text &k) {
         }
         return true;
     }
-    if (k=="4" && (panel==Page::Village || panel==Page::Jobs) &&
+    if ((k=="4" || (k=="2" && s.site.kind==Kind::Lumber)) && (panel==Page::Village || panel==Page::Jobs) &&
         !field.holdsClock() && !s.officer && !s.occupied() && s.site.active()) {
         if(panel==Page::Jobs)open(s,Page::Village);
         focusLot=-1;
         houseCenter=s.site.pos;
+        survey=s.site.kind;
         houseView=true;
         return true;
     }
@@ -955,6 +966,10 @@ bool StoryDesk::key(Story &s, const Text &k) {
         return jobsKey(s, k);
     if (k == "J" && !field.reviewing()) {
         focusLot = -1;
+        if(pendingYardLot>=0 && !s.site.active() && pendingYardLot<int(s.buildings.size()) &&
+           s.buildings[pendingYardLot].kind==Kind::Lumber) {
+            workLot=pendingYardLot;workSeat=0;pendingYardLot=-1;
+        }
         open(s, Page::Jobs);
         return true;
     }
@@ -1066,18 +1081,21 @@ bool StoryDesk::key(Story &s, const Text &k) {
         }
     }
     // Village methods are nonvirtual. Never pass these actions to its base HUD.
-    if (!s.officer && k=="4") {
-        notice=homestead::locked(s);
+    if (!s.officer && (k=="4" || k=="2")) {
+        survey=k=="2"?Kind::Lumber:Kind::House;
+        notice=survey==Kind::Lumber?timberyard::locked(s):homestead::locked(s);
         if(notice.empty()){
             focusLot=-1;
-            houseCenter=homestead::initial(s);
+            if(survey==Kind::Lumber) {
+                yardSites=timberyard::clearSites(s);
+                houseCenter=yardSites.empty()?Point{27,-14}:yardSites.front();
+            } else houseCenter=homestead::initial(s);
             placing=houseView=true;
         }
         return true;
     }
-    if (!s.officer && k.size() == 1 && k[0] >= '1' && k[0] <= '3') {
-        constexpr Kind lots[] = {Kind::Farm, Kind::Lumber, Kind::Workshop};
-        if (!s.build(lots[k[0] - '1']))
+    if (!s.officer && (k=="1" || k=="3")) {
+        if (!s.build(k=="1"?Kind::Farm:Kind::Workshop))
             notice = s.message;
         return true;
     }
@@ -1111,6 +1129,9 @@ bool StoryDesk::key(Story &s, const Text &k) {
         return true;
     }
     return field.key(s, k);
+}
+std::string StoryDesk::placementProblem(const Story& s) const {
+    return survey==Kind::Lumber?timberyard::problem(s,houseCenter):homestead::problem(s,houseCenter);
 }
 // Only a footprint already shown to the player can spend village stocks.
 // A click during a pan or a fast cursor jump selects the new location first.

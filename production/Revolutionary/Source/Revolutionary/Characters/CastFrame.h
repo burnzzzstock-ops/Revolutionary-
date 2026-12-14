@@ -5,6 +5,7 @@
 #include "WorkPaths.h"
 #include "WorkMotion.h"
 #include "HousePaths.h"
+#include "YardTraffic.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -111,7 +112,7 @@ inline void project(const Village &v, std::vector<Figure> &out, bool occupied=fa
         if (p.force || p.health <= 0 || p.id == v.officer)
             continue;
         const bool officer = p.role == Role::Lieutenant || p.role == Role::Sergeant;
-        out.push_back({p.id, officer ? Look::Officer : Look::Militia, p.pos, 0});
+        out.push_back({p.id, officer ? Look::Officer : Look::Militia, yardtraffic::position(v,p,occupied), 0});
     }
     column::append(v, out);
     if(occupied)return; // Closed village worksites do not produce civilian work animations.
@@ -119,11 +120,18 @@ inline void project(const Village &v, std::vector<Figure> &out, bool occupied=fa
         for(int seat=0;seat<2;++seat) {
             const auto at=home::crewPosition(v.site,seat);
             auto forward=home::cartForward(v.site);
-            if(v.site.elapsed>=home::Delivery)
+            if(v.site.elapsed>=home::delivery(v.site))
                 forward={v.site.pos.x-at.x,v.site.pos.y-at.y};
-            out.push_back({CivilBase+v.site.crew[seat],Look::Civilian,at,
-                std::atan2(forward.y,forward.x)*57.29577951308232,
-                v.defense!=Defense::Approaching,-1});
+            // Once clear of the unloaded cart, each builder dresses boards
+            // facing inward at a separate bench. This is a construction task,
+            // never an extra staffed seat or a source of timber income.
+            const bool atBench=v.site.kind==Kind::Lumber &&
+                v.site.elapsed>=home::delivery(v.site)+3*Hz && v.defense!=Defense::Approaching;
+            const auto task=atBench?craft::station(Kind::Lumber,v.site.crew[seat],v.site.elapsed):craft::Cue{};
+            const double facing=atBench?(at.x<v.site.pos.x?0.:180.):
+                std::atan2(forward.y,forward.x)*57.29577951308232;
+            out.push_back({CivilBase+v.site.crew[seat],Look::Civilian,at,facing,
+                v.defense!=Defense::Approaching,-1,false,task,atBench});
         }
     }
     const auto production=v.workReport(false,help);

@@ -27,6 +27,9 @@ struct Site {
     Point pos{};
     int elapsed=0;
     int crew[2]={};
+    Kind kind=Kind::House;
+    int delivery=0;
+    std::vector<Point> path{};
     bool active() const { return crew[0]!=0; }
     int stage() const;
 };
@@ -90,6 +93,8 @@ struct Village {
     Site site{};
     std::string houseProblem(Point center) const;
     bool startHouse(Point center);
+    std::string yardProblem(Point center) const;
+    bool startYard(Point center);
     bool validHomestead() const;
     bool reserveHand(int lot,Duty reason);
     bool coverHand();

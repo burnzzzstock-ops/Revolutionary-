@@ -1,11 +1,35 @@
 #include "RevolutionaryMode.h"
 #include "Interface/RevolutionaryDeskWidget.h"
 #include "Interface/HomesteadPage.h"
+#include "Domain/Yard.h"
+#include "Characters/WorkPaths.h"
 #include "Private/Tests/HomesteadSmoke.h"
 #include "Engine/StaticMesh.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
+
+UStaticMeshComponent* ARevolutionaryController::YardMesh(rev::Point Center,bool Skeleton)
+{
+    const FString Id=Skeleton?TEXT("SM_RV_YardFrame"):TEXT("SM_RV_TimberYard");
+    const FString Path=TEXT("/Game/Revolutionary/TimberYard/")+Id+TEXT(".")+Id;
+    if (!MeshCache.Contains(Path))
+        MeshCache.Add(Path,LoadObject<UStaticMesh>(nullptr,*Path,nullptr,LOAD_NoWarn|LOAD_Quiet));
+    UStaticMesh* Asset=MeshCache.FindChecked(Path).Get();
+    if (!Asset || !Asset->GetMaterial(0)) return nullptr;
+    auto* Shed=NewObject<UStaticMeshComponent>(Stage.Get());
+    Shed->SetupAttachment(Stage->GetRootComponent());
+    Shed->SetMobility(EComponentMobility::Movable);
+    Shed->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Shed->SetCanEverAffectNavigation(false);
+    Shed->SetStaticMesh(Asset);
+    Shed->SetRelativeLocationAndRotation(FVector(Center.x,Center.y,0.)*100.,FRotator(0.,Center.y<0.?0.:180.,0.));
+    Shed->ComponentTags.Add(TEXT("Kit"));
+    Shed->RegisterComponent();
+    UE_LOG(LogTemp,Display,TEXT("RV_YARD_MESH model=%s x=%.1f y=%.1f material=%s lods=%d"),
+        *GetNameSafe(Asset),Center.x,Center.y,*GetNameSafe(Asset->GetMaterial(0)),Asset->GetNumLODs());
+    return Shed;
+}
 
 void ARevolutionaryController::ShowHomestead()
 {
@@ -16,6 +40,14 @@ void ARevolutionaryController::ShowHomestead()
     if (UI.placingHouse())
     {
         Focus={P.x-6.,P.y*.62}; Height=31; Obliquity=.32; Orbit=0;
+        if (UI.placingYard())
+        {
+            // Include the store, cart path and footprint in the clear part of the
+            // screen to the right of the survey. Pointer movement never moves the lens.
+            const double Span=FMath::Abs(P.x)+8.;
+            Height=FMath::Max3(26.,1.11*Span,1.58*(FMath::Abs(P.y)+8.));
+            Focus={P.x*.5-.205*Height,P.y*.53}; Obliquity=.22;
+        }
     }
     else if (State.site.active() && State.site.stage()==0)
     {
@@ -30,7 +62,7 @@ void ARevolutionaryController::ShowHomestead()
     }
 }
 
-// Only touch the instances cleared for new houses. A load can bring an old
+// Only touch instances cleared for player sites. A load can bring an old
 // meadow back. Never re-seed the wood or leave invisible holes after a restore.
 void ARevolutionaryController::ClearFrontage()
 {
@@ -42,10 +74,10 @@ void ARevolutionaryController::ClearFrontage()
             Dirty.Add(Batch);
         }
     ClearedPlants.Reset();
-    TArray<rev::Point> Homes;
+    TArray<rev::Building> Homes;
     for (const auto& B:State.buildings)
-        if (B.kind==rev::Kind::House) Homes.Add(B.pos);
-    if (State.site.active()) Homes.Add(State.site.pos);
+        if (B.kind==rev::Kind::House || B.kind==rev::Kind::Lumber) Homes.Add(B);
+    if (State.site.active()) Homes.Add(rev::Building{State.site.kind,State.site.pos});
     if (!Homes.IsEmpty())
     {
         TInlineComponentArray<UInstancedStaticMeshComponent*> Batches(Stage.Get());
@@ -57,11 +89,13 @@ void ARevolutionaryController::ClearFrontage()
                 FTransform Pose;
                 if (!Batch->GetInstanceTransform(Idx,Pose,false)) continue;
                 const FVector At=Pose.GetLocation()*.01;
-                for (const auto& P:Homes)
+                for (const auto& B:Homes)
                 {
+                    const auto& P=B.pos;
                     if (P.y*At.Y<0) continue;
                     const double DX=FMath::Abs(At.X-P.x);
-                    const bool Plot=DX<5.75 && FMath::Abs(At.Y-P.y)<4.95;
+                    const bool Plot=DX<5.75 && (FMath::Abs(At.Y-P.y)<4.95 ||
+                        (B.kind==rev::Kind::Lumber && (At.Y-P.y)*rev::home::side(P)<0. && FMath::Abs(At.Y-P.y)<7.85));
                     const bool Path=DX<1.28 && FMath::Abs(At.Y)<FMath::Abs(P.y);
                     const bool Verge=FMath::Abs(FMath::Abs(At.Y)-5.)<1.45 &&
                         At.X>=FMath::Min(0.,P.x)-1.25 && At.X<=FMath::Max(0.,P.x)+1.25;
@@ -82,8 +116,9 @@ void ARevolutionaryController::DrawHomestead()
 {
     const auto& UI=Desk->SmokeDesk();
     const rev::Point Aim=UI.houseAim();
-    const int Survey=UI.placingHouse()?(rev::desk::homestead::problem(State,Aim).empty()?1:0):-1;
-    if (Survey!=DisplaySurvey || (Survey>=0 && (Aim.x!=DisplayAim.x || Aim.y!=DisplayAim.y)))
+    const bool Yard=UI.placingYard();
+    const int Survey=UI.placingHouse()?(UI.placementValid(State)?1:0):-1;
+    if (Yard!=bDisplayYard || Survey!=DisplaySurvey || (Survey>=0 && (Aim.x!=DisplayAim.x || Aim.y!=DisplayAim.y)))
     {
         // Reuse one set of stakes. A mouse sweep never allocates more scene components.
         int32 Index=0;
@@ -105,7 +140,61 @@ void ARevolutionaryController::DrawHomestead()
                 Paint->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(
                     FColor(uint8(Color>>16),uint8(Color>>8),uint8(Color))));
         };
-        if (Survey>=0)
+        bDisplayYard=Yard;
+        if (Survey>=0 && Yard)
+        {
+            const auto Bounds=rev::yard::footprint(Aim);
+            const double Low=Bounds.low-Aim.y, High=Bounds.high-Aim.y;
+            constexpr double X=5.1;
+            constexpr uint32 Oak=0x723d21, Gold=0xffc049, Chalk=0xfff0c9;
+            const auto Line=[&](rev::Point A,rev::Point B,double Width,uint32 Color,double Level)
+            {
+                const double Angle=FMath::RadiansToDegrees(FMath::Atan2(B.y-A.y,B.x-A.x));
+                Mark(.5*(A.x+B.x)-Aim.x,.5*(A.y+B.y)-Aim.y,Level,
+                    {std::hypot(B.x-A.x,B.y-A.y),Width,.055},Color,Angle);
+            };
+            for (const double Side:{-1.,1.})
+            {
+                Mark(Side*X,(Low+High)*.5,.14,{.16,High-Low,.1},Ink);
+                Mark(0.,Side<0.?Low:High,.14,{2.*X,.16,.1},Ink);
+                for (const double Edge:{Low,High})
+                {
+                    Mark(X*Side,Edge,.56,{.12,.12,1.12},Oak);
+                    Mark(X*Side,Edge,1.04,{.24,.24,.36},Ink);
+                }
+                // The storage bay and all four post centres match the Blender frames.
+                Mark(0.,Side*1.32,.14,{6.4,.085,.08},Chalk);
+                Mark(Side*3.2,0.,.14,{.085,2.64,.08},Chalk);
+                for (const double Edge:{-1.,1.})
+                    Mark(Side*2.95,Edge*1.08,.2,{.42,.42,.32},Oak);
+            }
+            const rev::Building Planned{rev::Kind::Lumber,Aim};
+            for (int Seat=0;Seat<4;++Seat)
+            {
+                const auto A=rev::cast::workPath(Planned,Seat,0,0,false).at;
+                const auto End=rev::cast::workPath(Planned,Seat,0,Seat<2?70:110,true).at;
+                // Use the same stopping points as the live employee projection.
+                Line(A,End,.12,Chalk,.13);
+                Mark(A.x-Aim.x,A.y-Aim.y,.18,{.39,.39,.12},Ink,45.);
+                Mark(End.x-Aim.x,End.y-Aim.y,.18,{.39,.39,.12},Ink,45.);
+            }
+            const auto Drop=rev::yard::entrance(Aim);
+            for(const double Side:{-1.,1.})
+                Mark(.59*Side,Drop.y-Aim.y+.38*Sign,.24,{1.51,.25,.15},Gold,Side*Sign*33.);
+            if (Survey==1)
+            {
+                const auto Way=rev::yard::deliveryPath(State,Aim);
+                for (size_t N=1;N<Way.size();++N)
+                {
+                    const auto A=Way[N-1],B=Way[N];
+                    Line(A,B,.24,Gold,.135);
+                    Mark(A.x-Aim.x,A.y-Aim.y,.16,{.53,.53,.11},Chalk,45.);
+                }
+                UE_LOG(LogTemp,Display,TEXT("RV_YARD_PLAN x=%.0f y=%.0f distance=%.2f nodes=%d"),
+                    Aim.x,Aim.y,rev::yard::pathLength(Way),int(Way.size()));
+            }
+        }
+        else if (Survey>=0)
         {
             constexpr double X=rev::home::HalfWidth,Y=rev::home::HalfDepth;
             for (double End:{-1.,1.})
@@ -133,9 +222,11 @@ void ARevolutionaryController::DrawHomestead()
     const int Phase=Job.active()?Job.stage():-1;
     const auto P=Job.pos;
     const double Sign=rev::home::side(P);
-    if (Phase!=DisplayStage || P.x!=DisplaySite.x || P.y!=DisplaySite.y)
+    const bool YardSite=Job.active() && Job.kind==rev::Kind::Lumber;
+    if (Phase!=DisplayStage || P.x!=DisplaySite.x || P.y!=DisplaySite.y || YardSite!=bDisplayYardSite)
     {
-        const bool NewSite=P.x!=DisplaySite.x || P.y!=DisplaySite.y;
+        const bool NewSite=P.x!=DisplaySite.x || P.y!=DisplaySite.y || YardSite!=bDisplayYardSite;
+        bDisplayYardSite=YardSite;
         for (auto& Part:SitePieces) Part->DestroyComponent();
         SitePieces.Reset();
         CartWheels.Reset();
@@ -194,11 +285,35 @@ void ARevolutionaryController::DrawHomestead()
         }
         else
         {
-            const TCHAR* Id=Phase==1?TEXT("TimberDwelling_Foundation"):TEXT("TimberDwelling_Frame");
-            auto* Model=Piece(TEXT("Cube"),P,.2,{7.8,5.6,.4},0x8f8a7a,P.y<0?90.:-90.,Id);
-            SitePieces.Add(Model);
-            UE_LOG(LogTemp,Display,TEXT("RV_SCAFFOLD phase=%d kit=%d mesh=%s"),Phase,
-                int(Model->ComponentHasTag(TEXT("Kit"))),*GetNameSafe(Model->GetStaticMesh()));
+            if (YardSite)
+            {
+                // Exposed stone feet and sill courses remain aligned with the imported posts.
+                if (Phase==1)
+                {
+                    for (const double Edge:{-1.,1.})
+                    {
+                        for (const double Along:{-1.,1.})
+                        {
+                            const rev::Point Pier{P.x+2.95*Edge,P.y+1.08*Along};
+                            SitePieces.Add(Piece(TEXT("Cube"),Pier,.065,{.50,.50,.16},0x817b70));
+                            SitePieces.Add(Piece(TEXT("Cube"),Pier,.163,{.44,.44,.05},0xb1a897));
+                        }
+                        SitePieces.Add(Piece(TEXT("Cube"),{P.x,P.y+1.08*Edge},.27,{6.18,.24,.18},0x94572c));
+                    }
+                    for (int32 Joist=0;Joist<=6;++Joist)
+                        SitePieces.Add(Piece(TEXT("Cube"),{P.x+(Joist-3)*.955,P.y},.375,{.138,2.47,.11},0xba8655));
+                }
+                else if (auto* Frame=YardMesh(P,true)) SitePieces.Add(Frame);
+                UE_LOG(LogTemp,Display,TEXT("RV_YARD_SITE phase=%d pieces=%d"),Phase,SitePieces.Num());
+            }
+            else
+            {
+                const TCHAR* Id=Phase==1?TEXT("TimberDwelling_Foundation"):TEXT("TimberDwelling_Frame");
+                auto* Model=Piece(TEXT("Cube"),P,.2,{7.8,5.6,.4},0x8f8a7a,P.y<0?90.:-90.,Id);
+                SitePieces.Add(Model);
+                UE_LOG(LogTemp,Display,TEXT("RV_SCAFFOLD phase=%d kit=%d mesh=%s"),Phase,
+                    int(Model->ComponentHasTag(TEXT("Kit"))),*GetNameSafe(Model->GetStaticMesh()));
+            }
             // Stacked at the roadside so the delivered load survives the cart.
             for (int32 K=0;K<(Phase==1?3:1);++K)
                 for (int32 J=0;J<5;++J)
@@ -212,10 +327,10 @@ void ARevolutionaryController::DrawHomestead()
     TimberCart->SetRelativeLocationAndRotation(FVector(Here.x,Here.y,0)*100.,
         FRotator(0,FMath::RadiansToDegrees(FMath::Atan2(Forward.y,Forward.x)),0));
     double Distance=0.;
-    const auto Route=rev::home::route(P);
+    const auto Route=rev::home::path(Job);
     for (size_t K=1;K<Route.size();++K)
         Distance+=std::hypot(Route[K].x-Route[K-1].x,Route[K].y-Route[K-1].y);
-    const double Turn=-Distance*(Job.elapsed/double(rev::home::Delivery))/.395;
+    const double Turn=-Distance*(Job.elapsed/double(rev::home::delivery(Job)))/.395;
     for (auto& Wheel:CartWheels)
         Wheel->SetRelativeRotation(FRotator(FMath::RadiansToDegrees(Turn),0,
             Wheel->ComponentHasTag(TEXT("Kit"))?0.:90.));

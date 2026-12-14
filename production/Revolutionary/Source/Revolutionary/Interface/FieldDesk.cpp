@@ -307,14 +307,18 @@ Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool road
             s.btn(42,building?213+42*row:226+52*row,318,building?36:45,number(row+1),a,
                   title+"     "+(q.reason.empty()?q.cost:q.reason),{},q.reason);
         };
-        build(0,A::Farm,"Farm");build(1,A::Lumber,"Lumber");build(2,A::Workshop,"Workshop");
+        build(0,A::Farm,"Farm");
+        if(building && v.site.kind==Kind::Lumber)
+            s.btn(42,255,318,36,"2",A::Lumber,"Find timber yard");
+        else build(1,A::Lumber,"Place timber yard");
+        build(2,A::Workshop,"Workshop");
         if(building) {
             s.btn(42,339,318,38,"4",A::House,"Find site   /   "+
                   (home::cargo(v.site)?number(home::cargo(v.site))+" timber on cart":
                                        number(home::material(v.site))+" timber on site"));
             s.line(44,386,310,homestead::stage(v)+"   /   "+homestead::remaining(v)+" left",17,gold,true);
             s.rect(44,415,312,5,dark);
-            if(v.site.elapsed)s.rect(44,415,312.f*v.site.elapsed/home::Duration,5,gold);
+            if(v.site.elapsed)s.rect(44,415,312.f*v.site.elapsed/home::duration(v.site),5,gold);
             s.line(44,428,314,homestead::builders(v),15,paper,true);
             s.line(44,455,318,"RECRUIT ONE",14,gold,true);
         } else {

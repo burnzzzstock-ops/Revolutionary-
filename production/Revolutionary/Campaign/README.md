@@ -82,3 +82,7 @@ One original 1344 × 756 JPEG from Nano Banana through Gemini Neon in Antigravit
 ## A Call Home · 0.14
 
 [Care at home](care.jpg) is the shared illustration for the family request. Gemini 4 Neon High used its built-in Nano Banana generator once with the existing workday painting for color guidance. The original 1344 × 756 JPEG shows a worker entering a Massachusetts household. The cast and arrangement are illustrative. The current household register supplies the actual identities, relationships, shift and decision.
+
+## The Timber Yard · 0.15
+
+[The timber yard](yard.jpg) is the Work Book illustration for a selected lumber plot when space is available. Gemini 4 Neon High used the built-in Nano Banana image tool once with workday.jpg as the brushwork and palette reference. The original 1344 × 756 JPEG is unchanged. The shed, residents and timber seen in the world use separate 3D assets.

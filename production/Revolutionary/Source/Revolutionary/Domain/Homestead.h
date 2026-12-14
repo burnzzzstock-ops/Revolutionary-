@@ -13,8 +13,11 @@ inline constexpr Point Lots[]={{-23,-12},{-23,13},{17,15},{15,-12},{-9,12},{4,13
 
 inline double side(Point center) { return center.y<0?-1.:1.; }
 inline Point entrance(Point center) { return {center.x,center.y-side(center)*3.8}; }
-inline int cargo(const Site& site) { return site.active() && site.elapsed<Delivery?Timber:0; }
-inline int material(const Site& site) { return site.active() && site.elapsed>=Delivery?Timber:0; }
+inline int delivery(const Site& site) { return site.kind==Kind::Lumber?site.delivery:Delivery; }
+inline int frameAt(const Site& site) { return delivery(site)+15*Hz; }
+inline int duration(const Site& site) { return delivery(site)+30*Hz; }
+inline int cargo(const Site& site) { return site.active() && site.elapsed<delivery(site)?(site.kind==Kind::Lumber?25:Timber):0; }
+inline int material(const Site& site) { return site.active() && site.elapsed>=delivery(site)?(site.kind==Kind::Lumber?25:Timber):0; }
 
 // A deterministic handcart trip from the central store apron, around its house,
 // along the road verge, then up the site's clear entrance. No extra travel clock.
@@ -42,28 +45,50 @@ inline Point routePosition(Point center,double fraction) {
     }
     return path.back();
 }
+inline std::vector<Point> path(const Site& site) {
+    if(site.kind==Kind::Lumber)return site.path;
+    const auto points=route(site.pos);return {points.begin(),points.end()};
+}
+inline Point routePosition(const Site& site,double fraction) {
+    if(site.kind!=Kind::Lumber)return routePosition(site.pos,fraction);
+    if(site.path.empty())return {};
+    double total=0;
+    for(size_t i=1;i<site.path.size();++i)total+=std::hypot(site.path[i].x-site.path[i-1].x,site.path[i].y-site.path[i-1].y);
+    double remaining=total*std::clamp(fraction,0.,1.);
+    for(size_t i=1;i<site.path.size();++i) {
+        const auto a=site.path[i-1],b=site.path[i];const double run=std::hypot(b.x-a.x,b.y-a.y);
+        if(run>0 && remaining<=run) {const double f=remaining/run;return {a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f};}
+        remaining-=run;
+    }
+    return site.path.back();
+}
 inline Point cartPosition(const Site& site) {
-    return site.active()?routePosition(site.pos,site.elapsed/double(Delivery)):Point{};
+    return site.active()?routePosition(site,site.elapsed/double(delivery(site))):Point{};
 }
 inline Point cartForward(const Site& site) {
     if(!site.active())return {1,0};
-    const auto a=routePosition(site.pos,(site.elapsed-8.)/Delivery);
-    const auto b=routePosition(site.pos,(site.elapsed+8.)/Delivery);
+    const auto a=routePosition(site,(site.elapsed-8.)/delivery(site));
+    const auto b=routePosition(site,(site.elapsed+8.)/delivery(site));
     const double length=std::hypot(b.x-a.x,b.y-a.y);
     return length>1e-10?Point{(b.x-a.x)/length,(b.y-a.y)/length}:Point{0,side(site.pos)};
 }
 inline Point crewPosition(const Site& site,int seat) {
     if(!site.active() || seat<0 || seat>1)return {};
-    const Point door=entrance(site.pos);
+    const Point door=site.kind==Kind::Lumber && !site.path.empty()?site.path.back():entrance(site.pos);
     const double flank=seat?1.:-1.;
     // Keep each named hand on its own side of the cart. At arrival the crew
     // walks out to the two front corners rather than appearing there instantly.
-    if(site.elapsed<=Delivery) {
+    if(site.elapsed<=delivery(site)) {
         const Point cart=cartPosition(site);
         const Point forward=cartForward(site);
         return {cart.x-flank*.91*forward.y,cart.y+flank*.91*forward.x};
     }
-    const double f=std::min(1.,(site.elapsed-Delivery)/(3.*Hz));
+    const double f=std::min(1.,(site.elapsed-delivery(site))/(3.*Hz));
+    if(site.kind==Kind::Lumber) {
+        const Point start{door.x-flank*side(site.pos)*.91,door.y};
+        const Point finish{site.pos.x-flank*side(site.pos)*4.3,site.pos.y-side(site.pos)*2.8};
+        return {start.x+(finish.x-start.x)*f,start.y+(finish.y-start.y)*f};
+    }
     return {door.x-flank*side(site.pos)*(.91+3.89*f),door.y-side(site.pos)*.7*f};
 }
 
@@ -77,19 +102,23 @@ inline double poseFraction(double value,double denominator,bool reciprocal) {
 }
 inline std::array<Point,3> savedPoses(const Site& site,bool reciprocal=false) {
     if(!site.active())return {};
-    const Point cart=routePosition(site.pos,poseFraction(site.elapsed,Delivery,reciprocal));
-    const auto a=routePosition(site.pos,poseFraction(site.elapsed-8.,Delivery,reciprocal));
-    const auto b=routePosition(site.pos,poseFraction(site.elapsed+8.,Delivery,reciprocal));
+    const Point cart=routePosition(site,poseFraction(site.elapsed,delivery(site),reciprocal));
+    const auto a=routePosition(site,poseFraction(site.elapsed-8.,delivery(site),reciprocal));
+    const auto b=routePosition(site,poseFraction(site.elapsed+8.,delivery(site),reciprocal));
     const double length=std::hypot(b.x-a.x,b.y-a.y);
     const Point forward=length>1e-10?Point{(b.x-a.x)/length,(b.y-a.y)/length}:Point{0,side(site.pos)};
     std::array<Point,3> result{{cart,{},{}}};
     for(int seat=0;seat<2;++seat) {
         const double flank=seat?1.:-1.;
-        if(site.elapsed<=Delivery)result[seat+1]={cart.x-flank*.91*forward.y,cart.y+flank*.91*forward.x};
+        if(site.elapsed<=delivery(site))result[seat+1]={cart.x-flank*.91*forward.y,cart.y+flank*.91*forward.x};
         else {
-            const Point door=entrance(site.pos);
-            const double f=std::min(1.,poseFraction(site.elapsed-Delivery,3.*Hz,reciprocal));
-            result[seat+1]={door.x-flank*side(site.pos)*(.91+3.89*f),door.y-side(site.pos)*.7*f};
+            const Point door=site.kind==Kind::Lumber && !site.path.empty()?site.path.back():entrance(site.pos);
+            const double f=std::min(1.,poseFraction(site.elapsed-delivery(site),3.*Hz,reciprocal));
+            if(site.kind==Kind::Lumber) {
+                const Point start{door.x-flank*side(site.pos)*.91,door.y};
+                const Point finish{site.pos.x-flank*side(site.pos)*4.3,site.pos.y-side(site.pos)*2.8};
+                result[seat+1]={start.x+(finish.x-start.x)*f,start.y+(finish.y-start.y)*f};
+            } else result[seat+1]={door.x-flank*side(site.pos)*(.91+3.89*f),door.y-side(site.pos)*.7*f};
         }
     }
     return result;

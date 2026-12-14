@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.15 integration checkpoint
+
+Four concurrent roles handled release and Unreal rendering, site simulation and saves, survey controls and visual testing, and the Blender yard kit. Further assignments covered exhaustive site checks, the second defense, a clear route through the company, portrait studies, an interactive guide and the separate Spawn development game. The coordinator serialized the real-time graphics checks. The Google workflow supplied the Work Book yard illustration and visual review.
+
 ## 0.14 integration checkpoint
 
 Four concurrent roles covered the game and release, family labor and saves, the interactive household book, and character art. Follow-up assignments covered Spawn, site feasibility, independent replays and the offline gallery. A full cast replay caught an invisible caregiver. A boundary test caught the forecast treating the substitute as still employed at the instant of release. Both have regression coverage. The coordinator owns the Unreal scene, controller, shared test runner, packaging and final commits. Measurements run one game at a time.

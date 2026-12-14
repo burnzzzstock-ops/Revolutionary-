@@ -98,7 +98,7 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
     a.line(138,78,350,"The Work Book",27,bookWhite,true);
     const bool site=s.site.active() && !s.officer && !s.occupied();
     a.line(540,85,site?312:580,"ALDER BROOK    /    CLOCK HELD",17,bookGold,true);
-    if(site)a.button({858,72,288,44},"4","Find site    /    "+
+    if(site)a.button({858,72,288,44},s.site.kind==Kind::Lumber?"2":"4","Find site    /    "+
                      (s.defense==Defense::Approaching?std::string("On hold"):homestead::remaining(s)+" left"));
     a.button({1160,72,168,44},"J","Show site");
     a.button({1340,72,134,44},"Esc","Back");
@@ -116,7 +116,7 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
     // Keep every work site accessible in larger settlements.
     if (count<=10 && !s.occupied()) {
         a.block({132,565,332,187},bookGold);
-        a.picture({134,567,328,183},28);
+        a.picture({134,567,328,183},s.buildings[index].kind==Kind::Lumber?30:28);
     }
     a.button({126,774,166,44},"Left","Prior",index==0?"First work site":"");
     a.button({304,774,166,44},"Right","Next",index+1>=count?"Last work site":"");
@@ -127,7 +127,7 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
     const Forecast outlook=forecast(s);
     const Output& o=outlook.lots[index];
     a.line(540,158,900,kindName(kind)+"    /    Plot "+number(index+1),30,bookInk,true);
-    a.line(540,205,890,"VILLAGE STORES",14,0x755432,true);
+    a.line(540,205,890,kind==Kind::Lumber?"SITE RECORD    /    "+number(int(s.buildings[index].pos.x))+", "+number(int(s.buildings[index].pos.y))+" m    /    4 WORK PLACES":"VILLAGE STORES",14,0x755432,true);
     a.line(540,231,890,number(s.town.food)+" food    /    "+number(s.town.timber)+
         " timber    /    "+number(s.town.funds)+" funds    /    "+number(s.town.arms)+
         " equipment    /    "+number(s.town.ammunition)+" supplies",17,bookInk);
@@ -153,7 +153,7 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
         output=signedAmount(o.timber)+" timber from this yard";
         detail=o.productive?"Arrived workers supply timber for buildings and workshops.":
             o.enRoute?"Their places are reserved. Timber production starts on arrival.":
-            "This yard is idle. An assigned worker adds timber to village stores.";
+            "This yard is idle. Fill a place in this book or assign a named resident. Work starts on arrival.";
     } else {
         output=signedAmount(o.equipment)+" equipment    /    "+signedAmount(o.supplies)+" supplies";
         cost="Uses "+amount(-o.timber)+" timber and "+amount(-o.funds)+" funds.";

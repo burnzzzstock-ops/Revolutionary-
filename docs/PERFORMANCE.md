@@ -1,5 +1,80 @@
 # Measured game performance
 
+## Unreal 0.15 · The Timber Yard
+
+Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Each run used a single game process and a fresh profile, offscreen with audio disabled and no frame cap. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine. The family book and Work Book hold the clock. The camera follows the live simulation outdoors.
+
+Yard measures a blocked survey, a valid survey, the cart and the foundation. The first two hold the clock. The latter two advance past part of the delivery between windows. Raising follows an uninterrupted build from dispatch to a usable workplace through all four views. Its sample windows include waiting for each phase. Sawyer uses the same household and job rules, with simulation steps between windows to finish long trips. It checks the register, Enoch at work, Reuben covering the job and Enoch back on shift. The last three views wait for an actual working stroke before capture. Crossing runs the small moving encounter in command and officer views. Measurements exclude startup, camera warmup, fast-forwarded sections and PNG writing.
+
+| Output | Scenario | Seconds | FPS | Views with p95 ≤16.67 ms | p99 ≤16.67 ms | Worst ms | Peak game MiB | Adapter MiB | GPU busy |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4K Ultra | Yard | 20.0 | 217.2 | 4/4 | 4/4 | 5.96 | 1,303 | 2,094–3,628 | 1–99% |
+| 4K Ultra | Raising | 54.8 | 210.7 | 4/4 | 4/4 | 10.45 | 1,287 | 2,098–3,623 | 1–99% |
+| 4K Ultra | Sawyer | 21.8 | 180.6 | 4/4 | 4/4 | 13.07 | 1,290 | 2,098–3,625 | 1–99% |
+| 4K Ultra | Crossing | 48.0 | 175.2 | 4/4 | 4/4 | 30.30 | 1,271 | 2,098–3,886 | 1–99% |
+| 1440p Standard | Yard | 20.0 | 211.1 | 4/4 | 4/4 | 23.29 | 1,218 | 3,481–10,982 | 96–99% |
+| 1440p Standard | Raising | 54.8 | 281.4 | 4/4 | 4/4 | 27.84 | 1,208 | 2,435–8,389 | 1–98% |
+| 1440p Standard | Sawyer | 21.8 | 156.2 | 4/4 | 4/4 | 20.23 | 1,184 | 6,959–8,079 | 17–98% |
+| 1440p Standard | Crossing | 48.0 | 200.4 | 4/4 | 4/4 | 23.56 | 1,150 | 3,241–8,391 | 32–99% |
+| 4K Standard | Sawyer | 21.8 | 172.4 | 4/4 | 4/4 | 16.52 | 1,277 | 2,114–8,259 | 1–99% |
+
+FPS uses all sampled frame intervals divided by their total duration. Each p95 and p99 column counts views that met the threshold independently. Whole-adapter observations include other software on the PC. Peak game RAM is the process working set. Frame intervals include CPU scheduling and GPU contention. Runs across presets occurred at different times under shared load. A difference between two runs cannot be attributed to one setting alone.
+
+### What the numbers cover
+
+All 36 views kept their 99th percentile under the 16.67 ms target across 64,679 measured intervals. Eight views had at least one slower frame. The largest spike occurred during the 4K withdrawal, at 30.305 ms. The adapter peaked at 3,886 MiB during the Ultra runs and 10,982 MiB during the later 1440p runs. This difference in shared load matters when comparing presets.
+
+**4K Ultra** averaged 195.3 FPS across 28,243 frames over 144.6 seconds. The highest per-view p99 was 7.67 ms in withdrawal. The slowest frame took 30.30 ms in withdrawal. Individual frames went over 16.67 ms in hold and withdrawal.
+
+**1440p Standard** averaged 225.9 FPS across 32,677 frames over 144.6 seconds. The highest per-view p99 was 13.21 ms in yard-register. The slowest frame took 27.84 ms in last-turn. Individual frames went over 16.67 ms in stone-feet, last-turn, sleepers, yard-register, approach, lieutenant.
+
+**4K Standard** averaged 172.4 FPS across 3,759 frames over 21.8 seconds in the four Sawyer views only. The highest per-view p99 was 13.28 ms in back-on-shift. The slowest frame took 16.52 ms in back-on-shift.
+
+These are short, scripted windows on one PC. The village starts with a 24-member company. The crossing scenario has 25 in the company after recruitment. The crossing exercises officer control and a small group encounter with abstract resolution. These samples do not predict large battles, a full campaign, cold loading or on-screen presentation latency.
+
+### Per-view intervals
+
+| Output | View | Frames | Median ms | p95 ms | p99 ms | Worst ms | FPS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 2160p Ultra | held-ground | 1087 | 4.57 | 5.24 | 5.47 | 5.78 | 217.2 |
+| 2160p Ultra | timber-survey | 1048 | 4.77 | 5.25 | 5.55 | 5.75 | 209.4 |
+| 2160p Ultra | from-stores | 1132 | 4.41 | 4.96 | 5.25 | 5.64 | 226.2 |
+| 2160p Ultra | stone-feet | 1079 | 4.61 | 5.28 | 5.66 | 5.96 | 215.7 |
+| 2160p Ultra | last-turn | 5700 | 4.59 | 5.18 | 5.43 | 6.37 | 217.1 |
+| 2160p Ultra | sleepers | 1446 | 4.71 | 5.41 | 5.75 | 6.16 | 211.3 |
+| 2160p Ultra | raising-bents | 2839 | 4.87 | 5.49 | 5.82 | 6.89 | 205.0 |
+| 2160p Ultra | timber-shed | 1562 | 5.02 | 5.59 | 5.93 | 10.45 | 198.8 |
+| 2160p Ultra | yard-register | 773 | 6.46 | 7.00 | 7.22 | 7.39 | 154.5 |
+| 2160p Ultra | first-boards | 1000 | 5.26 | 5.97 | 6.27 | 6.63 | 188.7 |
+| 2160p Ultra | relief-hand | 1039 | 5.41 | 6.09 | 6.31 | 6.68 | 184.0 |
+| 2160p Ultra | back-on-shift | 1126 | 5.18 | 5.79 | 6.08 | 13.07 | 192.5 |
+| 2160p Ultra | approach | 2136 | 5.61 | 6.23 | 6.54 | 7.26 | 177.9 |
+| 2160p Ultra | lieutenant | 1922 | 6.22 | 6.89 | 7.27 | 7.69 | 160.1 |
+| 2160p Ultra | hold | 2525 | 4.72 | 5.35 | 5.66 | 19.29 | 210.4 |
+| 2160p Ultra | withdrawal | 1829 | 6.54 | 7.20 | 7.67 | 30.30 | 152.3 |
+| 1440p Standard | held-ground | 1117 | 3.96 | 7.46 | 8.22 | 8.61 | 223.3 |
+| 1440p Standard | timber-survey | 1184 | 3.38 | 8.00 | 9.63 | 11.19 | 236.6 |
+| 1440p Standard | from-stores | 987 | 4.68 | 8.43 | 10.14 | 15.26 | 197.2 |
+| 1440p Standard | stone-feet | 937 | 4.78 | 8.84 | 11.63 | 23.29 | 187.3 |
+| 1440p Standard | last-turn | 7494 | 2.75 | 6.82 | 8.14 | 27.84 | 285.3 |
+| 1440p Standard | sleepers | 1416 | 4.58 | 7.44 | 9.60 | 19.45 | 206.8 |
+| 1440p Standard | raising-bents | 4444 | 2.48 | 6.76 | 8.34 | 11.86 | 320.9 |
+| 1440p Standard | timber-shed | 2069 | 3.18 | 7.02 | 7.97 | 9.47 | 263.4 |
+| 1440p Standard | yard-register | 686 | 7.49 | 10.52 | 13.21 | 20.23 | 137.1 |
+| 1440p Standard | first-boards | 913 | 5.50 | 9.46 | 11.80 | 13.17 | 172.3 |
+| 1440p Standard | relief-hand | 818 | 6.91 | 9.88 | 10.83 | 13.38 | 144.9 |
+| 1440p Standard | back-on-shift | 988 | 5.75 | 8.73 | 10.70 | 12.81 | 169.0 |
+| 1440p Standard | approach | 2118 | 5.37 | 8.55 | 10.08 | 19.47 | 176.4 |
+| 1440p Standard | lieutenant | 2068 | 4.99 | 9.38 | 10.05 | 23.56 | 172.2 |
+| 1440p Standard | hold | 3572 | 2.59 | 6.89 | 9.08 | 15.10 | 297.6 |
+| 1440p Standard | withdrawal | 1866 | 6.49 | 9.96 | 10.90 | 14.19 | 155.5 |
+| 2160p Standard | yard-register | 946 | 5.27 | 5.84 | 6.11 | 6.30 | 189.2 |
+| 2160p Standard | first-boards | 1142 | 4.30 | 7.48 | 9.49 | 10.97 | 215.3 |
+| 2160p Standard | relief-hand | 830 | 6.75 | 9.91 | 10.36 | 10.79 | 146.9 |
+| 2160p Standard | back-on-shift | 841 | 6.92 | 11.00 | 13.28 | 16.52 | 143.7 |
+
+Test with Tools/Release/Measure-Village.ps1, as described in the [Windows project guide](../production/Revolutionary/README.md). Use -Journey Yard, Raising, Sawyer or Stand. Add -Ultra for the enhanced preset. Source input SHA-256 is `d26eccd6b3745ae7df390879a6621fe8a42026901bacaf516f544c8d766855e9`.
+
 ## Unreal 0.14 · A Call Home
 
 Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Offscreen, uncapped, one game process at a time with an isolated profile. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine. The family book and Work Book hold the clock. The camera follows the live simulation outdoors.

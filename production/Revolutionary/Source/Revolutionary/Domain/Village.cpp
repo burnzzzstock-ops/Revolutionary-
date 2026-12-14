@@ -1,5 +1,6 @@
 #include "Village.h"
 #include "Homestead.h"
+#include "Yard.h"
 #include "CrossingDefense.h"
 #include "MorrowCrossing.h"
 #include "Company.h"
@@ -11,6 +12,7 @@
 #include <cmath>
 #include <iomanip>
 #include <locale>
+#include <optional>
 #include <sstream>
 
 namespace rev {
@@ -534,14 +536,18 @@ bool safeText(const std::string& value) {
 std::string Village::save() const { return saveLayout(false); }
 std::string Village::saveLayout(bool legacy) const {
     std::ostringstream o; o.imbue(std::locale::classic()); o<<std::setprecision(17);
-    const bool households=!legacy && !residents.empty();
+    bool worksites=!legacy && site.active() && site.kind==Kind::Lumber;
+    if(!legacy)for(size_t i=6;i<buildings.size() && i<std::size(Lots);++i)
+        worksites=worksites || (buildings[i].kind==Kind::Lumber &&
+            (buildings[i].pos.x!=Lots[i].x || buildings[i].pos.y!=Lots[i].y));
+    const bool households=!legacy && (worksites || !residents.empty());
     bool homes=!legacy && (site.active() || households);
     if(!legacy)for(size_t i=0;i<buildings.size() && i<std::size(Lots);++i)
         homes=homes || buildings[i].pos.x!=Lots[i].x || buildings[i].pos.y!=Lots[i].y;
     const bool expanded=!legacy && (homes || heldAt || shift.duty!=Duty::Normal);
     const bool managed=!legacy && (expanded || managedLabor(*this));
-    const bool caring=!legacy && care.phase!=care::Phase::None;
-    o<<"RV-VILLAGE "<<(legacy?1:caring?8:households?7:homes?6:expanded?5:managed?4:3)<<" massachusetts founder "<<std::quoted("Elias Mercer")<<'\n';
+    const bool caring=!legacy && (worksites || care.phase!=care::Phase::None);
+    o<<"RV-VILLAGE "<<(legacy?1:worksites?9:caring?8:households?7:homes?6:expanded?5:managed?4:3)<<" massachusetts founder "<<std::quoted("Elias Mercer")<<'\n';
     auto stock=[&](const Stock& s) {o<<s.food<<' '<<s.timber<<' '<<s.funds<<' '<<s.arms<<' '<<s.ammunition<<'\n';};
     o<<ticks<<' '<<paused<<' '<<slow<<' '<<officer<<' '<<support<<' '<<cooldown<<' '
      <<int(defense)<<' '<<raid<<' '<<pressure<<'\n';
@@ -549,9 +555,14 @@ std::string Village::saveLayout(bool legacy) const {
                  <<shift.cover<<' '<<shift.rest<<'\n';
     if(homes) {
         o<<"HOME "<<site.pos.x<<' '<<site.pos.y<<' '<<site.elapsed<<' '<<site.crew[0]<<' '<<site.crew[1]<<'\n';
+        if(worksites) {
+            o<<"SITEWORK "<<int(site.kind)<<' '<<site.delivery<<' '<<site.path.size()<<'\n';
+            for(Point p:site.path)o<<p.x<<' '<<p.y<<'\n';
+        }
         o<<"SITEPOSE";
         const bool retained=hasSiteEncoding && encodedSite.pos.x==site.pos.x && encodedSite.pos.y==site.pos.y &&
-            encodedSite.elapsed==site.elapsed && encodedSite.crew[0]==site.crew[0] && encodedSite.crew[1]==site.crew[1];
+            encodedSite.elapsed==site.elapsed && encodedSite.crew[0]==site.crew[0] && encodedSite.crew[1]==site.crew[1] &&
+            encodedSite.kind==site.kind && encodedSite.delivery==site.delivery && yard::samePath(encodedSite.path,site.path);
         for(Point p:retained?encodedPoses:home::savedPoses(site))
             o<<' '<<p.x<<' '<<p.y;
         o<<'\n';
@@ -611,7 +622,8 @@ bool Village::load(const std::string& data,bool migrate) {
     std::istringstream in(record.body); in.imbue(std::locale::classic());
     std::string header; std::getline(in,header);
     const bool legacy=header=="RV-VILLAGE 1 massachusetts founder \"Elias Mercer\"";
-    const bool caring=header=="RV-VILLAGE 8 massachusetts founder \"Elias Mercer\"";
+    const bool worksites=header=="RV-VILLAGE 9 massachusetts founder \"Elias Mercer\"";
+    const bool caring=worksites || header=="RV-VILLAGE 8 massachusetts founder \"Elias Mercer\"";
     const bool households=caring || header=="RV-VILLAGE 7 massachusetts founder \"Elias Mercer\"";
     const bool homes=households || header=="RV-VILLAGE 6 massachusetts founder \"Elias Mercer\"";
     const bool expanded=homes || header=="RV-VILLAGE 5 massachusetts founder \"Elias Mercer\"";
@@ -633,6 +645,19 @@ bool Village::load(const std::string& data,bool migrate) {
     if(homes) {
         std::string label;
         if(!(in>>label>>v.site.pos.x>>v.site.pos.y>>v.site.elapsed>>v.site.crew[0]>>v.site.crew[1]) || label!="HOME")return false;
+        if(worksites) {
+            int kind=0,count=0;
+            if(!(in>>label>>kind>>v.site.delivery>>count) || label!="SITEWORK" || (kind!=1 && kind!=3) ||
+               count<0 || count>12 || v.site.delivery<0 || v.site.delivery>180*Hz)return false;
+            v.site.kind=static_cast<Kind>(kind);
+            for(int i=0;i<count;++i) {
+                Point p;if(!(in>>p.x>>p.y) || !std::isfinite(p.x) || !std::isfinite(p.y) ||
+                    p.x< -48 || p.x>86 || p.y< -40 || p.y>40)return false;
+                v.site.path.push_back(p);
+            }
+            if(v.site.kind==Kind::Lumber && (!v.site.active() || count<2 || v.site.delivery<1))return false;
+            if(v.site.kind==Kind::House && (count || v.site.delivery))return false;
+        }
         std::array<Point,3> pose{};
         if(!(in>>label) || label!="SITEPOSE")return false;
         for(auto& p:pose)if(!(in>>p.x>>p.y) || !std::isfinite(p.x) || !std::isfinite(p.y))return false;
@@ -650,7 +675,7 @@ bool Village::load(const std::string& data,bool migrate) {
     if(caring) {
         std::string label;int phase=0;auto& c=v.care;
         if(!(in>>label>>phase>>c.worker>>c.relative>>c.cover>>c.lot>>c.returnLot>>c.target>>c.started>>c.decided
-            >>c.remaining>>c.resolved>>c.choice) || label!="CARE" || phase<1 || phase>7)return false;
+            >>c.remaining>>c.resolved>>c.choice) || label!="CARE" || phase<(worksites?0:1) || phase>7)return false;
         c.phase=static_cast<care::Phase>(phase);
     }
     in>>v.band.x>>v.band.y>>v.destination.x>>v.destination.y>>v.pending.x>>v.pending.y>>v.delay;
@@ -674,7 +699,7 @@ bool Village::load(const std::string& data,bool migrate) {
     if(!validLabor(v)) return false;
     if(households) {
         std::string label;int count=0;
-        if(!(in>>label>>count) || label!="RESIDENTS" || count<4 || count>40 || count%4)return false;
+        if(!(in>>label>>count) || label!="RESIDENTS" || count<(worksites?0:4) || count>40 || count%4)return false;
         for(int i=0;i<count;++i) {
             Resident r;int points=0,events=0;
             if(!(in>>r.id>>r.home>>r.age>>r.member>>r.journeyLot>>r.journeyElapsed>>r.journeyDuration>>points>>events

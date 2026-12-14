@@ -12,6 +12,11 @@ class StoryDesk {
     bool holdsClock() const { return placing || panel != Page::Village || field.holdsClock(); }
     // The host projects a one-metre grid cursor. Only confirmation mutates the village.
     bool placingHouse() const { return placing; }
+    bool placingYard() const { return placing && survey==Kind::Lumber; }
+    Kind surveyKind() const { return survey; }
+    std::string placementProblem(const Story& state) const;
+    bool placementValid(const Story& state) const { return placing && placementProblem(state).empty(); }
+    int clearYardSites() const { return int(yardSites.size()); }
     void aimHouse(Point center) { if(placing) houseCenter=center; }
     Point houseAim() const { return houseCenter; }
     bool groundHouse(Story& state, Point terrain, bool click);
@@ -40,6 +45,7 @@ class StoryDesk {
     int selected = 2;
     int expectedEvent = -1; // Bound when the ledger opens, before any decision.
     int workLot = 0, workSeat = 0;
+    int pendingYardLot=-1;
     int focusLot = -1;
     int residentLot=-1, residentSeat=0, residentWork=-1, followResident=-1;
     std::string enlistReview;
@@ -51,6 +57,8 @@ class StoryDesk {
     bool residentsKey(Story& state, const std::string& token);
     bool roadView = false, crossingView = false;
     bool placing = false, houseView = false;
+    Kind survey=Kind::House;
+    std::vector<Point> yardSites;
     Point houseCenter{};
     bool ledgerKey(Story &state, const std::string &token);
     bool jobsKey(Story &state, const std::string &token);

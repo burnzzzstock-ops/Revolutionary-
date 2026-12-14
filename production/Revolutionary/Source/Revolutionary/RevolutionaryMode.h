@@ -20,6 +20,8 @@ class ARevolutionaryMode final : public AGameModeBase
     GENERATED_BODY()
 public:
     ARevolutionaryMode();
+    // This game owns a viewport widget. No engine AHUD is requested.
+    virtual void InitializeHUDForPlayer_Implementation(APlayerController* NewPlayer) override;
 };
 
 // A single local controller drives the same fixed-tick model in either view.
@@ -59,6 +61,12 @@ private:
     void FollowPatrol();
     bool bPatrolCamera = false;
     bool bWatchFrames = false;
+    bool bYardFrames=false, bRaisingFrames=false, bSawyerFrames=false;
+    bool bDisplayYard=false, bDisplayYardSite=false;
+    bool SetupYard(int32 Index);
+    bool CaptureYard(int32 Index);
+    bool TestYard();
+    UStaticMeshComponent* YardMesh(rev::Point Center,bool Skeleton);
     bool bSiteFrames=false, bHouseFrames=false, bFollowBuilders=false;
     bool bTradesFrames=false, bCallFrames=false, bPortraitFrames=false;
     bool TestCall();

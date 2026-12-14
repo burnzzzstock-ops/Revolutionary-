@@ -1,4 +1,14 @@
-# Neon work report · Revolutionary 0.14
+# Neon work report · Revolutionary 0.15
+
+## The Timber Yard
+
+Gemini 4 Neon High used its built-in Nano Banana tool to make [one timber yard painting](../production/Revolutionary/Campaign/yard.jpg) from the palette and brushwork of the [earlier Work Book illustration](../production/Revolutionary/Campaign/workday.jpg). The game uses the unchanged 1344 × 756 JPEG, 1,003,256 bytes. The tool gave no separate image-model version. The illustration appears in the Work Book when a timber yard is selected and the layout has room. The [3D yard](../art/timberyards/README.md) was built separately in Blender.
+
+Neon reviewed four 3840 × 2160 stills from the Windows package. It read **Q** and **E**, 14 available sites, 25 timber, 15 funds and the rounded 30 m, 34-second trip. In the survey view, the gold line crosses the standing formation. In the delivery close-up, one builder partially hides the near wheel while the cart obscures the other builder’s legs. The image alone cannot distinguish physical clipping from perspective. The [movement checks](VALIDATION.md) cover the tested paths and a separate overlap between two marching company members.
+
+The Work Book review identified Enoch Pike, one of four jobs filled at plot 8, a contribution of 0.12 timber a second and the village total of 0.28. In the relief view, the reviewer recognized the stone feet, grain, rope and shavings. The shed interior still has flat lighting, the dirt edge is abrupt and the hands look stiff against the tools. Two people visibly share one face. Priorities are better ground blending, hand contact through a full shift and distinct faces that persist across shifts and service.
+
+These still reviews cover legibility and composition. The [timings](PERFORMANCE.md) and separate-process load tests cover runtime behavior.
 
 ## A Call Home
 

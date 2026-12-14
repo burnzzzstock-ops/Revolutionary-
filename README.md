@@ -1,6 +1,14 @@
 # Revolutionary
 
-**Unreal 0.14 · A Call Home** is a Windows development build. At Alder Brook, every new home takes two idle villagers away from other duties for a minute. A finished house brings four new residents. Supplies and people come from the same village that must survive the crossing.
+**Unreal 0.15 · The Timber Yard** is a Windows development build. At Alder Brook, every new home takes two idle villagers away from other duties for a minute. A finished house brings four new residents. Supplies and people come from the same village that must survive the crossing.
+
+## Choose the timber yard
+
+Press **Enter**, then **2**. Compare sites with **Q** and **E** or move the stakes yourself. The gold route starts at the store. It passes along the road, skirts obstructions and ends at the storage apron. The two builders need room to walk beside the cart. Press **Enter** to pay 25 timber and 15 funds. Open **J** after construction to put people to work. An empty yard produces nothing.
+
+The [Blender kit](art/timberyards/README.md) supplies the bare frame and finished shed. Watch the roof go on, save during the delivery and reload the same named crew. To see the effect on one family, start with a house, build the eastern yard and assign Enoch with **L**, **Left**, **Enter**. Use **F** to follow him and **U** after he arrives. His place can stay empty or pass temporarily to Reuben.
+
+## Meet a new household
 
 Start with **Enter**, then **4**. Leave the mouse still and press **Enter** to accept the proposed site. Or move the stakes in one-metre steps and check the road access before committing. The cost is 30 timber and 15 funds. Follow the cart with **4**, save with **F5** and restore with **F9**. The [play guide](production/Revolutionary/PLAY-WINDOWS.md) covers the full chapter.
 

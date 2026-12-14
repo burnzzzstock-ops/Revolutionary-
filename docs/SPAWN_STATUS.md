@@ -2,7 +2,13 @@
 
 [Enter the development game](https://www.spawn.co/@burnzzz0/revolutionary-the-founders-band@dev)
 
-Development revision `8bcab0a1821b1b9932f64752e911b60009d12775` compiled on Spawn. The camera movement now runs on the owning player’s device. This game remains a separate development project. No public release was made.
+Development revision `725e7db5b3073d9c9ffe19d63fd44babbb391b83` compiled on Spawn. Only the development room was updated. This game uses its own engine, visual assets and saves.
+
+## The Timber Yard · 0.15
+
+Choose **Plan timber yard** and use **Next open plot** to compare the three surveyed sites. Inspect the cost and cart time before sending two builders. The store pays 25 timber and 15 funds once. The cart arrives first. Footings and framing take another 30 seconds. Four jobs become available after the roof goes up. Open the working household and send Gideon Fiske to the completed yard. His status changes from traveling to working on arrival. The pad stays clear of grass.
+
+The final development revision passed 8,315 yard checks, 2,096 family checks, 54 workforce checks and two earlier regression groups. The official player passed 41 checks in three fresh isolated profiles, with nine 1600 × 900 captures. Eleven checks covered the yard, 15 care and 15 the existing workforce. These runs skipped parts of construction and travel. Separate CPU tests advanced 21 complete yard journeys across seven origins and three plots, including family leave and return. Live reconnection remains unverified.
 
 ## A Call Home
 
@@ -21,7 +27,7 @@ The household register activates the new fields once, without a population or re
 - **P** pauses the simulation. **Space** jumps. **Shift** slows walking.
 - The muster shows names, health, loyalty, traits and service. The personal company holds up to 100 active members. Its archive holds 512 identities. A commission moves a companion and six people into a group that acts independently and can outlive its leader.
 
-## What ran
+## Earlier 0.14 checks
 
 The updated source passed 2,096 family checks, 54 local workforce checks and the existing company, supply and council regressions. The official Spawn player passed 50 checks in four isolated games at 1600 × 900. The ten resulting captures showed no overlap warnings. No creator campaign was used.
 

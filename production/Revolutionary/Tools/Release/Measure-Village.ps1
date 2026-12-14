@@ -8,7 +8,7 @@ param(
     [switch]$WorkFrames,
     [switch]$TraceFrames,
     [switch]$Ultra,
-    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Trades','Call','Portrait')][string]$Journey
+    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Trades','Call','Portrait','Yard','Raising','Sawyer')][string]$Journey
 )
 # Measure a freshly started chapter in the cooked Development build.
 $ErrorActionPreference = 'Stop'
@@ -40,6 +40,9 @@ if ($Journey) {
         'Shelter' {@('who-comes-home','shelter','relief','returned')}
         'Care' {@('late-shift','injury','refuge','care')}
         'Site' {@('blocked-plot','home-site','builder-cart','footing')}
+        'Yard' {@('held-ground','timber-survey','from-stores','stone-feet')}
+        'Raising' {@('last-turn','sleepers','raising-bents','timber-shed')}
+        'Sawyer' {@('yard-register','first-boards','relief-hand','back-on-shift')}
         'Call' {@('a-call-home','homeward','cover-shift','home-again')}
         'Portrait' {@('enoch','beside-the-furrows','taking-over','family-history')}
         'Trades' {@('on-the-road','furrows','shavings','at-the-bench')}
@@ -87,6 +90,38 @@ if ($TraceFrames) {
     $brook = $Journey -in @('Shelter','Care','Stand')
     $construction = $Journey -in @('Site','House')
     if (!($lines -match 'RV_CROPS mesh=SM_RV_Greens count=[1-9]\d+')) {throw 'Field planting missing.'}
+    $yard = $Journey -in @('Yard','Raising','Sawyer')
+    if ($yard) {
+        $rows=@($lines -match 'RV_YARD view=')
+        if ($rows.Count -ne 4) {throw 'Missing timber yard samples.'}
+        $phases=switch($Journey) {
+            'Yard' {-1,-1,0,1}
+            'Raising' {0,1,2,-1}
+            'Sawyer' {-1,-1,-1,-1}
+        }
+        for ($i=0;$i -lt 4;++$i) {
+            if ($rows[$i] -notmatch "view=$i tick=(\d+) phase=$($phases[$i]) survey=(-?\d+) lots=(\d+) id=(\d+) present=(\d+) ok=1") {
+                throw "Invalid site or worker at $i"
+            }
+            $tick=[int]$Matches[1]
+            if ($Journey -eq 'Sawyer') {
+                $expected=if ($i -eq 2){75}else{73}
+                if ([int]$Matches[4] -ne $expected -or $Matches[5] -ne '1' -or $Matches[3] -ne '8') {
+                    throw 'A named resident or workplace changed.'
+                }
+            }
+            if ($Journey -eq 'Yard' -and $i -lt 2 -and ([int]$Matches[2] -ne $i -or $tick)) {
+                throw 'Survey state or preview clock changed.'
+            }
+            if ($Journey -eq 'Raising' -and $i -gt 0 -and $tick -le $prior) { throw 'Construction did not advance.' }
+            $prior=$tick
+        }
+        if ($Journey -eq 'Raising' -and (!($lines -match 'RV_YARD_MESH model=SM_RV_YardFrame x=27.0 y=-14.0') -or
+                !($lines -match 'RV_YARD_MESH model=SM_RV_TimberYard x=27.0 y=-14.0'))) {throw 'Yard mesh fallback.'}
+        if ($Journey -ne 'Sawyer' -and !($lines -match 'RV_HANDCART bed=SM_Handcart_Bed load=SM_Handcart_Load wheel=SM_Handcart_Wheel wheels=2')) {
+            throw 'Yard construction cart not imported.'
+        }
+    }
     if ($Journey -in @('Call','Portrait')) {
         $rows = @($lines -match 'RV_CALL view=')
         if ($rows.Count -ne 4) { throw 'Family sequence missing.' }
@@ -159,10 +194,11 @@ if ($TraceFrames) {
     }
     if (!($lines -match 'RV_SURFACES_READY count=3') -or !($lines -match 'RV_WOODLAND_READY instances=') -or
         @($lines -match 'RV_PLANTED kind=').Count -ne 7 -or
-        !($lines -match 'RV_CAMPAIGN_IMAGES count=7') -or
+        !($lines -match 'RV_CAMPAIGN_IMAGES count=8') -or
+        !($lines -match 'RV_YARD_MESH model=SM_RV_TimberYard .*material=M_RV_TimberYard lods=2') -or
         !($lines -match 'RV_TILLED material=M_RV_Furrow plots=2') -or
         !($lines -match 'RV_CIVILIAN skin=SK_RV_Civilian lods=2 bones=22') -or !($lines -match 'RV_TEAMSTER_READY seats=1') -or
-        ($Journey -and $Journey -notin @('Residents','Trades','Call','Portrait') -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
+        ($Journey -and $Journey -notin @('Residents','Trades','Call','Portrait') -and !$yard -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
         ($Journey -eq 'Watch' -and @($lines -match 'RV_PATROL members=7 commander=8 ').Count -ne 2) -or
         ($Journey -eq 'Fare' -and !($lines -match 'RV_JOURNEY view=3 fare=1 jonas=0 bonus=50 .*leader=8 reply=2')) -or
         ($Journey -eq 'Feed' -and !($lines -match 'RV_JOURNEY view=3 fare=2 jonas=2 bonus=40 .*leader=8 reply=3')) -or
