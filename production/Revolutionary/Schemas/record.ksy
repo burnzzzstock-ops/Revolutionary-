@@ -1,7 +1,7 @@
 meta:
   id: revolutionary_slot_v1
   endian: le
-  title: Revolutionary RVSL framing v1 (Village 1/3-12, ALDER1-ALDER8)
+  title: Revolutionary RVSL framing v1 (Village 1/3-12, ALDER1-ALDER9)
 doc: |
   CRC-32/ISO-HDLC covers bytes 0 through 19 followed by the body.
   Require EOF after body. Use the supplied validator for CRC and campaign rules.
@@ -23,7 +23,8 @@ doc: |
   ledger and exactly one ALDER5 record. MILL 2 includes donated household
   food. ALDER7 wraps an Orchard ledger and one ALDER1 through ALDER6 story.
   ALDER8 wraps a second-visit promise and one ALDER7 story.
-  ALDER2 through ALDER8 require the current canonical native codec.
+  ALDER9 wraps a winter share and one ALDER8 story.
+  ALDER2 through ALDER9 require the current canonical native codec.
   Payload schema versions do not change this binary framing version.
 seq:
   - id: magic

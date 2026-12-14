@@ -1,5 +1,24 @@
 # Game validation
 
+## Unreal 0.23 · A Winter Share
+
+The trial follows Nathaniel Mercer from the defense and his Orchard backing through a second harvest decision at Mill Hollow. Open **Try A Winter Share.cmd** with **Shift + F9, 9, O, P** to choose or **F9, 9, O, P, 1, F** to recover a missed shipment. **9, O, P** reopens the result. The [player guide](../production/Revolutionary/PLAY-WINDOWS.md) describes the route, time and costs.
+
+### What the simulation verified
+
+- All 73 portable programs passed. [WinterInterface](../production/Revolutionary/Tests/WinterInterface.cpp) ran 1,152 checks on the desk and the economy, covering a one-person crop, a full crew, a rejected pledge, independent and home routes, November, late delivery, partial recovery and journal rejection.
+- Keeping Ruth Bell's share on time raised Nathaniel from 81 to 86 loyalty. A home commitment delivered ten food to Alder Brook and brought support to 91, with Nathaniel at 78. Diverting a promised load home instead reduced his loyalty to 75. Completing the late share then raised it to 78. A refused pledge preserved the existing orders.
+- One farmhand produced twelve food in 1775. After the first Mill delivery, five remained in the depot. The shortfall registered in November. The next spring, three workers planted using two actual food. Their September 1776 harvest produced 36. The second year's delivery recovered three loyalty. The test reloaded the story after each settled month.
+- The new save layer begins only when the player decides. Legacy journal tests passed on twenty pre-pledge slots, and the native inspector accepted all 22 slots from the 0.22 executable. The schema and orders suites passed 251 and 344 checks respectively. Future outer or inner versions prevent overwriting both slots.
+
+### Windows playtest
+
+Unreal 5.9 compiled the editor and packaged Windows Development from 376 inputs with 55 local assets. The 5.8 editor compiled separately with all 127 files under Source byte-identical. The runtime checks used 5.9. All nine editor tests passed. Validation reported zero errors and warnings. The packaged executable passed 26 isolated headless launches, then restored eleven earlier save pairs in eleven more launches. The hashes of all 22 copies matched the originals afterward.
+
+The eight-trial beta archive has 73 files. A clean extraction matched the originals. [TrialReview](../tools/TrialReview.cpp) replayed both winter starting points after 0, 10 and 60 seconds in the field, then verified the new planting in 1776. The primary winter pair holds a generation-one ALDER8 before any choice, then a generation-two ALDER9 following the first home delivery. The inspector accepted both. Previous trials, including both Fifth Wagon slots, passed on the same archive.
+
+Use **tools/assemble_playtest.py** with the build, launch results and a fresh output path. Run **tools/Test-WarReplay.ps1** with **-Compiler**, a fresh **-OutDir** and the assembled game as **-TrialFolder**. Merge the test folder's **Bonus** contents into the game folder to add The Fifth Wagon. The packaged checks use dedicated profiles. Keep the archive for restoring the original trial saves. [Performance](PERFORMANCE.md) explains why no new rendering measurements are claimed.
+
 ## Unreal 0.22 · The Second Visit
 
 **Try The Second Visit.cmd** opens a separate profile. Use **Shift + F9, 0, P, Enter** to make the offer, or **F9, 0, P** for the first refusal. Choose **1, Enter** to ask Nathaniel to stand behind the delivery. Use **Esc, H** to take the timber and funds to Alder Brook. Unload with **0, Enter**. See the [player guide](../production/Revolutionary/PLAY-WINDOWS.md) for the other choices.

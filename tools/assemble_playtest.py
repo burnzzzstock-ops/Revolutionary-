@@ -1,4 +1,4 @@
-"""Assemble the six local trial launchers from a verified Windows Development build.
+"""Assemble the seven local trial launchers from a verified Windows Development build.
 
 Use only Test-Workforce.ps1 output from the matching package. The smoke journals
 are disposable. Test-WarReplay.ps1 exercises both generations after extraction.
@@ -19,6 +19,7 @@ TRIALS = {
     "Orders": ("Orders", "Orders", (5, 6)),
     "Ridge": ("Orchard Ridge", "Ridge", (7, 7)),
     "Promise": ("The Second Visit", "Promise", (8, 8)),
+    "Winter": ("A Winter Share", "Winter", (8, 9)),
 }
 PROJECT = Path(__file__).resolve().parents[1] / "production/Revolutionary"
 

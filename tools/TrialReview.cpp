@@ -1,5 +1,5 @@
 #include "Private/Tests/OrdersSmoke.h"
-#include "Private/Tests/PromiseSmoke.h"
+#include "Private/Tests/WinterSmoke.h"
 #include "Private/Tests/WarSmoke.h"
 #include "Private/Tests/MillSmoke.h"
 #include <filesystem>
@@ -142,8 +142,52 @@ static bool fifthWagon(disk::StoryJournal<Trial> &letters, const fs::path &folde
     return true;
 }
 
+// One farmhand can only grow twelve. Stop the cart after the first local trip,
+// let the remaining five wait in the depot, then use the next crop to make good.
+static bool nextHarvest() {
+    Story s;
+    desk::StoryDesk ui;
+    auto key = [&](const char *token) { return ui.key(s, token); };
+    auto reopen = [&]() {
+        const auto bytes = s.save();
+        Story other;
+        if (bytes.empty() || !other.load(bytes) || other.save() != bytes)
+            return false;
+        s = std::move(other);
+        return true;
+    };
+    if (!desk::wintertest::harvest(s, ui, 1) || !key("1") || !key("Esc") ||
+        !key("2") || !key("F") || !ui.takeFreightView())
+        return false;
+    for (int n = 0; n < 300 * Hz; ++n) {
+        s.step();
+        if (n % Hz == 0 && !s.farm.bin && !s.farm.cart && !s.ordersBusy())
+            break;
+    }
+    if (s.farm.produced != 12 || s.farm.depot != 5 || s.winterShare.missed >= 0 || !reopen() ||
+        !key("9") || !key("O") || !key("R") || !key("9"))
+        return false;
+    for (int m = 5; m <= 12; ++m)
+        if (!key("Space") || s.war.month != m || !reopen() || !s.find(1) ||
+            s.find(1)->loyalty != (m < 6 ? 81 : 75))
+            return false;
+    const auto seed = s.pack.food;
+    if (!key("3") || !key("Enter") || s.pack.food != seed - 2 || s.farm.sownYear != 1776 || !reopen())
+        return false;
+    for (int m = 13; m <= 16; ++m)
+        if (!key("Space") || s.war.month != m || !reopen())
+            return false;
+    if (s.farm.bin != 36 || s.farm.produced != 48 || !key("O") || !key("P") || !key("1") ||
+        !key("F") || !ui.takeFreightView())
+        return false;
+    for (int n = 0; n < 400 * Hz && !s.winterShare.finish; ++n)
+        s.step();
+    return s.winterShare.missedMonth == 6 && s.winterShare.finish == 3 && s.find(1) &&
+           s.find(1)->loyalty == 78 && s.winterShare.gain == 3 && reopen();
+}
+
 int main(int argc, char **argv) {
-    if (argc < 2 || argc > 8)
+    if (argc < 2 || argc > 9)
         return 1;
     Trial demo{fs::path(argv[1])};
     disk::StoryJournal<Trial> journal(demo);
@@ -287,8 +331,35 @@ int main(int argc, char **argv) {
             if (!throughHarvest(letters, choice))
                 return 23;
         std::puts("PASS September. All four responses survived the farm, four council months and grain deliveries.");
-        if (argc == 8 && !fifthWagon(letters, fs::path(argv[7])))
+        if (argc >= 8 && !fifthWagon(letters, fs::path(argv[7])))
             return 24;
+        if (argc == 9) {
+            Trial winter{fs::path(argv[8])};
+            disk::StoryJournal<Trial> food(winter);
+            Story lateCart;
+            desk::StoryDesk winterBook;
+            if (!desk::wintertest::readWinter(food, lateCart, winterBook))
+                return 25;
+            for (int wait : {0, 10, 60}) {
+                Story september, missed;
+                desk::StoryDesk earlyMenu, lateMenu;
+                earlyMenu.reset();
+                lateMenu.reset();
+                if (food.restore(september, true) != disk::Result::Previous ||
+                    food.restore(missed) != disk::Result::Loaded)
+                    return 26;
+                september.step(wait * Hz);
+                missed.step(wait * Hz);
+                if (!desk::wintertest::agenda(september, earlyMenu) ||
+                    !desk::wintertest::runCart(september, earlyMenu, true) ||
+                    !desk::wintertest::redeem(missed, lateMenu))
+                    return 27;
+            }
+            if (!nextHarvest())
+                return 28;
+            std::puts("PASS November shortfall, reseeding and September 1776 recovery with monthly reloads.");
+            std::puts("PASS Winter. Both saves at three delays, timely and late receipts.");
+        }
         std::printf("PASS Second Visit. Both saves and delayed pledge delivered. Loyalty %d, support %d.\n",
                     late.find(1)->loyalty,late.support);
     }

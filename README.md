@@ -1,10 +1,14 @@
 # Revolutionary
 
-**Unreal 0.22 · The Second Visit**
+**Unreal 0.23 · A Winter Share**
 
-Open **Try The Second Visit.cmd**. Press **F9, 0, P** to hear why the Vale household won't sign. Back the offer with a companion's loyalty (**1**), village funds (**2**) or a request to an independent general (**G**). Confirm with **Enter**. Bring the proceeds home with **Esc, H**, then **0, Enter** at the square. The [player guide](production/Revolutionary/PLAY-WINDOWS.md) covers six separate trials.
+Open **Try A Winter Share.cmd**. Press **F9, 9, O, P** to see what happened after the village took the surplus. Press **1, F** to send Thomas back to Ruth Bell. To make your own decision first, use **Shift + F9, 9, O, P**. Only food that arrives counts. The [player guide](production/Revolutionary/PLAY-WINDOWS.md) covers eight Windows trials.
 
-For a short campaign ending, open **Try The Fifth Wagon.cmd** in the seven-trial beta. Press **F9, 7, 1**. Send relief with **F**, wait a month with **Enter** before sending, or keep the shipment. Press **Space** twice. The [trial guide](docs/FIFTH_WAGON.md) includes the earlier starting point.
+**The Second Visit**
+
+Open **Try The Second Visit.cmd**. Press **F9, 0, P** to hear why the Vale household won't sign. Back the offer with a companion's loyalty (**1**), village funds (**2**) or a request to an independent general (**G**). Confirm with **Enter**. Bring the proceeds home with **Esc, H**, then **0, Enter** at the square. The [player guide](production/Revolutionary/PLAY-WINDOWS.md) includes both starting points.
+
+For a short campaign ending, open **Try The Fifth Wagon.cmd** in the Windows beta. Press **F9, 7, 1**. Send relief with **F**, wait a month with **Enter** before sending, or keep the shipment. Press **Space** twice. The [trial guide](docs/FIFTH_WAGON.md) includes the earlier starting point.
 
 **First trip to Orchard Ridge**
 

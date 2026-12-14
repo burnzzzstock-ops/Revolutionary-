@@ -1,8 +1,12 @@
-# Revolutionary 0.22 development | The Second Visit
+# Revolutionary 0.23 development | A Winter Share
+
+Open **9, O, P** in September after a sponsored Orchard delivery and a Mill harvest. The same standing freight trips feed the winter account. The first export or the November deadline can break a signed promise. A subsequent delivery repairs part of the relationship. Declining keeps current standing orders. Saves remain in their earlier format until a choice creates ALDER9 around the existing ALDER8 story. Use **Tools/Release/Measure-Village.ps1 -Journey Winter** for the request, westbound cart, missed share and late receipt.
+
+## The Second Visit
 
 The ridge agreement, missed meals and a chosen sponsor decide the follow-up exchange. Use **0, P** at the ridge after unloading the first return at home. The ALDER8 journal wraps ALDER7 only once the meeting opens. The general's consent uses current force needs and keeps the existing field order. Use **Tools/Release/Measure-Village.ps1 -Journey Promise** for the approach, first offer, refusal and receipt.
 
-Press **0** in command view. At the home square, **Enter** loads four timber and twelve funds. **E** sends the company to the ridge. The [player guide](PLAY-WINDOWS.md) covers the six Windows trials, including a choice on arrival and a repair in progress.
+Press **0** in command view. At the home square, **Enter** loads four timber and twelve funds. **E** sends the company to the ridge. The [player guide](PLAY-WINDOWS.md) covers the eight Windows trials, including a choice on arrival and a repair in progress.
 
 Orchard movement keeps individual world positions on the adjoining road. The existing Village journal advances to version 12 when the route needs it. The ALDER7 envelope holds the Orchard household economy and the existing story record. A player can still travel to the ridge without a manifest. The road closes only on a provisioned meeting. The company carries the loads. The Mill cart stays on its established routes.
 

@@ -1,9 +1,10 @@
 // Included inside Story after OrchardEconomyJournal.
 static constexpr const char *PromiseTag = "ALDER8 PROMISE-1\n";
-static disk::Status splitPromise(const std::string &body, std::string &ledger, std::string &inner) {
+static disk::Status splitReceipt(const std::string &body, std::string &ledger, std::string &inner,
+                                 const char *tag, const std::string &prefix, const char *expected) {
     using disk::Status;
-    const size_t start = std::char_traits<char>::length(PromiseTag);
-    if (body.compare(0, start, PromiseTag))
+    const size_t start = std::char_traits<char>::length(tag);
+    if (body.compare(0, start, tag))
         return Status::Unsupported;
     const auto end = body.find('\n', start);
     if (end == std::string::npos || end - start > 5)
@@ -14,21 +15,24 @@ static disk::Status splitPromise(const std::string &body, std::string &ledger, s
         body.substr(start, end - start) != std::to_string(count))
         return Status::Invalid;
     ledger = body.substr(end + 1, count);
-    if (ledger.compare(0, 14, "RIDGE-PROMISE "))
+    if (ledger.compare(0, prefix.size(), prefix))
         return Status::Invalid;
-    if (ledger.compare(0, 16, "RIDGE-PROMISE 1 "))
+    if (ledger.compare(prefix.size(), 2, "1 "))
         return Status::Unsupported;
     const auto nested = disk::unpack(body.substr(end + 1 + count));
     if (nested.status != Status::Valid)
         return nested.status;
     if (nested.generation != 1)
         return Status::Invalid;
-    if (nested.body.compare(0, 7, "ALDER7 "))
-        return !nested.body.compare(0, 7, "ALDER8 ") ? Status::Invalid : Status::Unsupported;
+    if (nested.body.compare(0, 7, expected))
+        return !nested.body.compare(0, start, tag) ? Status::Invalid : Status::Unsupported;
     inner = nested.body;
     return Status::Valid;
 }
-std::string save() const {
+static disk::Status splitPromise(const std::string &body, std::string &ledger, std::string &inner) {
+    return splitReceipt(body, ledger, inner, PromiseTag, "RIDGE-PROMISE ", "ALDER7 ");
+}
+std::string savePromise() const {
     if (!ridgepromise::valid(promise, *this))
         return {};
     const auto native = saveRidge();
@@ -37,7 +41,7 @@ std::string save() const {
     const auto ledger = ridgepromise::encode(promise);
     return disk::pack(1, PromiseTag + std::to_string(ledger.size()) + "\n" + ledger + native);
 }
-bool load(const std::string &data) {
+bool loadPromise(const std::string &data) {
     const auto record = disk::unpack(data);
     if (record.status != disk::Status::Valid || record.generation != 1)
         return false;
@@ -52,7 +56,7 @@ bool load(const std::string &data) {
     std::string ledger, inner;
     if (splitPromise(record.body, ledger, inner) != disk::Status::Valid ||
         !next.loadRidge(disk::pack(1, inner)) || !ridgepromise::decode(ledger, next.promise, next) ||
-        !next.promise.active() || next.save() != data)
+        !next.promise.active() || next.savePromise() != data)
         return false;
     next.message = "The Orchard promise and its receipt are restored.";
     *this = std::move(next);

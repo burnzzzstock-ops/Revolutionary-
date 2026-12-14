@@ -127,10 +127,13 @@ void paint(Art& a,const Story& s,int leader,int page,const Text& note) {
             need.empty()?"The commander decides whether to support you.":need;
         a.line(left,655,747-left,report,16,pageGold);
     } else a.line(left,630,747-left,"Commission a trusted companion to send support.",17,pageMist);
+    const bool sponsored=s.promise.companion && s.promise.outcome==ridgepromise::Outcome::Delivered;
+    if(sponsored)a.button({504,705,240,41},"P","Winter share");
     if(s.forces.size()>1) {
         a.button({102,705,190,41},"Q","Previous");
         a.button({302,705,190,41},"E","Next leader");
-    } else a.line(102,710,648,"Surplus goes home. The current load keeps its destination.",17,pageMist);
+    } else if(sponsored)a.line(102,715,394,"In transit loads keep their route.",16,pageMist);
+    else a.line(102,710,648,"Surplus goes home. The current load keeps its destination.",17,pageMist);
     a.block({782,199,716,550},pagePaper);
     a.line(812,223,632,"Thomas Voss   /   Cart register",25,pageInk,true);
     a.line(812,266,655,"Mill families have "+qty(s.millBook.food)+" food.   "+

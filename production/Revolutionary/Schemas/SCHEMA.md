@@ -1,5 +1,15 @@
 # Revolutionary save format · RVSL 1, Village 1/3/4/5/6/7/8/9/10/11/12
 
+## Winter share
+
+An active winter share adds `ALDER9 WINTER-1` and a decimal byte count on
+separate LF-terminated lines. The `WINTER-SHARE 1` ledger occupies exactly
+that many bytes (1–2,048). One complete generation-one ALDER8 RVSL record
+follows it. Only the outer generation rotates. Stories without an active
+share keep their earlier encoding. The inspector requires a native verdict
+before reporting the share size and nested promise. A future version in
+either ledger or any nested record blocks writes to both slots.
+
 ## 0.22 · The second visit
 
 Opening the second request at Orchard Ridge adds a single outer `ALDER8 PROMISE-1`

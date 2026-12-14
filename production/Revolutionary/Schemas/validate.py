@@ -1,4 +1,4 @@
-"""Read-only RVSL inspector. Village 6 through 12 and ALDER2 through ALDER8 require canonical native validation."""
+"""Read-only RVSL inspector. Village 6 through 12 and ALDER2 through ALDER9 require canonical native validation."""
 import argparse
 from collections import Counter
 import os
@@ -80,6 +80,8 @@ def inspect(raw):
     magic, version, gen, size, crc = struct.unpack_from("<4sIQII", raw)
     require(magic==b"RVSL" and version==1 and gen>0, "unknown format or generation")
     require(size==len(raw)-24 and crc==zlib.crc32(raw[:20]+raw[24:]), "length or CRC mismatch")
+    if raw[24:].startswith(b"ALDER9 "):
+        raise NativeValidationRequired("ALDER9 winter shares need the native StoryCodec.")
     if raw[24:].startswith(b"ALDER8 "):
         raise NativeValidationRequired("ALDER8 promises need the native StoryCodec.")
     if raw[24:].startswith(b"ALDER7 "):
@@ -623,6 +625,19 @@ def promise_report(raw):
     return report
 
 
+def winter_report(raw):
+    """Report the nested promise only after native validation."""
+    header, size, payload = raw[24:].split(b"\n", 2)
+    require(header == b"ALDER9 WINTER-1", "winter header")
+    length = integer(size.decode("ascii"), 1, 2048)
+    require(payload[:length].startswith(b"WINTER-SHARE 1 "), "winter ledger")
+    report = promise_report(payload[length:])
+    require(report["generation"] == 1, "winter inner generation")
+    report.update(generation=struct.unpack_from("<Q", raw, 8)[0], story_format="ALDER9",
+                  winter_account_bytes=length)
+    return report
+
+
 def validate(raw, native=None, scratch=None):
     if native is not None:
         require(24<len(raw)<=LIMIT+24, "record length")
@@ -632,7 +647,9 @@ def validate(raw, native=None, scratch=None):
     except NativeValidationRequired:
         if native is None:
             raise
-        if raw[24:].startswith(b"ALDER8 "):
+        if raw[24:].startswith(b"ALDER9 "):
+            report = winter_report(raw)
+        elif raw[24:].startswith(b"ALDER8 "):
             report = promise_report(raw)
         elif raw[24:].startswith(b"ALDER7 "):
             report = orchard_report(raw)

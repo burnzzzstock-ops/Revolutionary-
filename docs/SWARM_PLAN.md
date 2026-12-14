@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.23 integration checkpoint
+
+The save migration ran independently of the native winter decision, household and freight rules. The integrator owns the combined tests, backward replay, editor builds, packaging and development push. The new trial spans a clean decision and a diverted shipment. An additional campaign replay follows a short harvest through the next planting.
+
 ## 0.22 integration checkpoint
 
 The household economy and save migration ran as two independent assignments. The integrator connected both to the existing story desk, controller, launchers and package tests. The trial follows a company returning after its first successful delivery. Verify both saves, the no-cost exit and the return of real goods. Keep the single GPU available for one job at a time.

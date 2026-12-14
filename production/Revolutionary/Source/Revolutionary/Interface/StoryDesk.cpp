@@ -11,6 +11,7 @@
 #include "GrainPage.h"
 #include "RidgePage.h"
 #include "PromisePage.h"
+#include "WinterPage.h"
 #include <sstream>
 #include <utility>
 
@@ -585,6 +586,10 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
     }
     if (atTitle())
         titlePage(a);
+    else if (panel == Page::Winter) {
+        reserve::paint(a,s,notice);
+        return std::move(a.f);
+    }
     else if (panel == Page::Promise) {
         appeal::paint(a,s,guarantor,petitioner,notice);
         return std::move(a.f);
@@ -1030,7 +1035,19 @@ bool StoryDesk::key(Story &s, const Text &k) {
         open(s,Page::Ridge);
         return true;
     }
+    if(panel==Page::Winter) {
+        if(k=="Esc" || k=="P")open(s,Page::Orders);
+        else if(k=="F" && s.winterShare.active() && s.winterShare.choice!=winter::Choice::Decline){
+            freightView=true;open(s,Page::Village);
+        }else if(campCommand(s))reserve::action(s,k,notice);
+        return true;
+    }
     if(panel==Page::Orders) {
+        if(k=="P" && (s.winterShare.active() || (s.promise.companion &&
+           s.promise.outcome==ridgepromise::Outcome::Delivered))) {
+            open(s,Page::Winter);
+            return true;
+        }
         if(k=="Esc" || k=="O" || k=="9")open(s,Page::Farm);
         else if(k=="F") { freightView=true;open(s,Page::Village); }
         else if(!s.occupied() && !recovering(s) && s.defense!=Defense::Approaching && !s.officer)

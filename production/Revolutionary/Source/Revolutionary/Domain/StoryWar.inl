@@ -211,6 +211,7 @@ bool advanceRegional(int seconds) {
        !regionalfarm::season(crop,millBook,next.month))return false;
     farm=std::move(crop);
     war=std::move(next);
+    winter::settle(*this);
     return true;
 }
 void warFeedback() {

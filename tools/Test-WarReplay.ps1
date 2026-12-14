@@ -32,8 +32,11 @@ try {
             $promise=Join-Path $TrialFolder 'PromiseTrial/Saved/SaveGames'
             if (Test-Path -LiteralPath $promise -PathType Container) {
                 $extra=(New-Item -ItemType Directory -Path "$out/Bonus/FifthTrial/Saved").FullName
-                & "$out/$name.exe" $trial (Resolve-Path $mill).Path (Resolve-Path $harvest).Path (Resolve-Path $orders).Path (Resolve-Path $ridge).Path (Resolve-Path $promise).Path "$extra/SaveGames"
-                if ($LASTEXITCODE) {throw 'Fifth Wagon replay failed'}
+                $winter=Join-Path $TrialFolder 'WinterTrial/Saved/SaveGames'
+                $replayPaths=@($trial,(Resolve-Path $mill).Path,(Resolve-Path $harvest).Path,(Resolve-Path $orders).Path,(Resolve-Path $ridge).Path,(Resolve-Path $promise).Path,"$extra/SaveGames")
+                if (Test-Path -LiteralPath $winter -PathType Container) { $replayPaths += $winter }
+                & "$out/$name.exe" @replayPaths
+                if ($LASTEXITCODE) {throw "Trial replay failed with code $LASTEXITCODE"}
                 $original=Join-Path $TrialFolder 'FifthTrial/Saved/SaveGames'
                 if (Test-Path -LiteralPath $original -PathType Container) {
                     foreach ($slot in Get-ChildItem -LiteralPath "$extra/SaveGames" -Filter '*.sav') {

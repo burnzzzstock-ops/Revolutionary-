@@ -1,10 +1,30 @@
-# Revolutionary 0.22 · The Second Visit
+# Revolutionary 0.23 · A Winter Share
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
 Extract the whole game folder and open `Revolutionary.exe`. Keep its neighboring folders together. Press **Enter** to begin, or **F9** to continue your saved chapter.
 
 Press **K** to meet the Sawyer household. The family book connects your promise to Daniel Sawyer, the wagon crew and Jonas Fiske's work in the village. It holds the clock while you read.
+
+## A Winter Share
+
+Run **Try A Winter Share.cmd**. Each of the eight trials has a separate pair of saves. Use the digits across the top of the keyboard. Press individual keys in sequence.
+
+**Try the late delivery first.** Press **F9**, then **9, O, P**. Your company promised grain to Ruth Bell, then sent surplus home before she received her full share. Nathaniel Mercer went from 81 loyalty to 75. Press **1** to put the Mill first and **F** to follow Thomas Voss. He finishes the trip he is already on. The return and next delivery take about three minutes at normal speed. Reopen **9, O, P** to check the receipt. When Ruth has received at least 11 food since signing, Nathaniel recovers three loyalty.
+
+**For the original decision** press **Shift + F9**, then **9, O, P**. Thomas has the September harvest to distribute. Choose one course.
+
+| Key | What happens |
+| --- | --- |
+| **1** | Promise the first 11 food to the Mill. Deliver before November and before an outside recipient receives grain to earn up to 5 loyalty. |
+| **2** | Keep a reserve of 8 at the Mill and send the surplus home. The first home delivery earns up to 3 support and costs up to 3 loyalty. |
+| **X** | Decline both commitments and keep your current standing orders. |
+| **Esc** | Return to the cart register. You can change priorities even after signing. |
+| **F** | Follow Thomas after choosing a destination. Time resumes. |
+
+A pledge counts deliveries, not dispatches. Thomas consumes provisions on every trip. The field, depot, wagon, Mill store and village stock are separate. The on-time trip in this trial takes about a minute at normal speed. To recreate the broken promise, sign with **1**, return with **Esc** and select **2** on the cart register. Follow Thomas with **F**. Once Alder Brook receives grain, reopen **9, O, P**. Missing the November deadline also costs up to six loyalty. The same shortfall can be made good with a later harvest.
+
+From your own campaign, complete a backed delivery at Orchard Ridge. After opening the War Council with **7**, grow a Mill Hollow crop. Open **9, O, P** with a serving sponsor and grain available in September or October while the cart is free. An independent commander who vouched for you can also be the sponsor. You can read the old agreement in **0, P**.
 
 ## Return to Orchard Ridge
 
@@ -40,7 +60,7 @@ Every repair uses two local timber. The Reeds take 44 seconds to walk out, 30 to
 
 At the ridge, **0, T** offers four pack food for four timber and two funds. The store needs stock and space. Allow 120 seconds between exchanges. Press **H** in the book once the road opens. When the company reaches Alder Brook, press **0, Enter** to unload proceeds and unspent supplies. A second Enter can provision the company.
 
-The agreement persists. You can make more visits and trade again. In the field, **F5** rotates the current profile's two saves. Each of the six trials has its own profile. Re-extract the ZIP to a different folder for fresh trial saves. The company carries Orchard goods itself. Thomas keeps his existing grain route.
+The agreement persists. You can make more visits and trade again. In the field, **F5** rotates the current profile's two saves. Each of the eight trials has its own profile. Re-extract the ZIP to a different folder for fresh trial saves. The company carries Orchard goods itself. Thomas keeps his existing grain route.
 
 ## Give Thomas a standing order
 

@@ -1,6 +1,8 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.22 for Windows
+## Current milestone · Unreal 0.23 for Windows
+
+A Winter Share carries an Orchard sponsor into the harvest at Mill Hollow. Ruth Bell needs grain before November. Supplying Alder Brook instead can cost the player the sponsor's loyalty. Actual receipt of a later delivery can repair part of the loss. A small harvest might leave no surplus at all.
 
 The Second Visit brings the company back to the same households. What you paid for, who went hungry and who will vouch for you can change the terms. The next hearing can spend loyalty or village funds. A general can answer independently. Each trial has its own saves.
 
@@ -14,7 +16,7 @@ The Mill cart now runs under standing orders. One trip can prevent missed meals,
 
 **Finish the playable campaign before visual polish.**
 
-1. Follow the sponsor through the next harvest. Track which household pays when food goes elsewhere, including a missed delivery and a chance to make good.
+1. Connect the winter share to the next spring's planting. Let the sponsor weigh a new request against the signed result and give each household a reason to take a different view.
 2. Let the founders' family and trusted companions respond to supply choices over multiple seasons. Keep the commander's decision distinct from the player's request.
 3. Connect these regional stakes to historical campaigns and expand toward seven playable starting communities in the thirteen colonies.
 

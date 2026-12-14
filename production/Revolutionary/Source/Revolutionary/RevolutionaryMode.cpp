@@ -85,6 +85,7 @@ void ARevolutionaryController::BeginPlay()
     bSawyerFrames=FParse::Param(FCommandLine::Get(),TEXT("SawyerFrames"));
     bSiteFrames=FParse::Param(FCommandLine::Get(),TEXT("SiteFrames"));
     bHouseFrames=FParse::Param(FCommandLine::Get(),TEXT("HouseFrames"));
+    bWinterFrames=FParse::Param(FCommandLine::Get(),TEXT("WinterFrames"));
     bPromiseFrames=FParse::Param(FCommandLine::Get(),TEXT("PromiseFrames"));
     bRidgeFrames=FParse::Param(FCommandLine::Get(),TEXT("RidgeFrames"));
     bOrdersFrames=FParse::Param(FCommandLine::Get(),TEXT("OrdersFrames"));
@@ -96,7 +97,7 @@ void ARevolutionaryController::BeginPlay()
     bTradesFrames=FParse::Param(FCommandLine::Get(),TEXT("TradesFrames"));
     bCallFrames=FParse::Param(FCommandLine::Get(),TEXT("CallFrames"));
     bPortraitFrames=FParse::Param(FCommandLine::Get(),TEXT("PortraitFrames"));
-    bVillageFrame=bPromiseFrames || bRidgeFrames || bOrdersFrames || bHarvestFrames || bMillFrames || bWarFrames || bYardFrames || bRaisingFrames || bSawyerFrames || bCallFrames || bPortraitFrames || bTradesFrames || bResidentsFrames || bSiteFrames || bHouseFrames || bShiftFrames || bStandFrames || bWatchFrames || bFareFrames || bHaulFrames || bWorkFrames || FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
+    bVillageFrame=bWinterFrames || bPromiseFrames || bRidgeFrames || bOrdersFrames || bHarvestFrames || bMillFrames || bWarFrames || bYardFrames || bRaisingFrames || bSawyerFrames || bCallFrames || bPortraitFrames || bTradesFrames || bResidentsFrames || bSiteFrames || bHouseFrames || bShiftFrames || bStandFrames || bWatchFrames || bFareFrames || bHaulFrames || bWorkFrames || FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
     if (bVillageFrame)
     {
         VillageFrameStarted=VillageFramePhaseStarted=FPlatformTime::Seconds();
@@ -134,7 +135,7 @@ void ARevolutionaryController::BeginPlay()
     SetView(0);
     DrawVillage();
     UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_STAGE_READY members=%d"),State.count());
-    if (TestPromise() || TestRidge() || TestOrders() || TestHarvest() || TestMill() || TestWar() || TestYard() || TestCall() || TestResidents()) return;
+    if (TestWinter() || TestPromise() || TestRidge() || TestOrders() || TestHarvest() || TestMill() || TestWar() || TestYard() || TestCall() || TestResidents()) return;
     FString TestId;
     const bool Laying=FParse::Value(FCommandLine::Get(),TEXT("HomeSave="),TestId);
     if (Laying || FParse::Value(FCommandLine::Get(),TEXT("HomeRestore="),TestId))
@@ -214,7 +215,10 @@ void ARevolutionaryController::BeginPlay()
     if (bVillageFrame)
     {
         // Enter the fresh in-memory chapter through the real HUD; never read a save.
-        if(bPromiseFrames) {
+        if(bWinterFrames) {
+            if(!SetupWinter(0)) { FinishVillageFrame(68,TEXT("Harvest share failed."));return; }
+        }
+        else if(bPromiseFrames) {
             if(!SetupPromise(0)) { FinishVillageFrame(65,TEXT("Return visit failed."));return; }
         }
         else if(bRidgeFrames) {
@@ -781,7 +785,7 @@ void ARevolutionaryController::ReadActions()
             Team.Reset();
             bPatrolCamera=false;
             Desk->ResetDesk();
-            Desk->Notify(Loaded==Result::Loaded?(State.promise.active()?"Ridge appeal restored. Press 0, then P.":State.ridgeTick || State.ridgeClosed?"Orchard Ridge restored. Press 0 for the families.":State.contracts.active()?"Grain orders restored. Press 9, then O.":State.farm.active()?"Mill Hollow farm restored. Press 9 to inspect.":"Chapter restored."):Loaded==Result::Previous?
+            Desk->Notify(Loaded==Result::Loaded?(State.winterShare.active()?"Winter share restored. Press 9, O, P.":State.promise.active()?"Ridge appeal restored. Press 0, then P.":State.ridgeTick || State.ridgeClosed?"Orchard Ridge restored. Press 0 for the families.":State.contracts.active()?"Grain orders restored. Press 9, then O.":State.farm.active()?"Mill Hollow farm restored. Press 9 to inspect.":"Chapter restored."):Loaded==Result::Previous?
                 "Restored previous chapter save.":"Recovered chapter from intact save.");
         }
         else Desk->Notify(Loaded==Result::NoPrevious?"No earlier chapter save.":Loaded==Result::Unsupported?
@@ -1204,7 +1208,10 @@ void ARevolutionaryController::TickVillageFrame()
         ++VillageFrameIndex;
         VillageFrameWarmup=0;VillageFramePhaseStarted=Now;
         FrameSamples.Reset();PreviousFrameTime=0;
-        if(bPromiseFrames) {
+        if(bWinterFrames) {
+            if(!SetupWinter(VillageFrameIndex)) { FinishVillageFrame(69,TEXT("Harvest decision failed."));return; }
+        }
+        else if(bPromiseFrames) {
             if(!SetupPromise(VillageFrameIndex)) { FinishVillageFrame(66,TEXT("Petition response failed."));return; }
         }
         else if(bRidgeFrames) {
@@ -1417,6 +1424,10 @@ void ARevolutionaryController::TickVillageFrame()
         FinishVillageFrame(38,TEXT("Household identity or presentation failed."));
         return;
     }
+    if(bWinterFrames && !CheckWinter(VillageFrameIndex)) {
+        FinishVillageFrame(70,TEXT("Winter household receipt failed."));return;
+    }
+    const TCHAR* WinterViews[]={TEXT("ruth-request.png"),TEXT("westbound.png"),TEXT("missed-share.png"),TEXT("winter-share.png")};
     if(bPromiseFrames && !CheckPromise(VillageFrameIndex)) {
         FinishVillageFrame(67,TEXT("Household pledge verification failed."));return;
     }
@@ -1448,7 +1459,7 @@ void ARevolutionaryController::TickVillageFrame()
     const TCHAR* YardViews[]={TEXT("held-ground.png"),TEXT("timber-survey.png"),TEXT("from-stores.png"),TEXT("stone-feet.png")};
     const TCHAR* BuildViews[]={TEXT("last-turn.png"),TEXT("sleepers.png"),TEXT("raising-bents.png"),TEXT("timber-shed.png")};
     const TCHAR* SawViews[]={TEXT("yard-register.png"),TEXT("first-boards.png"),TEXT("relief-hand.png"),TEXT("back-on-shift.png")};
-    const auto* Views=bPromiseFrames?PromiseViews:bRidgeFrames?RidgeViews:bOrdersFrames?OrdersViews:bHarvestFrames?HarvestViews:bMillFrames?MillViews:bWarFrames?WarViews:bYardFrames?YardViews:bRaisingFrames?BuildViews:bSawyerFrames?SawViews:bCallFrames?CallViews:bPortraitFrames?PortraitViews:bTradesFrames?TradeViews:bOathFrames?OathViews:bResidentsFrames?ResidentsViews:bSiteFrames?SiteViews:bHouseFrames?HouseViews:bStandFrames?Stand:bShiftFrames?(bCareFrames?Injury:Shelter):bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
+    const auto* Views=bWinterFrames?WinterViews:bPromiseFrames?PromiseViews:bRidgeFrames?RidgeViews:bOrdersFrames?OrdersViews:bHarvestFrames?HarvestViews:bMillFrames?MillViews:bWarFrames?WarViews:bYardFrames?YardViews:bRaisingFrames?BuildViews:bSawyerFrames?SawViews:bCallFrames?CallViews:bPortraitFrames?PortraitViews:bTradesFrames?TradeViews:bOathFrames?OathViews:bResidentsFrames?ResidentsViews:bSiteFrames?SiteViews:bHouseFrames?HouseViews:bStandFrames?Stand:bShiftFrames?(bCareFrames?Injury:Shelter):bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
     if (bFareFrames || bHaulFrames || bWatchFrames)
         UE_LOG(LogTemp,Display,TEXT("RV_JOURNEY view=%d fare=%d jonas=%d bonus=%d wagon=%d leader=%d reply=%d"),
             VillageFrameIndex,State.fare(),State.jonasLot(),State.fareBonus(State.jonasLot()),State.wagon,State.leader,State.reply);

@@ -8,7 +8,7 @@ param(
     [switch]$WorkFrames,
     [switch]$TraceFrames,
     [switch]$Ultra,
-    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Oath','Trades','Call','Portrait','Yard','Raising','Sawyer','War','Mill','Harvest','Orders','Ridge','Promise')][string]$Journey
+    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Oath','Trades','Call','Portrait','Yard','Raising','Sawyer','War','Mill','Harvest','Orders','Ridge','Promise','Winter')][string]$Journey
 )
 # Measure a freshly started chapter in the cooked Development build.
 $ErrorActionPreference = 'Stop'
@@ -46,6 +46,7 @@ if ($Journey) {
         'Call' {@('a-call-home','homeward','cover-shift','home-again')}
         'Portrait' {@('enoch','beside-the-furrows','taking-over','family-history')}
         'Trades' {@('on-the-road','furrows','shavings','at-the-bench')}
+        'Winter' {@('ruth-request','westbound','missed-share','winter-share')}
         'Promise' {@('return-visit','household-offer','backing','signed-accord')}
         'Ridge' {@('ridge-march','reed-accord','road-crew','orchard-square')}
         'Orders' {@('grain-orders','mill-relief','freight-road','home-receipt')}
@@ -157,6 +158,15 @@ if ($TraceFrames) {
             if (!$i) {$person=$Matches[1]}
             if ($person -ne $Matches[1] -or [int]$Matches[2] -ne ([int]$Matches[3]+[int]$Matches[4]) -or
                 [int]$Matches[4] -ne [int](!$i) -or [int]$Matches[5] -ne [int]($i -gt 0)) {throw "Wrong arrival at $i"}
+        }
+    }
+    if ($Journey -eq 'Winter') {
+        $winter=@($lines -match 'RV_WINTER view=')
+        if ($winter.Count -ne 4 -or $winter[0] -notmatch 'view=0 .*loyalty=81 .*ok=1' -or
+            $winter[1] -notmatch 'view=1 .*visible=1 .*ok=1' -or
+            $winter[2] -notmatch 'view=2 .*loyalty=75 .*ok=1' -or
+            $winter[3] -notmatch 'view=3 .*loyalty=78 .*ok=1') {
+            throw 'The winter share, diversion, missed promise or late delivery was missing.'
         }
     }
     if ($Journey -eq 'Promise') {
@@ -282,7 +292,7 @@ if ($TraceFrames) {
         !($lines -match 'RV_PORTRAIT skin=SK_RV_EnochPike lods=2 bones=22') -or
         !($lines -match 'RV_PORTRAIT skin=SK_RV_ReubenFiske lods=2 bones=22') -or
         !($lines -match 'RV_CIVILIAN skin=SK_RV_Civilian lods=2 bones=22') -or !($lines -match 'RV_TEAMSTER_READY seats=1') -or
-        ($Journey -and $Journey -notin @('Promise','Ridge','Orders','Harvest','War','Mill','Residents','Oath','Trades','Call','Portrait') -and !$yard -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
+        ($Journey -and $Journey -notin @('Winter','Promise','Ridge','Orders','Harvest','War','Mill','Residents','Oath','Trades','Call','Portrait') -and !$yard -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
         ($Journey -eq 'Watch' -and @($lines -match 'RV_PATROL members=7 commander=8 ').Count -ne 2) -or
         ($Journey -eq 'Fare' -and !($lines -match 'RV_JOURNEY view=3 fare=1 jonas=0 bonus=50 .*leader=8 reply=2')) -or
         ($Journey -eq 'Feed' -and !($lines -match 'RV_JOURNEY view=3 fare=2 jonas=2 bonus=40 .*leader=8 reply=3')) -or

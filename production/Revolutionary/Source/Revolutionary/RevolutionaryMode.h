@@ -106,6 +106,10 @@ private:
     void DrawRidge();
     void WatchRidge();
     bool bWatchRidge=false, bRidgeFrames=false;
+    bool bWinterFrames=false;
+    bool TestWinter();
+    bool SetupWinter(int32 Index);
+    bool CheckWinter(int32 Index);
     bool bPromiseFrames=false;
     bool TestPromise();
     bool SetupPromise(int32 Index);

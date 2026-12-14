@@ -1,5 +1,11 @@
 # Measured game performance
 
+## Unreal 0.23 · A Winter Share
+
+The editor, gameplay checks and isolated Windows checks use headless rendering. The graphics card was already at 100 percent load with about 700 MiB free while the game was offline. No new FPS figure is available. Use **-Journey Winter** with [Measure-Village.ps1](../production/Revolutionary/Tools/Release/Measure-Village.ps1) to capture the first meeting, Thomas on the westbound route, the missed share and the late receipt. Only the second view advances the simulation. Run 1440p and 2160p separately.
+
+A CPU layout check measured 695 text rows with the engine's regular and bold Roboto fonts at four display scales, including 1440p and 2160p. All fit the specified widths. This check leaves actual rendering, clipping and perceived readability to a display pass.
+
 ## Unreal 0.22 · The Second Visit
 
 The Windows tests ran headless. Before a rendering pass, the RTX 5090 showed 100 percent utilization with about 700 MiB free and system commit was at 96 percent. A new render run was deferred to keep the machine available. No 0.22 FPS result is claimed. When resources are free, run [Measure-Village.ps1](../production/Revolutionary/Tools/Release/Measure-Village.ps1) with **-Journey Promise -Height 1440** and then **-Height 2160** in separate output folders. Check the return march, both household answers and the receipt. Only the march advances the clock.

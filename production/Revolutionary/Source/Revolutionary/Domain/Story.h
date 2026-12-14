@@ -6,6 +6,7 @@
 #include "HarvestContracts.h"
 #include "OrchardEconomy.h"
 #include "RidgePromise.h"
+#include "WinterShare.h"
 #include "StoryContent.h"
 #include "CampaignClock.h"
 #include "WarCampaign.h"
@@ -32,6 +33,7 @@ struct Story : Village {
     harvestcontract::State contracts{};
     orchardeconomy::State ridgeBook{};
     ridgepromise::State promise{};
+    winter::State winterShare{};
     int barnSite() const { return farm.stage ? farm.site : 0; }
     bool clearFarmSite() const {
         const auto barn=mill::farmBarn(farm.site);
@@ -50,6 +52,7 @@ struct Story : Village {
 #include "OrdersJournal.inl"
 #include "OrchardEconomyJournal.h"
 #include "RidgePromise.inl"
+#include "WinterJournal.inl"
 
     bool afterWarAction(bool ok) {
         if(ok && warActive())syncWar();
@@ -57,7 +60,10 @@ struct Story : Village {
     }
     void tickWar(Defense previous) {
         tickRidge();
-        if(contracts.active())harvestcontract::advance(contracts,*this);
+        if(contracts.active()) {
+            harvestcontract::advance(contracts,*this);
+            winter::settle(*this);
+        }
         if(farm.active() || millBook.active())regionalfarm::advance(farm,millBook,*this,occupied());
         if(!warActive())return;
         syncWar();
