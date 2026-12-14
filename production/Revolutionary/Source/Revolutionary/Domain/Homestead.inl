@@ -6,9 +6,9 @@ std::string Village::houseProblem(Point center) const {
     if(site.active())return "Finish the current homestead before starting another.";
     if(defense==Defense::Approaching)return "Wait until the crossing defense has ended.";
     if(buildings.size()>=16)return "The village has no household register space left.";
-    int residents=64;
-    for(const auto& b:buildings)if(b.kind==Kind::House)residents+=4;
-    if(residents+home::NewResidents>int(laborOrder.size()))
+    int civilianCount=64;
+    for(const auto& b:buildings)if(b.kind==Kind::House)civilianCount+=4;
+    if(civilianCount+home::NewResidents>int(laborOrder.size()))
         return "The household register is full.";
     const auto geometry=home::plotProblem(*this,center);
     if(!geometry.empty())return geometry;
@@ -56,12 +56,18 @@ void Village::advanceHouse() {
         message="The same two hands are raising the homestead frame.";
     else if(site.elapsed==home::Duration) {
         const Point center=site.pos;
+        const int returning[2]={site.crew[0],site.crew[1]};
+        const Point returnFrom[2]={home::crewPosition(site,0),home::crewPosition(site,1)};
         const int begin=workers()-idleWorkers();
         const int end=int(laborOrder.size())-(company::unavailableLocals(*this)-24)-int(shift.away());
         auto first=laborOrder.begin();
         std::rotate(first+begin,first+end-2,first+end);
         site={};
         buildings.push_back({Kind::House,center});
+        for(auto& r:residents)for(int seat=0;seat<2;++seat)if(r.id==returning[seat]) {
+            r.journey={returnFrom[seat]};r.journeyLot=-2;r.journeyElapsed=r.journeyDuration=0;
+        }
+        migrateHouseholds();
         message="The homestead is ready. Four new residents arrive and the builders return to the village.";
     }
 }

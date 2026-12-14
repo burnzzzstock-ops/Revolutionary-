@@ -1,4 +1,14 @@
-# Neon work report · Revolutionary 0.11
+# Neon work report · Revolutionary 0.12
+
+## The People Next Door
+
+Gemini 4 Neon High used its built-in Nano Banana image generator once. The result is the [household front step](../production/Revolutionary/Campaign/doorstep.jpg), an unchanged 1344 × 756 JPEG. The earlier village painting supplied palette guidance. The engine loaded the five runtime images. The household register uses the new one as a shared moving-day scene. The walking characters remain separate 3D rigs.
+
+Neon reviewed the original 4K register and enlistment captures from the packaged build. It read Enoch Pike, 43, a carter in a household of four, the full first farm and Jonas Fiske's proposed displacement. It then read three civilians, company membership 25 of 100, 55 loyalty and 100 health. The household consumption figures were 0.012 and 0.009 food per second. No labels appeared clipped in those two views. The food rate lacks a consumption label, and repeating the household name costs useful space. Use a clearer consumption label on the next interface pass. The renderer and restart tests establish identity across the change.
+
+Neon reviewed the packaged 4K approach and lieutenant view separately. It read 20 of 60 with 29 seconds remaining in the overhead shot and 74 of 60 with 16 seconds remaining beside Nathaniel Mercer's name. The right panel borders the final redcoat on approach. The identity of the controlled group was an inference in that view. Add a distinct selected-company indicator while keeping the bridge visible. The withdrawal view still crops part of the formation under the panels.
+
+## Earlier work through 0.11
 
 Twenty bounded jobs ran through the local Antigravity client using the existing Google allowance. The two portrait sheets, 24 civilian lines, the village painting and the refuge painting are in the Godot reference game. The image tool reported Nano Banana without a more specific image model ID.
 
@@ -46,4 +56,4 @@ The external mailbox patch reproduced commit f97f0ac locally. GitHub assigned [2
 
 ## Next assignment
 
-Review the first finished household. Follow one named resident from their front door to a staffed plot and compare the worker count and camp provisions before and after enlistment. Use pairs of original frames for legibility checks. No job is scheduled by this report.
+Check a resident's departure, arrival, request for relief and first full shift against the payroll and stores at the same simulation ticks. Compare a covered job with an empty one. Test a worker who is recruited during a trip. Give names, travel times and a minimal reproduction if the register disagrees with the people in the street. No background job is scheduled by this report.

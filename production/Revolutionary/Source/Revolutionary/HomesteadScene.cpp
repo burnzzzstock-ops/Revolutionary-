@@ -25,7 +25,7 @@ void ARevolutionaryController::ShowHomestead()
     }
     else
     {
-        Focus=P; HomeViewZ=3.6; Height=13.4; Obliquity=1.15;
+        Focus=P; HomeViewZ=2.5; Height=13.9; Obliquity=1.15;
         Orbit=P.y<0?-10.:170.;
     }
 }
@@ -271,7 +271,7 @@ bool ARevolutionaryController::SetupHome(int32 Index)
     }
     else if (Index==2)
     {
-        Focus={-11.,-12.}; HomeViewZ=4.35; Orbit=15.; Height=13.6; Obliquity=1.24;
+        Focus={-11.,-12.}; HomeViewZ=2.85; Orbit=15.; Height=14.1; Obliquity=1.24;
     }
     else if (Index==3)
     {

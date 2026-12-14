@@ -1,5 +1,31 @@
 # Game validation
 
+## Unreal 0.12 · The People Next Door
+
+Build a home with **4** and **Enter**. Open the completed house with **L** or a click. Choose Enoch Pike and assign him to the farm. Follow him with **F**. Reopen the register and use **R**, then **Enter** to offer a place in the company. Check the roll in **P** and the vacant farm seat in **J**.
+
+| Check | Observed result |
+|---|---|
+| Portable C++17 | All 36 suites passed. The new tests include 126,454 movement checks, 33,541 interface checks, 86 roster checks and 63 upgrade checks. |
+| Older chapters | The original 0.11 Village, ALDER1 and ALDER2 completed-home fixtures upgraded. The 154 schema checks include native rejection of corrupted records. The campaign suite covered 384 opening budgets and 20 rejected mutations. |
+| Site sweep | 160,964 assertions, 50,689 save round trips, 372 completed chapters and 42 near-capacity sequences. The same example closed at 25 without resupply and 84 after the camp visit. |
+| Household sweep | 45,217 geometry checks across 13 layouts, 555 homes and 2,220 resident cases. A separate 24,619 checks covered 227 mutation attempts and 303 canonical replays. |
+| Packaging | 28 release tests, 8 Unreal 5.9 automation tests and a verified 44-file Windows Development archive. |
+| Restart | Eight isolated packaged launches checked village logic, the cast, and three pairs of save and restore runs. Both resident generations matched. The older one restored a worker in transit. The newer one restored civilian 73 as member 25 at tick 1,267, with 75 civilian workers and two at the farm. Both prior 0.11 workforce slots loaded without changing their hashes. |
+| Compatibility | The 5.8 editor target compiled in a separate folder with all 71 source files matched. Only 5.9 was packaged and exercised at runtime. |
+| Graphics | Ten D3D12 runs produced 24 native 4K and 16 native 1440p views. The gallery contains 20 distinct Ultra scenes. Five campaign illustrations loaded, including the shared front-step painting. The [performance record](PERFORMANCE.md) covers frame intervals, GPU load and working memory. |
+
+The final Unreal input contains 262 files, including 45 imported assets. SHA-256 of input.json is 0173a937420b86831f31c90cdf7dcc62fa1c246a94a481829b91c0ebea0bf8ac. The Windows ZIP contains 48 verified entries and has SHA-256 9e872b10d3499dea46448dc2678014a2f3f17a36fc278fb1ce62cf1fe53e6c67. The private editor ZIP contains the matching editable project. The unchanged 0.11 Blender source kit supplies the imported geometry.
+
+Run [Test-Households.ps1](../tools/Test-Households.ps1) and [Test-Frontage.ps1](../tools/Test-Frontage.ps1) with LLVM-MinGW and a separate fresh -OutDir for each. See the [project guide](../production/Revolutionary/README.md) for engine commands.
+
+### What these checks cover
+
+The project uses the existing rig with varied clothes, build and heading. The register painting is shared. A worker's production begins on assignment. The walk is saved, and arrival ends at a work position. Individual job animations and complete workday schedules remain open. One valid home near the depot used to put its fourth resident inside that building. The regression checks all four spots at all 36 keyboard sites and verifies the replacement position. The save validator checks path segments against permanent obstacles. It cannot infer when every later building was erected from an older path.
+
+The four capture pages use the game's input dispatcher, a projected house ray and scripted checkpoints. The packaged restart tests use isolated slots. They do not establish open-world or full campaign performance. The approach camera keeps the bridge visible. The withdrawal view can still put people behind the panels. The wide completion shot crops one person at the foot of the frame. The close view shows all four. The crew’s cart grip and on-site task motion need work. Only the small crossing is present. The Spawn project, the Godot reference and public releases were unchanged.
+
+
 ## Unreal 0.11 · A House on the Brook
 
 In command view, press **4** to survey a home. A rejected position or a cancelled preview costs nothing. A confirmed home costs 30 timber, 15 funds and two available hands. The cart leaves the depot and unloads at 30 seconds of work. A foundation and then a timber frame occupy the same site. A finished home releases both builders and adds four workers. **M** sends the company to the far-bank camp for supplies.

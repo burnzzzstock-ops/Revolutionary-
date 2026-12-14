@@ -3,6 +3,7 @@
 #include "WorkBook.h"
 #include "FieldWatch.h"
 #include "HomesteadPage.h"
+#include "ResidentsPage.h"
 #include <sstream>
 #include <utility>
 
@@ -574,6 +575,10 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
     }
     if (atTitle())
         titlePage(a);
+    else if (panel == Page::Residents) {
+        homes::paint(a,s,residentLot,residentSeat,residentWork,enlistReview,notice);
+        return std::move(a.f);
+    }
     else if (panel == Page::Jobs)
         jobs::paint(a, s, workLot, workSeat);
     else if (panel == Page::Ledger)
@@ -616,6 +621,8 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
                 a.line(46,846,942,s.message,15,muted);
             return std::move(a.f);
         } else if (!field.holdsClock()) {
+            if(campCommand(s) && homes::latest(s)>=0)
+                a.button({210,140,150,37},"L","Residents");
             watch::paint(a.f, s);
             const float y = s.officer && !s.occupied() ? 21.f : 125.f;
             const bool history = s.recovery.active() && !current;
@@ -672,6 +679,65 @@ void StoryDesk::open(const Story &s, Page next) {
         next = Page::Ledger;
     expectedEvent = next == Page::Ledger ? s.recovery.event : -1;
     panel = next;
+}
+bool StoryDesk::openResidents(Story& s,int lot) {
+    if(holdsClock() || !campCommand(s) || !homes::finished(s,lot))return false;
+    residentLot=lot;
+    residentSeat=0;
+    residentWork=homes::firstJob(s);
+    followResident=focusLot=-1;
+    houseView=roadView=crossingView=false;
+    notice.clear();
+    enlistReview.clear();
+    open(s,Page::Residents);
+    return true;
+}
+bool StoryDesk::residentsKey(Story& s,const Text& k) {
+    if(!campCommand(s) || !homes::finished(s,residentLot)) {
+        enlistReview.clear();
+        open(s,Page::Village);
+        return true;
+    }
+    const int id=s.household(residentLot)[residentSeat];
+    if(!enlistReview.empty()) {
+        if(k=="Esc")enlistReview.clear();
+        else if(k=="Enter") {
+            const bool changed=enlistReview!=s.save();
+            enlistReview.clear();
+            if(changed) notice="The terms have changed. Review the offer again.";
+            else if(!s.enlistResident(id)) {
+                notice=s.enlistProblem(id);
+                if(notice.empty())notice="The enlistment could not be recorded. No stores were spent.";
+            }
+        }
+        return true;
+    }
+    if(k=="Esc" || k=="L")open(s,Page::Village);
+    else if(k=="Q" || k=="E") {
+        residentLot=homes::cycle(s,residentLot,k=="Q"?-1:1,true);
+        residentSeat=0;
+        residentWork=homes::firstJob(s);
+    } else if(k=="Up" || k=="Down")
+        residentSeat=(residentSeat+(k=="Up"?3:1))%4;
+    else if(k.size()==1 && k[0]>='1' && k[0]<='4')residentSeat=k[0]-'1';
+    else if(k=="Left" || k=="Right")
+        residentWork=homes::cycle(s,residentWork,k=="Left"?-1:1,false);
+    else if(k=="Enter") {
+        notice=s.assignmentProblem(id,residentWork);
+        if(notice.empty())notice=s.assignResident(id,residentWork)?
+            s.civilianName(id)+" assigned to "+homes::job(s,residentWork)+". Press F to follow.":
+            "The shift could not change. Try another plot or release a hand in the Work Book.";
+    } else if(k=="R") {
+        notice=s.enlistProblem(id);
+        if(notice.empty())enlistReview=s.save();
+    } else if(k=="F") {
+        notice=homes::cannotFollow(s,id);
+        if(notice.empty()) {
+            followResident=id;
+            open(s,Page::Village);
+        }
+    }
+    return true;
 }
 bool StoryDesk::jobsKey(Story &s, const Text &k) {
     const int count = int(s.buildings.size());
@@ -780,6 +846,7 @@ bool StoryDesk::key(Story &s, const Text &k) {
         }
         return true;
     }
+    if(panel==Page::Residents)return residentsKey(s,k);
     if (k == "K" && !field.holdsClock()) {
         open(s,panel==Page::Household?Page::Village:Page::Household);
         return true;
@@ -877,6 +944,11 @@ bool StoryDesk::key(Story &s, const Text &k) {
                     notice = "The petition could not be settled.";
             }
         }
+        return true;
+    }
+    if(k=="L") {
+        if(campCommand(s) && !openResidents(s,homes::latest(s)))
+            notice="Finish a new house first. Press 4 to choose a plot.";
         return true;
     }
     if (k=="M") {

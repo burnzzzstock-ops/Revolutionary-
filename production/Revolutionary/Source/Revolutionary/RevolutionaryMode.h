@@ -60,6 +60,12 @@ private:
     bool bPatrolCamera = false;
     bool bWatchFrames = false;
     bool bSiteFrames=false, bHouseFrames=false, bFollowBuilders=false;
+    bool bResidentsFrames=false;
+    bool SetupResidents(int32 Index);
+    bool CheckResidentsFrame(int32 Index);
+    bool OpenHouseAt(FVector Origin,FVector Direction);
+    bool FollowResident(int32 Civilian);
+    bool TestResidents();
     bool SetupHome(int32 Index);
     bool CheckHomeFrame(int32 Index);
     bool bShiftFrames=false, bCareFrames=false, bStandFrames=false;

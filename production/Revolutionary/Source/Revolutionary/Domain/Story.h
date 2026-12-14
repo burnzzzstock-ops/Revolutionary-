@@ -86,6 +86,16 @@ struct Story : Village {
     bool setStaffing(int index,int target) {
         return !occupied() && Village::setStaffing(index,target);
     }
+    std::string assignmentProblem(int id,int lot) const {
+        return occupied()?"The village is occupied.":Village::assignmentProblem(id,lot);
+    }
+    bool assignResident(int id,int lot) {
+        return !occupied() && Village::assignResident(id,lot);
+    }
+    std::string enlistProblem(int id) const {
+        return occupied()?"The village is occupied.":Village::enlistProblem(id);
+    }
+    bool enlistResident(int id) {return !occupied() && Village::enlistResident(id);}
     bool build(Kind kind) {
         if(occupied())return false;
         if(!page && buildings.size()+int(site.active())>=15 && !hasFarm() && kind!=Kind::Farm) {
@@ -268,7 +278,7 @@ struct Story : Village {
         return disk::pack(1,"ALDER1 "+(trail.empty()?"-":trail)+" "+std::to_string(hold)+" "+
             std::to_string(leader)+" "+std::to_string(reply)+"\n"+data);
     }
-    bool loadLegacy(const std::string& data) {
+    bool loadLegacy(const std::string& data,bool migrate=true) {
         const auto record=disk::unpack(data);
         const auto eol=record.body.find('\n');
         if(record.status!=disk::Status::Valid || record.generation!=1 || eol>50)return false;
@@ -281,7 +291,7 @@ struct Story : Village {
         if(temp.page>6 || temp.trail.find_first_not_of("AB")!=std::string::npos ||
            temp.hold<0 || temp.hold>12*Hz || temp.reply<0 || temp.reply>3 ||
            temp.leader<0 || (!temp.leader && temp.reply) ||
-           !temp.Village::load(record.body.substr(eol+1)))return false;
+           !temp.Village::load(record.body.substr(eol+1),false))return false;
         if((temp.page==6 && temp.trail.back()=='A')!=(temp.leader>0))return false;
         if(temp.leader && (!temp.find(temp.leader) || temp.find(temp.leader)->role!=Role::General))return false;
         // The authored road letter can only be issued once. A pre-0.9 letter has
@@ -312,6 +322,7 @@ struct Story : Village {
         if(temp.page==5&&temp.defense!=Defense::Won)return false;
         if(temp.page==6&&temp.defense==Defense::Quiet)return false;
         if(temp.saveLegacy()!=data)return false;
+        if(migrate)temp.migrateHouseholds();
         temp.recallText();
         *this=std::move(temp);return true;
     }

@@ -23,6 +23,7 @@ for path in sorted(root.rglob("*")):
     release_extra = relative.as_posix() in {
         "production/Revolutionary/Tools/Release/RUNTIME-NOTICES.txt",
         "production/Revolutionary/Tools/Release/Play 4K.cmd",
+        "production/Revolutionary/Tools/Release/Play 4K Ultra.cmd",
         "production/Revolutionary/Tools/Release/Play 1440p.cmd",
     }
     if not release_extra and path.suffix not in allowed_suffixes and path.name not in allowed_top and path.name not in {".gitignore", ".gitattributes"}:

@@ -3,6 +3,7 @@
 #include "Domain/Village.h"
 #include "Domain/Homestead.h"
 #include "WorkPaths.h"
+#include "HousePaths.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -47,6 +48,11 @@ struct Motion {
         }
         // A rank can shift backwards a half-step without an about-face.
         if (person.look == Look::British) yaw = person.initialYaw;
+        if (person.look==Look::Civilian && !person.working && !walk && travel<.001 && now>tick) {
+            // Ease back toward the conversation after the last walking step.
+            const double turn=std::remainder(person.initialYaw-yaw,360.);
+            yaw+=std::clamp(turn,-7.5,7.5);
+        }
         at = person.at;
         tick = now;
         seconds = walk ? stridePhase : std::fmod(now / double(Hz) + seed * 3., 3.);
@@ -132,6 +138,22 @@ inline void project(const Village &v, std::vector<Figure> &out, bool occupied=fa
                 v.defense!=Defense::Approaching,-1});
         }
     }
+    for(const auto& resident:v.residents) {
+        if(v.site.active() && (v.site.crew[0]==resident.id || v.site.crew[1]==resident.id))continue;
+        WorkPose pose{};
+        if(!residentPose(v,resident.id,pose))continue;
+        const int lot=v.workerLot(resident.id);
+        const bool walking=resident.journeyElapsed<resident.journeyDuration;
+        if (lot<0 && !walking) {
+            // Each pair turns toward one another at the door. Preserve the same
+            // handedness on the opposite frontage, including after a reload.
+            const double side=v.buildings[resident.home].pos.y<0?1.:-1.;
+            const double facing[]={39.,148.,56.,139.};
+            pose.yaw=side*facing[(resident.id-1)%4];
+        }
+        out.push_back({CivilBase+resident.id,Look::Civilian,pose.at,pose.yaw,
+            walking,lot>=0?lot:resident.home});
+    }
     economy::Staffing crew{};
     crew.idle = v.workers();
     int paid = 0;
@@ -150,6 +172,7 @@ inline void project(const Village &v, std::vector<Figure> &out, bool occupied=fa
         // and travel parallel to its frontage, with a pause at each endpoint.
         for (int j = 0; j < jobs; ++j) {
             const int key = CivilBase + v.laborOrder[crew.employed()-jobs+j];
+            if(v.resident(key-CivilBase))continue;
             const bool working = j < active;
             const auto path = workPath(b,j,key,v.ticks,working,Stride);
             out.push_back({key,Look::Civilian,path.at,path.yaw,working,int(i)});

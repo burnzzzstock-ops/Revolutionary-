@@ -24,6 +24,7 @@ FULL_KIT_INPUTS = {
     "Campaign/company_13_24.jpg",
     "Campaign/company_portraits_sheet.jpg",
     "Campaign/refuge.jpg",
+    "Campaign/doorstep.jpg",
     "Content/Revolutionary/Kit/Handcart_Bed/SM_Handcart_Bed.uasset",
     "Content/Revolutionary/Kit/Handcart_Load/SM_Handcart_Load.uasset",
     "Content/Revolutionary/Kit/Handcart_Wheel/SM_Handcart_Wheel.uasset",

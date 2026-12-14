@@ -1,4 +1,4 @@
-# Revolutionary 0.11 · A House on the Brook
+# Revolutionary 0.12 · The People Next Door
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
@@ -13,7 +13,14 @@ Press **K** to meet the Sawyer household. The family book connects your promise 
 3. Watch the handcart leave the store. The village pays 30 timber and 15 funds up front. Press **4** again to find the crew after panning away. The load reaches the site after 30 seconds of work, the frame goes up at 45 seconds and the roof closes at 60. A defense or occupation can interrupt the job.
 4. Try **F5** in mid-delivery. Reload with **F9**, press **4** to find the same builders, then let them finish. Both hands return to the village. Four new residents join them. Check the available workers in **J**.
 
-One house can be under construction at a time. The village reserves space for work buildings and their access routes. Homes face the road. Farms, timber yards and workshops still open on fixed plots. Saving during a survey keeps only accepted work. Saves containing a new construction site or a custom home need this build or later.
+One house can be under construction at a time. The village reserves space for work buildings and their access routes. Homes face the road. Farms, timber yards and workshops still open on fixed plots. Saving during a survey keeps only accepted work. A completed home saved in 0.11 gets its household record when loaded. Once you save that household in 0.12, keep using the newer game.
+
+## Meet the neighbors
+
+1. Click the finished house or press **L** from overhead. The household register pauses time. Use **Q** and **E** to change homes and **1** through **4** to pick an adult. The illustration is shared across households.
+2. Use **Left** or **Right** to inspect jobs. Read who would leave the shift before you press **Enter**. Assigning a resident to a full workplace exchanges hands. Press **F** to close the book and follow the selected person on foot. The economy changes at assignment time, even as you watch them walk.
+3. Try **F5** during the walk. Return with **F9**, then open the same home and press **F**. The saved journey continues. Pan with **WASD** to take the camera back.
+4. Open the household again. Press **R** and review the price and the workplace that will lose a hand. **Esc** backs out. **Enter** commits the volunteer to the company. Check their name in the roll with **P** and the vacancy in **J**. The remaining crew will need you to raise the staffing target if you want another worker in that place.
 
 ## Feed the company before you call it back
 
@@ -125,6 +132,12 @@ The keys shown on a book or button apply to that screen. Number keys choose prop
 | R / T | Recruit a local / outside volunteer |
 | J | Open the Work Book or show its selected site and person in command view |
 | K | Open or close the Sawyer family book |
+| L or click a new house | Meet residents when the village is quiet |
+| Q / E in the register | Previous / next home |
+| 1–4 or Up / Down | Select a resident in the register |
+| Left / Right then Enter | Select a workplace and assign the resident |
+| F in the register | Follow the selected civilian |
+| R then Enter in the register | Review and confirm enlistment |
 | J / N / I in the family book | Inspect Jonas's shift / open the petition with Daniel selected when eligible / read Daniel's service record |
 | H / U in the family book before danger | Send Jonas home / ask him to work late |
 | Y in the family book while Jonas is away | Assign an available relief hand |
@@ -151,11 +164,11 @@ The keys shown on a book or button apply to that screen. Number keys choose prop
 
 For a clear view of the village, close any book, choose your pause or slow setting, then press **F10**. Clean view hides the HUD and worker marker, and disables desk actions, **F**, saves and ground orders. Camera controls remain available and the simulation keeps its chosen pace. To watch the wagon without the HUD, start follow mode before pressing F10. Press **F10** again before using the desk or changing time controls.
 
-On a 4K display, use **Play 4K.cmd** for the 3840 × 2160 ultra preset. **Play 1440p.cmd** requests 2560 × 1440 with the same quality settings. Open `Revolutionary.exe` directly for the standard launch. Keep both launchers beside the executable when moving the game folder.
+Choose **Play 4K Ultra.cmd** for 3840 × 2160 with the highest shadow, foliage, shading, post-processing and effects settings in these presets. Look under the eaves and around the residents' feet for the added contact shadows. **Play 4K.cmd** keeps 3840 × 2160 at lighter settings. **Play 1440p.cmd** uses the lighter settings at 2560 × 1440. All three request 100% internal resolution. Keep the launchers beside the executable.
 
 ## Saves
 
-Version 0.11 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain Jonas's absence, relief hand and remaining recovery time.
+Version 0.12 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain Jonas's absence, relief hand and remaining recovery time.
 
 This build contains one village chapter, six petitions and a recovery branch. You can position homes on open ground. Other buildings use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
 

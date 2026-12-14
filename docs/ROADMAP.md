@@ -1,18 +1,16 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.11 for Windows
+## Current milestone · Unreal 0.12 for Windows
 
-A House on the Brook connects the first player-sited house to Alder Brook's working population. The road determines where a handcart can arrive. Two named hands bring the wood and raise the house. Four new workers join only after the crew finishes. The six petitions, Sawyer family dilemma, crossing, recovery and independent commission still share the same chapter.
+The People Next Door follows one person from a new front step to a job and into the company. A household keeps its address and its volunteers. A full workplace names the person who would give up a seat. The player can follow a commute, save during the journey, or bring a particular neighbor into service at the cost of labor and supplies. The chapter still includes the Sawyer dilemma, occupation, repairs and the independent command.
 
 [Play the chapter](../production/Revolutionary/PLAY-WINDOWS.md) · [Validation](VALIDATION.md) · [Performance](PERFORMANCE.md)
 
 ## Next priorities
 
-The current art pass still needs a hand grip and task motion for the builders. Fit the approaching column and both feet of the construction crew inside the available screen area. Repeat the timber-frame camera under controlled load and inspect the long frames before adjusting the presets.
-
-1. **Meet the household.** Let the player select the front door and follow one of the four new workers to a job, into service or back home after an absence. Improve faces and clothing at close range. Preserve home assignments and relationships on reload.
+1. **Make the shift visible.** Label household food consumption explicitly. Separate the reserved seat from productive time when a worker is on the road. Animate a full shift and an evening return. Add a household request for relief. Vary the 3D cast, improve faces and clothing, and finish hand contact with the cart.
 2. **Expand the village.** Give farms and workshops the same siting feedback. Replace reserved building positions with explicit paths and flexible fields. Handle conflicting cart trips, difficult ground and congested entrances.
-3. **Make a second defense matter.** Show when a distant request can arrive in time and when an independent commander has competing needs. Keep profiling the moving village, patrol and crossing together with the camera at street level and overhead.
+3. **Make a second defense matter.** Mark the selected company clearly in the overhead view. Show when a distant request can arrive in time and when an independent commander has competing needs. Keep profiling the moving village, patrol and crossing together with the camera at street level and overhead.
 
 Then bring the tested clock and family rules into the live save. Exercise succession and interrupted orders. Connect two settlements by a continuous road with measured travel costs before extending the colonial world.
 

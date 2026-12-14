@@ -68,3 +68,9 @@ The first example transfers Ward and IDs 3–8. His health stays at the illustra
 [Campaign JSON](campaign.json) · [JSON Schema 2020-12](campaign.schema.json) · [Offline validator](validate.py)
 
 The validator covers the bundled schema keywords, linked IDs, payments, control rules, negative cases and 384 opening budgets. For a separate full schema check in PowerShell 7.7, run `Test-Json -LiteralPath .\campaign.json -SchemaFile .\campaign.schema.json`. This content version is independent of the prototype’s save format. Engine import, combat outcomes, live timings, persistence and balance still require integration testing.
+
+## The front step
+
+`doorstep.jpg` is the shared illustration for the residents book. The four adults moving into a newly built home are fictional, and the scene represents arrival across households. Individual names, assignments and service records come from the simulation. The 3D cast uses separate game meshes.
+
+One original 1344 × 756 JPEG from Nano Banana through Gemini Neon in Antigravity. The existing Alder Brook painting supplied the palette reference. No image edits. SHA-256 `e8eb4f9140ff51c46296b7ae24b79255973a210f0eae2e3975cceecbcf971103`.

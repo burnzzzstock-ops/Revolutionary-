@@ -1,4 +1,4 @@
-# Revolutionary 0.11 development | A House on the Brook
+# Revolutionary 0.12 development | The People Next Door
 
 Use **4** from command view to plan one house or find the current crew. Press **Enter** to confirm. Arrows adjust by a metre. Mouse input previews terrain at grade. An unseen pointer position needs a preview before a second click can spend the supplies. **Esc** or right-click cancels. A house uses 30 timber, 15 funds, two idle people and 60 simulation seconds. The cart arrives at 30 seconds and the frame appears at 45. The completed dwelling returns the two builders and adds four new residents. See [the original construction kit](../../art/construction/README.md) and [its import procedure](ArtPipeline/Homestead/README.md).
 
@@ -10,6 +10,10 @@ The **J** Work Book transfers named workers and forecasts real output. The **F**
 The scenario uses one village, six petitions, a 100-person company limit and a staged abstract defense. The household link covers one authored family. The full family campaign, large battles and intercolonial travel remain development targets. [Validation](../../docs/VALIDATION.md) and [performance](../../docs/PERFORMANCE.md) distinguish completed evidence, older results and the workloads behind each capture.
 
 The [Windows play guide](PLAY-WINDOWS.md) covers the current Unreal controls and chapter. The [OpenGL preview](Preview/README.md) is a separate host with different controls and save files.
+
+## Households
+
+Use **L** or click the house to open a register. Select one of the four residents with **1–4**, choose a workplace with **Left / Right** and confirm with **Enter**. **F** leaves the book and follows this person. At the desk, **R** offers the volunteer a place in the company and **Enter** confirms. The old job loses a staffed seat. Use **J** to fill it. Staffing changes immediately. The route is visible and saved, and the resident stops at the work position. Daily routines and distinct task animations remain future work.
 
 ## Resupply after a long build
 
@@ -84,11 +88,11 @@ python -B ./Schemas/validate.py ./Schemas/interrupted.sav ./Schemas/succession.s
 ./Tests/build/InspectSave.exe $SaveFile
 ```
 
-`Test-Portable.ps1` rebuilds and runs **32 suites**. The new suites cover house placement, a resupply order, crew identity, pose replay, shift relief, household input, crossing rules and crossing cast movement. Existing suites cover household economics, family-book actions, allied patrols, wagon turns, woodland, workforce, journals, inventories and recovery. It also builds `InspectSave.exe` and checks the two committed legacy fixtures. The separate clock and family candidate suites do not establish a completed family campaign in the playable host. Use the current [validation record](../../docs/VALIDATION.md) for results.
+`Test-Portable.ps1` rebuilds and runs **36 suites**. The new suites cover resident identity, saved commutes, volunteering, v6 household migration, house placement, a resupply order, crew identity, pose replay, shift relief, household input, crossing rules and crossing cast movement. Existing suites cover household economics, family-book actions, allied patrols, wagon turns, woodland, workforce, journals, inventories and recovery. It also builds `InspectSave.exe` and checks the two committed legacy fixtures. The separate clock and family candidate suites do not establish a completed family campaign in the playable host. Use the current [validation record](../../docs/VALIDATION.md) for results.
 
-The **seven Unreal automation tests** cover Homestead, VillageRoundTrip, IndependentGeneral, ReturnFare, Workforce, SawyerHousehold and BrookWatch. See [validation](../../docs/VALIDATION.md). Automation does not replace packaged play, image inspection or frame measurements.
+The **eight Unreal automation tests** cover Residents, Homestead, VillageRoundTrip, IndependentGeneral, ReturnFare, Workforce, SawyerHousehold and BrookWatch. See [validation](../../docs/VALIDATION.md). Automation does not replace packaged play, image inspection or frame measurements.
 
-Set `$SaveFile` to the save you want to inspect. **InspectSave is read-only** and uses the live native codecs for village 1/3/4/5 and ALDER1/ALDER2, including nested workforce and recovery constraints. Exit 0 means valid, 1 means rejected or unreadable, 2 means unsupported and protected, and 3 means no filename was supplied. It accepts multiple files and reports counts without printing character names or history text.
+Set `$SaveFile` to the save you want to inspect. **InspectSave is read-only** and uses the live native codecs for village 1/3/4/5/6/7 and ALDER1/ALDER2, including nested workforce and recovery constraints. Exit 0 means valid, 1 means rejected or unreadable, 2 means unsupported and protected, and 3 means no filename was supplied. It accepts multiple files and reports counts without printing character names or history text.
 
 The Python inspector independently checks village 1/3/4/5 and ALDER1. For ALDER2 it checks the outer framing, reports `NATIVE VALIDATION REQUIRED`, and exits 2 without a save-validity verdict. Use InspectSave for the full recovery check. See [the schema](Schemas/SCHEMA.md) for exact layouts and compatibility rules.
 
@@ -149,7 +153,7 @@ Run these **after a successful package and archive verification**. Every output 
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/work-1440" -LockPath $Lease -Height 1440 -WorkFrames
 ```
 
-`Test-Workforce.ps1` runs village and cast smoke checks plus separate save and restore processes using NullRHI. It requires their pass markers and uses an isolated test user directory and unique save identifier. This verifies packaged logic and persistence, not graphics.
+`Test-Workforce.ps1` runs village and cast smoke checks plus separate save and restore processes using NullRHI. The household run verifies both the saved walk and the later enlistment in separate processes. It requires their pass markers and uses an isolated test user directory and unique save identifier. This verifies packaged logic and persistence, not graphics.
 
 `-WorkFrames` captures **work-book, timber-yard, delivery and officer** views. Omitting it selects **overview, village-close, panorama and crossing** instead.
 
@@ -158,7 +162,7 @@ Run these **after a successful package and archive verification**. Every output 
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/village-1440" -LockPath $Lease -Height 1440
 ```
 
-Journey captures write four views with gameplay markers. Site checks a rejected and an accepted site, a cart and a restored foundation at controlled checkpoints. House follows the entire minute in a single live chapter. Use -TraceFrames in a separate diagnostic run to capture an Unreal Insights trace. Instrumentation can change the timings. The 0.10 modes cover Jonas's shelter and return, his injury and care offer, and a live crossing encounter. Run each separately from `-WorkFrames`.
+Journey captures write four views with gameplay markers. Residents uses a fresh completed house, tests a ray from the camera through the house, opens the register, follows the selected adult on a live walk and checks their name on the roll after volunteering. The register holds the simulation clock while open. The synthetic hit checks the same house selection code used by a left-click. Site checks a rejected and an accepted site, a cart and a restored foundation at controlled checkpoints. House follows the entire minute in a single live chapter. Use -TraceFrames in a separate diagnostic run to capture an Unreal Insights trace. Instrumentation can change the timings. The 0.10 modes cover Jonas's shelter and return, his injury and care offer, and a live crossing encounter. Run each separately from `-WorkFrames`.
 
 ```powershell
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/fare-1440" -LockPath $Lease -Height 1440 -Journey Fare
@@ -170,17 +174,18 @@ Journey captures write four views with gameplay markers. Site checks a rejected 
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/stand-1440" -LockPath $Lease -Height 1440 -Journey Stand
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/site-2160" -LockPath $Lease -Height 2160 -Journey Site
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/house-2160" -LockPath $Lease -Height 2160 -Journey House
+./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/neighbors-2160" -LockPath $Lease -Height 2160 -Journey Residents -Ultra
 ```
 
 `Stand` continues one live defense through approach, lieutenant view, overhead hold and the opposing withdrawal. It samples at least 12 seconds per view and waits for victory before the final capture. `Shelter` and `Care` advance ordinary gameplay through scripted checkpoints, then inspect paused household or work screens. The last `Care` image shows the care offer after recapture. The automation separately exercises paying for care. The older `Haul` and `Watch` modes hold simulation at posed visual checkpoints. Their frame timings describe those views and do not establish live wagon or battle performance.
 
 Repeat with `-Height 2160` and fresh output folders for 4K. Visual sign-off requires **Measure-Village.ps1** on the cooked package at both resolutions, inspection of the resulting journey images, and matching gameplay and import markers. Keep the source revision, receipts and timings together. The new results will be added to [docs/PERFORMANCE.md](../../docs/PERFORMANCE.md) after verification.
 
-The measurement tool uses the cooked Development executable, D3D12, the quality settings in `Play 4K.cmd`, native 3840×2160 or 2560×1440 output, 100% render scale and disabled dynamic resolution. It checks four full-size PNGs and frame sample records. Outputs include `timing.csv` with mean and percentile frame intervals, peak process working set, and device samples when `nvidia-smi` is available. Captures are under the output's isolated `TestUser/Saved/VillageFrames` directory. The scenarios start fresh and do not load player saves. Inspect the images and pass markers. Frame intervals include game work and scheduling delays.
+The measurement tool uses the cooked Development executable, D3D12, the selected launcher settings, native 3840×2160 or 2560×1440 output, 100% render scale and disabled dynamic resolution. It checks four full-size PNGs and frame sample records. Outputs include `timing.csv` with mean and percentile frame intervals, peak process working set, and device samples when `nvidia-smi` is available. Captures are under the output's isolated `TestUser/Saved/VillageFrames` directory. The scenarios start fresh and do not load player saves. Inspect the images and pass markers. Frame intervals include game work and scheduling delays.
 
-Keep the archive unchanged. For a manual play copy, put `Tools/Release/Play 4K.cmd`, `Tools/Release/Play 1440p.cmd` and `PLAY-WINDOWS.md` beside the bootstrap. The two launchers request fixed native output with the same quality controls.
+Keep the archive unchanged. For a manual play copy, put `Tools/Release/Play 4K Ultra.cmd`, `Tools/Release/Play 4K.cmd`, `Tools/Release/Play 1440p.cmd` and `PLAY-WINDOWS.md` beside the bootstrap. The Ultra launcher requests 4K with additional near-contact shadows and five directional cascades.
 
-To verify compatibility, point `$PriorRun` at the 0.7 `Test-Workforce.ps1` results directory. The standalone test copies only the two GUID-named test slots, replays the original scenario against both generations and checks that both originals and copies retain their hashes.
+To verify compatibility, point `$PriorRun` at an earlier `Test-Workforce.ps1` results directory, such as 0.11. The standalone test copies only the two GUID-named test slots, replays the original scenario against both generations and checks that both originals and copies retain their hashes.
 
 ```powershell
 ./Tools/Release/Test-SavedShift.ps1 -GameDir $GameDir -PriorTestDir $PriorRun -OutputDir "$Run/old-workforce" -LockPath $Lease
@@ -188,7 +193,7 @@ To verify compatibility, point `$PriorRun` at the 0.7 `Test-Workforce.ps1` resul
 
 ## Save continuity and the preview
 
-Unchanged workforce defaults keep the original village-3 bytes. Managed targets or a changed civilian priority register use village 4 inside the existing ALDER1/ALDER2 story envelopes. A recorded crossing victory or household shift uses village 5 to retain the victory time, absence, relief worker and remaining recovery time. Village 6 adds the active site or completed custom plots, including the named crew and canonical cart pose. See [the schema](Schemas/SCHEMA.md) for the native validation step. Existing supported saves remain readable. Earlier builds cannot be assumed to read the new records.
+Unchanged workforce defaults keep the original village-3 bytes. Managed targets or a changed civilian priority register use village 4 inside the existing ALDER1/ALDER2 story envelopes. A recorded crossing victory or household shift uses village 5 to retain the victory time, absence, relief worker and remaining recovery time. Village 6 adds the active site or completed custom plots, including the named crew and canonical cart pose. Village 7 adds named residents and their paths in the same slots. See [the schema](Schemas/SCHEMA.md) for the native validation step. Existing supported saves remain readable. Earlier builds cannot be assumed to read the new records.
 
 Civilian IDs form their own persistent register. Companion casualties do not erase civilians with the same numeric ID. Original local-recruit names remain readable alongside retained civilian names. The household agreement derives from the saved fare choice. Loading it neither charges the fare again nor resends an answered letter.
 

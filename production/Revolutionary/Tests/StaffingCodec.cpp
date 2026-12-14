@@ -89,7 +89,7 @@ int main(int argc,char** argv){
     CHECK(oldLocals.recruit(true));roundtrip(oldLocals);CHECK(oldLocals.people[24].name!=oldLocals.people.back().name);
     for(bool recovery:{false,true}){
         Story s;if(recovery)s.enableRecovery();CHECK(s.setStaffing(0,1));roundtrip(s);
-        const auto known=s.save();const auto futureBody=edit(disk::unpack(s.Village::save()).body,"RV-VILLAGE 4 ","RV-VILLAGE 7 ");
+        const auto known=s.save();const auto futureBody=edit(disk::unpack(s.Village::save()).body,"RV-VILLAGE 4 ","RV-VILLAGE 8 ");
         const auto future=nested(s,disk::pack(1,futureBody));
         disk::StoryCodec codec;Story live;const auto before=live.save();
         CHECK(codec.decode(disk::unpack(future).body,live)==disk::Status::Unsupported);CHECK(live.save()==before);

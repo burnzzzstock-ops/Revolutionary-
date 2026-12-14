@@ -6,6 +6,8 @@
 #include "Haul.h"
 #include "GeneralSave.h"
 #include "Record.h"
+#include "../Characters/HousePaths.h"
+#include <set>
 #include <cmath>
 #include <iomanip>
 #include <locale>
@@ -75,6 +77,7 @@ int Village::nextVolunteer() const {
     return laborOrder[available-std::max(1,idleWorkers())];
 }
 std::string Village::civilianName(int id) const {
+    if(const auto* r=resident(id))return r->name;
     // Permanent household register. Names never depend on the job, rank or current company size.
     static constexpr const char* Given[]={"Ezra","Amos","Jonas","Isaiah","Enoch","Caleb","Reuben",
         "Solomon","Elijah","Asa","Nathan","Abel","Joseph","Jesse","Gideon","Daniel","John"};
@@ -91,6 +94,7 @@ bool Village::setStaffing(int index,int target) {
     if(!limit || target<0 || target>limit || target==old) return false;
     const int available=workers();
     if(available<0 || available>int(laborOrder.size())) return false;
+    const Village previousState=*this;
     const int before=jobsBefore(*this,index);
     const int assigned=available-idleWorkers();
     const int local=handsAt(index);
@@ -104,6 +108,7 @@ bool Village::setStaffing(int index,int target) {
         std::rotate(first+before+old,first+assigned,first+assigned+target-old);
     }
     lot.target=target==limit?-1:target;
+    if(!refreshJourneys()) {*this=previousState;return false;}
     message="Work book updated. "+std::to_string(idleWorkers())+" workers available.";
     return true;
 }
@@ -138,25 +143,48 @@ bool Village::build(Kind kind) {
     Village probe=*this;
     probe.buildings.push_back({kind,Lots[buildings.size()]});
     if(!probe.validHomestead()) {message="This plot must stay clear for the homestead and its delivery.";return false;}
+    const Village previousState=*this;
     if(!economy::construct(town,kind)) { message="More timber and funds needed."; return false; }
     buildings.push_back({kind,Lots[buildings.size()]});
+    if(!refreshJourneys()) {*this=previousState;return false;}
     message="New plot opened. Workers reassigned."; return true;
 }
-bool Village::recruit(bool local) {
+bool Village::recruit(bool local) { return recruitPerson(local); }
+bool Village::recruitPerson(bool local,int namedCivilian) {
     if(count()>=BandCap || people.size()>=MaxPeople) { message="Roster full."; return false; }
     if(local && !workers()) { message="No local workers available."; return false; }
     if(pack.food>inventory::PackLimit.food-2 || pack.ammunition>inventory::PackLimit.ammunition-6) {
         message="Carried stores full."; return false;
     }
     const int available=workers();
-    const int post=available-std::max(1,idleWorkers());
+    int post=available-std::max(1,idleWorkers());
+    if(local && namedCivilian) {
+        const auto found=std::find(laborOrder.begin(),laborOrder.begin()+available,namedCivilian);
+        if(found==laborOrder.begin()+available)return false;
+        post=int(found-laborOrder.begin());
+    }
     const int end=int(laborOrder.size())-(company::unavailableLocals(*this)-24);
     if(local && (post<0 || end>int(laborOrder.size()) || post>=end)) return false;
+    const int residentWorkplace=local?workerLot(laborOrder[post]):-1;
+    const Village previousState=*this;
     if(!company::recruit(*this,local,available)) { message="Need provisions, funds and equipment."; return false; }
     if(local) {
         auto& person=people.back();
         const int civilian=laborOrder[post];
         person.name=civilianName(civilian);
+        for(auto& r:residents)if(r.id==civilian) {
+            const int workplace=residentWorkplace;
+            if(workplace>=0) {
+                const int target=staffingTarget(workplace)-1;
+                buildings[workplace].target=target;
+            }
+            r.member=person.id;
+            r.journeyLot=-1;r.journeyElapsed=r.journeyDuration=0;r.journey={person.pos};
+            r.history.push_back("Volunteered for the company at tick "+std::to_string(ticks)+".");
+            if(r.history.size()>32)r.history.erase(r.history.begin()+1);
+            person.trade=r.trade;person.trait=r.trait;person.relation=r.family+" / "+r.relation;
+            for(const auto& event:r.history)company::recordEvent(person,event);
+        }
         company::recordEvent(person,"Left the Alder Brook work register at tick "+std::to_string(ticks)+".");
         // Keep departed residents out of the active prefix even after building houses.
         std::rotate(laborOrder.begin()+post,laborOrder.begin()+post+1,laborOrder.begin()+end);
@@ -171,6 +199,7 @@ bool Village::recruit(bool local) {
             return company::personal(m) && distance(m.pos,candidate)<.75;
         })) {people.back().pos=candidate;break;}
     }
+    if(!refreshJourneys()) {*this=previousState;return false;}
     message=people.back().name+(local?" left civilian work.":" joined from outside."); return true;
 }
 bool Village::appoint(int id,Role role) {
@@ -271,9 +300,11 @@ bool Village::reserveHand(int lot,Duty reason) {
     auto a=laborOrder.begin();
     auto id=std::find(a+start,a+start+countHere,3);
     if(id==a+start+countHere)return false;
+    const Village previousState=*this;
     std::rotate(id,id+1,a+end);
     buildings[lot].target=seats-1;
     shift={reason,lot,seats,0,reason==Duty::Hurt?45*Hz:0};
+    if(!refreshJourneys()) {*this=previousState;return false;}
     return true;
 }
 bool Village::coverHand() {
@@ -290,6 +321,7 @@ bool Village::releaseHand() {
     const int last=int(laborOrder.size())-(company::unavailableLocals(*this)-24)-1;
     const int slotBefore=workers()-idleWorkers();
     if(last<workers() || last>=int(laborOrder.size()) || laborOrder[last]!=3)return false;
+    const Village previousState=*this;
     const int lot=shift.lot;
     int pos=-1;
     // Replace an explicitly designated relief hand only if still at this site.
@@ -310,6 +342,7 @@ bool Village::releaseHand() {
             buildings[lot].target=shift.seats==economy::plan(buildings[lot].kind).jobs?-1:shift.seats;
         }
     }
+    if(!refreshJourneys()) {*this=previousState;return false;}
     return true;
 }
 bool Village::validShift() const {
@@ -331,6 +364,7 @@ bool Village::validShift() const {
     }
     return true;
 }
+#include "Household.inl"
 #include "Homestead.inl"
 bool Village::defend() {
     if(defense==Defense::Approaching) {message="Defense already underway."; return false;}
@@ -375,7 +409,7 @@ void Village::advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp
             economy::second(town,pack,carry,{workers(),0},personal,buildings,false,report,help);
             if(report.townHungry) message="Stores empty. Build a farm or retain more food.";
         }
-        if(!occupied && defense!=Defense::Approaching)advanceHouse();
+        if(!occupied && defense!=Defense::Approaching) {advanceResidents();advanceHouse();}
         const auto event=occupied?haul::Event::Obstructed:route.step(personal);
         trips=manifest.serial;
         if(!recovering) inventory::pickup(*this,route);
@@ -451,7 +485,7 @@ bool validState(Village& v) {
         !passable(v.pending) || !passable(v.destination) || !passable(v.band) ||
         !v.carry.valid() || !validStock(v.army) || !validStock(v.town) ||
         !validStock(v.cargo) || v.workers()<0 || !company::validRoster(v) || !validLabor(v) ||
-        !v.validShift() || !v.validHomestead()) return false;
+        !v.validShift() || !v.validHomestead() || !v.validResidents()) return false;
     if(v.defense==Defense::Quiet && (v.raid || v.pressure)) return false;
     if(v.defense==Defense::Approaching && v.raid>=45*Hz) return false;
     if(v.defense==Defense::Lost && (v.raid!=45*Hz || v.pressure>=60)) return false;
@@ -497,12 +531,13 @@ bool safeText(const std::string& value) {
 std::string Village::save() const { return saveLayout(false); }
 std::string Village::saveLayout(bool legacy) const {
     std::ostringstream o; o.imbue(std::locale::classic()); o<<std::setprecision(17);
-    bool homes=!legacy && site.active();
+    const bool households=!legacy && !residents.empty();
+    bool homes=!legacy && (site.active() || households);
     if(!legacy)for(size_t i=0;i<buildings.size() && i<std::size(Lots);++i)
         homes=homes || buildings[i].pos.x!=Lots[i].x || buildings[i].pos.y!=Lots[i].y;
     const bool expanded=!legacy && (homes || heldAt || shift.duty!=Duty::Normal);
     const bool managed=!legacy && (expanded || managedLabor(*this));
-    o<<"RV-VILLAGE "<<(legacy?1:homes?6:expanded?5:managed?4:3)<<" massachusetts founder "<<std::quoted("Elias Mercer")<<'\n';
+    o<<"RV-VILLAGE "<<(legacy?1:households?7:homes?6:expanded?5:managed?4:3)<<" massachusetts founder "<<std::quoted("Elias Mercer")<<'\n';
     auto stock=[&](const Stock& s) {o<<s.food<<' '<<s.timber<<' '<<s.funds<<' '<<s.arms<<' '<<s.ammunition<<'\n';};
     o<<ticks<<' '<<paused<<' '<<slow<<' '<<officer<<' '<<support<<' '<<cooldown<<' '
      <<int(defense)<<' '<<raid<<' '<<pressure<<'\n';
@@ -531,6 +566,17 @@ std::string Village::saveLayout(bool legacy) const {
         for(int id:laborOrder) o<<' '<<id;
         o<<'\n';
     }
+    if(households) {
+        o<<"RESIDENTS "<<residents.size()<<'\n';
+        for(const auto& r:residents) {
+            o<<r.id<<' '<<r.home<<' '<<r.age<<' '<<r.member<<' '<<r.journeyLot<<' '
+             <<r.journeyElapsed<<' '<<r.journeyDuration<<' '<<r.journey.size()<<' '<<r.history.size()<<' '
+             <<std::quoted(r.name)<<' '<<std::quoted(r.family)<<' '<<std::quoted(r.relation)<<' '
+             <<std::quoted(r.trait)<<' '<<std::quoted(r.trade)<<'\n';
+            for(Point p:r.journey)o<<p.x<<' '<<p.y<<'\n';
+            for(const auto& event:r.history)o<<std::quoted(event)<<'\n';
+        }
+    }
     o<<people.size()<<'\n';
     for(const auto& p:people) {
         o<<p.id<<' '<<p.local<<' '<<p.health<<' '<<p.loyalty<<' '<<p.force<<' '<<int(p.role)<<' ';
@@ -550,13 +596,14 @@ std::string Village::saveLayout(bool legacy) const {
     }
     return disk::pack(1,o.str());
 }
-bool Village::load(const std::string& data) {
+bool Village::load(const std::string& data,bool migrate) {
     const auto record=disk::unpack(data);
     if(record.status!=disk::Status::Valid || record.generation!=1) return false;
     std::istringstream in(record.body); in.imbue(std::locale::classic());
     std::string header; std::getline(in,header);
     const bool legacy=header=="RV-VILLAGE 1 massachusetts founder \"Elias Mercer\"";
-    const bool homes=header=="RV-VILLAGE 6 massachusetts founder \"Elias Mercer\"";
+    const bool households=header=="RV-VILLAGE 7 massachusetts founder \"Elias Mercer\"";
+    const bool homes=households || header=="RV-VILLAGE 6 massachusetts founder \"Elias Mercer\"";
     const bool expanded=homes || header=="RV-VILLAGE 5 massachusetts founder \"Elias Mercer\"";
     const bool managed=expanded || header=="RV-VILLAGE 4 massachusetts founder \"Elias Mercer\"";
     if(!legacy && !managed && header!="RV-VILLAGE 3 massachusetts founder \"Elias Mercer\"") return false;
@@ -601,6 +648,20 @@ bool Village::load(const std::string& data) {
         for(auto& id:v.laborOrder) if(!(in>>id)) return false;
     }
     if(!validLabor(v)) return false;
+    if(households) {
+        std::string label;int count=0;
+        if(!(in>>label>>count) || label!="RESIDENTS" || count<4 || count>40 || count%4)return false;
+        for(int i=0;i<count;++i) {
+            Resident r;int points=0,events=0;
+            if(!(in>>r.id>>r.home>>r.age>>r.member>>r.journeyLot>>r.journeyElapsed>>r.journeyDuration>>points>>events
+                 >>std::quoted(r.name)>>std::quoted(r.family)>>std::quoted(r.relation)>>std::quoted(r.trait)>>std::quoted(r.trade)) ||
+                points<1 || points>12 || events<1 || events>32)return false;
+            for(const auto* text:{&r.name,&r.family,&r.relation,&r.trait,&r.trade})if(!safeText(*text))return false;
+            for(int j=0;j<points;++j) {Point p;if(!(in>>p.x>>p.y))return false;r.journey.push_back(p);}
+            for(int j=0;j<events;++j) {std::string event;if(!(in>>std::quoted(event)) || !safeText(event))return false;r.history.push_back(event);}
+            v.residents.push_back(std::move(r));
+        }
+    }
     if(!(in>>n) || n<24 || n>MaxPeople) return false;
     for(int i=0;i<n;++i) {
         Member p; int role=0,events=0;
@@ -650,6 +711,8 @@ bool Village::load(const std::string& data) {
         for(auto& m:v.people) if(!rebase(m.pos))return false;
     }
     if(!validState(v)) return false;
+    if(migrate && !households)v.migrateHouseholds();
+    if(!v.validResidents())return false;
     v.message="Village restored."; *this=std::move(v); return true;
 }
 }

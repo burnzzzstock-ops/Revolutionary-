@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.12 integration checkpoint
+
+Four concurrent slots covered Unreal integration, the labor register and service history, the household interface and migration fixtures, and walking routes and cast identity. The same slots then checked layout, replayed the frontage tests and probed save mutations. One coordinator handled camera input, packaging, the 4K preset and graphics measurements. Neon and Nano Banana supplied a shared arrival painting. This allocation uses the twenty responsibilities below as a queue. Only one GPU job runs at a time.
+
 ## Integration checkpoint
 
 Use [the current decisions](SLICE_DECISIONS.md) and [test results](VALIDATION.md) before interpreting the historic staging paths below. The production project is tracked under production/Revolutionary. The working reference is Godot 0.6. A staged file is eligible for review only after its private checks pass. Only the coordinator merges into shared sources. These lanes describe responsibilities, independent of how many can run concurrently.

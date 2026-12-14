@@ -134,6 +134,8 @@ def homestead_checks(binary, native, temporary):
     subprocess.run([str(binary),str(directory)],check=True)
     paths = {name:directory/(name+".sav") for name in (
         "active-village6","foundation-village6","completed-village6","active-alder1-v6","occupied-alder2-v6")}
+    paths["completed-village6"] = HERE/"completed-village6.sav"
+    check(hashlib.sha256(paths["completed-village6"].read_bytes()).hexdigest()=="cbaa3522be8f3a09c12f4fdbafef0e1eb0aa0d699c5f8b96df545179e5b5a0ee")
     records = {name:path.read_bytes() for name,path in paths.items()}
     originals = dict(records)
     for name,raw in records.items():
@@ -160,6 +162,23 @@ def homestead_checks(binary, native, temporary):
         else:
             raise AssertionError("Corrupt v6 accepted")
 
+    for name,moving,serving in (("completed",0,0),("commute",1,0),("enlisted",0,1)):
+        raw = (directory/(name+"-village7.sav")).read_bytes()
+        report = validate(raw,native=native,scratch=temporary)
+        check(report["schema"]==7 and report["residents"]==4)
+        check(report["residents_serving"]==serving and report["residents_traveling"]==moving)
+        try:
+            validate(raw)
+        except NativeValidationRequired:
+            check(True)
+        else:
+            raise AssertionError("Resident data accepted without native verification")
+        def corrupt(rows):
+            index = next(i for i,line in enumerate(rows) if line.startswith("RESIDENTS "))+1
+            fields = rows[index].split()
+            fields[1] = "0"
+            rows[index] = " ".join(fields)
+        reject_native(mutate_village(raw,corrupt))
     active = records["active-village6"]
     home = next(line for line in active[24:].decode("ascii").splitlines() if line.startswith("HOME "))
     fields = home.split()
@@ -202,7 +221,7 @@ def homestead_checks(binary, native, temporary):
     reject_native(damaged)
     reject_native(active+b"\n")
 
-    future = mutate_village(active,lambda rows: rows.__setitem__(0,rows[0].replace("VILLAGE 6", "VILLAGE 7")))
+    future = mutate_village(active,lambda rows: rows.__setitem__(0,rows[0].replace("VILLAGE 6", "VILLAGE 8")))
     try:
         validate(future,native=native,scratch=temporary)
     except NativeValidationRequired:
@@ -279,7 +298,7 @@ def run():
 
     for name, raw in originals.items():
         check((HERE/name).read_bytes()==raw)
-    print(f"PASS | {checks} schema checks; legacy fixtures unchanged; live v6 and canonical mutation checks passed; temporary files removed.")
+    print(f"PASS | {checks} schema checks; legacy fixtures unchanged; live v6/v7 and canonical mutation checks passed; temporary files removed.")
 
 if __name__=="__main__":
     run()

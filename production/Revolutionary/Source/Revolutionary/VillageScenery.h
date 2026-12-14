@@ -57,6 +57,57 @@ public:
         Groups.Reset();
     }
 
+    // The occupied strip is inside the house's reserved footprint. Keep the
+    // three steps, the crew approach and all four standing positions free.
+    void DoorYard(double X,double Y)
+    {
+        const int32 Seed=FMath::RoundToInt(349*X+131*Y);
+        FRandomStream Stream(Seed);
+        const double Front=Y<0?1.:-1.;
+        const double Hand=(Seed&1)?1.:-1.;
+        const double Left=X-Hand*2.31;
+        const double Right=X+Hand*2.36;
+        const double Edge=Y+Front*3.43;
+        for (double End:{-1.,1.})
+        {
+            Put(Box,0x583a29,{Right+End*.87,Edge,.35},{.09,.16,.7});
+            Put(Box,0x795234,{Left,Edge+End*.36,.145},{2.34,.055,.245});
+            Put(Box,0x61412a,{Left+End*1.14,Edge,.145},{.06,.69,.245});
+        }
+        // Firewood under one window. Dark bark, sawn ends toward the lane.
+        for (int32 Row=0;Row<4;++Row)
+            for (int32 N=0;N<10-Row;++N)
+            {
+                const double At=Right+(N-(9-Row)*.5)*.156;
+                const double Tip=Y+Front*(3.64+.16*Stream.FRand());
+                const double Z=.095+.138*Row;
+                Beam({At,Y+Front*3.,Z},{At,Tip,Z},.155,N%2?0x583a29:0x795234);
+                Beam({At,Tip,Z},{At,Tip+Front*.01,Z},.127,0xd0a56b);
+            }
+        Put(Box,0x513824,{Left,Edge,.1},{2.26,.66,.20});
+        const uint32 Blossom[]={0xe7bd5d,0xf6e3c1,0xae5d46};
+        for (int32 N=0;N<21;++N)
+        {
+            const FVector Root(Left+Stream.FRandRange(-1.04f,1.04f),Edge+Stream.FRandRange(-.24f,.24f),.20);
+            const FVector Tip=Root+FVector(.05*Stream.FRand(),.025,.19+.27*Stream.FRand());
+            Beam(Root,Tip,.014,0x657438);
+            for (int32 J=0;J<4;++J)
+            {
+                const double Spin=J*2.4+N*.72;
+                Put(Crown,J%2?0x657438:0x7b873e,Root+FVector(.067*FMath::Cos(Spin),.067*FMath::Sin(Spin),.055+.043*J),
+                    {.207,.081,.033},FRotator(31.,FMath::RadiansToDegrees(Spin),0.));
+            }
+            const uint32 Color=Blossom[(uint32(Seed)+N%2)%3];
+            for (int32 J=0;J<5;++J)
+            {
+                const double Angle=J*1.256637;
+                Put(Crown,Color,Tip+FVector(.036*FMath::Cos(Angle),.036*FMath::Sin(Angle),.007),
+                    {.055,.054,.036});
+            }
+            Put(Crown,0xc8ae58,Tip+FVector(0,0,.02),{.049,.048,.036});
+        }
+    }
+
     void Field(double X,double Y)
     {
         FRandomStream Seed(1775+FMath::RoundToInt(X*31.+Y*73.));

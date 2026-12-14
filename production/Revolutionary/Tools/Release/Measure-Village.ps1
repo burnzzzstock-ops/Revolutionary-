@@ -7,7 +7,8 @@ param(
     [ValidateSet('2160','1440')][string]$Height='2160',
     [switch]$WorkFrames,
     [switch]$TraceFrames,
-    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House')][string]$Journey
+    [switch]$Ultra,
+    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents')][string]$Journey
 )
 # Measure a freshly started chapter in the cooked Development build.
 $ErrorActionPreference = 'Stop'
@@ -23,7 +24,8 @@ if (Test-Path -LiteralPath $target) {throw 'Use a new output folder for each mea
 $null = New-Item -ItemType Directory -Path $target
 $log = Join-Path $target 'village.log'
 $profile = Join-Path $target 'TestUser'
-$flags = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Play 4K.cmd') -Raw
+$preset = if ($Ultra) {'Play 4K Ultra.cmd'} elseif ($Height -eq '2160') {'Play 4K.cmd'} else {'Play 1440p.cmd'}
+$flags = Get-Content -LiteralPath (Join-Path $PSScriptRoot $preset) -Raw
 if ($flags -notmatch '-ExecCmds="([A-Za-z0-9., ]+)"') {throw 'Missing expected quality settings.'}
 $mode = if ($WorkFrames) {'-WorkFrames'} else {'-VillageFrame'}
 $views = if ($WorkFrames) {@('work-book','timber-yard','delivery','officer')} else {@('overview','village-close','panorama','crossing')}
@@ -38,6 +40,7 @@ if ($Journey) {
         'Shelter' {@('who-comes-home','shelter','relief','returned')}
         'Care' {@('late-shift','injury','refuge','care')}
         'Site' {@('blocked-plot','home-site','builder-cart','footing')}
+        'Residents' {@('at-the-door','new-neighbors','first-shift','in-service')}
         'House' {@('timber-run','foundation','raising','new-home')}
         'Stand' {@('approach','lieutenant','hold','withdrawal')}
     }
@@ -45,6 +48,7 @@ if ($Journey) {
 $options = @($mode,'-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY=$Height",
     '-ForceRes','-NoSaveConfig','-NoSplash','-nop4','-nosound','-unattended','-NoVSync','-NoLoadingScreen',
     ('-ExecCmds="t.IdleWhenNotForeground 0,'+$Matches[1]+'"'),('-UserDir="'+$profile+'"'),('-abslog="'+$log+'"'))
+if ($Ultra) { $options += '-VillageUltra' }
 if ($TraceFrames) {
     # Separate diagnostic run. Instrumentation affects frame times.
     $trace = Join-Path $target 'playback.utrace'
@@ -74,8 +78,21 @@ if ($TraceFrames) {
     }
     if ($launch.ExitCode -ne 0) {throw "Game returned $($launch.ExitCode). See $log"}
     $lines = Get-Content -LiteralPath $log
+    if ($Ultra -and !($lines -match 'RV_ULTRA cascades=5 contact_cm=18 shadow=4 csm=4096 screen=100')) {
+        throw 'Ultra settings did not apply.'
+    }
     $brook = $Journey -in @('Shelter','Care','Stand')
     $construction = $Journey -in @('Site','House')
+    if ($Journey -eq 'Residents') {
+        $states = @($lines -match 'RV_RESIDENTS view=')
+        if ($states.Count -ne 4) {throw 'Missing resident evidence.'}
+        for ($i=0;$i -lt 4;$i++) {
+            if ($states[$i] -notmatch "view=$i id=([1-9]\d*) .* ok=1") {throw "Household mismatch at $i"}
+            if (!$i) { $civilian = $Matches[1] }
+            if ($Matches[1] -ne $civilian) {throw 'Civilian changed between shots.'}
+        }
+        if ($states[2] -notmatch 'tag=1 ' -or $states[3] -notmatch 'member=[1-9]\d* ') {throw 'Missing identity or enlistment.'}
+    }
     if ($construction) {
         $states = @($lines -match 'RV_HOME view=')
         if ($states.Count -ne 4) { throw 'Missing house state.' }
@@ -108,13 +125,13 @@ if ($TraceFrames) {
     }
     if (!($lines -match 'RV_SURFACES_READY count=3') -or !($lines -match 'RV_WOODLAND_READY instances=') -or
         @($lines -match 'RV_PLANTED kind=').Count -ne 7 -or
-        !($lines -match 'RV_CAMPAIGN_IMAGES count=4') -or !($lines -match 'RV_TEAMSTER_READY seats=1') -or
-        ($Journey -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
+        !($lines -match 'RV_CAMPAIGN_IMAGES count=5') -or !($lines -match 'RV_TEAMSTER_READY seats=1') -or
+        ($Journey -and $Journey -ne 'Residents' -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
         ($Journey -eq 'Watch' -and @($lines -match 'RV_PATROL members=7 commander=8 ').Count -ne 2) -or
         ($Journey -eq 'Fare' -and !($lines -match 'RV_JOURNEY view=3 fare=1 jonas=0 bonus=50 .*leader=8 reply=2')) -or
         ($Journey -eq 'Feed' -and !($lines -match 'RV_JOURNEY view=3 fare=2 jonas=2 bonus=40 .*leader=8 reply=3')) -or
         ($WorkFrames -and (!($lines -match 'RV_WORKER_MARKER id=3 plot=3') -or !($lines -match 'RV_WORKER_CAPTURE id=3 plot=3')))) {
-        throw "Missing 0.10 art, household decision or worker marker. See $log"
+        throw "Missing village art, household decision or worker marker. See $log"
     }
     if (!($lines -match 'REVOLUTIONARY_FRAME_PASS count=4 ') -or
         !($lines -match 'r.ScreenPercentage = "100"') -or !($lines -match 'r.DynamicRes.OperationMode = "0"')) {

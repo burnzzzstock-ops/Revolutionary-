@@ -6,8 +6,27 @@
 #include "StorySmoke.h"
 #include "ShiftSmoke.h"
 #include "HomesteadSmoke.h"
+#include "ResidentsSmoke.h"
 #include "FareSmoke.h"
 #include "BrookSmoke.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRevolutionaryResidentsTest,"Revolutionary.Campaign.Residents",
+                                 EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FRevolutionaryResidentsTest::RunTest(const FString &)
+{
+    using namespace rev::disk;
+    rev::Story Live,Restored;
+    rev::desk::StoryDesk Desk;
+    UnrealStorySlots Slots(FString(TEXT("RevResidents_"))+FGuid::NewGuid().ToString(EGuidFormats::Digits)+TEXT("_"));
+    if(Slots.read(0).status!=Status::Missing || Slots.read(1).status!=Status::Missing)return false;
+    StoryJournal<UnrealStorySlots> Journal(Slots);
+    TestTrue(TEXT("A neighbor walks to a shift, then joins the company"),rev::desk::writeResidents(Journal,Live,Desk));
+    TestTrue(TEXT("Both futures survive the rotating save"),rev::desk::readResidents(Journal,Restored));
+    for(int I=0;I<2;++I)
+        if(UGameplayStatics::DoesSaveGameExist(Slots.slot(I),0))
+            TestTrue(TEXT("Remove disposable test slot"),UGameplayStatics::DeleteGameInSlot(Slots.slot(I),0));
+    return !HasAnyErrors();
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRevolutionaryHomesteadTest,"Revolutionary.Campaign.Homestead",
                                  EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

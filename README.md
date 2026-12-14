@@ -1,8 +1,10 @@
 # Revolutionary
 
-**Unreal 0.11 · A House on the Brook** is a Windows development build. At Alder Brook, every new home takes two idle villagers away from other duties for a minute. A finished house brings four new residents. Supplies and people come from the same village that must survive the crossing.
+**Unreal 0.12 · The People Next Door** is a Windows development build. At Alder Brook, every new home takes two idle villagers away from other duties for a minute. A finished house brings four new residents. Supplies and people come from the same village that must survive the crossing.
 
 Start with **Enter**, then **4**. Leave the mouse still and press **Enter** to accept the proposed site. Or move the stakes in one-metre steps and check the road access before committing. The cost is 30 timber and 15 funds. Follow the cart with **4**, save with **F5** and restore with **F9**. The [play guide](production/Revolutionary/PLAY-WINDOWS.md) covers the full chapter.
+
+Click the completed home or press **L**. Select one of its four adults. Use **Left** or **Right**, then **Enter** to put a name on a shift. Press **F** to watch the neighbor walk to work. Reopen the home and press **R** to see the costs of taking that person into the company. **Enter** accepts. The village loses a worker and a staffed job becomes vacant. Check the same name in the company roll and the reduced staffing target in **J**.
 
 The [foundation and frame](art/construction/README.md) share the completed dwelling's atlas. The [Unreal import checks](production/Revolutionary/ArtPipeline/Homestead/README.md) verify them independently. Only houses use free placement. Other workplaces still open in sequence on reserved ground.
 
@@ -34,7 +36,7 @@ The Godot reference includes 24 illustrated founding companions, six decisions, 
 
 Manor Lords-like village and economic management is the main game. Battles take their personal stakes and posse atmosphere from The Patriot, with a Bannerlord-like band of at most **100 members** and a maximum major-battle target of **5,000 soldiers total across all factions**. Named companies, appointments, council policies and independent commissions are implemented. Generals recruit and report through campaign records, with small local patrols visible in Unreal. Fit and supplied guards can help when they actually reach the crossing. Larger autonomous armies, richer relationships, negotiation and live family succession remain development targets.
 
-The continuous Skyrim-like thirteen-colony world and seven starts remain the world direction. Godot supplies seven starts on a compressed continuous scaffold. Unreal 0.11 contains one village and its crossing, with player-sited houses, reserved work plots and a staged abstract defense. First-person play provides officer movement and command. The household feature covers one authored family. The larger world, individual battle simulation and full family campaign remain unfinished.
+The continuous Skyrim-like thirteen-colony world and seven starts remain the world direction. Godot supplies seven starts on a compressed continuous scaffold. Unreal 0.12 contains one village and its crossing, with player-sited houses, reserved work plots and a staged abstract defense. First-person play provides officer movement and command. One authored family dilemma sits alongside the residents of player-built homes. The larger world, individual battle simulation and full family campaign remain unfinished.
 
 The separate [Spawn development project](https://www.spawn.co/@burnzzz0/game-2@dev) uses Spawn 7 and is live in the dev room at commit `138c6776d9dc758ac309df801c2349f639ca0b96`. Its clean compile, 20 actual gameplay checks and pure-rule conservation checks passed. It includes the basic village, named band, officer control, supplies, council choices, independent commissions and a 16-raider encounter. Public publication has not occurred. [Controls and exact boundaries](docs/SPAWN_STATUS.md).
 
@@ -88,7 +90,7 @@ Extract the Windows ZIP completely and open Revolutionary.exe. The story and san
 
 ## Next priorities
 
-1. Extend Jonas's absence, relief and return into richer household relationships and requests for support.
+1. Bring family requests, working hours and a daily walk home to the new residents. Connect production to arrival and animate the work itself.
 2. Improve the draft team's weight, gait and ground contact with the new driver in place.
 3. Deepen the staged crossing encounter into broader battles. Keep measuring live movement, withdrawals and village activity together at 1440p and 4K.
 

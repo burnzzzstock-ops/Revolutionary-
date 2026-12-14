@@ -29,6 +29,13 @@ struct Site {
     bool active() const { return crew[0]!=0; }
     int stage() const;
 };
+struct Resident {
+    int id=0,home=-1,age=18,member=0;
+    std::string name,family,relation,trait,trade;
+    std::vector<std::string> history;
+    std::vector<Point> journey;
+    int journeyLot=-1,journeyElapsed=0,journeyDuration=0;
+};
 // A target of -1 means every available position. All overrides are below capacity.
 struct Building { Kind kind; Point pos; int target=-1; };
 struct Member {
@@ -48,6 +55,17 @@ struct Village {
     std::array<int,136> laborOrder{};
     std::vector<Member> people;
     std::vector<Force> forces;
+    std::vector<Resident> residents;
+    const Resident* resident(int id) const;
+    std::vector<int> household(int lot) const;
+    int workerLot(int id) const;
+    Point residentPosition(int id) const;
+    std::string assignmentProblem(int id,int lot) const;
+    bool assignResident(int id,int lot);
+    std::string enlistProblem(int id) const;
+    bool enlistResident(int id);
+    bool validResidents() const;
+    void migrateHouseholds();
     Point band{12,0}, destination{12,0}, pending{};
     int delay=0, ticks=0, officer=0, support=65, cooldown=0;
     bool paused=false, slow=false, blocked=false;
@@ -92,8 +110,11 @@ struct Village {
     int alliedReady() const;
     double enemyX() const;
     std::string save() const;
-    bool load(const std::string& data); // validate before commit
+    bool load(const std::string& data,bool migrate=true); // validate before commit
 private:
+    bool recruitPerson(bool local,int civilian=0);
+    bool refreshJourneys();
+    void advanceResidents();
     void advanceHouse();
     void advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp help);
     std::string saveLayout(bool legacy) const; // Canonical v1 comparison during migration only.

@@ -1,4 +1,4 @@
-"""Read-only RVSL inspector. Village 6 and ALDER2 require canonical native validation."""
+"""Read-only RVSL inspector. Village 6, 7 and ALDER2 require canonical native validation."""
 import argparse
 from collections import Counter
 import os
@@ -88,8 +88,8 @@ def inspect(raw):
     require(body.endswith("\n") and not re.search(r'[^\x20-\x7e\n]',body), "invalid text")
     lines = iter(body[:-1].split("\n"))
     header = next(lines,None)
-    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3,4,5,6)}
-    require(header in schemas, "unsupported village schema (reads 1, 3, 4, 5 and 6)")
+    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3,4,5,6,7)}
+    require(header in schemas, "unsupported village schema (reads 1, 3, 4, 5, 6 and 7)")
     schema = schemas[header]
     migrated = 0
 
@@ -116,7 +116,7 @@ def inspect(raw):
         require(watch[0]=="WATCH", "watch header")
         held = integer(watch[1],0,ticks)
         duty = integer(watch[2],NORMAL,FINISHED)
-        require(schema==6 or held or duty, "redundant village version 5")
+        require(schema>=6 or held or duty, "redundant village version 5")
         require(not held or (defense==2 and held>=900), "invalid crossing victory tick")
         lot = -1 if watch[3]=="-1" else integer(watch[3],0,15)
         seats, cover, rest = (integer(token,0,limit) for token,limit in zip(watch[4:],(4,136,900)))
@@ -133,7 +133,7 @@ def inspect(raw):
     home_crew = [0,0]
     home_pose = [(0.,0.)]*3
     home_active = False
-    if schema==6:
+    if schema>=6:
         home = row(6)
         require(home[0]=="HOME", "homestead header")
         home_pos = point(home[1:3])
@@ -177,7 +177,7 @@ def inspect(raw):
         custom = location!=LOTS[i]
         require(i>=6 or k==(0,0,1,2,3,3)[i], "seeded building kind")
         if custom:
-            require(schema==6 and i>=6 and k==3 and -43<=location[0]<=28 and 11<=abs(location[1])<=35,
+            require(schema>=6 and i>=6 and k==3 and -43<=location[0]<=28 and 11<=abs(location[1])<=35,
                     "custom house position or kind")
             custom_homes += 1
         target = -1
@@ -186,7 +186,7 @@ def inspect(raw):
         targets.append(target)
         homes += k==3
         farms += k==0
-    if schema==6:
+    if schema>=6:
         require(home_active or custom_homes, "redundant village version 6")
         require(not home_active or buildings<16, "homestead beyond housing register")
     if duty:
@@ -201,7 +201,38 @@ def inspect(raw):
         if schema==4:
             require(any(value!=-1 for value in targets) or labor_order!=list(range(1,137)),
                     "default workforce must use canonical village version 3")
+    residents, service = {}, {}
+    traveling = 0
+    if schema==7:
+        census = row(2)
+        require(census[0]=="RESIDENTS", "household header")
+        count = integer(census[1],4,40)
+        require(count==4*custom_homes, "incomplete household")
+        lots = Counter()
+        for _ in range(count):
+            record = row(14)
+            identity = integer(record[0],1,136)
+            home_lot = integer(record[1],6,buildings-1)
+            require(identity not in residents and kinds[home_lot]==3, "duplicate resident or invalid home")
+            lots[home_lot] += 1
+            integer(record[2],18,90)
+            member = integer(record[3],0,5000)
+            job = -1 if record[4]=="-1" else integer(record[4],0,buildings-1)
+            elapsed, duration = integer(record[5],0,20000), integer(record[6],0,20000)
+            require(elapsed<=duration, "resident journey clock")
+            traveling += elapsed<duration
+            points, history = integer(record[7],1,12), integer(record[8],1,32)
+            residents[identity] = [text(token) for token in record[9:]][0]
+            if member:
+                require(member not in service and job==-1, "resident already in service")
+                service[member] = identity
+            for __ in range(points):
+                point(row(2))
+            for __ in range(history):
+                text(row(1)[0])
+        require(all(total==4 for total in lots.values()), "residents per household")
     people = integer(row(1)[0],24,5000)
+    require(all(24<member<=people for member in service), "resident member link")
     owners, offices, founders = Counter(), {}, set()
     living, membership, health = Counter(), {}, {}
     locals_count = local_recruits = wounded = fallen = allocated = 0
@@ -225,6 +256,9 @@ def inspect(raw):
         position(p[6:8])
         name, trade, trait, relation = map(text,p[8:12])
         allowed_names = {name_for(serial)}
+        if serial in service:
+            require(local and name==residents[service[serial]], "resident service identity")
+            allowed_names.add(name)
         if local and serial>24:
             require(local_recruits<136, "local recruit register overflow")
             allowed_names.add(civilian_name(labor_order[135-local_recruits]))
@@ -286,10 +320,12 @@ def inspect(raw):
                 worker_priority_changed=labor_order!=list(range(1,137)),civilian_register=136)
     if schema>=5:
         report.update(held_at=held,duty=duty,shift_lot=lot,shift_seats=seats,shift_cover=cover,shift_rest=rest)
-    if schema==6:
+    if schema>=6:
         report.update(home_active=home_active,home_x=home_pos[0],home_y=home_pos[1],home_elapsed=home_elapsed,
                       home_crew=home_crew,home_cart=list(home_pose[0]),home_crew_positions=[list(p) for p in home_pose[1:]],
                       custom_homes=custom_homes,available_civilians=workers)
+    if schema==7:
+        report.update(residents=len(residents),residents_serving=len(service),residents_traveling=traveling)
     return report, dict(buildings=buildings,farms=farms,founders=founders,trips=trips,
                         defense=defense,duty=duty,raid=raid)
 
@@ -303,12 +339,12 @@ def inspect_story(body, generation):
     hold, leader, reply = integer(h[2],0,240), integer(h[3],0,5000), integer(h[4],0,3)
     inner = body[eol+1:]
     require(any(inner[24:].startswith(f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"\n'.encode())
-                for v in (3,4,5,6)), "story requires one v3, v4, v5 or v6 village record")
+                for v in (3,4,5,6,7)), "story requires one v3, v4, v5, v6 or v7 village record")
     report, context = inspect(inner)
     # Story::load reserializes its whole payload, so a legacy inner Village
     # cannot round-trip through this story reader. Standalone v1 is supported.
-    require(report.get("story_page") is None and report["generation"]==1 and report["schema"] in (3,4,5,6),
-            "story requires one generation-1 v3, v4, v5 or v6 village record")
+    require(report.get("story_page") is None and report["generation"]==1 and report["schema"] in (3,4,5,6,7),
+            "story requires one generation-1 v3, v4, v5, v6 or v7 village record")
     require(not reply or leader, "story reply without leader")
     require((page==6 and trail[-1:]=="A")==bool(leader), "story commission outcome")
     require(not leader or leader in context["founders"], "story general identity")
@@ -385,8 +421,8 @@ def validate(raw, native=None, scratch=None):
         if native is None:
             raise
         report = recovery_report(raw)
-    if report["schema"]==6 and native is None:
-        raise NativeValidationRequired("Village 6 requires --native with the current InspectSave executable for canonical geometry and derived poses; no validity verdict")
+    if report["schema"]>=6 and native is None:
+        raise NativeValidationRequired("Village 6 or 7 requires --native with the current InspectSave executable for canonical geometry and derived poses; no validity verdict")
     if native is not None:
         report["native_canonical"] = True
     return report

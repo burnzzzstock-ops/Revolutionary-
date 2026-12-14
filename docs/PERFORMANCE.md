@@ -1,5 +1,77 @@
 # Measured game performance
 
+## Unreal 0.12 · The People Next Door
+
+Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Offscreen, uncapped, one game process at a time with an isolated profile. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine.
+
+Residents follows one adult from the yard to the household register, a live walk and the enlistment result. It uses a constructed opening and holds time on the two book pages. Site selection uses inspection checkpoints. House uses a live construction cycle. Crossing switches between overhead and officer views in a moving defense. Workforce covers the Work Book, a staffed yard, the wagon and officer view. These are four-view tests with a warm-up before each sample. They exclude startup, level creation and PNG writes.
+
+| Output | Scenario | Seconds | FPS | Views with p95 ≤16.67 ms | p99 ≤16.67 ms | Worst ms | Peak game MiB | Adapter MiB | GPU busy |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4K Ultra | Residents | 20.0 | 222.6 | 4/4 | 4/4 | 24.31 | 1,229 | 2,998–7,807 | 28–99% |
+| 4K Standard | Residents | 20.0 | 224.5 | 4/4 | 4/4 | 15.12 | 1,238 | 5,960–7,858 | 1–99% |
+| 1440p Standard | Residents | 20.0 | 293.2 | 4/4 | 4/4 | 32.38 | 1,181 | 1,480–10,737 | 1–98% |
+| 4K Ultra | Site selection | 20.0 | 210.8 | 4/4 | 4/4 | 29.70 | 1,258 | 2,988–7,742 | 1–99% |
+| 4K Ultra | House | 56.7 | 224.5 | 4/4 | 4/4 | 18.30 | 1,246 | 3,015–7,828 | 45–98% |
+| 4K Ultra | Crossing | 48.0 | 214.9 | 4/4 | 4/4 | 69.49 | 1,236 | 2,951–7,855 | 28–99% |
+| 4K Ultra | Workforce | 20.0 | 193.4 | 4/4 | 4/4 | 19.87 | 1,251 | 3,025–8,137 | 28–99% |
+| 1440p Standard | House | 56.7 | 313.5 | 4/4 | 4/4 | 17.04 | 1,172 | 2,381–7,444 | 43–98% |
+| 1440p Standard | Crossing | 48.0 | 317.1 | 4/4 | 4/4 | 17.08 | 1,145 | 1,497–7,517 | 0–98% |
+| 1440p Standard | Workforce | 20.0 | 312.0 | 4/4 | 4/4 | 12.82 | 1,180 | 5,946–7,349 | 28–98% |
+
+FPS uses all sampled frame intervals divided by their total duration. Each p95 and p99 column counts views that met the threshold independently. Whole-adapter observations include other software on the PC. Peak game RAM is the process working set. Frame intervals include CPU scheduling and GPU contention. Runs across presets occurred at different times under shared load. A difference between two runs cannot be attributed to one setting alone.
+
+All 40 views, including all 16 at 1440p, had p99 below 16.67 ms. The longest measured interval was 69.49 ms during the 4K Ultra withdrawal. The 1440p walk had one 32.38 ms maximum. Inspect these transitions in a trace before scaling up. The average excludes startup. Averages across these 85,218 intervals describe one village and a small crossing. Large forces, long journeys, live input latency and frame delivery to a physical monitor remain untested here.
+
+The two 4K household sequences averaged 222.6 FPS on Ultra and 224.5 FPS on Standard. The added shadows are practical for this chapter on the tested PC. Different background workloads and the short samples limit comparisons. At 1440p, the four scenario averages ranged from 293.2 to 317.1 FPS. The highest observed game working set in the ten tests was about 1,258 MiB.
+
+### Per-view intervals
+
+| Output | View | Frames | Median ms | p95 ms | p99 ms | Worst ms | FPS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 2160p Ultra | at-the-door | 1445 | 3.16 | 5.65 | 9.19 | 24.31 | 288.9 |
+| 2160p Ultra | new-neighbors | 1147 | 3.60 | 8.04 | 8.59 | 12.81 | 229.1 |
+| 2160p Ultra | first-shift | 1102 | 3.90 | 7.63 | 8.50 | 9.09 | 220.3 |
+| 2160p Ultra | in-service | 762 | 6.56 | 9.57 | 10.36 | 12.28 | 152.2 |
+| 2160p Standard | at-the-door | 1097 | 4.34 | 7.78 | 9.37 | 15.12 | 219.2 |
+| 2160p Standard | new-neighbors | 918 | 5.21 | 8.16 | 10.01 | 15.02 | 183.5 |
+| 2160p Standard | first-shift | 1370 | 2.87 | 7.02 | 7.88 | 9.46 | 273.9 |
+| 2160p Standard | in-service | 1108 | 4.54 | 7.41 | 8.88 | 10.20 | 221.6 |
+| 1440p Standard | at-the-door | 1704 | 2.26 | 6.59 | 7.12 | 8.06 | 340.6 |
+| 1440p Standard | new-neighbors | 1278 | 3.90 | 6.71 | 8.39 | 10.06 | 255.2 |
+| 1440p Standard | first-shift | 980 | 5.05 | 7.17 | 8.85 | 32.38 | 195.9 |
+| 1440p Standard | in-service | 1907 | 2.04 | 6.08 | 8.07 | 10.76 | 381.3 |
+| 2160p Ultra | blocked-plot | 1008 | 4.55 | 7.75 | 8.32 | 8.70 | 201.4 |
+| 2160p Ultra | home-site | 1114 | 3.51 | 8.25 | 11.51 | 29.70 | 222.8 |
+| 2160p Ultra | builder-cart | 1122 | 3.38 | 8.18 | 9.27 | 11.48 | 224.2 |
+| 2160p Ultra | footing | 974 | 5.01 | 8.62 | 9.81 | 12.99 | 194.7 |
+| 2160p Ultra | timber-run | 4174 | 3.32 | 8.11 | 9.65 | 13.59 | 229.4 |
+| 2160p Ultra | foundation | 3121 | 3.23 | 7.80 | 9.92 | 15.09 | 243.0 |
+| 2160p Ultra | raising | 3141 | 3.68 | 7.90 | 8.80 | 18.30 | 226.8 |
+| 2160p Ultra | new-home | 2304 | 4.02 | 9.27 | 10.60 | 16.17 | 194.4 |
+| 2160p Ultra | approach | 2761 | 3.64 | 8.02 | 8.90 | 13.35 | 230.0 |
+| 2160p Ultra | lieutenant | 2453 | 3.84 | 8.66 | 10.24 | 13.02 | 204.4 |
+| 2160p Ultra | hold | 2694 | 3.76 | 7.83 | 8.69 | 12.68 | 224.4 |
+| 2160p Ultra | withdrawal | 2412 | 3.72 | 9.18 | 11.62 | 69.49 | 201.0 |
+| 2160p Ultra | work-book | 719 | 7.14 | 10.92 | 13.28 | 15.41 | 143.7 |
+| 2160p Ultra | timber-yard | 766 | 6.38 | 9.34 | 10.69 | 12.64 | 153.0 |
+| 2160p Ultra | delivery | 1132 | 3.33 | 8.29 | 10.10 | 12.85 | 226.2 |
+| 2160p Ultra | officer | 1254 | 3.62 | 7.83 | 9.64 | 19.87 | 250.6 |
+| 1440p Standard | timber-run | 5722 | 2.43 | 6.20 | 8.32 | 11.13 | 314.8 |
+| 1440p Standard | foundation | 3357 | 3.65 | 6.59 | 8.43 | 10.88 | 261.3 |
+| 1440p Standard | raising | 4774 | 2.32 | 6.22 | 7.76 | 11.98 | 344.7 |
+| 1440p Standard | new-home | 3929 | 2.39 | 6.12 | 7.25 | 17.04 | 331.7 |
+| 1440p Standard | approach | 4051 | 2.33 | 5.86 | 6.74 | 12.17 | 337.5 |
+| 1440p Standard | lieutenant | 2845 | 4.18 | 7.16 | 8.88 | 17.08 | 237.0 |
+| 1440p Standard | hold | 4533 | 2.18 | 5.97 | 7.26 | 9.95 | 377.7 |
+| 1440p Standard | withdrawal | 3796 | 2.50 | 6.28 | 7.37 | 9.38 | 316.3 |
+| 1440p Standard | work-book | 1258 | 2.96 | 7.55 | 9.26 | 12.00 | 251.4 |
+| 1440p Standard | timber-yard | 1845 | 2.09 | 5.84 | 7.73 | 12.00 | 368.9 |
+| 1440p Standard | delivery | 1818 | 2.06 | 5.88 | 7.39 | 9.91 | 363.5 |
+| 1440p Standard | officer | 1323 | 2.86 | 7.09 | 8.49 | 12.82 | 264.5 |
+
+Test with Tools/Release/Measure-Village.ps1, as described in the [Windows project guide](../production/Revolutionary/README.md). Use -Journey Residents, House, Site or Stand, or -WorkFrames. Add -Ultra for the enhanced preset. Source input SHA-256 is `0173a937420b86831f31c90cdf7dcc62fa1c246a94a481829b91c0ebea0bf8ac`.
+
 ## Unreal 0.11 · A House on the Brook
 
 The Windows Development game ran on an RTX 5090 with D3D12 and a fixed 100% screen percentage. The launchers use identical quality settings at both resolutions. There is no dynamic resolution in these captures. The renderer ran offscreen. Each sequence started a separate process and profile. Only one game benchmark ran at a time. Other processes shared the PC and graphics card. A separate CPU-rendered browser check of the field guide ran during the 1440p construction sequence.

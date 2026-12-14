@@ -300,7 +300,7 @@ Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool road
     if(!book){
         const bool building=v.site.active();
         s.card(24,128,354,510);
-        s.line(44,147,318,"Village works",25,paper,true);
+        s.line(44,147,163,"Village works",22,paper,true);
         s.line(44,185,318,number(int(v.buildings.size()))+(building?" buildings   /   1 under way":" buildings   /   Next open lot"),16,dim);
         auto build=[&](int row,A a,S title){
             auto q=quote(v,a);

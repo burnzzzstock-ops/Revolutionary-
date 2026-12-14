@@ -161,9 +161,10 @@
         std::istringstream length(record.body.substr(eol+1,end-eol-1));size_t bytes=0;
         if(!(length>>bytes) || bytes>65536 || bytes>record.body.size()-end-1)return false;
         Story next;
-        if(!next.loadLegacy(record.body.substr(end+1+bytes)) ||
+        if(!next.loadLegacy(record.body.substr(end+1+bytes),false) ||
            !recovery::decode(record.body.substr(end+1,bytes),next.recovery) || !next.recovery.enabled ||
            !recovery::valid(next) || next.save()!=data)return false;
+        next.migrateHouseholds();
         next.recallText();next.message="Campaign and recovery ledger restored.";
         *this=std::move(next);return true;
     }

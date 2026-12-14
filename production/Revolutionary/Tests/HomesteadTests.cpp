@@ -98,7 +98,15 @@ int main(int argc,char** argv) {
         CHECK(!v.site.active() && v.buildings.size()==7 && v.workers()==workers+4 && jobs(v)==before);
         CHECK(v.buildings.back().kind==Kind::House && v.buildings.back().pos.x==Home.x && v.buildings.back().pos.y==Home.y);
         CHECK(home::cargo(v.site)==0 && home::material(v.site)==0);roundtrip(v);
-        fixture(output,"completed-village6.sav",v.save());
+        fixture(output,"completed-village7.sav",v.save());
+        if(output) {
+            auto walking=v;
+            const auto ids=walking.household(6);CHECK(ids.size()==4 && walking.assignResident(ids.front(),0));
+            walking.step(27);roundtrip(walking);
+            fixture(output,"commute-village7.sav",walking.save());
+            CHECK(walking.enlistResident(ids.front()));roundtrip(walking);
+            fixture(output,"enlisted-village7.sav",walking.save());
+        }
         const auto count=v.buildings.size();v.step(2*home::Duration);CHECK(v.buildings.size()==count);
         const auto built=v.save();CHECK(!v.startHouse(Home) && v.save()==built);
         CHECK(v.build(Kind::Farm));roundtrip(v);

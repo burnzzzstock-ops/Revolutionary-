@@ -1,6 +1,6 @@
-# Revolutionary save format · RVSL 1, Village 1/3/4/5/6
+# Revolutionary save format · RVSL 1, Village 1/3/4/5/6/7
 
-A slot is one RVSL record. Village writes version 6 while a homestead is under construction or a completed house occupies a custom position. Otherwise it preserves the earlier selection exactly, using version 5 for a victory clock or shift duty, version 4 for managed staffing, or version 3 for default staffing. It also reads version 1. Version 2 is unsupported. Native Village records always use generation 1. The journal rewraps the payload with the next generation number and reverses that operation on load. The optional `ALDER1` story payload has its own intentional inner Village record.
+A slot is one RVSL record. Village writes version 7 for residents of completed custom houses, or 6 for an active first construction site. Otherwise it preserves the earlier selection exactly, using version 5 for a victory clock or shift duty, version 4 for managed staffing, or version 3 for default staffing. It also reads version 1. Version 2 is unsupported. Native Village records always use generation 1. The journal rewraps the payload with the next generation number and reverses that operation on load. The optional `ALDER1` story payload has its own intentional inner Village record.
 
 ## Binary header
 
@@ -21,17 +21,18 @@ Use LF after every row, single spaces between tokens, 0/1 booleans, decimal coun
 
 | Row | Fields in order |
 |---|---|
-| Schema | `RV-VILLAGE 6 massachusetts founder "Elias Mercer"` or the matching header for versions 1, 3, 4, 5 |
+| Schema | `RV-VILLAGE 7 massachusetts founder "Elias Mercer"` or the matching header for versions 1, 3, 4, 5, 6 |
 | Campaign | ticks, paused, slow, officer, support, cooldown, defense, raid, pressure |
 | Crossing (versions 5 and 6) | `WATCH heldAt duty lot seats cover rest` |
-| Construction (version 6 only) | `HOME x y elapsed crew0 crew1` |
-| Derived construction positions (version 6 only) | `SITEPOSE cartX cartY crew0X crew0Y crew1X crew1Y` |
+| Construction (versions 6 and 7) | `HOME x y elapsed crew0 crew1` |
+| Derived construction positions (versions 6 and 7) | `SITEPOSE cartX cartY crew0X crew0Y crew1X crew1Y` |
 | Movement | band x y, current destination x y, pending target x y, delay |
 | Wagon | wagon tick, blocked, trips, priority |
 | Four stock rows | town, army (stationary camp), cargo (wagon), pack (personal carried aggregate); each with food, timber, funds, arms, ammunition. Version 1 has only the first three. |
 | Carry fractions | town food, timber, funds, arms, ammunition, personal ration fraction in thousandths, each 0–999. The last C++ field retains its historical name `armyFood`. |
-| Buildings | count, then kind, x, y. Versions 4–6 add target as a fourth field. Version 6 permits validated custom-position houses after the original six plots. |
-| Workforce (versions 4–6) | `LABOR 136` followed by exactly 136 civilian IDs on one row, immediately after buildings |
+| Buildings | count, then kind, x, y. Versions 4–7 add target as a fourth field. Versions 6 and 7 permit validated custom-position houses after the original six plots. |
+| Workforce (versions 4–7) | `LABOR 136` followed by exactly 136 civilian IDs on one row, immediately after buildings |
+| Residents (version 7 only) | `RESIDENTS n` and one record per resident, followed by that resident’s waypoints and history |
 | People | count, then each person's row followed immediately by their history rows |
 | Person | id, local, health, loyalty, force, role, issuedAmmo, x, y, name, trade, trait, relation, history count. Version 1 omits issuedAmmo. |
 | History | One quoted event per row, 1–4096 events per person |
@@ -56,6 +57,12 @@ Use LF after every row, single spaces between tokens, 0/1 booleans, decimal coun
 ## Managed workforce and names
 
 Version 4 requires at least one staffing override or a changed worker order. Versions 5 and 6 include the same staffing rows even when all values are defaults. Every building retains the full row, including houses. Target -1 means full original staffing. Overrides range from 0 through capacity minus one. Farm capacity is 3, lumber and workshop capacity is 4, and house capacity is 0. Houses therefore permit only -1. Versions 1 and 3 initialize all targets to -1 and the identity register.
+
+### Version 7 households
+
+Each completed custom home has four adult civilian IDs. After the workforce row, each resident stores ID, home lot, age, company member ID or zero, destination lot or −1, elapsed and total travel ticks, waypoint count, history count, then five quoted strings for name, household, relation, trait and trade. Each waypoint uses one x/y row. Each history event uses a separate quoted line. Destination and elapsed time share the fixed simulation clock. Enlistment links the civilian and company registers without freeing the ID for future residents.
+
+The old version 6 format did not store those personal records. The loader checks the original format before deriving a household from the civilian register, keeping existing service names. The next save writes version 7. The completed-village6.sav fixture was emitted with the Windows 0.11 HomesteadTests built from 448ec84. Like version 6, a version 7 verdict requires the current native inspector. Unknown newer records remain protected.
 
 ### Version 6 homestead
 
@@ -89,7 +96,7 @@ Duty 0 (Normal) requires lot -1 and zero seats, cover and rest. Other duties ref
 
 Only Hurt has a positive rest timer, from 1 to 900 ticks. It requires an active or resolved defense. Other duties have zero rest. On page 4 of ALDER1, the first injury checkpoint occurs at raid tick 500 (25 seconds). With recovery disabled, a lost defense can be retried on the same page. Before tick 500 the inspector accepts Hurt only if the current raid began at or after campaign tick 1,340 (`ticks - raid >= 440 + 45 × 20`). This allows time for delivery and a prior defeat. A standalone Village record or a page 6 rematch can carry an earlier injury from raid tick 0. The remaining recovery time survives the restart.
 
-In ALDER1, shifts begin on page 4. Shelter ends on victory and Late ends on defeat. Neither remains active on pages 5–6. Returned, Healed and Finished require a defense beyond Quiet.
+In ALDER1, shifts begin on page 4. Shelter ends on victory and Late ends on defeat. Neither remains active on pages 5–7. Returned, Healed and Finished require a defense beyond Quiet.
 
 The `LABOR` row is a complete permutation of IDs 1..136, including current workers, future households and the retained service tail. These are civilian identities, separate from companion IDs; a companion casualty with the same numeric ID does not remove a civilian. Duplicate, missing or out-of-range entries are rejected. The inspector reports `staffing_overrides`, `worker_priority_changed` and `civilian_register`.
 
