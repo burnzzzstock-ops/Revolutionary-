@@ -1,6 +1,25 @@
-# Revolutionary 0.20 development | A Cart for Two Towns
+# Revolutionary 0.21 development | Orchard Ridge
 
-Open the grain register with **9, O** after building at Mill Hollow. Compare household, home and independent priorities from **Try Orders.cmd**. The [player guide](PLAY-WINDOWS.md) covers all four trials and the full approach from the opening village.
+Press **0** in command view. At the home square, **Enter** loads four timber and twelve funds. **E** sends the company to the ridge. The [player guide](PLAY-WINDOWS.md) covers the five Windows trials, including a choice on arrival and a repair in progress.
+
+Orchard movement keeps individual world positions on the adjoining road. The existing Village journal advances to version 12 when the route needs it. The ALDER7 envelope holds the Orchard household economy and the existing story record. A player can still travel to the ridge without a manifest. The road closes only on a provisioned meeting. The company carries the loads. The Mill cart stays on its established routes.
+
+Use **Tools/Release/Measure-Village.ps1 -Journey Ridge** to follow the company up the hill, open the agreement, watch the crew and see the reopened square. The OrchardLedger fixture exercises a different possible cart route in CPU tests only.
+
+### Rebuild the Windows trials
+
+After packaging with the release scripts, run **Tools/Release/Test-Workforce.ps1** against that Windows build in a fresh test directory. From the repository root run the following with Python 3.11 or later. Supply the build directory containing **complete.json**, the test directory containing **User**, a new destination and the path to LLVM-MinGW.
+
+```powershell
+python tools/assemble_playtest.py $BuildDir $TestDir $NewGameDir
+./tools/Test-WarReplay.ps1 -Compiler $Compiler -OutDir $NewReplayDir -TrialFolder $NewGameDir
+```
+
+Use the newly created destination for local play. Keep the runtime notices and the five trial subfolders with the game. The assembler checks the archive, smoke logs, save format and checksums. The separate replays check actual player actions and outcomes.
+
+## The cart register
+
+Open the grain register with **9, O** after building at Mill Hollow. Compare household, home and independent priorities from **Try Orders.cmd**. The grain register opens after the farm is built.
 
 The production Story now drives both legs of Thomas Voss's trip. The ALDER6 envelope preserves the order and receipt ledger around ALDER5. A MILL 2 account reconciles donated food against native household meals. Earlier saves stay on their existing format until a new feature requires a newer record. Every save must decode and re-encode exactly before rotation.
 

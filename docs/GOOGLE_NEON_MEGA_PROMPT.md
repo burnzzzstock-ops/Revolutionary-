@@ -2,13 +2,13 @@
 
 Prepared December 13, 2026, using current official Google documentation. Native repository: <https://github.com/burnzzzstock-ops/Revolutionary->. Second build target: <https://www.spawn.co/@burnzzz0/revolutionary-the-founders-band@dev>.
 
-## Active handoff · A Cart for Two Towns
+## Active handoff · Orchard Ridge
 
 Build the playable campaign before cosmetic polish. **Unreal 5.9** leads native Windows production. Compile the same sources separately under 5.8 and preserve the playable Godot reference. Review the [controls](../production/Revolutionary/PLAY-WINDOWS.md), [validation](VALIDATION.md), [timings](PERFORMANCE.md), [Spawn edition](SPAWN_STATUS.md) and [Neon report](NEON_REPORT.md) before changing shared code.
 
-Reproduce the 0.20 grain trial. **Shift + F9, 9, O, 2, F** sends Thomas to collect a 36-food harvest. Mill families get five and Alder Brook gets four from the first cart. Three food cover the journeys. **F9, 9, O, F** starts 25 seconds before the first westbound receipt. Preserve manual hauling and the named leader's discretion. Replay a loaded pledge across harvest years, drive a return after refusal, restore both slots and verify real hunger and freight costs.
+Reproduce the 0.21 Orchard Ridge trial. **Shift + F9, 0** opens the meeting. Play each agreement. **F9, 0, R** follows the last 24 seconds of road work. Use **0, T, H** to trade and return when the road opens, then **0, Enter** after reaching home. From a fresh village, **Enter, 0, Enter, E** starts the whole trip. Maintain officer handoff, individual positions, assigned local labor and two generations of the saved chapter. Check the empty-pack escape and actual cargo at home. Preserve 0.20 standing grain orders on their current routes. The diverging cart is a test fixture.
 
-**Next, branch the continuous road toward Orchard Ridge.** Test the whole company, officer and handcart on the same sloping terrain. Keep existing and diverted travelers at real world positions. A washed-out road should change which families can work, who can travel, how much they can eat and how repairs get paid for. Show two people leaving other jobs to restore it. Give the player a meaningful choice with the people who live there. Return home carrying actual goods. Preserve the old road, registered identities, current commitments and save compatibility.
+**Next, let the two families remember.** Make their trust scores change one later decision the player can see. Connect a shortage or request for transport to a named company member. Let an independent leader decide whether to help. Keep the cost in real people, provisions and time. Test a refusal, return visit, lost supply, paid recovery and reload. Show the work in the same game world. Avoid expanding batched rendering tests into claims about simulated battles.
 
 Keep the personal company capped at 100. Continue toward seven starting communities in the thirteen colonies. A list of regions cannot establish traversable geography. The joint battle goal remains 5,000. Measure actual gameplay at 1440p and 4K on this PC before proposing a scale increase.
 

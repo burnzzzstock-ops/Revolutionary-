@@ -122,7 +122,7 @@ int main(int argc, char **argv) {
     reject(envelope(book, mutate(inner, "MILL 2 ", "MILL 3 ")));
     reject(envelope(book, mutate(inner, "FARM 1 ", "FARM 2 ")));
     reject(envelope(book, mutate(inner, "REV-WAR 1 ", "REV-WAR 2 ")));
-    reject(envelope(book, mutate(inner, "RV-VILLAGE 11 ", "RV-VILLAGE 12 ")));
+    reject(envelope(book, mutate(inner, "RV-VILLAGE 11 ", "RV-VILLAGE 13 ")));
     reject(envelope(book, protectedState));
     reject(envelope(book + " ", inner));
     reject(envelope(std::string(24001, 'x'), inner));

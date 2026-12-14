@@ -1,4 +1,23 @@
-# Revolutionary save format · RVSL 1, Village 1/3/4/5/6/7/8/9/10/11
+# Revolutionary save format · RVSL 1, Village 1/3/4/5/6/7/8/9/10/11/12
+
+## 0.21 · Orchard Ridge
+
+Village 12 preserves travel on the branch road. Immediately after the formation
+row, `RIDGE 1` records progress in ticks (0–944), the closure flag, the returning
+officer ID or zero, and a count followed by up to 96 waypoint pairs in metres.
+The native reader verifies the route and party positions. When the party and
+orders leave the branch and no branch state remains, older village formats
+remain canonical.
+
+An active orchard account adds an outer `ALDER7 ORCHARD-1` line, a decimal
+ledger byte count on its own line, the exact `ORCHARD 1` ledger bytes and one
+generation-one RVSL story from ALDER1 through ALDER6. The 25 ledger fields
+track the visit, choices, workers, repair, stores and trade. The account can
+persist at home after the party returns. A journey alone requires no account.
+
+Use the current native InspectSave with `--native` for both formats. Python
+displays the verified fields after native validation. Earlier records with
+neither travel nor an orchard account keep their original encoding.
 
 ## 0.20 · Standing grain orders and household aid
 

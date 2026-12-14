@@ -1,6 +1,7 @@
 #pragma once
 #include "Company.h"
 #include "MorrowCrossing.h"
+#include "OrchardTrack.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -63,6 +64,7 @@ inline Point target(Point center,int ordinal,bool column) {
 }
 // Keep each surviving identity in its existing lateral file after a departure.
 inline std::vector<Point> targets(const Village& v) {
+    if(v.ridgeTick)return ridge::seats(v,v.ridgeTick);
     const bool column=narrow(v);int rows[6]={};std::vector<Point> result;
     for(const auto& p:v.people)if(company::personal(p)) {
         const int file=column?((p.id-1)%6)/2:(p.id-1)%6;

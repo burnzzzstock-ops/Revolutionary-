@@ -137,7 +137,11 @@ void paint(Art& a,const Story& s,int leader,int page,const Text& note) {
         (farm.crew==3?"Orders take Thomas off the field.":qty(farm.crew)+" field hands assigned."),17,pageUmber,true);
     a.prose(812,302,649,account(s),18,pageInk);
     a.block({812,374,656,1},pageRule);
-    a.line(812,390,655,"YEAR       RECEIVER                         FOOD      RATION       RESULT",15,pageUmber,true);
+    a.line(812,390,63,"YEAR",15,pageUmber,true);
+    a.line(884,390,192,"RECEIVER",15,pageUmber,true);
+    a.line(1086,390,60,"FOOD",15,pageUmber,true);
+    a.line(1164,390,72,"RATION",15,pageUmber,true);
+    a.line(1241,390,233,"RESULT",15,pageUmber,true);
     int food=0,rations=0;
     for(const auto& r:c.receipts) {
         rations+=r.ration;

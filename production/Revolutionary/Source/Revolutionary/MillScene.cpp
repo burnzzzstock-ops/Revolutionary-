@@ -12,6 +12,7 @@
 
 #include "Characters/FarmTraffic.h"
 #include "GrainConvoy.h"
+#include "Domain/OrchardTrack.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -179,7 +180,9 @@ void ARevolutionaryController::DrawMill()
             }
         }
     }
-    const bool Returning=State.millBook.carrying();
+    const auto& Manifest=State.ridgeBook;
+    const bool Returning=State.millBook.carrying() || (Manifest.active() &&
+        (!Manifest.unloaded || Manifest.exportTimber || Manifest.exportFunds));
     int32 Shown=0;
     if(!State.occupied() && (Returning || (rev::mill::extended(State) && State.pack.food>=4))) {
         for(const auto& Person:State.people) {
@@ -189,7 +192,7 @@ void ARevolutionaryController::DrawMill()
             if(!VillageCast->Carrier(Person.id,At,Heading))continue;
             auto* Bag=MillCargo[(Returning?3:0)+Shown].Get();
             const FRotator Facing(0.,Heading,0.);
-            const FVector Back=FVector(At.x,At.y,rev::mill::height(At.x,At.y)+1.03)*100.
+            const FVector Back=FVector(At.x,At.y,rev::ridge::height(At)+1.03)*100.
                 +Facing.RotateVector(FVector(-21.,0.,0.));
             Bag->SetWorldLocationAndRotation(Back,Facing);
             if(++Shown==3)break;
@@ -289,7 +292,7 @@ void ARevolutionaryController::TrackCompany()
     FollowTeam(false);
     bFollowCompany=true; bFollowWorker=false; bPatrolCamera=false;
     WatchedCivilian=0;Focus=State.band;
-    Orbit=State.pending.x>State.band.x?-32.:29.;
+    Orbit=State.pending.y>5.?-9.:State.pending.x>State.band.x?-32.:29.;
     Height=14.;Obliquity=.82;
 }
 

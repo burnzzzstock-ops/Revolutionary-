@@ -1,6 +1,8 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.20 for Windows
+## Current milestone · Unreal 0.21 for Windows
+
+Orchard Ridge sits on the new north branch of Mill Road. The company can visit two households, fund a repair, collect timber and return home without changing maps. The two Reeds walk to the work and back. Their day away from the yard costs local production. Revisit the store to supply households and trade again.
 
 The Mill cart now runs under standing orders. One trip can prevent missed meals, send grain to Alder Brook or support a named independent general. Reopen either journal and check who received the food and who paid.
 
@@ -10,7 +12,7 @@ The Mill cart now runs under standing orders. One trip can prevent missed meals,
 
 **Finish the playable campaign before visual polish.**
 
-1. Build a continuous branch to Orchard Ridge with native officer and company movement on the slopes, a local road closure, paid repairs and independent households. Verify both diverted travel and a reload partway along the new road.
+1. Make household trust matter after the first meeting. Let a partner respond to a shortage on the strength of your earlier choices. Keep room for quiet refusals, competing loyalties and a second chance.
 2. Let the founders' family and trusted companions respond to supply choices over multiple seasons. Keep the commander's decision distinct from the player's request.
 3. Connect these regional stakes to historical campaigns and expand toward seven playable starting communities in the thirteen colonies.
 

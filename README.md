@@ -1,10 +1,18 @@
 # Revolutionary
 
-**Unreal 0.20 · A Cart for Two Towns**
+**Unreal 0.21 · Orchard Ridge**
 
-Open **Try Orders.cmd** from the extracted Windows development build. Press **F9, 9, O, F** to follow Thomas Voss with four food for Alder Brook. Press **Shift + F9, 9, O** to decide how to divide a whole harvest. Give the next surplus to independent commander Isaac Ward or feed Mill families first. [Player guide](production/Revolutionary/PLAY-WINDOWS.md) · [Validation](docs/VALIDATION.md) · [Performance](docs/PERFORMANCE.md)
+Open **Try Orchard Ridge.cmd** in the Windows development build. Press **Shift + F9** and **0** to meet two families on the far side of a washout. Decide whether to feed them, repair the road or buy their surplus. Press **F9, 0, R** to follow Amos and Esther Reed during repairs.
 
-The new cart register tracks each destination, fare, ration, refusal and return. Thomas cannot work two jobs while the cart is out. Each Mill delivery goes into the store that feeds households. The field, depot, cart, company and recipient never all own the same food.
+For a fresh start open **Revolutionary.exe** and press **Enter, 0, Enter, E**. Your company takes real goods from Alder Brook, crosses the brook and turns uphill before Mill Hollow. Switch into an officer with **Tab**. Take your company's proceeds home to stock your village.
+
+[Player guide](production/Revolutionary/PLAY-WINDOWS.md) · [Validation](docs/VALIDATION.md) · [Performance](docs/PERFORMANCE.md)
+
+## Grain orders at Mill Hollow
+
+Open **Try Orders.cmd** from the extracted Windows development build. Press **F9, 9, O, F** to follow Thomas Voss with four food for Alder Brook. Press **Shift + F9, 9, O** to decide how to divide a whole harvest. Give the next surplus to independent commander Isaac Ward or feed Mill families first.
+
+The cart register tracks each destination, fare, ration, refusal and return. Thomas cannot work two jobs while the cart is out. Each Mill delivery goes into the store that feeds households. The field, depot, cart, company and recipient never all own the same food.
 
 ## The village behind the company
 

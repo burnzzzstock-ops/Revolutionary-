@@ -1,5 +1,6 @@
 #pragma once
 #include "Domain/Story.h"
+#include "RidgePage.h"
 #include <cmath>
 
 namespace rev::desk::road {
@@ -11,8 +12,9 @@ inline double progress(const Story& s) {
 inline std::string where(const Story& s,bool bookOpen=false) {
     if(s.delay)return "Courier   /   "+count((s.delay+Hz-1)/Hz)+" s";
     if(s.paused)return bookOpen?"Paused   /   Esc then Space":"Paused  /  Space";
+    if(s.ridgeTick || s.ridgeClosed)return hills::clockLine(s);
     if(s.band.x>=228)return "Mill Hollow";
-    if(s.band.x>196)return "Orchard lane";
+    if(s.band.x>196)return "Mill lane";
     if(s.band.x>86)return "Mill Road";
     if(s.band.x>43)return "East bank";
     return s.band.x>32?"Morrow Crossing":"Alder Brook";
@@ -26,7 +28,24 @@ template<class Art> void strip(Art& a,const Story& s) {
         const std::string label=s.farm.stage==1?"Building":s.farm.cart?"Hauling":s.farm.depot?"Collect":s.farm.bin?"Harvest":"Farm";
         a.button({586.f,y+5,158,36},"9",label);
     }
+    if(!s.officer && s.defense!=Defense::Approaching) {
+        if(!journey)a.panel({754,y,180,46},0x142c2c);
+        a.button({760,y+5,167,36},"0",s.ridgeClosed?"Washout":"Ridge");
+    }
     if(!journey)return;
+    if(!s.officer && s.defense!=Defense::Approaching) {
+        const bool north=s.ridgeTick || s.ridgeClosed || s.pending.y>100.;
+        const auto& cargo=s.ridgeBook;
+        const double done=north?double(s.ridgeTick)/ridge::PaceTicks:progress(s);
+        a.line(940,y+5,176,where(s),15,0xfff8e9,true);
+        a.block({941,y+31,147,3},0x54746a);
+        a.block({941,y+31,float(147*done),3},0xf3c379);
+        std::string load=count(s.pack.food)+" food";
+        if(cargo.active() && (!cargo.unloaded || hills::due(cargo)))load=count(hills::cargoTimber(cargo))+" timber";
+        else if(s.millBook.carrying())load="12 timber";
+        a.line(1117,y+11,99,load,15,0xf3c379,true);
+        return;
+    }
     const float start=s.officer?598.f:760.f;
     const float meter=s.officer?828.f:918.f;
     const float span=s.officer?156.f:76.f;
@@ -50,7 +69,10 @@ template<class Art> void book(Art& a,const Story& s,const std::string& notice) {
     a.line(195,154,630,"MASSACHUSETTS     /     COMPANY ACCOUNT",16,roadGold,true);
     a.line(863,108,330,"Time held   /   "+where(s,true),18,roadWhite,true);
     a.button({1214,98,190,48},"Esc","Close");
-    if(!s.officer)a.button({620,98,215,48},"9","Mill farm");
+    if(!s.officer) {
+        a.button({405,98,192,48},"0","Ridge");
+        a.button({620,98,215,48},"9","Mill farm");
+    }
     a.block({146,201,1308,467},roadPaper);
     a.line(195,229,310,"Alder Brook",26,roadInk,true);
     a.line(630,229,398,n(s.count())+" in your company",22,roadLeaf,true);

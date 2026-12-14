@@ -1,0 +1,110 @@
+"""Assemble the five local trial launchers from a verified Windows Development build.
+
+Use only Test-Workforce.ps1 output from the matching package. The smoke journals
+are disposable. Test-WarReplay.ps1 exercises both generations after extraction.
+"""
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import struct
+import zlib
+from pathlib import Path
+
+TRIALS = {
+    "War": ("War Council", "Council", (3, 3)),
+    "Mill": ("Mill Road", "Mill", (2, 4)),
+    "Harvest": ("Harvest", "Harvest", (5, 5)),
+    "Orders": ("Orders", "Orders", (5, 6)),
+    "Ridge": ("Orchard Ridge", "Ridge", (7, 7)),
+}
+PROJECT = Path(__file__).resolve().parents[1] / "production/Revolutionary"
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def sha(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def inventory(folder):
+    data = {}
+    for entry in folder.rglob("*"):
+        require(not entry.is_symlink(), f"Unexpected symlink {entry}")
+        if entry.is_file():
+            data[entry.relative_to(folder).as_posix()] = sha(entry)
+    return data
+
+
+def verify_build(build):
+    receipt = json.loads((build / "complete.json").read_text(encoding="utf-8"))
+    require(receipt["action"] == "package" and receipt["configuration"] == "Development"
+            and receipt["kit_checked"] and receipt["tests"] == 9, "Incomplete development build")
+    for file in ("input.json", "artifact.json", "source.json", "automation/index.json"):
+        require(sha(build / file) == receipt["sha256"][file], f"Changed receipt for {file}")
+    expected = json.loads((build / "artifact.json").read_text(encoding="utf-8"))["files"]
+    require(inventory(build / "archive") == {item["path"]: item["sha256"] for item in expected},
+            "Archive differs from the release manifest")
+    return build / "archive/Windows"
+
+
+def slots(results):
+    paths = results / "User/Saved/SaveGames"
+    keys = list(paths.glob("RevRidge_*_A.sav"))
+    require(len(keys) == 1, "Use one isolated Test-Workforce result directory")
+    run = keys[0].stem.split("_")[1]
+    require(re.fullmatch("[A-F0-9]{32}", run), "Invalid test ID")
+    for mode, (title, folder, versions) in TRIALS.items():
+        for action in ("Save", "Restore"):
+            log = results / f"{mode}{action}={run.lower()}.log"
+            text = log.read_text(encoding="utf-8", errors="replace")
+            require(f"REVOLUTIONARY_{mode.upper()}_{action.upper()}_PASS" in text,
+                    f"{mode} {action} did not pass")
+        for generation, (letter, expected) in enumerate(zip("AB", versions), 1):
+            raw = (paths / f"Rev{mode}_{run}_{letter}.sav").read_bytes()
+            magic, version, gen, length, crc = struct.unpack_from("<4sIQII", raw)
+            require((magic, version, gen, length, crc) ==
+                    (b"RVSL", 1, generation, len(raw) - 24, zlib.crc32(raw[:20] + raw[24:])),
+                    f"Invalid slot {mode} {letter}")
+            require(raw[24:].startswith(f"ALDER{expected} ".encode()), f"Unexpected chapter {mode} {letter}")
+            yield title, folder + "Trial", letter, raw
+
+
+def assemble(build, results, target):
+    require(not target.exists(), "Choose a fresh destination")
+    require(not target.is_relative_to(build) and not target.is_relative_to(results),
+            "Choose a destination outside the build and smoke profiles")
+    game = verify_build(build)
+    records = list(slots(results))
+    release = PROJECT / "Tools/Release"
+    template = (release / "Play 1440p.cmd").read_text(encoding="ascii")
+    require(template.count(" -d3d12") == 1 and template.count('start ""') == 1,
+            "Unexpected launcher template")
+    shutil.copytree(game, target)
+    shutil.copyfile(PROJECT / "PLAY-WINDOWS.md", target / "PLAY.md")
+    for preset in ("1440p", "4K", "4K Ultra"):
+        name = f"Play {preset}.cmd"
+        shutil.copyfile(release / name, target / name)
+    for title, profile, letter, data in records:
+        dest = target / profile / "Saved/SaveGames"
+        dest.mkdir(parents=True, exist_ok=True)
+        (dest / f"Revolutionary_Workforce_v1_{letter}.sav").write_bytes(data)
+        if letter == "B":
+            script = template.replace(" -d3d12", f' -UserDir="%~dp0{profile}" -d3d12')
+            guard = f'if not exist "%~dp0{profile}\\Saved\\SaveGames\\Revolutionary_Workforce_v1_B.sav" exit /b 3'
+            script = script.replace('start ""', guard + '\nstart ""')
+            (target / f"Try {title}.cmd").write_text(script, encoding="ascii", newline="\r\n")
+    print(f"Assembled {len(records)} disposable saves in {len(TRIALS)} isolated profiles.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("build", "results", "target"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    assemble(args.build.resolve(), args.results.resolve(), args.target.resolve())

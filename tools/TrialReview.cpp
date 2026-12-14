@@ -1,4 +1,5 @@
 #include "Private/Tests/OrdersSmoke.h"
+#include "Private/Tests/RidgeSmoke.h"
 #include "Private/Tests/WarSmoke.h"
 #include "Private/Tests/MillSmoke.h"
 #include <filesystem>
@@ -18,7 +19,7 @@ struct Trial {
     }
 };
 int main(int argc, char **argv) {
-    if (argc < 2 || argc > 5)
+    if (argc < 2 || argc > 6)
         return 1;
     Trial demo{fs::path(argv[1])};
     disk::StoryJournal<Trial> journal(demo);
@@ -74,7 +75,7 @@ int main(int argc, char **argv) {
         std::printf("PASS Harvest trial. Delayed single-hand yield %d, full crew %d, collected %d.\n",
                     may.farm.bin,home.farm.produced,home.farm.collected);
     }
-    if (argc == 5) {
+    if (argc >= 5) {
         Trial orders{fs::path(argv[4])};
         disk::StoryJournal<Trial> shipments(orders);
         Story delivery, later;
@@ -89,5 +90,27 @@ int main(int argc, char **argv) {
             return 12;
         std::printf("PASS Orders trial. Mill received %d, home %d. Following ten seconds later works.\n",
                     later.millBook.donatedFood, desk::homeGrain(later));
+    }
+    if (argc == 6) {
+        Trial ridge{fs::path(argv[5])};
+        disk::StoryJournal<Trial> hill(ridge);
+        Story replay, arrival, crew;
+        desk::StoryDesk ui, account, follow;
+        if (!desk::north::readRidge(hill, replay, ui) ||
+            hill.restore(arrival, true) != disk::Result::Previous ||
+            hill.restore(crew) != disk::Result::Loaded)
+            return 13;
+        account.reset();
+        follow.reset();
+        // Allow ten seconds for the player to read the field before opening the book.
+        crew.step(10 * Hz);
+        arrival.step(10 * Hz);
+        if (!account.key(arrival,"0") || !account.key(arrival,"1") || arrival.ridgeBook.choice!=1 ||
+            !account.key(arrival,"R") || !account.key(arrival,"R") || !account.takeRidgeView() ||
+            !follow.key(crew,"0") || !follow.key(crew,"R") || !follow.takeRidgeView() ||
+            !desk::north::mend(crew) || !desk::north::returnLoad(crew,follow) ||
+            crew.save()!=replay.save())
+            return 14;
+        std::printf("PASS Ridge trial. Both saves, alternate agreement, crew, trade and receipt after ten seconds.\n");
     }
 }

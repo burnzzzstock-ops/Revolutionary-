@@ -1,5 +1,60 @@
 # Measured game performance
 
+## Unreal 0.21 · Orchard Ridge
+
+At 1440p Standard, 8 of 16 views stayed at or below the 16.67 ms p99 budget. At native 4K Standard, 8 of 12 did. The initial 1440p Ridge pass averaged 8.70 FPS. After the game renderer exited, a separate device sample still showed 99 percent utilization and 30,307 MiB in use. The 1440p repeat averaged 107.46 FPS. Both passes are included. The 4K pass ran under different background load and cannot be used to conclude that raising resolution improves performance.
+
+These are short, offscreen Development measurements with competing workloads on this PC. They do not establish sustained 60 FPS during interactive play.
+
+The machine rendered D3D12 at 100 percent resolution on an RTX 5090. Every sequence has four checkpoints. The climb uses the starting company of 24. The agreement holds simulation time. The two-person repair and the reopened square continue the local economy. The separate crossing sequence includes officer control and the outcome of a small defense. The 100-person trips were CPU tests.
+
+| Journey | Mode | Frames | Seconds | Mean FPS | Views in budget | Worst ms | Peak process MiB | Adapter MiB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Harvest | 2160p Standard | 2,216 | 20.0 | 110.7 | 4/4 | 25.77 | 1,805 | 30,196–31,357 |
+| Mill Road | 1440p Standard | 2,483 | 20.0 | 124.0 | 3/4 | 23.18 | 1,461 | 30,180–31,064 |
+| Grain orders | 2160p Standard | 2,160 | 20.0 | 107.9 | 3/4 | 23.55 | 1,934 | 30,180–31,365 |
+| Orchard Ridge | 1440p Standard | 384 | 44.1 | 8.7 | 0/4 | 288.90 | 1,928 | 30,807–32,017 |
+| Orchard Ridge repeat | 1440p Standard | 2,151 | 20.0 | 107.5 | 2/4 | 19.97 | 1,456 | 30,186–31,048 |
+| Orchard Ridge | 2160p Standard | 1,719 | 20.0 | 85.9 | 1/4 | 68.64 | 1,937 | 30,326–31,467 |
+| Crossing defense | 1440p Standard | 5,547 | 48.0 | 115.5 | 3/4 | 33.04 | 1,463 | 30,196–31,069 |
+
+Process memory is peak working set. Adapter memory includes all applications. FPS is the sampled frame count divided by summed frame time. Each view has to pass separately. The full data archive includes frame summaries, scene checks and device samples.
+
+### Frame times in milliseconds
+
+| View | Mode | Frames | Median | p95 | p99 | Max |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| farm-survey | 2160p Standard | 576 | 8.79 | 13.01 | 14.57 | 17.02 |
+| farm-raising | 2160p Standard | 590 | 8.47 | 13.60 | 14.89 | 16.55 |
+| august-field | 2160p Standard | 567 | 8.62 | 13.67 | 15.49 | 22.50 |
+| grain-cart | 2160p Standard | 483 | 10.02 | 14.93 | 16.61 | 25.77 |
+| mill-road | 1440p Standard | 642 | 7.84 | 12.74 | 15.49 | 22.81 |
+| mill-approach | 1440p Standard | 403 | 11.82 | 17.40 | 19.93 | 23.18 |
+| mill-square | 1440p Standard | 604 | 8.34 | 12.91 | 14.89 | 16.01 |
+| return-account | 1440p Standard | 834 | 5.61 | 9.99 | 12.17 | 15.84 |
+| grain-orders | 2160p Standard | 559 | 8.84 | 13.29 | 14.42 | 15.89 |
+| mill-relief | 2160p Standard | 480 | 9.92 | 15.87 | 18.78 | 23.55 |
+| freight-road | 2160p Standard | 494 | 9.81 | 15.09 | 16.33 | 19.12 |
+| home-receipt | 2160p Standard | 627 | 8.10 | 11.97 | 13.69 | 17.78 |
+| ridge-march | 1440p Standard | 96 | 212.19 | 262.62 | 288.90 | 288.90 |
+| reed-accord | 1440p Standard | 96 | 66.28 | 77.71 | 82.30 | 82.30 |
+| road-crew | 1440p Standard | 96 | 77.55 | 89.84 | 105.36 | 105.36 |
+| orchard-square | 1440p Standard | 96 | 95.48 | 105.33 | 116.98 | 116.98 |
+| ridge-march (repeat) | 1440p Standard | 469 | 10.17 | 16.11 | 18.67 | 19.97 |
+| reed-accord (repeat) | 1440p Standard | 635 | 7.96 | 12.17 | 14.48 | 16.82 |
+| road-crew (repeat) | 1440p Standard | 535 | 9.14 | 13.78 | 15.41 | 17.93 |
+| orchard-square (repeat) | 1440p Standard | 512 | 9.48 | 14.80 | 17.54 | 18.61 |
+| ridge-march | 2160p Standard | 387 | 12.70 | 18.17 | 23.27 | 25.36 |
+| reed-accord | 2160p Standard | 503 | 9.72 | 13.96 | 15.83 | 18.41 |
+| road-crew | 2160p Standard | 432 | 11.39 | 16.41 | 18.31 | 21.68 |
+| orchard-square | 2160p Standard | 397 | 12.22 | 17.73 | 21.82 | 68.64 |
+| approach | 1440p Standard | 1751 | 6.86 | 11.83 | 13.88 | 17.80 |
+| lieutenant | 1440p Standard | 614 | 19.35 | 25.42 | 28.37 | 33.04 |
+| hold | 1440p Standard | 1861 | 6.36 | 10.39 | 13.31 | 19.79 |
+| withdrawal | 1440p Standard | 1321 | 8.96 | 13.63 | 15.36 | 18.35 |
+
+To repeat the branch, use [Measure-Village.ps1](../production/Revolutionary/Tools/Release/Measure-Village.ps1) with a fresh output directory, the packaged game directory, the shared lock path and **-Journey Ridge -Height 1440**. Choose **-Height 2160** for 4K. Use one rendering pass at a time. Match build input SHA-256 `c438d575e81470e383267183d7a1a2a89928485426ed66e85ed4fe38ac8fbaac` before comparing.
+
 ## Unreal 0.20 · A Cart for Two Towns
 
 Use **1440p Standard** for the trial. The new journey held a 16.67 ms 99th percentile budget in all four views at 1440p. Across the farm, road, crossing and order sequences, 11 of 16 Standard 1440p views cleared that bar. The first Mill Road view fell to 6.1 FPS. The grain register reached only 24.08 FPS in the 4K run. Neither setting sustained 60 FPS throughout.

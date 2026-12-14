@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.21 integration checkpoint
+
+Movement and save migration, local household economics and landscape assembly were developed in parallel. One integrator owns the controls, presentation, build snapshot, replay coverage and development push. The new Orchard trial checks two saved decisions in the native project. No public release is part of this milestone. Reference and private web editions keep their independent version histories.
+
 ## 0.20 integration checkpoint
 
 The integration owner maintained the Windows controls, interactive trial, builds and measurement. Independent owners worked on the household and carrier simulation, the cart and patrol scene, and save inspection followed by Spawn. Two-season replay and the Orchard Ridge experiments were isolated from the release. The latter still need production integration.

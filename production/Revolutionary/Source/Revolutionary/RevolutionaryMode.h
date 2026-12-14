@@ -102,6 +102,14 @@ private:
     UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> MillPieces;
     UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> MillCargo;
     void PlaceMill();
+    void PlaceOrchard();
+    void DrawRidge();
+    void WatchRidge();
+    bool bWatchRidge=false, bRidgeFrames=false;
+    bool TestRidge();
+    bool SetupRidge(int32 Index);
+    bool CheckRidge(int32 Index);
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> RidgeDebris;
     void DrawMill();
     void TrackCompany();
     bool TestMill();

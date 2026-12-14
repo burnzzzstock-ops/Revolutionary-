@@ -141,7 +141,7 @@ static disk::Status splitOrders(const std::string &body, std::string &ledger, st
 bool validOrders() const {
     return harvestcontract::valid(contracts, *this) && (!contracts.active() || contracts.lastTick == ticks);
 }
-std::string save() const {
+std::string saveOrders() const {
     if (!validOrders())
         return {};
     const auto native = saveFarm();
@@ -152,7 +152,7 @@ std::string save() const {
         return {};
     return disk::pack(1, OrdersTag + std::to_string(book.size()) + "\n" + book + native);
 }
-bool load(const std::string &data) {
+bool loadOrders(const std::string &data) {
     const auto record = disk::unpack(data);
     if (record.status != disk::Status::Valid || record.generation != 1)
         return false;
@@ -162,7 +162,7 @@ bool load(const std::string &data) {
     std::string book, inner;
     if (splitOrders(record.body, book, inner) != disk::Status::Valid ||
         !next.loadFarm(disk::pack(1, inner)) || !harvestcontract::decode(book, next.contracts, next) ||
-        !next.contracts.active() || next.save() != data)
+        !next.contracts.active() || next.saveOrders() != data)
         return false;
     next.message = "Standing freight and every carried load restored.";
     *this = std::move(next);

@@ -1,10 +1,34 @@
-# Revolutionary 0.20 · A Cart for Two Towns
+# Revolutionary 0.21 · Orchard Ridge
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
 Extract the whole game folder and open `Revolutionary.exe`. Keep its neighboring folders together. Press **Enter** to begin, or **F9** to continue your saved chapter.
 
 Press **K** to meet the Sawyer household. The family book connects your promise to Daniel Sawyer, the wagon crew and Jonas Fiske's work in the village. It holds the clock while you read.
+
+## Take the north road
+
+For a quick test, open **Try Orchard Ridge.cmd** in the extracted Windows folder. Use the number **0** on the top row for the ridge book. It holds time while you read.
+
+- **Shift + F9, 0** puts you in the square before the agreement. Pick **1**, **2** or **3**. The families have separate trust scores. The Reeds can send both adults to repair the road. The Vales run the store.
+- **F9, 0, R** follows Amos and Esther Reed during the last 24 seconds of repairs at normal speed. In this save you paid for the work first. If you wait until the crew is home, the book reports the result.
+- In a fresh chapter, launch **Revolutionary.exe** and press **Enter, 0, Enter, E**. Your company loads four timber and twelve funds from Alder Brook, takes Mill Road and turns north at the fork. Travel takes about 92 seconds at normal speed. **Tab** transfers you to a serving officer. Use it again for command. **0, F** follows the company. The **0** button reads *Washout* when the road closes. **Home** moves the camera back to Alder Brook.
+
+| Agreement | Price from the company | Consequence |
+| --- | --- | --- |
+| **1** Feed both families | 6 food and 4 funds | Gain up to 2 village support. Press **R** to send the Reeds, then **R** again to follow them. |
+| **2** Mend the road first | 4 food, 8 funds and 2 timber | The crew leaves immediately. Press **R** to watch. |
+| **3** Buy the surplus | 2 food and 12 funds | Take 8 timber and 6 funds. Press **R** to request repairs and **R** again to follow. |
+
+After the crossing, check the pack before leaving. If your company is still at the brook, press **0, H** and wait for everyone to return. Open **0** and load the manifest with **Enter**. Press **Enter** again at home for provisions if the pack is low. Unload any Mill goods first.
+
+Bring at least six food for the full choice. With fewer than two food, the road stays open. Use **0, H** to return, wait for the company, then **0, Enter** for provisions. If you've brought return cargo, unload it first.
+
+Every repair uses two local timber. The Reeds take 44 seconds to walk out, 30 to work and 44 to return. The road opens after 74 seconds. Timber production waits for both workers to return. Each minute the households need one food. While fed they can earn funds every 30 seconds and timber every 20 seconds when staffed. Local stores hold 24 of each good.
+
+At the ridge, **0, T** offers four pack food for four timber and two funds. The store needs stock and space. Allow 120 seconds between exchanges. Press **H** in the book once the road opens. When the company reaches Alder Brook, press **0, Enter** to unload proceeds and unspent supplies. A second Enter can provision the company.
+
+The agreement persists. You can make more visits and trade again. In the field, **F5** rotates the current profile's two saves. Each of the five trials has its own profile. Re-extract the ZIP to a different folder for fresh trial saves. The company carries Orchard goods itself. Thomas keeps his existing grain route.
 
 ## Give Thomas a standing order
 

@@ -7,6 +7,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Domain/MillTrade.h"
+#include "Domain/OrchardEconomy.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -309,7 +310,8 @@ void UVillageCastComponent::UploadProps() {
 }
 
 void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,rev::economy::CartHelp Help,bool MillOpen,double Fraction,
-                                    const rev::regionalfarm::State* Farm,const rev::harvestcontract::State* Contracts) {
+                                    const rev::regionalfarm::State* Farm,const rev::harvestcontract::State* Contracts,
+                                    const rev::orchardeconomy::State* Ridge) {
     for(auto& Group:PropPoses)Group.Value.Reset();
     rev::cast::project(Village,Frame,Occupied,Help);
     if(!Occupied)rev::cast::appendPatrols(Village, Frame);
@@ -324,6 +326,26 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,re
                 rev::farmtraffic::resident(Farm?*Farm:EmptyPlot,Index,Village.ticks);
             if(Occupied || Village.defense==rev::Defense::Approaching)Guest.task={};
             Frame.push_back(Guest);
+        }
+    }
+    if(MillOpen && Ridge) {
+        using namespace rev::orchardeconomy;
+        const auto& Book=*Ridge;
+        const bool Active=!Occupied && Village.defense!=rev::Defense::Approaching;
+        const bool AtCut=Book.repair>=Journey && Book.repair<OpenAt;
+        for(int32 Index=0;Index<4;++Index) {
+            const auto& Local=People[Index];
+            rev::Point Foot=Index<2?workerPosition(Book,Index):
+                Index==2?rev::Point{183.6,150.}:rev::Point{184.3,143.5};
+            const bool Moving=Index<2 && busy(Book) && !AtCut;
+            rev::cast::Figure Neighbor{10000+Local.id,rev::cast::Look::Civilian,Foot,
+                AtCut && Index<2?-90.:Index==0?12.:173.,Moving};
+            if(Active && !Moving && (AtCut || Book.food) && Index!=2) {
+                Neighbor.onStation=true;
+                Neighbor.task=rev::craft::station(Index==0 && !AtCut?rev::Kind::Lumber:rev::Kind::Workshop,
+                    Local.id,Village.ticks);
+            }
+            Frame.push_back(Neighbor);
         }
     }
     for (auto &Pair : Figures)
@@ -352,7 +374,7 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,re
         Row.Display={FMath::Lerp(Row.From.x,M.at.x,Blend),FMath::Lerp(Row.From.y,M.at.y,Blend)};
         Row.DisplayYaw=Row.OldYaw+std::remainder(M.yaw-Row.OldYaw,360.)*Blend;
         const auto& Position=Row.Display;
-        const FVector Feet(Position.x*100.,Position.y*100.,100.*rev::mill::height(Position.x,Position.y));
+        const FVector Feet(Position.x*100.,Position.y*100.,100.*rev::ridge::height(Position));
         if (Row.Skin) {
             Row.Skin->SetWorldLocationAndRotation(Feet, FRotator(0, Row.DisplayYaw - FrontYaw, 0));
             const int32 Clip = M.walk ? 1 : 0;

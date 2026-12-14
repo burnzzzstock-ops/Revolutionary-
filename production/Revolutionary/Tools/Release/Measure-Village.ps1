@@ -8,7 +8,7 @@ param(
     [switch]$WorkFrames,
     [switch]$TraceFrames,
     [switch]$Ultra,
-    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Oath','Trades','Call','Portrait','Yard','Raising','Sawyer','War','Mill','Harvest','Orders')][string]$Journey
+    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Oath','Trades','Call','Portrait','Yard','Raising','Sawyer','War','Mill','Harvest','Orders','Ridge')][string]$Journey
 )
 # Measure a freshly started chapter in the cooked Development build.
 $ErrorActionPreference = 'Stop'
@@ -46,6 +46,7 @@ if ($Journey) {
         'Call' {@('a-call-home','homeward','cover-shift','home-again')}
         'Portrait' {@('enoch','beside-the-furrows','taking-over','family-history')}
         'Trades' {@('on-the-road','furrows','shavings','at-the-bench')}
+        'Ridge' {@('ridge-march','reed-accord','road-crew','orchard-square')}
         'Orders' {@('grain-orders','mill-relief','freight-road','home-receipt')}
         'Harvest' {@('farm-survey','farm-raising','august-field','grain-cart')}
         'Mill' {@('mill-road','mill-approach','mill-square','return-account')}
@@ -157,6 +158,19 @@ if ($TraceFrames) {
                 [int]$Matches[4] -ne [int](!$i) -or [int]$Matches[5] -ne [int]($i -gt 0)) {throw "Wrong arrival at $i"}
         }
     }
+    if ($Journey -eq 'Ridge') {
+        if ($lines -match 'Please fix material usage flag InstancedStaticMeshes' -or
+            !($lines -match 'RV_ORCHARD_STAGE ground=[1-9][0-9]* lane=[1-9][0-9]* .*buildings=5 orchard_trees=9')) {
+            throw 'Orchard terrain geometry or instanced material is unavailable.'
+        }
+        $ridge=@($lines -match 'RV_RIDGE view=')
+        if ($ridge.Count -ne 4 -or $ridge[0] -notmatch 'view=0 .*ok=1' -or
+            $ridge[1] -notmatch 'view=1 .*closed=1 .*choice=0 .*ok=1' -or
+            $ridge[2] -notmatch 'view=2 .*closed=1 .*choice=2 .*ok=1' -or
+            $ridge[3] -notmatch 'view=3 .*closed=0 .*choice=2 .*ok=1') {
+            throw 'The march, household agreement, crew or reopened road was missing.'
+        }
+    }
     if ($Journey -eq 'Orders') {
         $orders=@($lines -match 'RV_ORDERS view=')
         if ($orders.Count -ne 4 -or $orders[0] -notmatch 'view=0 .*receipts=0 .*ok=1' -or
@@ -256,7 +270,7 @@ if ($TraceFrames) {
         !($lines -match 'RV_PORTRAIT skin=SK_RV_EnochPike lods=2 bones=22') -or
         !($lines -match 'RV_PORTRAIT skin=SK_RV_ReubenFiske lods=2 bones=22') -or
         !($lines -match 'RV_CIVILIAN skin=SK_RV_Civilian lods=2 bones=22') -or !($lines -match 'RV_TEAMSTER_READY seats=1') -or
-        ($Journey -and $Journey -notin @('Orders','Harvest','War','Mill','Residents','Oath','Trades','Call','Portrait') -and !$yard -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
+        ($Journey -and $Journey -notin @('Ridge','Orders','Harvest','War','Mill','Residents','Oath','Trades','Call','Portrait') -and !$yard -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
         ($Journey -eq 'Watch' -and @($lines -match 'RV_PATROL members=7 commander=8 ').Count -ne 2) -or
         ($Journey -eq 'Fare' -and !($lines -match 'RV_JOURNEY view=3 fare=1 jonas=0 bonus=50 .*leader=8 reply=2')) -or
         ($Journey -eq 'Feed' -and !($lines -match 'RV_JOURNEY view=3 fare=2 jonas=2 bonus=40 .*leader=8 reply=3')) -or

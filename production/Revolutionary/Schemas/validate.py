@@ -1,4 +1,4 @@
-"""Read-only RVSL inspector. Village 6 through 11 and ALDER2 through ALDER6 require canonical native validation."""
+"""Read-only RVSL inspector. Village 6 through 12 and ALDER2 through ALDER7 require canonical native validation."""
 import argparse
 from collections import Counter
 import os
@@ -63,7 +63,7 @@ def point(tokens, geometry=None):
     require(len(tokens)==2 and all(len(t)<=32 and re.fullmatch(r'-?[0-9]+(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?', t)
                 for t in tokens), "invalid coordinate")
     x, y = map(float,tokens)
-    require(-48 <= x <= (244 if geometry==11 else 86) and -40 <= y <= 40, "off map")
+    require(-48 <= x <= (244 if geometry in (11,12) else 86) and -40 <= y <= (171 if geometry==12 else 40), "off map")
     if geometry==1:
         require(abs(x-38)>=3.5 or abs(y)<=4.5, "legacy position in water")
         if not (x<=32.62 or x>=43.38 or abs(y)<=1.12):
@@ -80,6 +80,8 @@ def inspect(raw):
     magic, version, gen, size, crc = struct.unpack_from("<4sIQII", raw)
     require(magic==b"RVSL" and version==1 and gen>0, "unknown format or generation")
     require(size==len(raw)-24 and crc==zlib.crc32(raw[:20]+raw[24:]), "length or CRC mismatch")
+    if raw[24:].startswith(b"ALDER7 "):
+        raise NativeValidationRequired("ALDER7 Orchard Ridge needs the native StoryCodec.")
     if raw[24:].startswith(b"ALDER6 "):
         raise NativeValidationRequired("ALDER6 standing grain orders need the native StoryCodec.")
     if raw[24:].startswith(b"ALDER5 "):
@@ -96,14 +98,14 @@ def inspect(raw):
     require(body.endswith("\n") and not re.search(r'[^\x20-\x7e\n]',body), "invalid text")
     lines = iter(body[:-1].split("\n"))
     header = next(lines,None)
-    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3,4,5,6,7,8,9,10,11)}
-    require(header in schemas, "unsupported village schema (reads 1, 3, 4, 5, 6, 7, 8, 9, 10 and 11)")
+    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3,4,5,6,7,8,9,10,11,12)}
+    require(header in schemas, "unsupported village schema (reads 1, 3, 4, 5, 6, 7, 8, 9, 10, 11 and 12)")
     schema = schemas[header]
     migrated = 0
 
     def position(tokens):
         nonlocal migrated
-        migrated += point(tokens, schema) != (tuple(map(float,tokens)) if schema==11 else point(tokens))
+        migrated += point(tokens, schema) != (tuple(map(float,tokens)) if schema>=11 else point(tokens))
 
     def row(n):
         tokens = line_tokens(next(lines,""))
@@ -116,6 +118,15 @@ def inspect(raw):
     ordered_march = schema>=10
     if ordered_march:
         require(row(2)==["FORMATION","1"], "formation mode")
+    if schema == 12:
+        ridge = line_tokens(next(lines, ""))
+        require(len(ridge) >= 6 and ridge[:2] == ["RIDGE", "1"], "ridge header")
+        ridge_cursor = integer(ridge[2], 0, 944)
+        ridge_closed = integer(ridge[3], 0, 1)
+        ridge_returning = integer(ridge[4], 0, 5000)
+        count = integer(ridge[5], 0, 96)
+        require(len(ridge) == 6 + 2*count and bool(ridge_returning) == bool(count), "ridge return path")
+        ridge_path = [point(ridge[k:k+2], 12) for k in range(6, len(ridge), 2)]
     ticks, paused, slow, officer, support, cooldown, defense, raid, pressure = ints(
         1999999999,1,1,5000,100,600,3,900,100)
     require(((not raid and not pressure), raid<900, raid==900 and pressure>=60,
@@ -386,6 +397,9 @@ def inspect(raw):
     if schema>=9:
         report.update(custom_yards=custom_yards,site_kind=site_kind,delivery_ticks=delivery,
                       delivery_route=[list(p) for p in route])
+    if schema == 12:
+        report.update(ridge_tick=ridge_cursor, ridge_closed=bool(ridge_closed), ridge_returning=ridge_returning,
+                      ridge_path_points=len(ridge_path))
     report.update(care_fields)
     return report, dict(buildings=buildings,farms=farms,founders=founders,trips=trips,
                         defense=defense,duty=duty,raid=raid)
@@ -400,12 +414,12 @@ def inspect_story(body, generation):
     hold, leader, reply = integer(h[2],0,240), integer(h[3],0,5000), integer(h[4],0,3)
     inner = body[eol+1:]
     require(any(inner[24:].startswith(f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"\n'.encode())
-                for v in (3,4,5,6,7,8,9,10,11)), "story requires one v3, v4, v5, v6, v7, v8, v9, v10 or v11 village record")
+                for v in (3,4,5,6,7,8,9,10,11,12)), "story requires one v3, v4, v5, v6, v7, v8, v9, v10, v11 or v12 village record")
     report, context = inspect(inner)
     # Story::load reserializes its whole payload, so a legacy inner Village
     # cannot round-trip through this story reader. Standalone v1 is supported.
-    require(report.get("story_page") is None and report["generation"]==1 and report["schema"] in (3,4,5,6,7,8,9,10,11),
-            "story requires one generation-1 v3, v4, v5, v6, v7, v8, v9, v10 or v11 village record")
+    require(report.get("story_page") is None and report["generation"]==1 and report["schema"] in (3,4,5,6,7,8,9,10,11,12),
+            "story requires one generation-1 v3, v4, v5, v6, v7, v8, v9, v10, v11 or v12 village record")
     require(not reply or leader, "story reply without leader")
     require((page==6 and trail[-1:]=="A")==bool(leader), "story commission outcome")
     require(not leader or leader in context["founders"], "story general identity")
@@ -557,6 +571,36 @@ def orders_report(raw):
     return report
 
 
+def inner_report(raw):
+    """Read an already verified story nested below ALDER7."""
+    for tag, reader in ((b"ALDER6 ", orders_report), (b"ALDER5 ", farm_report),
+                        (b"ALDER4 ", road_report), (b"ALDER3 ", war_report),
+                        (b"ALDER2 ", recovery_report)):
+        if raw[24:].startswith(tag):
+            return reader(raw)
+    require(raw[24:].startswith(b"ALDER1 "), "Orchard Ridge inner story")
+    return inspect(raw)[0]
+
+
+def orchard_report(raw):
+    """Display only after native validation of the road, repair and inventory."""
+    header, size, payload = raw[24:].split(b"\n", 2)
+    require(header == b"ALDER7 ORCHARD-1", "Orchard Ridge header")
+    length = integer(size.decode("ascii"), 1, len(payload)-1)
+    fields = payload[:length].split()
+    require(len(fields) == 27 and fields[:2] == [b"ORCHARD", b"1"], "Orchard Ridge ledger")
+    report = inner_report(payload[length:])
+    require(report["generation"] == 1, "Orchard Ridge inner generation")
+    report.update(generation=struct.unpack_from("<Q", raw, 8)[0], story_format="ALDER7",
+                  orchard_account_bytes=length, orchard_started=int(fields[2]),
+                  orchard_last_tick=int(fields[3]), orchard_elapsed=int(fields[4]),
+                  orchard_choice=int(fields[5]), orchard_repair=int(fields[6]),
+                  orchard_visited=bool(int(fields[7])), orchard_unloaded=bool(int(fields[8])),
+                  orchard_food=int(fields[9]), orchard_timber=int(fields[10]),
+                  orchard_funds=int(fields[11]), orchard_trades=int(fields[25]))
+    return report
+
+
 def validate(raw, native=None, scratch=None):
     if native is not None:
         require(24<len(raw)<=LIMIT+24, "record length")
@@ -566,9 +610,9 @@ def validate(raw, native=None, scratch=None):
     except NativeValidationRequired:
         if native is None:
             raise
-        report = orders_report(raw) if raw[24:].startswith(b"ALDER6 ") else farm_report(raw) if raw[24:].startswith(b"ALDER5 ") else road_report(raw) if raw[24:].startswith(b"ALDER4 ") else war_report(raw) if raw[24:].startswith(b"ALDER3 ") else recovery_report(raw)
+        report = orchard_report(raw) if raw[24:].startswith(b"ALDER7 ") else inner_report(raw)
     if report["schema"]>=6 and native is None:
-        raise NativeValidationRequired("Village 6 through 11 requires --native with the current InspectSave executable for canonical geometry and derived poses; no validity verdict")
+        raise NativeValidationRequired("Village 6 through 12 requires --native with the current InspectSave executable for canonical geometry and derived poses; no validity verdict")
     if native is not None:
         report["native_canonical"] = True
     return report

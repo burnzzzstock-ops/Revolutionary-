@@ -141,7 +141,7 @@ def main():
             reject(change_layer(raw, b"ALDER5 ", lambda body: body.replace(b"FARM 1 ", b"FARM 2 ", 1)), future=True)
             reject(change_layer(raw, b"ALDER4 ", lambda body: body.replace(b"MILL 1 ", b"MILL 3 ", 1)
                                 if b"MILL 1 " in body[:200] else body.replace(b"MILL 2 ", b"MILL 3 ", 1)), future=True)
-            reject(change_layer(raw, b"RV-VILLAGE ", lambda body: b"RV-VILLAGE 12 " + body.split(b" ", 2)[2]), future=True)
+            reject(change_layer(raw, b"RV-VILLAGE ", lambda body: b"RV-VILLAGE 13 " + body.split(b" ", 2)[2]), future=True)
 
         for raw in relief:
             def invalid_aid(body):

@@ -5,6 +5,7 @@
 #include "MorrowCrossing.h"
 #include "Company.h"
 #include "CompanyMarch.h"
+#include "OrchardRoad.h"
 #include "Haul.h"
 #include "GeneralSave.h"
 #include "Record.h"
@@ -25,7 +26,7 @@ bool pay(Stock& store, Stock price) { return economy::spend(store,price); }
 double distance(Point a,Point b) { return std::hypot(a.x-b.x,a.y-b.y); }
 using Span=terrain::MorrowCrossing;
 static_assert(Crossing.x==(Span::West+Span::East)/2 && Crossing.y==0);
-bool passable(Point p) { return Span::permits(p.x,p.y); }
+bool passable(Point p) { return ridge::legal(p); }
 bool clearStep(Point p,Point q) { return Span::segment(p.x,p.y,q.x,q.y); }
 Point slot(Point center, int index) {
     Point goal{std::clamp(center.x-1.45*(index/6),-48.,mill::End),
@@ -122,7 +123,17 @@ const Member* Village::find(int id) const {
 int Village::officerId(Role role) const {
     return company::office(*this,role);
 }
+bool Village::setRidgeClosed(bool closed) {
+    // A book choice may change access while time is held. A returning
+    // officer needs the path already promised to them until they rejoin.
+    if(!orderedMarch || ridgeClosed==closed || (closed && ridgeReturning))return false;
+    if(closed&&mill::inside(ridge::Cut,band.x,band.y,.38))return false;
+    if(closed)for(const auto& m:people)
+        if(mill::inside(ridge::Cut,m.pos.x,m.pos.y,.38))return false;
+    ridgeClosed=closed;return true;
+}
 bool Village::control(int id) {
+    if(!ridge::handBack(*this,id))return false;
     if(company::control(*this,id)) return true;
     message="Choose a serving lieutenant or sergeant."; return false;
 }
@@ -135,6 +146,11 @@ bool Village::walk(Point delta) {
     if(paused || !officer || !(distance({},delta)<=1.25)) return false;
     auto& p=people[officer-1].pos;
     Point next{p.x+delta.x,p.y+delta.y};
+    if(!ridge::mainRoad(p)||!ridge::mainRoad(next)){
+        if(defense==Defense::Approaching || !ridge::clear(p,next,ridgeClosed) ||
+           !march::officerStep(*this,p,next))return false;
+        orderedMarch=true;p=next;return true;
+    }
     if(orderedMarch)next=march::slideOfficer(*this,p,next);
     if(!clearStep(p,next) || !mill::clearRoadside(p,next))return false;
     if(next.x>mill::Join && defense==Defense::Approaching) {
@@ -147,7 +163,8 @@ bool Village::walk(Point delta) {
     p=next; return true;
 }
 bool Village::order(Point target) {
-    if(!passable(target)||count()==0) { message="Choose dry ground or the bridge."; return false; }
+    if(const int stop=ridge::stop(target))target=ridge::center(stop);
+    if(!ridge::validDestination(target)||count()==0) { message="Choose dry ground or the bridge."; return false; }
     for(const auto& b:mill::Roadside)if(mill::inside(b,target.x,target.y,.23)) {
         message="Choose open ground beside the store.";return false;
     }
@@ -428,10 +445,11 @@ void Village::advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp
         ++ticks;
         if(cooldown) --cooldown;
         if(delay && !--delay) destination=pending;
-        approach(band,destination,3.5/Hz);
+        const bool onRidge=ridge::process(*this);
+        if(!onRidge)approach(band,ridge::stop(destination)?ridge::Fork:destination,3.5/Hz);
         int personal=0;
         const Member* controlled=find(officer);
-        if(orderedMarch)march::step(*this,farmSite);
+        if(orderedMarch && !onRidge)march::step(*this,farmSite);
         for(auto& m:people) if(company::personal(m)) {
             const int index=personal++;
             Point goal=slot(band,index);
@@ -569,6 +587,8 @@ std::string Village::saveLayout(bool legacy) const {
     std::ostringstream o; o.imbue(std::locale::classic()); o<<std::setprecision(17);
     const bool formation=!legacy && orderedMarch;
     const bool distant=mill::extended(*this);
+    const bool upland=ridge::usesRidge(*this);
+    if(upland&&(!formation||!ridge::valid(*this)))return {};
     if(!formation && distant)return {};
     bool worksites=!legacy && (formation || (site.active() && site.kind==Kind::Lumber));
     if(!legacy)for(size_t i=6;i<buildings.size() && i<std::size(Lots);++i)
@@ -581,8 +601,13 @@ std::string Village::saveLayout(bool legacy) const {
     const bool expanded=!legacy && (homes || heldAt || shift.duty!=Duty::Normal);
     const bool managed=!legacy && (expanded || managedLabor(*this));
     const bool caring=!legacy && (worksites || care.phase!=care::Phase::None);
-    o<<"RV-VILLAGE "<<(legacy?1:formation?(distant?11:10):worksites?9:caring?8:households?7:homes?6:expanded?5:managed?4:3)<<" massachusetts founder "<<std::quoted("Elias Mercer")<<'\n';
+    o<<"RV-VILLAGE "<<(legacy?1:formation?(upland?12:distant?11:10):worksites?9:caring?8:households?7:homes?6:expanded?5:managed?4:3)<<" massachusetts founder "<<std::quoted("Elias Mercer")<<'\n';
     if(formation)o<<"FORMATION 1\n";
+    if(upland){
+        o<<"RIDGE 1 "<<ridgeTick<<' '<<ridgeClosed<<' '<<ridgeReturning<<' '<<ridgePath.size();
+        for(auto knot:ridgePath)o<<' '<<knot.x<<' '<<knot.y;
+        o<<'\n';
+    }
     auto stock=[&](const Stock& s) {o<<s.food<<' '<<s.timber<<' '<<s.funds<<' '<<s.arms<<' '<<s.ammunition<<'\n';};
     o<<ticks<<' '<<paused<<' '<<slow<<' '<<officer<<' '<<support<<' '<<cooldown<<' '
      <<int(defense)<<' '<<raid<<' '<<pressure<<'\n';
@@ -657,7 +682,8 @@ bool Village::load(const std::string& data,bool migrate) {
     std::istringstream in(record.body); in.imbue(std::locale::classic());
     std::string header; std::getline(in,header);
     const bool legacy=header=="RV-VILLAGE 1 massachusetts founder \"Elias Mercer\"";
-    const bool formation=header=="RV-VILLAGE 11 massachusetts founder \"Elias Mercer\"" ||
+    const bool upland=header=="RV-VILLAGE 12 massachusetts founder \"Elias Mercer\"";
+    const bool formation=upland || header=="RV-VILLAGE 11 massachusetts founder \"Elias Mercer\"" ||
         header=="RV-VILLAGE 10 massachusetts founder \"Elias Mercer\"";
     const bool worksites=formation || header=="RV-VILLAGE 9 massachusetts founder \"Elias Mercer\"";
     const bool caring=worksites || header=="RV-VILLAGE 8 massachusetts founder \"Elias Mercer\"";
@@ -671,6 +697,16 @@ bool Village::load(const std::string& data,bool migrate) {
     if(formation) {
         std::string label;int mode=0;
         if(!(in>>label>>mode) || label!="FORMATION" || mode!=1)return false;
+    }
+    if(upland){
+        std::string tag;int revision=0,points=0;
+        if(!(in>>tag>>revision>>v.ridgeTick>>v.ridgeClosed>>v.ridgeReturning>>points)||
+            tag!="RIDGE"||revision!=1||points<0||points>96)return false;
+        for(int i=0;i<points;++i) {
+            Point knot;
+            if(!(in>>knot.x>>knot.y) || !ridge::whole(knot))return false;
+            v.ridgePath.push_back(knot);
+        }
     }
     v.pack={}; // Old records have only stored goods. Never invent issued balances.
     auto stock=[&](Stock& s){in>>s.food>>s.timber>>s.funds>>s.arms>>s.ammunition;};
@@ -801,7 +837,7 @@ bool Village::load(const std::string& data,bool migrate) {
         if(!rebase(v.band)||!rebase(v.destination)||!rebase(v.pending))return false;
         for(auto& m:v.people) if(!rebase(m.pos))return false;
     }
-    if(!validState(v)) return false;
+    if(!validState(v)||!ridge::valid(v)) return false;
     if(migrate && !households)v.migrateHouseholds();
     if(!v.validResidents())return false;
     v.message="Village restored."; *this=std::move(v); return true;

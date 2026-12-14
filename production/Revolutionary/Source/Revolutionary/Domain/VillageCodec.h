@@ -1,6 +1,7 @@
 #pragma once
 #include "Journal.h"
 #include "MorrowCrossing.h"
+#include "OrchardRoad.h"
 #include "Domain/GeneralSave.h"
 #include "Inventory.h"
 #include <cmath>
@@ -12,7 +13,7 @@ inline bool validPosition(Point p) {
            p.x >= -48 && p.x <= 86 && p.y >= -40 && p.y <= 40;
 }
 inline bool validTarget(Point p) {
-    return terrain::MorrowCrossing::permits(p.x,p.y);
+    return ridge::legal(p);
 }
 inline bool validStock(const Stock& s) {
     for (int n : {s.food, s.timber, s.funds, s.arms, s.ammunition})
@@ -23,7 +24,7 @@ inline bool validStock(const Stock& s) {
 // Validate relationships as a graph, without calling gameplay methods or
 // rebuilding people. Health and force live only on the persistent member.
 inline bool validVillage(const Village& v) {
-    if(!v.validResidents() || !v.validCare())return false;
+    if(!ridge::valid(v)||!v.validResidents() || !v.validCare())return false;
     std::array<bool,136> workers{};
     for(int id:v.laborOrder) {
         if(id<1 || id>int(workers.size()) || workers[id-1]) return false;
@@ -112,7 +113,8 @@ struct VillageCodec {
             bytes.compare(0,13,"RV-VILLAGE 8 ") != 0 &&
             bytes.compare(0,13,"RV-VILLAGE 9 ") != 0 &&
             bytes.compare(0,14,"RV-VILLAGE 10 ") != 0 &&
-            bytes.compare(0,14,"RV-VILLAGE 11 ") != 0) return Status::Unsupported;
+            bytes.compare(0,14,"RV-VILLAGE 11 ") != 0 &&
+            bytes.compare(0,14,"RV-VILLAGE 12 ") != 0) return Status::Unsupported;
         Village next;
         if (!next.load(pack(1,bytes)) || !validVillage(next)) return Status::Invalid;
         scratch=std::move(next);

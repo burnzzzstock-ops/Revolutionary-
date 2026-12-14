@@ -84,6 +84,10 @@ struct Village {
     Point band{12,0}, destination{12,0}, pending{};
     int delay=0, ticks=0, officer=0, support=65, cooldown=0;
     bool paused=false, slow=false, blocked=false;
+    int ridgeTick=0, ridgeReturning=0;
+    bool ridgeClosed=false;
+    std::vector<Point> ridgePath;
+    bool setRidgeClosed(bool closed);
     bool orderedMarch=true; // New chapters use reserved formation targets; v1-v9 retain legacy movement.
     economy::Carry carry{};
     int trips=0, priority=0;

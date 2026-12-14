@@ -1,5 +1,23 @@
 # Game validation
 
+## Unreal 0.21 · Orchard Ridge
+
+Open **Try Orchard Ridge.cmd**. Choose **Shift + F9, 0** for the meeting or **F9, 0, R** to follow repairs. For a full approach from a new chapter, press **Enter, 0, Enter, E** in **Revolutionary.exe**. See the [player guide](../production/Revolutionary/PLAY-WINDOWS.md).
+
+### Verified
+
+- Unreal 5.9 compiled the editor and packaged Windows Development from 361 inputs, including 55 local Unreal assets. Data validation reported zero errors and warnings. All nine editor tests passed. A separate Unreal 5.8 editor build compiled the same source. Windows runtime tests are for 5.9. The source checkout corrects text encoding in Schemas/SCHEMA.md after packaging. The other 360 project inputs match the recorded package hashes, including all game code and content.
+- 69 portable test programs passed. Orchard movement exercised 24 and 100 people, real positions, officer control, delayed orders, turnarounds, obstructions and return paths in 1,364,562 checks with 32 reopens. A separate comparison kept 72 prior Village and Story save pairs byte-identical.
+- The economy suite passed 7,213 checks across three agreements. Local timber pauses while the Reeds are away. Empty packs leave the road open. The 1,561 interface checks used keyboard and mouse actions, recorded both generations and returned actual cargo to the town.
+- The packaged game passed 22 isolated launches with ten save pairs. Nine additional launches restored 18 copied slots from 0.20 and left those copies byte-identical. All five trial folders passed [TrialReview](../tools/TrialReview.cpp) after extraction from the Windows ZIP.
+- [RidgeJourney](../tools/RidgeJourney.cpp) made two return visits with an 18-person post-defense company, kept the commission and advanced the Council. A separately funded company reached its 100-person cap and made the trip twice. The test passed 253 checks and 35 canonical save reopens. The two runs each returned eight traded timber in addition to the unused supplies.
+- A first render showed gray checkerboard tiles. The corrected build uses the instanced meadow shader. The new measurement check rejects the engine material usage warning and missing Orchard geometry.
+- The new rendered tests checked the march, a meeting, the Reed crew at the blocked road and the reopened square. The frame budget held in 8 of 16 measured 1440p Standard views across the tested journeys.
+
+### Current limits
+
+This is a development playtest. The three connected places are fictional local communities. The wider war still uses regional decisions. Orchard trust records the agreement and has no later political event yet. The company carries the load. A separate cart experiment remains a CPU-only fixture. The standing cart serves Mill Hollow and its original recipients. The ridge uses existing character and foliage kits with temporary path surfaces. The complete thirteen-colony world, seven starts, 5,000-person battles and final art remain in development.
+
 ## Unreal 0.20 · A Cart for Two Towns
 
 Extract the Windows game folder and open **Try Orders.cmd**. Press **F9, 9, O, F** to follow Thomas across the brook during the final 25 seconds of his westbound run. Use **Shift + F9** for the earlier September save and **9, O** to pick a priority. The [guide](../production/Revolutionary/PLAY-WINDOWS.md) covers the four trials and manual delivery.

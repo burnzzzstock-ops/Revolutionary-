@@ -9,6 +9,7 @@
 #include "MillPage.h"
 #include "FarmPage.h"
 #include "GrainPage.h"
+#include "RidgePage.h"
 #include <sstream>
 #include <utility>
 
@@ -583,6 +584,10 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
     }
     if (atTitle())
         titlePage(a);
+    else if (panel == Page::Ridge) {
+        hills::paint(a,s,notice);
+        return std::move(a.f);
+    }
     else if (panel == Page::Orders) {
         grain::paint(a,s,grainLeader,receiptPage,notice);
         return std::move(a.f);
@@ -712,6 +717,42 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
         a.line(561, y + 8, 621, notice, 16, gold, true);
     }
     return std::move(a.f);
+}
+bool StoryDesk::ridgeKey(Story& s,const std::string& k) {
+    const auto& r=s.ridgeBook;
+    if(k=="Esc" || k=="0")open(s,Page::Village);
+    else if(k=="8")open(s,Page::Mill);
+    else if(!campCommand(s))notice="Return to company command first.";
+    else if(k=="F" || k=="E" || k=="H"){
+        if(k=="H" && s.ridgeClosed)notice=s.ridgeStatus();
+        else if(k=="E" && (!r.active() || s.ridgeArrived()))notice=s.ridgeStatus();
+        else if(k=="F" || s.order(k=="H"?milltrade::HomeSquare:ridge::Gate)){
+            companyView=true;
+            open(s,Page::Village);
+        }else notice=s.message;
+    }else if(k=="Enter"){
+        if(!r.active()){s.prepareRidge();notice=s.message;}
+        else if(!milltrade::assembled(s,milltrade::HomeSquare))notice="Return to Alder Brook to receive supplies.";
+        else if(hills::due(r))notice=s.unloadRidge()?s.message:"No delivery accepted.";
+        else{
+            notice=milltrade::problem(s.millBook,s,true,s.occupied());
+            if(notice.empty() && milltrade::home(s.millBook,s,s.occupied()))notice=s.message;
+        }
+    }else if(k=="1" || k=="2" || k=="3"){
+        const int offer=k[0]-'0';
+        notice=s.ridgeProblem(offer);
+        if(notice.empty())notice=s.chooseRidge(offer)?s.message:"Wait for the company to assemble.";
+    }else if(k=="R" && r.choice){
+        if(r.repair<0)notice=s.repairRidge()?s.message:"Return to the ridge to request help.";
+        else if(orchardeconomy::busy(r)){
+            ridgeView=true;
+            open(s,Page::Village);
+        }else notice=s.ridgeStatus();
+    }else if(k=="T" && r.choice){
+        s.tradeRidge();
+        notice=s.message;
+    }
+    return true;
 }
 void StoryDesk::open(const Story &s, Page next) {
     field.reset();
@@ -945,6 +986,13 @@ bool StoryDesk::key(Story &s, const Text &k) {
             s.enableRecovery();
             reset();
         }
+        return true;
+    }
+    if(panel==Page::Ridge)return ridgeKey(s,k);
+    if(k=="0" && (panel==Page::Village || panel==Page::Mill) && !field.holdsClock() &&
+       !s.occupied() && !recovering(s) && s.defense!=Defense::Approaching) {
+        if(s.officer){notice="Return to command to speak with the families.";return true;}
+        open(s,Page::Ridge);
         return true;
     }
     if(panel==Page::Orders) {
