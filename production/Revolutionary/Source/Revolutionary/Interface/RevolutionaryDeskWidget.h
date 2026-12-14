@@ -14,6 +14,9 @@ class URevolutionaryDeskWidget final : public UUserWidget
     GENERATED_BODY()
 public:
     void ResetDesk();
+    bool WorkerMarker(const std::string& WorkerName={},float X=0.f,float Y=0.f);
+    bool TakeWagonRequest() { const bool Request=bToggleTeam; bToggleTeam=false; return Request; }
+    void ShowWagonState(bool Active) { bTeamCamera=Active; LastTick=-1; }
     void UpdateDesk(APlayerController& PC, rev::Story& Village, bool bReadInput = true);
     bool AtTitle() const { return Desk.atTitle(); }
     void Notify(const std::string& Text) { Desk.notify(Text); }
@@ -28,7 +31,9 @@ protected:
 private:
     rev::desk::StoryDesk Desk;
     rev::desk::Frame FrameData;
+    rev::desk::Frame Tag;
     bool bOverPanel = false;
+    bool bToggleTeam = false, bTeamCamera = false;
     bool bConsumed = false;
     int32 LastTick = -1;
     int32 LastHover = -1;

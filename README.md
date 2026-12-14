@@ -1,10 +1,14 @@
 # Revolutionary
 
-**Unreal 0.7 is the current Windows development build.** Its **J** Work Book shows actual crews, named civilian shifts, available hands and production shortages. Release a worker with **minus**, assign one with **equals**, then press **J** to see the selected site. **Esc** returns without moving the camera. Transferred workers keep their identities through saving, loading and local recruitment. [Work Book walkthrough and controls](production/Revolutionary/PLAY-WINDOWS.md).
+**Unreal 0.8 · Alder Brook in May** is the current Windows development build. Manage a Patriot village, take charge of a company drawn from its households and decide who gets paid when the supply wagon reaches the crossing.
 
-An animated two-horse draft team now accompanies the existing supply wagon in Unreal. Movement follows the wagon's journey and simulation clock, including pauses and route holds. The team is a visual representation of the delivery simulation. Animal needs and physical pulling are future work.
+Press **Enter** to begin. Open **J** for the Work Book, select a person and use **Show site** to follow their shift. In command view **F** follows the wagon and **F** again restores the previous view. **Tab** enters the lieutenant’s view. During the defense the clock, progress and order status stay visible in both views.
 
-Launch the verified Unreal 5.9 Windows package with `Revolutionary.exe`. Choose `Play 1440p.cmd` for steadier frame times on the test PC or `Play 4K.cmd` on a 4K screen. Enter starts the story, **1** opens a farm and **N** opens petitions. Arrow keys orbit and tilt, **F10** hides the desk and **Home** resets the camera. [Build](production/Revolutionary/README.md) · [Verification](docs/VALIDATION.md) · [Measured graphics results](docs/PERFORMANCE.md).
+The settlement now has a hand-authored woodland kit, worn roads, a moving brook and a timber bridge with bracing and plank wear. The foliage uses seven original Blender models. The draft team and characters still need a closer animation pass.
+
+[Play the chapter](production/Revolutionary/PLAY-WINDOWS.md) · [Build in Unreal](production/Revolutionary/README.md) · [Blender woodland](production/Revolutionary/ArtPipeline/Woodland/README.md) · [Test coverage](docs/VALIDATION.md) · [Measured frame times](docs/PERFORMANCE.md)
+
+Launch `Revolutionary.exe` in the extracted Windows game folder. The optional `Play 1440p.cmd` and `Play 4K.cmd` launchers request fixed resolutions with the same quality settings. All three use the same saves. The 0.7 workforce slots carry forward.
 
 **The village at work in Godot 0.6** brings named officers, working villagers and a two-horse supply wagon to Alder Brook. Press **V** to move workers between sites and **J** to inspect what the village repaired. The [integration decisions](docs/SLICE_DECISIONS.md) cover the founder, succession and regional travel. [Measured performance](docs/PERFORMANCE.md) covers the current 50-person crossing.
 
@@ -18,7 +22,7 @@ The Godot reference includes 24 illustrated founding companions, six decisions, 
 
 **Current design scope:** Manor Lords-like village and economic management is the main game. Battles take their personal stakes and posse atmosphere from The Patriot, with a Bannerlord-like band of at most **100 members** and a maximum major-battle target of **5,000 soldiers total across all factions**. Named companies, appointments, council policies and independent commissions are implemented. Generals recruit and report through campaign records. Visible autonomous armies, richer relationships, negotiation and live family succession remain development targets.
 
-The continuous Skyrim-like thirteen-colony world and seven starts remain the world direction. Godot supplies seven starts on a compressed continuous scaffold. Unreal 0.7 contains one village and its crossing, with fixed construction plots and a timed abstract defense. First-person play there provides officer movement and command. The larger world and individual battle simulation remain unfinished.
+The continuous Skyrim-like thirteen-colony world and seven starts remain the world direction. Godot supplies seven starts on a compressed continuous scaffold. Unreal 0.8 contains one village and its crossing, with fixed construction plots and a timed abstract defense. First-person play there provides officer movement and command. The larger world and individual battle simulation remain unfinished.
 
 **Second build target:** [Spawn development project](https://www.spawn.co/@burnzzz0/game-2@dev). Its separate Spawn 7 implementation is live in the dev room at commit `138c6776d9dc758ac309df801c2349f639ca0b96`: clean compile, 20 actual gameplay checks and pure-rule conservation checks passed. It includes the basic village, named band, officer control, supplies, council choices, independent commissions and a 16-raider encounter. Public publication has not occurred. [Controls and exact boundaries](docs/SPAWN_STATUS.md).
 
@@ -72,10 +76,9 @@ Extract the Windows ZIP completely and open Revolutionary.exe. The story and san
 
 ## Next priorities
 
-1. Verify the packaged 0.7 Work Book, named worker transfer, draft team and save continuity at both camera scales.
-2. Make character loyalties and the effects of promises, shortages and wounds easier to read and act on.
-3. Improve battle feedback for orders, supply, pressure, wounds and retreat.
-4. Make people, horses, ground and buildings more realistic while measuring the cost at 1440p and 4K.
+1. Show how a promise to one household changes a named companion’s next decision.
+2. Give the wagon a visible driver and improve weight, gait and contact on both banks.
+3. Replace the abstract defense with coordinated movement, readable withdrawals and persistent consequences. Keep measuring the full scene at 1440p and 4K.
 
 The [roadmap](docs/ROADMAP.md) keeps clock and family integration, adjoining settlements, streaming and the wider historical campaign behind this playable village work. Occupation and recapture already exist in the chapter. Broader resistance campaigns, visible independent armies, advanced tactics and finished art remain future work. Spawn has its own verification status.
 

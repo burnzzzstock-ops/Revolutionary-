@@ -31,6 +31,13 @@ class UVillageCastComponent final : public UActorComponent {
     void Present(const rev::Village &Village,bool Occupied=false);
     void ResetPoses();
     bool Ready() const { return bReady; }
+    bool FindCivilian(int32 Id,rev::Point& Location) const
+    {
+        const auto* Person = Id>0 ? Figures.Find(rev::cast::CivilBase + Id) : nullptr;
+        if (!Person || !Person->bVisibleThisFrame) return false;
+        Location=Person->Motion.at;
+        return true;
+    }
     bool Smoke(bool bRequireWalk = false) const;
 
   private:

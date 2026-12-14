@@ -43,9 +43,18 @@ private:
     UPROPERTY(Transient) TMap<FString,TObjectPtr<UStaticMesh>> MeshCache;
     double Accumulated = 0;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> FieldMaterial;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> PastureMaterial;
     double Yaw = 0, Pitch = -7, Height = 59;
     rev::Point Focus{-3,0};
     int32 LastView = -1;
+    int32 WatchedCivilian = 0;
+    bool bFollowTeam = false, bFollowWorker = false, bObservedWorker = false;
+    bool bWorkerVisible = false;
+    rev::Point BeforeTeam{};
+    double OldHeight=59.,OldOrbit=0.,OldObliquity=.65;
+    void ShowWorkSite(int32 Index);
+    void FollowTeam(bool Enable);
+    void ShowWorkerMarker();
     bool bPointerMode = false, bCleanView = false;
     double Orbit = 0, Obliquity = .65;
     TArray<double> FrameSamples;

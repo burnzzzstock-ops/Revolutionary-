@@ -1,4 +1,4 @@
-# Revolutionary 0.7 · The Return Fare
+# Revolutionary 0.8 · The Return Fare
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
@@ -10,11 +10,17 @@ Start a fresh chapter with **Enter**, then press **J** for **Jobs**. The Work Bo
 
 1. Choose plot 3, the timber yard. Release one worker with the minus key. A place opens at the yard.
 2. Choose plot 1, the farm. Release the last hand. Watch the food forecast fall by 0.22 per second. **Jonas Fiske** should now be first in line for work.
-3. Go back to plot 3. Fill the opening with the equals key. Look for Jonas in the last position. Press **J** again to see the yard. **Esc** closes the book without moving the camera.
-4. In command view, press **F5** to save and **F9** to reload. Reopen **J**, select plot 3 and check **The named shift** for Jonas in place 4. The roof can hide a worker walking along the side of the shed. Rotate the camera with the arrow keys after closing the book. The roster identifies everyone on shift.
-5. Close the book with **Esc**. Recruit a local with **R** to see the next available villager join the company under their own name.
+3. Go back to plot 3. Fill the opening with the equals key. Click Jonas in **The named shift**, or select his place with **Up / Down**. Press **J** or click **Show site** to frame the yard and mark the selected person. **Esc** closes the book without requesting a new camera position.
+4. In command view, press **F5** to save and **F9** to reload. Reopen **J**, select plot 3 and check that Jonas still holds place 4. Select his name and use **Show site** again. The marker appears when he is in the central view between the HUD panels. The camera follows the selected worker. Pan with WASD to move the camera freely while retaining the label, or rotate with the arrow keys. A roof can still hide his body. An empty place has no worker marker.
+5. Return to command view with **Esc**. Recruit a local with **R** to see the next available villager join the company under their own name.
 
 Each house brings four more civilians. When the village runs short of labor, earlier plots fill first. Someone released from one crew can go straight to another opening. A workshop can have a full crew and still lack inputs. Check the forecast before drawing workers from the timber yard.
+
+In command view, **Esc** clears the worker marker. **Home** clears it and resets the camera. Books, officer view, wagon follow and clean view hide the marker. Reloading clears the camera selection, while the saved job remains.
+
+## Watch the draft team
+
+From command view with the village friendly and the books closed, press **F** or click **F Follow** beside **Field command**. The camera follows the wagon and its two horses. Arrow keys adjust the angle and the wheel adjusts zoom. Press **F** or click **F Return** to restore your earlier view. **WASD**, **Home** or **Esc** also leaves follow mode. Officer view and occupation end it automatically.
 
 ## Play the chapter
 
@@ -27,6 +33,10 @@ Each house brings four more civilians. When the village runs short of labor, ear
 
 During the opening defense **N** changes from **Petitions** to **Retreat**. It opens the ledger for review. **Esc** closes it and continues the defense. **Y** commits to a withdrawal while the village remains friendly. **U** abandons the village and regroups at the ridge, cutting off your access to its stores.
 
+The battle watch appears in command and officer views. The defense lasts **45 simulation seconds** and requires **60 progress** before it ends. The watch shows time remaining, progress, carried supplies, separate camp reserves and whether an order is travelling, moving or holding. Reaching 60 secures progress while the countdown continues to the result. Pause stops the countdown and slow mode runs it at quarter speed. Remaining seconds round upward.
+
+During the recovery return, bring a living company member to the crossing and hold it for **12 continuous simulation seconds**. The watch counts down the remaining hold. If every survivor leaves the crossing area, the hold resets to 12 seconds. Opening a book holds time while you read.
+
 The keys shown on a book or button apply to that screen. Number keys choose proposals while a petition is open and build when you return to command view.
 
 | Control | Action |
@@ -35,19 +45,20 @@ The keys shown on a book or button apply to that screen. Number keys choose prop
 | Mouse wheel | Zoom the overhead view |
 | Left / right arrows | Rotate the overhead view around the village |
 | Up / down arrows | Tilt the overhead view |
-| Home | Reset the overhead camera position, zoom, rotation and angle |
+| Home | Leave wagon follow, clear the worker marker and reset the overhead camera |
 | Right mouse button | Send the company toward a point on the ground from command view |
 | Tab | Enter the lieutenant’s view or return to command |
 | Q | Enter the sergeant’s view from command, switch officers while in person |
 | 1 / 2 / 3 / 4 | Build farm / lumber works / workshop / house on the next open plot |
 | R / T | Recruit a local / outside volunteer |
-| J | Open the work book or show the selected site in command view |
+| J | Open the Work Book or show its selected site and person in command view |
 | Left / right in the book | Browse plots |
 | Up / down in the book | Inspect the named places on a shift |
 | Minus / equals in the book | Release / assign one hand |
+| F | Follow the wagon and draft team, or return to the earlier camera view |
 | N | Open petitions, the retreat decision during defense, or the recovery ledger |
 | I / P | Open service records / company and council |
-| Esc | Close the current book or return from officer view |
+| Esc | Close a book, return from officer view, or clear follow and worker selection in command |
 | C / H | Order the company to the crossing / depot |
 | V | Cycle the supply priority |
 | X | Open a blocking petition, or suspend/resume an available supply route |
@@ -57,12 +68,12 @@ The keys shown on a book or button apply to that screen. Number keys choose prop
 | F10 | Toggle clean view with the HUD and command desk hidden |
 | Alt + F4 | Close the game |
 
-For a clear view of the village, close any book, choose your pause or slow setting, then press **F10**. Clean view disables desk actions and ground orders. Camera controls remain available and the simulation keeps its chosen pace. Press **F10** again to restore the desk before issuing orders, saving or changing the time controls.
+For a clear view of the village, close any book, choose your pause or slow setting, then press **F10**. Clean view hides the HUD and worker marker, and disables desk actions, **F**, saves and ground orders. Camera controls remain available and the simulation keeps its chosen pace. To watch the wagon without the HUD, start follow mode before pressing F10. Press **F10** again before using the desk or changing time controls.
 
-On a 4K display, use **Play 4K.cmd** for the 3840 × 2160 ultra preset. **Play 1440p.cmd** requests 2560 × 1440 with the same quality settings, which gave steadier frame times on the test PC. Open `Revolutionary.exe` directly for the standard launch. Keep both launchers beside the executable when moving the game folder.
+On a 4K display, use **Play 4K.cmd** for the 3840 × 2160 ultra preset. **Play 1440p.cmd** requests 2560 × 1440 with the same quality settings. Open `Revolutionary.exe` directly for the standard launch. Keep both launchers beside the executable when moving the game folder.
 
 ## Saves
 
-This version writes two new rotating slots. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the older slots intact. If a new slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically.
+Version 0.8 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically.
 
 This build contains one village chapter, six petitions and a recovery branch. Construction uses fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play currently provides officer movement and command. Defense resolves through a timed holding-and-supply calculation that can wound companions. The larger colonial world, large battles and full family campaign remain in development. Unreal saves belong to this build’s save system and are separate from the Godot and OpenGL versions.

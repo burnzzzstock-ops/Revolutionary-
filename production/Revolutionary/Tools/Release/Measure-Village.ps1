@@ -52,6 +52,11 @@ $options = @($mode,'-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY
     }
     if ($launch.ExitCode -ne 0) {throw "Game returned $($launch.ExitCode). See $log"}
     $lines = Get-Content -LiteralPath $log
+    if (!($lines -match 'RV_SURFACES_READY count=3') -or !($lines -match 'RV_WOODLAND_READY instances=') -or
+        @($lines -match 'RV_PLANTED kind=').Count -ne 7 -or
+        ($WorkFrames -and (!($lines -match 'RV_WORKER_MARKER id=3 plot=3') -or !($lines -match 'RV_WORKER_CAPTURE id=3 plot=3')))) {
+        throw "Missing 0.8 art or worker marker. See $log"
+    }
     if (!($lines -match 'REVOLUTIONARY_FRAME_PASS count=4 ') -or
         !($lines -match 'r.ScreenPercentage = "100"') -or !($lines -match 'r.DynamicRes.OperationMode = "0"')) {
         throw "Frame or resolution check failed. See $log"

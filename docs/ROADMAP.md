@@ -1,18 +1,16 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.7 for Windows
+## Current milestone · Unreal 0.8 for Windows
 
-The **Work Book** connects staffing decisions to actual village output. **J** opens the book, **minus / equals** releases or assigns one worker, and the list shows persistent civilian names, assigned crews, available hands and input shortages. **J** returns to the selected site. **Esc** returns without moving the camera. A released civilian can transfer to another shift or join the personal company under the same name. Staffing and identities survive the new save format.
+The village has seven new Blender assets, a procedural pasture, paths that follow built lots, animated water, a more detailed bridge and a new sky. Woodland placement reserves current and future work plots. **Show site** frames a named civilian from the live roster. **F** temporarily follows the draft team. Both views share the active defense countdown, order status, supply figures and return objective. The camera never owns an inventory or advances a separate simulation.
 
-The village also features an animated two-horse draft team attached to the supply wagon. Its movement follows the existing journey and simulation time. Pauses and route holds stop travel. The team remains visual presentation of the delivery system, with animal needs and physical pulling still ahead.
-
-The Windows 0.7 build passed a two-process save test and rendered the crew, wagon and officer at 4K and 1440p. [Play the chapter](../production/Revolutionary/PLAY-WINDOWS.md), [review verification](VALIDATION.md) or [inspect performance](PERFORMANCE.md).
+[Play the chapter](../production/Revolutionary/PLAY-WINDOWS.md) · [Validation](VALIDATION.md) · [Performance](PERFORMANCE.md)
 
 ## Next priorities
 
-1. **Make loyalties personal and legible.** Show who remembers a decision, why their loyalty changed and how that affects an appointment, commission or request. Connect shortages, promises and wounds to existing named records before expanding the cast.
-2. **Improve battle feedback.** Make delayed orders, current destination, supply shortages, pressure, wounds and retreat outcomes clear in command and officer views. Keep the timed defense's limits explicit while developing richer tactics.
-3. **Improve realism in the art.** Refine human proportions, faces, clothing, horse anatomy and movement, harness joins, road edges and building materials. Preserve a coherent village palette and profile each change on the actual scene.
+1. **A promise to the crew.** Tie one existing petition to a specific household and companion. Show the promise, the immediate village cost and how the companion remembers it in their service record. Carry the effect through occupation, a commission and a save round trip.
+2. **A credible journey.** Seat a driver, give the horses natural transitions and grounded steps and make the wagon turn at the end of its trip. Check all six camera directions through the bridge, an interrupted trip and an unloading stop.
+3. **Defense and retreat.** Replace the timer-led defense with full encounters. Show people falling back, taking losses and returning to civilian work. Demonstrate that an ally’s separate objective changes what the village can count on.
 
 After this village pass, integrate the tested clock and family candidates into a versioned live campaign. Exercise succession, unavailable officers and interrupted saves. Then connect two settlements with a continuous road and measured travel costs before extending the colonial world.
 

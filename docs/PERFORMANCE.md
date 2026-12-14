@@ -1,5 +1,73 @@
 # Measured game performance
 
+## Unreal 0.8 · Woodland and crossing
+
+The 0.8 Windows Development game loaded the seven original Blender models, three new landscape materials and 34,118 static instances. Each capture verified those loads. The workforce sequence also required the selected civilian marker in the timber yard.
+
+**2160p** averaged 79.8–141.5 FPS by scene. At the 16.67 ms budget for 60 FPS, 3/8 views met it at p95 and 1/8 met it at p99. The longest observed interval was 473.77 ms in the overview.
+
+**1440p** averaged 160.8–305.2 FPS by scene. At the 16.67 ms budget for 60 FPS, 8/8 views met it at p95 and 8/8 met it at p99. The longest observed interval was 25.15 ms in the officer view.
+
+| Resolution | Scene | Intervals | Seconds | FPS | Mean ms | p50 ms | p95 ms | p99 ms | Max ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 3840 × 2160 | work-book | 399 | 5.00 | 79.8 | 12.54 | 12.48 | 20.67 | 30.30 | 38.77 |
+| 3840 × 2160 | timber-yard | 511 | 5.01 | 102.0 | 9.80 | 9.13 | 18.34 | 24.06 | 34.62 |
+| 3840 × 2160 | delivery | 708 | 5.00 | 141.5 | 7.07 | 6.27 | 15.98 | 22.27 | 35.82 |
+| 3840 × 2160 | officer | 598 | 5.01 | 119.5 | 8.37 | 6.93 | 19.32 | 26.82 | 35.66 |
+| 2560 × 1440 | work-book | 1,368 | 5.00 | 273.6 | 3.65 | 3.00 | 7.39 | 9.44 | 14.42 |
+| 2560 × 1440 | timber-yard | 1,526 | 5.00 | 305.2 | 3.28 | 2.49 | 6.76 | 8.36 | 11.85 |
+| 2560 × 1440 | delivery | 1,223 | 5.00 | 244.5 | 4.09 | 3.74 | 8.02 | 9.99 | 13.14 |
+| 2560 × 1440 | officer | 995 | 5.00 | 198.8 | 5.03 | 4.57 | 9.41 | 11.60 | 25.15 |
+| 3840 × 2160 | overview | 471 | 5.00 | 94.2 | 10.62 | 7.62 | 22.24 | 34.44 | 473.77 |
+| 3840 × 2160 | village-close | 606 | 5.00 | 121.1 | 8.26 | 7.74 | 15.95 | 19.09 | 23.04 |
+| 3840 × 2160 | panorama | 481 | 5.00 | 96.2 | 10.40 | 9.84 | 18.19 | 23.02 | 32.64 |
+| 3840 × 2160 | crossing | 693 | 5.00 | 138.5 | 7.22 | 7.00 | 12.24 | 14.40 | 19.44 |
+| 2560 × 1440 | overview | 804 | 5.00 | 160.8 | 6.22 | 6.01 | 10.11 | 12.51 | 22.94 |
+| 2560 × 1440 | village-close | 897 | 5.00 | 179.2 | 5.58 | 5.87 | 8.52 | 10.23 | 12.97 |
+| 2560 × 1440 | panorama | 921 | 5.01 | 184.0 | 5.43 | 4.93 | 9.10 | 11.26 | 18.02 |
+| 2560 × 1440 | crossing | 911 | 5.01 | 182.0 | 5.50 | 4.94 | 9.08 | 11.49 | 13.29 |
+
+### Second 4K village run
+
+We repeated the same four village cameras in a separate process after the overview hit a 474 ms hitch. The first view slowed to 5.84 FPS for 16.43 seconds. The next three averaged 126–135 FPS. All four appear below, separate from the original eight 4K results.
+
+| 4K repeat | Intervals | Seconds | FPS | Mean ms | p50 ms | p95 ms | p99 ms | Max ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| overview | 96 | 16.43 | 5.84 | 171.11 | 237.11 | 332.53 | 521.68 | 521.68 |
+| village-close | 668 | 5.00 | 133.50 | 7.49 | 6.88 | 14.66 | 20.42 | 26.12 |
+| panorama | 630 | 5.00 | 125.92 | 7.94 | 7.90 | 12.33 | 14.45 | 17.74 |
+| crossing | 676 | 5.00 | 135.10 | 7.40 | 7.48 | 12.15 | 14.08 | 24.91 |
+
+The repeat reached 2,024 MiB in the game process. The adapter reported 26,308–31,065 MiB in use across all applications and 90–100% utilization. Memory in use was near 31,000 MiB during the slowdown and fell to about 26,300 MiB later in the run. The readings do not establish its cause. Use 1440p for more consistent play on this PC under these conditions. Repeat with the GPU idle before tuning the 4K preset.
+
+### Workload and limitations
+
+The village run uses six starting plots and a 24-person company. The workforce run adds a farm and transfers Jonas to the timber yard. The open Work Book holds simulation time. Its Show site camera frames the yard and tracks his name. The script hires a local, settles petitions and follows the moving delivery at the bridge. It advances chapter time between views to reach the lieutenant during a timed defense. The defense uses a pressure calculation and a small set of displayed opponents. These are short samples of one village. A 5,000-person battle and sustained interactive 60 FPS remain unverified.
+
+Windows 11, AMD Ryzen 9 9950X3D2, 64 GB RAM, NVIDIA GeForce RTX 5090. The packaged development client used offscreen D3D12, the same quality settings as the two optional launchers, 100% internal resolution, fixed output dimensions and VSync off. It recorded controller tick intervals using the high-resolution platform clock. Each first camera waited at least five seconds and 30 frames before measuring. Subsequent cameras waited at least one second and 30 frames. Every sample window then ran for at least five seconds and 96 intervals. FPS is count divided by elapsed sample time. PNG writes and launch time are outside the timing window. Presented frame pacing, GPU-only time and input latency require separate tests.
+
+### Memory and GPU load
+
+- 2160p workforce reached 1,702 MiB of process working set. Across 13 device samples, 25,544–31,466 MiB of adapter memory was in use. GPU utilization was 98–100% (median 99%).
+- 1440p workforce reached 1,376 MiB of process working set. Across 12 device samples, 10,627–31,526 MiB of adapter memory was in use. GPU utilization was 60–99% (median 98%).
+- 2160p village reached 2,602 MiB of process working set. Across 15 device samples, 26,334–32,083 MiB of adapter memory was in use. GPU utilization was 96–100% (median 99%).
+- 1440p village reached 1,180 MiB of process working set. Across 12 device samples, 25,180–26,216 MiB of adapter memory was in use. GPU utilization was 98–100% (median 99%).
+
+The working set measures resident system memory. Whole-adapter samples cover all applications, loading and capture. Their totals cannot be assigned to this game. Differences between runs can reflect concurrent activity, so a cross-version FPS ratio would be misleading.
+
+### Reproduce
+
+Use PowerShell 7 in the Unreal project with the game folder, a shared GPU lease path and a fresh results directory. The test uses temporary saves and hidden offscreen windows.
+
+```powershell
+foreach ($height in 2160,1440) {
+    ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/crew-$height" -Height $height -LockPath $Lease -WorkFrames
+    ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/village-$height" -Height $height -LockPath $Lease
+}
+```
+
+Build input manifest SHA-256 is `f096bf2433d3710aba4d67f84c6769b0c54afc653993d724ab92f568ee064a47`.
+
 ## Unreal 0.7 · The Return Fare
 
 The first run at **4K** averaged **76.9–182.1 FPS** across individual views. At p95, 4/4 views met the 16.67 ms frame budget. At p99, 2/4 met it. The highest p99 was 287.55 ms in work-book. The longest single interval was 707.50 ms in officer.

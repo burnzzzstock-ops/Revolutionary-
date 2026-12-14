@@ -4,11 +4,13 @@ Prepared December 13, 2026, using current official Google documentation. Native 
 
 ## Active handoff · A promise to the crew
 
-Start with [the Unreal 0.7 guide](../production/Revolutionary/PLAY-WINDOWS.md), [the decisions](SLICE_DECISIONS.md), [validation](VALIDATION.md), [measurements](PERFORMANCE.md) and [the Neon report](NEON_REPORT.md). Unreal 5.9 leads Windows development. Check 5.8 on a separate copy. Keep [Godot 0.6](PLAY.md) runnable and preserve older saves.
+Start with [the Unreal 0.8 guide](../production/Revolutionary/PLAY-WINDOWS.md), [the decisions](SLICE_DECISIONS.md), [validation](VALIDATION.md), [measurements](PERFORMANCE.md) and [the Neon report](NEON_REPORT.md). Unreal 5.9 leads Windows development. Check 5.8 on a separate copy. Keep [Godot 0.6](PLAY.md) runnable and preserve older saves.
 
-Reproduce the Work Book transfer from farm to timber yard. Follow Jonas Fiske, inspect the new forecast and save while the wagon is on the road. Quit and reload. Check his assignment, the cargo and the pending order. Keep the company cap at 100. Link one council promise to an existing named household and one companion. Give each choice a visible cost and a reason for someone to remember it. Show the effect in the service record, then carry it through a commission or a retreat and reload. Use stable IDs, the existing journal and one authoritative simulation clock.
+Use the 0.8 Work Book, selected worker camera, wagon tracking, field watch and new woodland as the baseline. Open the Work Book, transfer Jonas Fiske from the farm to the timber yard and inspect the named shift. Watch a delivery with F. Preserve the clock, people, cargo and pending orders across a save and restart.
 
-For the next art pass, use the same cameras at native 3840 × 2160 and 2560 × 1440. Prioritize the wagon, the shape and gait of the draft animals and the people beside them. Replace segmented stand-ins with original rigged Blender meshes. Verify ground contact on both banks and the bridge. Give the officer a clear view of the people and remaining time at the crossing. Compare the Work Book, command view and first person at 100% resolution scale. Use five measured seconds after warm-up per camera, report p95 and p99 frame times, disclose competing GPU load and keep 1440p/60 as the baseline. Hold population growth until the combined scene supports it.
+Implement a personal consequence for a council promise. Start with a real choice already in the chapter. Link the decision to an identifiable working household and companion. Let the player inspect the effect on production and trust, then discover a concrete consequence when asking for help or offering an independent command. Write both branches, show them in the live service record and verify a restart, occupation, unavailability of that person and an attempted duplicate payment. Use stable IDs, validate older saves and keep the personal band at 100 or fewer. Keep the village economy central.
+
+For the next art pass, give the moving wagon a seated driver, real turning motion and convincing contact between the team, harness, wheels and ground. Use editable original Blender assets. Match the eight existing Unreal cameras at native 3840 × 2160 and 2560 × 1440. Assess movement, identity and ground contact in the packaged game. Report at least five measured seconds per view after warm-up, p95 and p99 intervals, memory and other GPU activity. Keep 1440p/60 as the baseline.
 
 Review [the Antigravity branch](https://github.com/burnzzzstock-ops/Revolutionary-/tree/feat/locked-decisions-v06) before integrating family or time rules. Resolve conflicting states in the live controller and saves. Keep a single owner for each shared file.
 
@@ -65,7 +67,7 @@ The following requirements are confirmed:
 
 Seven required starts have the following proposed regional distribution: Massachusetts west of Boston; New York's Hudson Valley; southeastern Pennsylvania; Virginia's James River corridor; North Carolina Piedmont; South Carolina interior; and Georgia's Savannah River corridor. These are design candidates for original villages, not seven historically documented settlements already approved by the user. All thirteen colonies must remain relevant to the campaign.
 
-Keep these decisions explicitly open until answered: exact village locations; geographic distance compression and travel pacing; campaign dates and time progression; founder customization, exposure, and succession details; specific family roles; companion death and capture rules; independent-general appointment and political negotiation details; and the extent of naval gameplay. The continuous-world requirement, city-first direction, 100-member personal-band cap, 5,000-total battle target, and independent commanders' autonomy are decided. Build modular interfaces around genuinely unresolved questions and continue work that does not depend on them.
+Use the [locked decisions](SLICE_DECISIONS.md) for the opening village, date, clocks, distance compression, exposure, succession and casualties. Design questions remain about the other six starting locations, additional family members, negotiations, appointments and how far to take naval play. Build on the existing chapter and keep independent commanders autonomous.
 
 ### 3. Organize the work into useful parallel tracks
 
@@ -98,7 +100,7 @@ Establish a consistent world-coordinate and terrain-streaming strategy that perm
 
 Temporary assets are acceptable when identified and consistently styled. Every visible control in the slice should perform the action its label promises. A resource counter should reflect an actual process; a wagon should carry a real inventory; an officer portrait should refer to a persistent character. Do not replace missing gameplay with attractive static panels.
 
-Treat world expansion, occupation recovery, richer companion relationships and politics, visible independent armies, historical campaign content, artillery, cavalry, and battle optimization as subsequent milestones. Preserve the existing basic commissions: a companion retains their identity while leaving direct-band command and acquiring autonomous goals, resources, and recruitment. Expand supply and diplomacy to influence their initiatives; a request must not become a guaranteed movement order. Build on the verified interfaces and persistence structure without claiming unimplemented systems already exist.
+Preserve the working evacuation, camp and recapture sequence. Test whether a named household remembers a promise through it. A commissioned companion retains an identity, leaves direct control and acquires separate goals, resources and recruits. Support and diplomacy can influence a decision without guaranteeing obedience. Visible independent armies, deeper relationships, historical campaign content and the continuous world remain longer-term goals.
 
 ### 5. Separate the 100-person band from the 5,000-total battle target
 

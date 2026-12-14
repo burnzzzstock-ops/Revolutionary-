@@ -172,14 +172,14 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
     }
     if (!capacity) a.prose(1130,349,300,"This household has no work shift. Its residents can take a place at another site.",18,bookInk);
     a.line(1130,580,310,"Click a name or use Up / Down.",15,0x755432);
-    a.line(1130,607,310,"People keep their identities.",15,0x755432);
+    a.line(1130,607,310,"J shows the site and selected person.",14,0x755432);
     a.button({540,665,300,50},"Minus","Release one",refusal(s,index,false));
     a.button({858,665,300,50},"Equals","Fill one place",refusal(s,index,true));
     a.button({1176,665,134,50},"Up","Prior",focusedSeat<=0?"First place":"");
     a.button({1322,665,134,50},"Down","Next",focusedSeat+1>=capacity?"Last place":"");
     const auto* hover=a.f.hit(a.mx,a.my);
     std::string hint=hover&&!hover->reason.empty()?hover->reason:
-        "Release a person here, then fill a place at another site to transfer them.";
+        "Select a named place, then J to show the site and person. Esc keeps the camera where it was.";
     if (hover && hover->reason.empty()) {
         if (hover->act==Act::JobLot) hint="Choose this plot to inspect its real crew, stores and output.";
         else if (hover->act==Act::JobSeat) hint="Choose a named place in the shift. The civilian ID stays with this person.";

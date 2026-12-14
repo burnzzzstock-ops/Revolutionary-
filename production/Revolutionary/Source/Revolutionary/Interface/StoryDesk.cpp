@@ -1,6 +1,7 @@
 #include "StoryDesk.h"
 #include "FieldStatus.h"
 #include "WorkBook.h"
+#include "FieldWatch.h"
 #include <sstream>
 #include <utility>
 
@@ -420,8 +421,9 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
         if (s.occupied())
             campFrame(a, s);
         else
-            a.f = field.paint(s, mx, my, s.page < 6, s.closed() || current);
+            a.f = field.paint(s, mx, my, s.page < 6, s.closed() || current, true);
         if (!field.holdsClock()) {
+            watch::paint(a.f, s);
             const float y = s.officer && !s.occupied() ? 21.f : 125.f;
             const bool history = s.recovery.active() && !current;
             // Keep the existing right-hand controls in the friendly village.

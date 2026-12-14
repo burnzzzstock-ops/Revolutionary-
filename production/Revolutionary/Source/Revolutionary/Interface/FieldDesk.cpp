@@ -197,7 +197,7 @@ bool Frame::covered(float u,float v) const{
     for(auto r:panels)if(r.has(u,v))return true;
     return hit(u,v)!=nullptr;
 }
-Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool roadHeld) const{
+Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool roadHeld,bool showRoute) const{
     Sheet s{{},mx,my};
     const S pace=v.paused?"Paused":v.slow?"Slow":"Live";
     auto timeButtons=[&](float x,float y){
@@ -211,7 +211,7 @@ Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool road
         s.line(44,835,455,"Health "+number(m?m->health:0)+"    |    "+dispatch(v)+"    |    "+pace,16);
         s.btn(378,794,142,35,"Tab",A::Return,"Command");
         s.card(1244,764,332,110);
-        s.line(1262,778,296,defenseName(v.defense)+"   /   "+number(v.army.ammunition)+" reserve",16);
+        s.line(1262,778,296,"Carried / "+number(v.pack.food)+" food, "+number(v.pack.ammunition)+" supplies",15);
         timeButtons(1261,816);
         return std::move(s.f);
     }
@@ -274,7 +274,7 @@ Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool road
             int id=v.officerId(r);
             s.btn(42,710+n*44,318,38,n?"Q":"Tab",a,(n?"Sgt.  ":"Lt.  ")+officer(v,r),{},quote(v,a,id).reason,id);
         }
-        s.card(1244,128,332,(v.blocked||chapter)?424:374);
+        s.card(1244,128,332,(v.blocked||chapter||showRoute)?424:374);
         s.line(1262,146,296,"Field command",24,paper,true);
         s.line(1262,190,296,dispatch(v),18,sea,true);
         s.line(1262,226,296,"Camp   /   "+number(v.army.food)+" food   "+number(v.army.ammunition)+" rounds",16,dim);
@@ -283,11 +283,11 @@ Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool road
         s.btn(1261,332,298,44,"C",A::CrossingOrder,"Move to crossing",{},quote(v,A::CrossingOrder).reason);
         s.btn(1261,385,298,44,"H",A::Recall,"Return to depot",{},quote(v,A::Recall).reason);
         s.btn(1261,438,298,44,"V",A::Priority,S("Priority   /   ")+(v.priority==1?"Army":v.priority==2?"Reserve":"Balanced"));
-        if(v.blocked||chapter)s.btn(1261,491,298,44,"X",A::Reopen,roadHeld?"View petition":v.blocked?"Reopen road":"Suspend route");
+        if(v.blocked||chapter||showRoute)s.btn(1261,491,298,44,"X",A::Reopen,roadHeld?"View petition":v.blocked?"Reopen road":"Suspend route");
         s.card(1244,678,332,128);
         if(v.defense==Defense::Approaching){
             s.card(1244,572,332,90);
-            s.line(1262,585,296,"Hold the crossing   /   "+seconds(45*Hz-v.raid),17,gold,true);
+            s.line(1262,585,296,"Defense ends in "+seconds(std::max(0,45*Hz-v.raid)),17,gold,true);
             s.line(1262,618,296,number(v.pressure)+" of 60 points",16,paper,true);
             s.rect(1262,649,294,4,rule);
             s.rect(1262,649,294*std::min(60,v.pressure)/60.f,4,sea);

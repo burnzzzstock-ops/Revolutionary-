@@ -12,6 +12,7 @@ class StoryDesk {
     bool holdsClock() const { return panel != Page::Village || field.holdsClock(); }
     int selectedId() const { return selected; }
     int selectedLot() const { return workLot; }
+    int selectedWorker(const Story& s) const { return s.workerAt(workLot, workSeat); }
     int takeFocusLot() { const int result = focusLot; focusLot = -1; return result; }
     void reset() {
         *this = StoryDesk{};

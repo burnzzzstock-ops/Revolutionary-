@@ -1,5 +1,7 @@
 #include "RevolutionaryMode.h"
 #include "VillageScenery.h"
+#include "WoodlandStage.h"
+#include "CrossingScenery.h"
 #include "Camera/CameraActor.h"
 #include "Characters/VillageCastComponent.h"
 #include "Camera/CameraComponent.h"
@@ -255,14 +257,32 @@ void ARevolutionaryController::SetupStage()
     }
     if (auto* Mist=GetWorld()->SpawnActor<AExponentialHeightFog>())
     {
-        Mist->GetComponent()->SetFogDensity(.024f);
-        Mist->GetComponent()->SetFogInscatteringColor(Pigment(0x98b9c7));
+        Mist->GetComponent()->SetFogDensity(.022f);
+        Mist->GetComponent()->SetStartDistance(3500.f);
+        Mist->GetComponent()->SetFogInscatteringColor(Pigment(0xc0d2db));
     }
-    Piece(TEXT("Cube"),{-465.5,0},-.51,{1000,2000,1},0x697e45);
-    Piece(TEXT("Cube"),{541.5,0},-.51,{1000,2000,1},0x71804a);
-    Piece(TEXT("Cube"),{38,0},-.30,{7,2000,.15},0x476f82);
-    Piece(TEXT("Cube"),{-91,0},0,{250,5,.03},0xaf9065);
-    Piece(TEXT("Cube"),{166.5,0},0,{250,5,.03},0xaf9065);
+    auto* West=Piece(TEXT("Cube"),{-465.5,0},-.51,{1000,2000,1},0x697e45);
+    auto* East=Piece(TEXT("Cube"),{541.5,0},-.51,{1000,2000,1},0x71804a);
+    auto* River=Piece(TEXT("Cube"),{38,0},-.30,{7,2000,.15},0x476f82);
+    auto* Pasture=rev::woods::Surface(TEXT("Pasture"));
+    auto* Brook=rev::woods::Surface(TEXT("Brook"));
+    auto* Morning=rev::woods::Surface(TEXT("Daybreak"));
+    if (Pasture && Brook && Morning)
+    {
+        PastureMaterial=Pasture;
+        West->SetMaterial(0,Pasture);
+        East->SetMaterial(0,Pasture);
+        River->SetMaterial(0,Brook);
+        auto* Sky=Piece(TEXT("Sphere"),{0,0},0,{2780,2780,2780},0x98b9c7);
+        Sky->SetCastShadow(false);
+        Sky->SetMaterial(0,Morning);
+        UE_LOG(LogTemp,Display,TEXT("RV_SURFACES_READY count=3"));
+    }
+    else
+    {
+        Piece(TEXT("Cube"),{-91,0},0,{250,5,.03},0xaf9065);
+        Piece(TEXT("Cube"),{166.5,0},0,{250,5,.03},0xaf9065);
+    }
     // Preserve the nine-metre crossing used by the existing navigation domain.
     for (int32 Plank=0; Plank<26; ++Plank)
         Piece(TEXT("Cube"),{33.2+Plank*.385,0},.01,{.378,9,.12},Plank%3==0?0x97704e:0xb18c62);
@@ -272,6 +292,7 @@ void ARevolutionaryController::SetupStage()
         for (int32 Post=0;Post<6;++Post)
             Piece(TEXT("Cube"),{33.2+1.92*Post,Side},.46,{.18,.2,1.08},0x775436);
     }
+    rev::scenery::dressBridge(Stage.Get(),FieldMaterial.Get());
     Piece(TEXT("Cube"),{0,-6},1.7,{6,6,3.4},0x8d4e34,90,TEXT("TimberDwelling"));
     Piece(TEXT("Cube"),{56,7},1.8,{6,5,3.6},0xddc49e,-90,TEXT("VillageSmithy"));
     Piece(TEXT("Cube"),{54,3},.5,{1,1,1},0xa47947,0,TEXT("Crate"));
@@ -294,11 +315,14 @@ void ARevolutionaryController::SetupStage()
                 36*I,I==2?TEXT("GrainSack"):TEXT("Barrel"));
     }
     rev::scenery::FPlanting Grove;
-    Grove.Grove();
-    Grove.Foothills();
-    Grove.Roads();
-    Grove.Meadow();
-    Grove.FarBank();
+    if (!rev::woods::Dress(Stage.Get()))
+    {
+        Grove.Grove();
+        Grove.Meadow();
+        Grove.FarBank();
+    }
+    if (!PastureMaterial) Grove.Foothills();
+    if (!Pasture || !Brook || !Morning) Grove.Roads();
     Grove.Commit(Stage.Get(),FieldMaterial.Get());
     DynamicPieces.Add(Piece(TEXT("Cube"),{},.78,{3.4,1.6,1.5},0x754726,0,TEXT("SupplyWagon")));
     DynamicPieces.Add(Piece(TEXT("Cube"),{},.68,{3.4,1.6,1.25},0x98734e,0,TEXT("SupplyWagonEmpty")));
@@ -323,7 +347,15 @@ void ARevolutionaryController::UpdateLots()
         const bool Wood=B.kind==rev::Kind::Lumber;
         const double Side=B.pos.y>0?1.:-1.;
         const double PathLength=FMath::Abs(B.pos.y)-2.;
-        Lots.Add(Piece(TEXT("Cube"),{B.pos.x,Side*(2+PathLength*.5)},0,{2.25,PathLength,.018},0xb19a74));
+        auto* Approach=Piece(TEXT("Cube"),{B.pos.x,Side*(2+PathLength*.5)},-.008,
+            {PastureMaterial?4.28:2.25,PathLength,.018},0xb19a74);
+        if (PastureMaterial)
+        {
+            Approach->SetCastShadow(false);
+            if (auto* Trail=Approach->CreateDynamicMaterialInstance(0,PastureMaterial.Get()))
+                Trail->SetVectorParameterValue(TEXT("Approach"),FLinearColor(float(B.pos.x),float(B.pos.y),1.f,1.f));
+        }
+        Lots.Add(Approach);
         if (Wood)
         {
             Scenery.Timber(B.pos.x,B.pos.y);
@@ -364,6 +396,82 @@ void ARevolutionaryController::DrawVillage()
     Team.Update(Cart.x,Cart.y,Heading,State.ticks,State.wagon);
     VillageCast->Present(State,State.occupied());
 }
+void ARevolutionaryController::FollowTeam(bool Enable)
+{
+    if (bFollowTeam==Enable) return;
+    if (Enable)
+    {
+        BeforeTeam=Focus; OldHeight=Height; OldOrbit=Orbit; OldObliquity=Obliquity;
+        Height=6.2; Obliquity=1.27; Orbit=-26;
+    }
+    else
+    {
+        Focus=BeforeTeam; Height=OldHeight; Orbit=OldOrbit; Obliquity=OldObliquity;
+    }
+    bFollowTeam=Enable;
+    Desk->ShowWagonState(Enable);
+}
+
+void ARevolutionaryController::ShowWorkSite(int32 Index)
+{
+    if(Index<0 || Index>=int(State.buildings.size())) return;
+    FollowTeam(false);
+    if(State.officer) State.control(0);
+    const auto& Lot=State.buildings[Index];
+    Focus=Lot.pos;
+    WatchedCivilian=Desk->SmokeDesk().selectedWorker(State);
+    if(Lot.kind==rev::Kind::Farm && Focus.x < -21.) Focus.x-=12.4;
+    else if(Lot.kind!=rev::Kind::House) Focus.y+=Focus.y>0?-2.:2.;
+    // A newly reassigned hand can still be under the old roof in the last
+    // rendered frame. Read the new shift from the same projection as the cast.
+    bFollowWorker=false;
+    std::vector<rev::cast::Figure> Shift;
+    if (WatchedCivilian>0) rev::cast::project(State,Shift,State.occupied());
+    for (const auto& Hand:Shift)
+        if (Hand.key==rev::cast::CivilBase+WatchedCivilian && Hand.lot==Index)
+        {
+            Focus=Hand.at;
+            bFollowWorker=true;
+            break;
+        }
+    Height=16; Obliquity=.95;
+    const bool FromEast=Focus.x>Lot.pos.x;
+    Orbit=Lot.pos.y>0?(FromEast?-155.:155.):(FromEast?-25.:25.);
+    Desk->UpdateDesk(*this,State,false);
+}
+
+void ARevolutionaryController::ShowWorkerMarker()
+{
+    rev::Point At{};
+    bWorkerVisible=false;
+    if (WatchedCivilian && !VillageCast->FindCivilian(WatchedCivilian,At))
+    {
+        WatchedCivilian=0;
+        bFollowWorker=false;
+    }
+    if (!WatchedCivilian || State.officer || bFollowTeam || bCleanView || Desk->HoldsClock())
+    {
+        Desk->WorkerMarker();
+        return;
+    }
+    int32 W=0,H=0;
+    GetViewportSize(W,H);
+    FVector2D Screen;
+    if (W<=0 || H<=0 || !ProjectWorldLocationToScreen(WorldPoint(At,1.94),Screen))
+    {
+        Desk->WorkerMarker();
+        return;
+    }
+    const rev::desk::Fit Fit{float(W),float(H)};
+    bWorkerVisible=Desk->WorkerMarker(State.civilianName(WatchedCivilian),
+        (float(Screen.X)-Fit.left)/Fit.scale,(float(Screen.Y)-Fit.top)/Fit.scale);
+    if (bWorkFrames && bWorkerVisible && !bObservedWorker && VillageFrameIndex==1 && WatchedCivilian==3)
+    {
+        bObservedWorker=true;
+        UE_LOG(LogTemp,Display,TEXT("RV_WORKER_MARKER id=3 plot=3"));
+    }
+}
+
 void ARevolutionaryController::ReadActions()
 {
     using rev::disk::Result;
@@ -387,6 +495,10 @@ void ARevolutionaryController::ReadActions()
         const Result Loaded=rev::disk::loadStory(State,IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::RightShift));
         if (Loaded==Result::Loaded || Loaded==Result::Recovered || Loaded==Result::Previous)
         {
+            FollowTeam(false);
+            WatchedCivilian=0;
+            bFollowWorker=false;
+            Height=59.; Orbit=0.; Obliquity=.65;
             LastView=-1; Focus=State.band; Accumulated=0.;
             VillageCast->ResetPoses();
             Desk->ResetDesk();
@@ -399,16 +511,14 @@ void ARevolutionaryController::ReadActions()
         return;
     }
     Desk->UpdateDesk(*this,State,true);
-    const int FocusLot=Desk->SmokeDesk().takeFocusLot();
-    if (FocusLot>=0 && FocusLot<int(State.buildings.size()))
+    if (Desk->TakeWagonRequest())
     {
-        if(State.officer) State.control(0);
-        const auto& Lot=State.buildings[FocusLot];
-        Focus=Lot.pos;
-        if(Lot.kind==rev::Kind::Farm && Focus.x < -21.) Focus.x-=10.;
-        else if(Lot.kind!=rev::Kind::House) Focus.y+=Focus.y>0?-2.:2.;
-        Height=16; Orbit=Focus.y>0?165.:-15.; Obliquity=.95;
+        FollowTeam(!bFollowTeam);
+        Desk->UpdateDesk(*this,State,false);
+        return;
     }
+    const int FocusLot=Desk->SmokeDesk().takeFocusLot();
+    if (FocusLot>=0) { ShowWorkSite(FocusLot); return; }
     if (Desk->ConsumedDeskInput() || Desk->HoldsClock()) return;
     if (!State.officer && WasInputKeyJustPressed(EKeys::RightMouseButton) && !Desk->BlocksWorldPointer())
     {
@@ -426,6 +536,7 @@ void ARevolutionaryController::ReadActions()
 void ARevolutionaryController::SetView(float Seconds)
 {
     const auto* Person=State.find(State.officer);
+    if (Person || State.occupied()) FollowTeam(false);
     const bool Pointer=!Person || Desk->HoldsClock();
     if (LastView!=State.officer || Pointer!=bPointerMode)
     {
@@ -451,7 +562,7 @@ void ARevolutionaryController::SetView(float Seconds)
     const double Speed=IsInputKeyDown(EKeys::LeftShift)?1.8:1.;
     if (Person)
     {
-        if (!Pointer)
+        if (!Pointer && !bVillageFrame)
         {
             float DX=0,DY=0;
             GetInputMouseDelta(DX,DY);
@@ -468,20 +579,38 @@ void ARevolutionaryController::SetView(float Seconds)
     {
         if (!bVillageFrame && !Desk->HoldsClock())
         {
+            if (WasInputKeyJustPressed(EKeys::Home) ||
+                (WasInputKeyJustPressed(EKeys::Escape) && !Desk->ConsumedDeskInput()))
+            {
+                FollowTeam(false);
+                WatchedCivilian=0;
+                bFollowWorker=false;
+            }
+            if (Forward!=0. || Right!=0.) { FollowTeam(false); bFollowWorker=false; }
             Orbit=FRotator::NormalizeAxis(Orbit+Seconds*50.*(int(IsInputKeyDown(EKeys::Right))-int(IsInputKeyDown(EKeys::Left))));
             Obliquity=FMath::Clamp(Obliquity+Seconds*(int(IsInputKeyDown(EKeys::Down))-int(IsInputKeyDown(EKeys::Up))),.18,1.65);
             const FVector Pan=FRotator(0,Orbit,0).RotateVector(FVector(Right,-Forward,0))*Seconds*Speed*23;
             Focus.x=FMath::Clamp(Focus.x+Pan.X,-48.,86.);
             Focus.y=FMath::Clamp(Focus.y+Pan.Y,-40.,40.);
             if (WasInputKeyJustPressed(EKeys::Home)) { Focus={-3,0}; Height=59; Orbit=0; Obliquity=.65; }
-            if (WasInputKeyJustPressed(EKeys::MouseScrollUp)) Height=FMath::Max(12.,Height-5.);
-            if (WasInputKeyJustPressed(EKeys::MouseScrollDown)) Height=FMath::Min(90.,Height+5.);
+            const double Step=bFollowTeam?1.:5.;
+            if (WasInputKeyJustPressed(EKeys::MouseScrollUp)) Height=FMath::Max(bFollowTeam?4.:12.,Height-Step);
+            if (WasInputKeyJustPressed(EKeys::MouseScrollDown)) Height=FMath::Min(90.,Height+Step);
         }
-        if (bWorkFrames && VillageFrameIndex==2)
+        if (bFollowTeam)
         {
             Focus=State.wagonPosition();
-            Focus.x+=.9;
-            Height=6.2; Obliquity=1.27; Orbit=-26;
+            Focus.x+=State.wagon<rev::haul::Leg?.9:-.9;
+        }
+        else if (bFollowWorker)
+        {
+            rev::Point Target{};
+            if (VillageCast->FindCivilian(WatchedCivilian,Target))
+            {
+                const double Weight=1.-FMath::Exp(-9.*Seconds);
+                Focus.x+=(Target.x-Focus.x)*Weight;
+                Focus.y+=(Target.y-Focus.y)*Weight;
+            }
         }
         ViewCamera->GetCameraComponent()->SetFieldOfView(70);
         const FVector Aim=WorldPoint(Focus,0);
@@ -507,6 +636,7 @@ void ARevolutionaryController::PlayerTick(float DeltaSeconds)
     }
     SetView(DT);
     DrawVillage();
+    ShowWorkerMarker();
     if (bVillageFrame) TickVillageFrame();
 }
 
@@ -584,15 +714,21 @@ void ARevolutionaryController::TickVillageFrame()
                     FinishVillageFrame(22,TEXT("Work site camera not requested."));
                     return;
                 }
-                Focus={17.,13.}; Height=16; Obliquity=.95; Orbit=165.;
+                ShowWorkSite(2);
             }
             else if(VillageFrameIndex==2)
             {
+                if(!bObservedWorker)
+                {
+                    FinishVillageFrame(25,TEXT("The selected civilian was never marked in the yard."));
+                    return;
+                }
                 if(!rev::desk::beginDelivery(State,Model))
                 {
                     FinishVillageFrame(23,TEXT("Dispatch did not start."));
                     return;
                 }
+                FollowTeam(true);
                 bCleanView=true;
                 Desk->SetVisibility(ESlateVisibility::Hidden);
             }
@@ -643,6 +779,15 @@ void ARevolutionaryController::TickVillageFrame()
     else SampleStarted=Now;
     PreviousFrameTime=Now;
     if (FrameSamples.Num()<96 || Now-SampleStarted<5.) return;
+    if (bWorkFrames && VillageFrameIndex==1)
+    {
+        if (!bWorkerVisible || WatchedCivilian!=3 || State.workerAt(2,3)!=3)
+        {
+            FinishVillageFrame(26,TEXT("Selected worker marker missing at capture time."));
+            return;
+        }
+        UE_LOG(LogTemp,Display,TEXT("RV_WORKER_CAPTURE id=3 plot=3"));
+    }
     FrameSamples.Sort();
     const int32 Count=FrameSamples.Num();
     double Total=0.;

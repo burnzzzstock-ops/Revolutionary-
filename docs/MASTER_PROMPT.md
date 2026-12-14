@@ -4,11 +4,13 @@ Act as my game director, systems designer, gameplay programmer, and technical ar
 
 ## Active handoff · A promise to the crew
 
-Start with [the Unreal 0.7 guide](../production/Revolutionary/PLAY-WINDOWS.md), [the decisions](SLICE_DECISIONS.md), [validation](VALIDATION.md), [measurements](PERFORMANCE.md) and [the Neon report](NEON_REPORT.md). Unreal 5.9 leads Windows development. Check 5.8 on a separate copy. Keep [Godot 0.6](PLAY.md) runnable and preserve older saves.
+Start with [the Unreal 0.8 guide](../production/Revolutionary/PLAY-WINDOWS.md), [the decisions](SLICE_DECISIONS.md), [validation](VALIDATION.md), [measurements](PERFORMANCE.md) and [the Neon report](NEON_REPORT.md). Unreal 5.9 leads Windows development. Check 5.8 on a separate copy. Keep [Godot 0.6](PLAY.md) runnable and preserve older saves.
 
-Reproduce the Work Book transfer from farm to timber yard. Follow Jonas Fiske, inspect the new forecast and save while the wagon is on the road. Quit and reload. Check his assignment, the cargo and the pending order. Keep the company cap at 100. Link one council promise to an existing named household and one companion. Give each choice a visible cost and a reason for someone to remember it. Show the effect in the service record, then carry it through a commission or a retreat and reload. Use stable IDs, the existing journal and one authoritative simulation clock.
+Use the 0.8 Work Book, selected worker camera, wagon tracking, field watch and new woodland as the baseline. Open the Work Book, transfer Jonas Fiske from the farm to the timber yard and inspect the named shift. Watch a delivery with F. Preserve the clock, people, cargo and pending orders across a save and restart.
 
-For the next art pass, use the same cameras at native 3840 × 2160 and 2560 × 1440. Prioritize the wagon, the shape and gait of the draft animals and the people beside them. Replace segmented stand-ins with original rigged Blender meshes. Verify ground contact on both banks and the bridge. Give the officer a clear view of the people and remaining time at the crossing. Compare the Work Book, command view and first person at 100% resolution scale. Use five measured seconds after warm-up per camera, report p95 and p99 frame times, disclose competing GPU load and keep 1440p/60 as the baseline. Hold population growth until the combined scene supports it.
+Implement a personal consequence for a council promise. Start with a real choice already in the chapter. Link the decision to an identifiable working household and companion. Let the player inspect the effect on production and trust, then discover a concrete consequence when asking for help or offering an independent command. Write both branches, show them in the live service record and verify a restart, occupation, unavailability of that person and an attempted duplicate payment. Use stable IDs, validate older saves and keep the personal band at 100 or fewer. Keep the village economy central.
+
+For the next art pass, give the moving wagon a seated driver, real turning motion and convincing contact between the team, harness, wheels and ground. Use editable original Blender assets. Match the eight existing Unreal cameras at native 3840 × 2160 and 2560 × 1440. Assess movement, identity and ground contact in the packaged game. Report at least five measured seconds per view after warm-up, p95 and p99 intervals, memory and other GPU activity. Keep 1440p/60 as the baseline.
 
 Review [the Antigravity branch](https://github.com/burnzzzstock-ops/Revolutionary-/tree/feat/locked-decisions-v06) before integrating family or time rules. Resolve conflicting states in the live controller and saves. Keep a single owner for each shared file.
 
@@ -36,7 +38,7 @@ Keep Manor Lords as the dominant inspiration for village building and economic m
 - Recruit both local residents and outside recruits. Local recruitment removes workers from the economy; outside recruitment requires appropriate funding, equipment, training, and provisions.
 - Physical stores, wagons, depots, and interruptible supply routes. The player sets routes and priorities; workers operate them automatically.
 - Nearby troops under the player's command receive orders quickly; more distant formations within that command receive delayed orders. This does not grant tactical control over independent generals or their armies. Tactical pause remains available.
-- A founder and family anchor the campaign. The founder is an important general and is unlikely to die in ordinary play; exact exposure and succession rules remain to be chosen.
+- Gen. Elias Mercer leads from headquarters by default. Voluntary field service exposes him to danger. His adult son Nathaniel is first in succession if eligible.
 - Add a light Crusader Kings-inspired layer of family relationships, officer loyalty, appointments, and succession. Manor Lords-inspired settlement management and the economy remain the main experience.
 - First-person combat focuses on named lieutenants and sergeants whom the player gets to know over time.
 - Losing the city permits retreat with survivors, a new camp, supply raids, and eventual recapture. Losing the original settlement is not automatically the end of the campaign.
@@ -45,7 +47,7 @@ Keep Manor Lords as the dominant inspiration for village building and economic m
 - Prioritize realism in both overhead command and first-person combat. The same combat simulation and consequences apply in both views.
 - Ambitious visual and production quality, with the first playable build delivered as quickly as practical.
 
-Still to confirm: exact locations for the seven starting villages, founder creation and family roles, founder succession and companion casualty rules, details of political influence and independent-general appointments, campaign start date and time progression, and the scope of river and naval systems. Present provisional decisions as proposals, not as preferences I have already chosen.
+The other starting villages, additional family roles, political negotiations, appointments and river or naval play still need design work. Follow the [locked rules](SLICE_DECISIONS.md) for casualties, succession, the May 1775 opening, travel scale and clocks.
 
 ## The experience and core loop
 
@@ -87,9 +89,9 @@ Tactical pause and slow motion must consistently affect combat, projectiles, AI,
 
 ## Founder, family, and familiar officers
 
-Anchor the campaign in a founding family and an important general, with the city and army forming a shared personal legacy. The founder is unlikely to die during normal command play, but do not silently interpret this as supernatural protection or guaranteed immortality. Confirm whether the founder remains at headquarters, can voluntarily expose themselves to danger, and can be succeeded by an existing adult family member or trusted officer.
+The Mercer family anchors the village and army. Make fielding Elias a deliberate risk with a clear warning. Keep first-person control with the familiar lieutenants and sergeants. If Elias cannot serve, check that Nathaniel is alive, free, fit and available. Otherwise the council can name an eligible acting leader. A temporary regency ends with recovery. Death makes succession permanent.
 
-Make lieutenants and sergeants recognizable people the player repeatedly leads in first person. Maintain names, service histories, relationships, experience, and injuries across battles. Propose character traits and responsibilities that matter to command and settlement management. Do not assume that every officer is a family member. Confirm permanent death, capture, rehabilitation, and succession rules before implementing irreversible character loss.
+Give each lieutenant and sergeant a name, service history, relationships, experience and duties. An incapacitated companion usually needs time to recover. A failed evacuation can leave someone in captivity. Record any permanent death with its date and cause. Preserve unavailable people in the records and keep them out of appointments until eligible. Losing an officer in battle transfers control to another available officer or returns the player to command.
 
 Extend this personal continuity to the band: the people supporting the founder should become familiar individuals, with personal loyalties and political relationships that affect recruitment, cohesion, requests for help, and willingness to take responsibility. Keep the family layer light and the city economy dominant; personal politics should connect to useful decisions in the city, band, and wider war.
 
@@ -161,11 +163,11 @@ Build one compact continuous map representing one of the seven starting regions,
 
 Include a small set of buildings, visible workers, basic resource production, resource-limited recruitment, at least two friendly units with eligible leaders, an enemy force, overhead selection and commands, first-person leader control, one functional period firearm, tactical pause, slow motion, morale or retreat behavior, a win/loss condition, and save/load. Keep the initial troop count adjustable for benchmarking rather than promising thousands of fully simulated soldiers immediately.
 
-Give the founder, the family, and at least two named subordinate leaders persistent identities from the beginning. Demonstrate local versus delayed distant orders within the player's command and one physical supply route operated automatically after the player assigns it. Enforce the 100-member personal-band cap. Preserve the basic company, council and commissioning systems described in the current handoff below. Treat deeper companion politics, visible autonomous armies, recovery after occupation, and the 5,000-total battle target as subsequent milestones. Develop and verify the native and Spawn targets against their actual available capabilities.
+Preserve the 100-person limit, the council, commissions, evacuation, camp and recapture. Test how a promise survives a lost village, a changed crew or an appointment. Keep the automated supply route and differences in order arrival times visible to the player. Continue toward visible autonomous armies and a measured 5,000-person battle across all participants. Verify the native and Spawn targets independently.
 
 The milestone is complete when the player can place and staff useful buildings; see resources produced and spent; recruit troops with a real economic cost; issue orders; enter an officer's first-person view; fight and return to command; observe a clear outcome; and save, quit, and reload without losing world state. Package a runnable Windows build and report exactly what was tested.
 
-## Current implementation handoff — version 0.2
+## Archived Godot reference · version 0.2
 
 The native Windows/Godot prototype has been built and tested. It includes the settlement economy, local/outside recruitment, separate store/wagon/army inventories, officer possession, overhead orders, a 100-member cap, distinct companion identities, appointments, three council policies, independent commissions and save/load. Press P for Company & council. Commissioning transfers the leader and six volunteers with real resources; they leave direct control and retain their identities. Independent generals recruit and report through campaign records, with individual treasury-support controls. They do not yet field visible armies.
 

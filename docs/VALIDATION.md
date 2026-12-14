@@ -1,5 +1,19 @@
 # Game validation
 
+## Unreal 0.8 · Woodland and crossing
+
+**Windows Development build.** The 5.9.0 build passed project and kit checks, all four Unreal automation tests, cook, staging and receipt validation. The tests cover the story, independent commands, workforce continuity and village round trips. A separate copy compiled the 5.8 editor module. Only 5.9 ran the packaged game. The 47 files in the local ZIP include all 44 archive files, the guide and both launchers. The verifier read back each file and compared its SHA-256. The ZIP hash is `e216188cb5539cc7176620a4b8df2663ad281bb5d1fa46b76cadef8e429fbe1a`.
+
+**A worker and a wagon.** The packaged bootstrap passed chapter and cast smoke tests. Two more processes saved and restored the starting village and a second generation with Jonas Fiske in the timber yard, a local recruit, a loaded wagon in motion and an order in transit. The restore verified state against a replay and advanced to the crossing. A separate restore used temporary copies of both 0.7 test slots. All four original and copied file hashes stayed unchanged. These tests use isolated profiles and scripted commands. They leave player saves alone and do not test physical keyboard or mouse input.
+
+**Scene.** The [woodland kit](../production/Revolutionary/ArtPipeline/Woodland/README.md) adds seven Blender models to the existing kit. The final FBX round trip and Unreal receipts checked mesh identity, bounds, materials and scale. The earlier checker suite passed 55 cases with valid and corrupted inputs. The local art ZIP includes the edited Blender scene, FBX files, receipts and scripts. Its SHA-256 is `f64291eaa1a94ce698ac4aad98d329a3c80ee6027052f46a0ab7ddf6b9ed3f2b`. Each packaged render run logged three surface materials and 34,118 instances across 532 trees, 629 shrubs, 31,530 grass clumps, 1,182 reeds and 245 stones. A deterministic layout leaves plots, roads and the crossing open. Bridge detailing adds braces, fasteners and wear marks. Trees use one authored level of detail. Scenery has no gameplay collision or navigation effect.
+
+**Measured behavior.** Eight cameras ran at both 3840 × 2160 and 2560 × 1440 in the packaged D3D12 game. Both workforce runs required the selected worker's marker at capture time. We inspected the eight native 4K images and compared them with 0.7. The 4K overview hit a severe slowdown on a second run. See the [original and repeated frame timings](PERFORMANCE.md) for the conditions and limits. All eight 1440p views met the 16.67 ms target at the 99th percentile in the short initial test. Sustained play remains unmeasured.
+
+**Other checks.** All 20 portable C++17 programs passed. These include 323 field watch checks, 15,358 Work Book checks, deterministic woodland placement and 17,680 workforce stress states. The Python release suite passed 26 tests. The [play guide](../production/Revolutionary/PLAY-WINDOWS.md) and [build guide](../production/Revolutionary/README.md) cover use and reproduction.
+
+**Limits.** This is a development chapter with fixed plots, a single village and a timed defense and return. The player can switch to an officer. The opposing group is a visual representation of encounter pressure. The wagon has no visible driver, the team has stylized movement and a roof can conceal a worker. Full encounters, a live family campaign and a traversable colonial world remain ahead.
+
 ## Unreal 0.7 · The Return Fare
 
 The Windows Development ZIP contains 47 files, including a launch guide and optional 4K and 1440p launchers. SHA-256 is `e8dd5cbd08f8cd0649ea0683da178a640b367c0cd4c69942b58c7d5b258450b8`. All original archive files matched the final folder. Every compressed entry was read back and compared by SHA-256. The local game and ZIP are development copies.

@@ -1,8 +1,8 @@
-# Revolutionary 0.7 development | The Return Fare
+# Revolutionary 0.8 development | The Return Fare
 
-Version 0.7 adds the **Work Book** to the Unreal village. You can assign and release named civilians, inspect workplace crews and production forecasts, follow a worker to a different job, and retain that person's name when they enlist. Staffing, civilian priority and military service survive saves. The 0.6 recovery chapter remains playable, including withdrawal, occupation, camp stores, timed recapture and paid repairs.
+**The village and crossing.** The Work Book lets you transfer civilian labor, inspect forecasts and follow the selected person with **Show site**. The **F** camera follows the supply wagon. The defense now shares a timer, progress, orders, carried stores and camp reserves between overhead and officer views. The village includes original woodland, a flowing brook and revised bridge geometry.
 
-**Verified on Windows.** The Unreal 5.9 build passed four editor automation tests, 18 portable programs and four launches of the packaged chapter. The D3D12 tests captured the Work Book, timber yard, wagon and officer at 4K and 1440p. See [the measured frame times](../../docs/PERFORMANCE.md) and [what was checked](../../docs/VALIDATION.md).
+The scenario still uses one map, six petitions, a 100-person company limit and a timed defense. The full family campaign, large battles and intercolonial travel are development targets. [Validation](../../docs/VALIDATION.md) and [performance](../../docs/PERFORMANCE.md) describe the exact evidence.
 
 The [Windows play guide](PLAY-WINDOWS.md) covers the current Unreal controls and chapter. The [OpenGL preview](Preview/README.md) is a separate host with different controls and save files.
 
@@ -10,10 +10,11 @@ The [Windows play guide](PLAY-WINDOWS.md) covers the current Unreal controls and
 
 Extract the complete game folder from the Windows Development ZIP and run `Revolutionary.exe`. Keep its neighboring directories together. Press **Enter** for a fresh chapter. **F9** continues a saved chapter.
 
-Open **J** to pause and inspect the Work Book. Release one hand from plot 3, release the last hand from plot 1, then fill the opening at plot 3. Check that **Jonas Fiske** moves from the farm to the timber yard and that the forecasts change. Press **J** again to show the selected workplace, or **Esc** to close the book without moving the camera. Save with **F5**, reload with **F9**, and check the same assignment. Recruiting a local should remove a civilian from the workforce and retain their name in the company. The [step-by-step guide](PLAY-WINDOWS.md#give-jonas-a-new-job) explains this check and the subsequent petitions and wagon journey.
+Open **J** to pause and inspect the Work Book. Release one hand from plot 3, release the last hand from plot 1, then fill the opening at plot 3. Check that **Jonas Fiske** moves from the farm to the timber yard and that the forecasts change. Select Jonas and press **J** again to frame the worker. **Esc** closes the book without requesting a camera move. Save with **F5**, reload with **F9**, and check the same assignment. Recruiting a local should remove a civilian from the workforce and retain their name in the company. The [step-by-step guide](PLAY-WINDOWS.md#give-jonas-a-new-job) explains this check and the subsequent petitions and wagon journey.
 
 | Control | Unreal action |
 | --- | --- |
+| F | Follow the wagon from command view or restore the previous camera |
 | J | Open the Work Book, or show its selected workplace |
 | Arrows in the Work Book | Browse plots and named crew positions |
 | Minus / equals in the Work Book | Release / assign one worker |
@@ -33,7 +34,7 @@ Book-specific bindings take precedence. Close a book before field commands. Rest
 
 ## Portable tests and save inspection
 
-Run PowerShell 7 from this project directory. Use 64-bit LLVM-MinGW and Python; the portable compiler configuration uses C++17 with warnings as errors.
+Run PowerShell 7 from this project directory. Use 64-bit LLVM-MinGW and Python. The portable compiler configuration uses C++17 with warnings as errors.
 
 ```powershell
 $Compiler = (Get-Command clang++.exe).Source
@@ -42,7 +43,7 @@ python -B ./Schemas/validate.py ./Schemas/interrupted.sav ./Schemas/succession.s
 ./Tests/build/InspectSave.exe $SaveFile
 ```
 
-`Test-Portable.ps1` rebuilds and runs 18 programs covering workforce allocation and stress, staffing serialization, the draft team, work paths, Work Book input, village and campaign rules, journals, generals, inventories, recovery, clock and family candidates. It also builds `InspectSave.exe` and checks the two committed legacy fixtures. The clock and family candidate tests do not establish a completed family campaign in the playable host.
+`Test-Portable.ps1` rebuilds and runs 20 programs covering woodland placement, the defense display, workforce allocation and stress, staffing serialization, the draft team, work paths, Work Book input, village and campaign rules, journals, generals, inventories, recovery, clock and family candidates. It also builds `InspectSave.exe` and checks the two committed legacy fixtures. The clock and family candidate tests do not establish a completed family campaign in the playable host.
 
 Set `$SaveFile` to the save you want to inspect. **InspectSave is read-only** and uses the live native codecs for village 1/3/4 and ALDER1/ALDER2, including nested workforce and recovery constraints. Exit 0 means valid, 1 means rejected or unreadable, 2 means unsupported and protected, and 3 means no filename was supplied. It accepts multiple files and reports counts without printing character names or history text.
 
@@ -50,7 +51,7 @@ The Python inspector independently checks village 1/3/4 and ALDER1. For ALDER2 i
 
 ## Build the Unreal candidate
 
-Use Unreal **5.9** for production. [The isolated-engine procedure](Tools/DUAL-UE.md) describes separate 5.9 and 5.8 compile copies. The 0.7 editor target also compiled in a separate 5.8 project. Packaging and rendered tests used 5.9 only.
+Use Unreal **5.9** for production. [The isolated-engine procedure](Tools/DUAL-UE.md) describes separate 5.9 and 5.8 compile copies. The 0.8 editor target also compiled in a separate 5.8 project. Packaging and rendered tests used 5.9 only.
 
 Set `$EngineRoot` to the installed folder containing `Engine`, `$CacheRoot` to writable cache storage, and `$Lease` to the absolute shared `gpu-production.lock` path in an existing directory. The Windows toolchain uses Visual Studio 2022 Build Tools, MSVC, a Windows SDK and the .NET Framework SDK.
 
@@ -63,7 +64,7 @@ $UE = @{ EngineRoot=$EngineRoot; LockPath=$Lease; CacheRoot=$CacheRoot }
 
 Plan inspects the engine. Smoke builds the editor target and runs the scripted village with NullRHI, requiring a successful exit and its pass marker. Play builds and opens the editor game. These checks are separate from cooked-package validation.
 
-Import the [Blender kit](ArtPipeline/README.md), [character assets](ArtPipeline/Characters/README.md) and generated ground content before packaging. Retain the successful kit import receipt. Generated assets, caches and binaries stay out of source control. The controller uses engine primitives as fallbacks; missing imports can therefore produce a runnable but visually incomplete scene.
+Import the [Blender kit](ArtPipeline/README.md), [character assets](ArtPipeline/Characters/README.md) and generated ground content before packaging. Build the [woodland and surface set](ArtPipeline/Woodland/README.md) in the same project. The normal village measurement checks for all seven species, all three landscape materials and a marked person at the timber yard in workforce mode. Retain the successful kit import receipt. Generated assets, caches and binaries stay out of source control. The controller uses engine primitives as fallbacks; missing imports can therefore produce a runnable but visually incomplete scene.
 
 For the release workflow, supply **absolute paths**: `$Run` is a fresh output directory outside the project and engine; `$Kit` contains the Blender manifest; `$Receipt` is its successful KitImport JSON. Use a distinct run directory for each attempt.
 
@@ -95,9 +96,15 @@ Run these **after a successful package and archive verification**. Every output 
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/village-1440" -LockPath $Lease -Height 1440
 ```
 
-The measurement tool uses the cooked Development executable, D3D12, the quality settings in `Play 4K.cmd`, native 3840×2160 or 2560×1440 output, 100% render scale and disabled dynamic resolution. It checks four full-size PNGs and frame sample records. Outputs include `timing.csv` with mean and percentile frame intervals, peak process working set, and device samples when `nvidia-smi` is available. Captures are under the output's isolated `TestUser/Saved/VillageFrames` directory. The scenarios start fresh and do not load player saves. Inspect the images as well as the pass markers; recorded frame intervals are not a GPU profiler trace.
+The measurement tool uses the cooked Development executable, D3D12, the quality settings in `Play 4K.cmd`, native 3840×2160 or 2560×1440 output, 100% render scale and disabled dynamic resolution. It checks four full-size PNGs and frame sample records. Outputs include `timing.csv` with mean and percentile frame intervals, peak process working set, and device samples when `nvidia-smi` is available. Captures are under the output's isolated `TestUser/Saved/VillageFrames` directory. The scenarios start fresh and do not load player saves. Inspect the images and pass markers. Frame intervals include game work and scheduling delays.
 
-Use a separate copy for manual play. Put `Tools/Release/Play 4K.cmd` and `PLAY-WINDOWS.md` beside its launcher for the optional 4K preset. The 1440p/60 goal remains a target; record actual measurements and other GPU load in [the performance report](../../docs/PERFORMANCE.md).
+Keep the archive unchanged. For a manual play copy, put `Tools/Release/Play 4K.cmd`, `Tools/Release/Play 1440p.cmd` and `PLAY-WINDOWS.md` beside the bootstrap. The two launchers request fixed native output with the same quality controls.
+
+To verify compatibility, point `$PriorRun` at the 0.7 `Test-Workforce.ps1` results directory. The standalone test copies only the two GUID-named test slots, replays the original scenario against both generations and checks that both originals and copies retain their hashes.
+
+```powershell
+./Tools/Release/Test-SavedShift.ps1 -GameDir $GameDir -PriorTestDir $PriorRun -OutputDir "$Run/old-workforce" -LockPath $Lease
+```
 
 ## Save continuity and the preview
 

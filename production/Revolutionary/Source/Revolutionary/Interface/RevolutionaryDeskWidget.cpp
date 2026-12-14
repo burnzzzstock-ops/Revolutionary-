@@ -10,6 +10,8 @@ void URevolutionaryDeskWidget::ResetDesk()
 {
     Desk.reset();
     FrameData = {};
+    Tag.items.clear();
+    bToggleTeam = bTeamCamera = false;
     LastTick = LastHover = -1;
     bConsumed = bOverPanel = false;
     InvalidateLayoutAndVolatility();
@@ -32,6 +34,9 @@ void URevolutionaryDeskWidget::UpdateDesk(APlayerController &PC, rev::Story &Vil
 
     // At most one action per frame. A modal cannot accept the input which opened it.
     bConsumed = false;
+    const rev::desk::Bounds WagonKey{1446,140,111,40};
+    const bool CanWatch=!Village.officer && !Village.occupied() && !Desk.holdsClock();
+    const bool OverWagon=CanWatch && WagonKey.has(X,Y);
     if (bReadInput)
     {
         struct FBinding
@@ -66,20 +71,50 @@ void URevolutionaryDeskWidget::UpdateDesk(APlayerController &PC, rev::Story &Vil
                 break;
             }
         }
+        if (!bConsumed && CanWatch && (PC.WasInputKeyJustPressed(EKeys::F) ||
+            (OverWagon && PC.WasInputKeyJustPressed(EKeys::LeftMouseButton))))
+            bToggleTeam = bConsumed = true;
         if (!bConsumed && PC.bShowMouseCursor && PC.WasInputKeyJustPressed(EKeys::LeftMouseButton))
             bConsumed = Desk.click(Village, X, Y);
     }
     const auto *Hit = FrameData.hit(X, Y);
-    const int32 Hover = Hit ? static_cast<int32>(Hit - FrameData.buttons.data()) : -1;
+    const int32 Hover = OverWagon ? -2 : Hit ? static_cast<int32>(Hit - FrameData.buttons.data()) : -1;
     // bReadInput=false forces a refresh after external state changes even on a paused clock.
     if (!bReadInput || bConsumed || LastTick != Village.ticks || LastHover != Hover)
     {
         FrameData = Desk.paint(Village, X, Y);
+        if (!Village.officer && !Village.occupied() && !Desk.holdsClock())
+        {
+            FrameData.items.push_back({WagonKey,OverWagon?0x386a5bu:0x284b45u,{},0,false});
+            FrameData.items.push_back({{1458,150,99,26},0xf9cd79,bTeamCamera?"F   Return":"F   Follow",16,true});
+        }
         LastTick = Village.ticks;
         LastHover = Hover;
         InvalidateLayoutAndVolatility();
     }
     bOverPanel = FrameData.covered(X, Y);
+}
+
+bool URevolutionaryDeskWidget::WorkerMarker(const std::string& WorkerName,float X,float Y)
+{
+    if (Tag.items.empty() && WorkerName.empty()) return false;
+    Tag.items.clear();
+    // These bounds keep the tag between the sidebars, petition strip and watch.
+    if (!WorkerName.empty() && X>=516 && X<=1106 && Y>=300 && Y<=569)
+    {
+        auto Block=[this](rev::desk::Bounds Box,unsigned Color)
+        {
+            Tag.items.push_back({Box,Color,{},0,false});
+        };
+        const float W=FMath::Max(141.f,33.f+11.1f*float(WorkerName.size()));
+        Block({X-2,Y-27,4,27},0x163230);
+        Block({X-1,Y-26,2,26},0xf9cd79);
+        Block({X-W*.5f-1,Y-61,W+2,36},0xe5b866);
+        Block({X-W*.5f,Y-60,W,34},0x163230);
+        Tag.items.push_back({{X-W*.5f+13,Y-54,W-18,26},0xffedc6,WorkerName,17,true});
+    }
+    InvalidateLayoutAndVolatility();
+    return !Tag.items.empty();
 }
 
 int32 URevolutionaryDeskWidget::NativePaint(const FPaintArgs &Args, const FGeometry &Geometry,
@@ -92,7 +127,8 @@ int32 URevolutionaryDeskWidget::NativePaint(const FPaintArgs &Args, const FGeome
     if (Fit.scale <= 0)
         return Top;
     const FSlateBrush *White = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
-    for (const auto &Item : FrameData.items)
+    for (const auto* Page : {&Tag,&FrameData})
+    for (const auto &Item : Page->items)
     {
         const auto Box = Fit.place(Item.box);
         const auto PaintGeo =
