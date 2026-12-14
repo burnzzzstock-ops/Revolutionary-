@@ -17,8 +17,11 @@
 #include "Interface/UnrealStorySlots.h"
 #include "Private/Tests/StorySmoke.h"
 #include "Private/Tests/ShiftSmoke.h"
+#include "Private/Tests/ResidentsSmoke.h"
 #include "Private/Tests/HomesteadSmoke.h"
 #include "Engine/DirectionalLight.h"
+#include "Engine/SkyLight.h"
+#include "Components/SkyLightComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/ExponentialHeightFog.h"
@@ -82,7 +85,8 @@ void ARevolutionaryController::BeginPlay()
     bSawyerFrames=FParse::Param(FCommandLine::Get(),TEXT("SawyerFrames"));
     bSiteFrames=FParse::Param(FCommandLine::Get(),TEXT("SiteFrames"));
     bHouseFrames=FParse::Param(FCommandLine::Get(),TEXT("HouseFrames"));
-    bResidentsFrames=FParse::Param(FCommandLine::Get(),TEXT("ResidentsFrames"));
+    bOathFrames=FParse::Param(FCommandLine::Get(),TEXT("OathFrames"));
+    bResidentsFrames=bOathFrames || FParse::Param(FCommandLine::Get(),TEXT("ResidentsFrames"));
     bTradesFrames=FParse::Param(FCommandLine::Get(),TEXT("TradesFrames"));
     bCallFrames=FParse::Param(FCommandLine::Get(),TEXT("CallFrames"));
     bPortraitFrames=FParse::Param(FCommandLine::Get(),TEXT("PortraitFrames"));
@@ -146,8 +150,9 @@ void ARevolutionaryController::BeginPlay()
             {
                 rev::Story Older,Expected;
                 rev::desk::StoryDesk Script;
-                Ok=Journal.restore(Older,true)==Result::Previous && Older.save()==State.save() &&
-                   Journal.restore(State)==Result::Loaded && rev::desk::homeSnapshot(Expected,Script) &&
+                Ok=Journal.restore(Older,true)==Result::Previous;
+                Expected.orderedMarch=State.orderedMarch=Older.orderedMarch;
+                Ok=Ok && Older.save()==State.save() && Journal.restore(State)==Result::Loaded && rev::desk::homeSnapshot(Expected,Script) &&
                    State.save()==Expected.save() && rev::desk::finishHome(State) &&
                    rev::desk::finishHome(Expected) && State.save()==Expected.save();
             }
@@ -180,8 +185,9 @@ void ARevolutionaryController::BeginPlay()
             {
                 rev::Story Expected,Older;
                 rev::desk::StoryDesk Script;
-                Ok=Journal.restore(Older,true)==Result::Previous && Older.save()==State.save() &&
-                   Journal.restore(State)==Result::Loaded && rev::desk::shiftSnapshot(Expected,Script) &&
+                Ok=Journal.restore(Older,true)==Result::Previous;
+                Expected.orderedMarch=State.orderedMarch=Older.orderedMarch;
+                Ok=Ok && Older.save()==State.save() && Journal.restore(State)==Result::Loaded && rev::desk::shiftSnapshot(Expected,Script) &&
                    State.save()==Expected.save() && State.workerAt(2,3)==3 &&
                    State.find(25) && State.find(25)->name==State.civilianName(10) &&
                    State.wagon>0 && State.cargo.food>0 && State.delay>0;
@@ -216,7 +222,7 @@ void ARevolutionaryController::BeginPlay()
         }
         else if (bResidentsFrames)
         {
-            if (!SetupResidents(0)) { FinishVillageFrame(36,TEXT("No household.")); return; }
+            if (!(bOathFrames?SetupOath(0):SetupResidents(0))) { FinishVillageFrame(36,TEXT("No household.")); return; }
         }
         else if (bSiteFrames || bHouseFrames)
         {
@@ -276,6 +282,26 @@ void ARevolutionaryController::BeginPlay()
         Probe.step(5);
         VillageCast->Present(Probe);
         Ok=Ok && VillageCast->Smoke(true);
+        // Persist two real registers and check component reuse across saves
+        // where the same company number can represent a different person.
+        for(int32 Id:{73,75})
+        {
+            rev::Story Household;
+            rev::desk::StoryDesk Book;
+            Ok=Ok && rev::desk::moveIn(Household,Book);
+            if(!Ok)break;
+            VillageCast->Present(Household);
+            Ok=VillageCast->CheckPortrait(rev::cast::CivilBase+Id,Id) && Household.enlistResident(Id);
+            if(!Ok)break;
+            const int32 Member=Household.resident(Id)->member;
+            rev::Story Restored;
+            Ok=Restored.load(Household.save()) && Restored.save()==Household.save();
+            VillageCast->Present(Restored);
+            rev::Point Where{};
+            Ok=Ok && Member==25 && VillageCast->CheckPortrait(Member,Id) &&
+                !VillageCast->FindCivilian(Id,Where) && VillageCast->Smoke();
+            UE_LOG(LogTemp,Display,TEXT("RV_REBIND resident=%d member=%d verified=%d"),Id,Member,int(Ok));
+        }
         if (Ok) { UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_CAST_PASS")); }
         else { UE_LOG(LogTemp,Error,TEXT("REVOLUTIONARY_CAST_FAILED")); }
         FPlatformMisc::RequestExitWithStatus(false,Ok?0:1,TEXT("Revolutionary cast smoke"));
@@ -367,7 +393,7 @@ void ARevolutionaryController::SetupStage()
     {
         Fill->GetLightComponent()->SetMobility(EComponentMobility::Movable);
         Fill->SetActorRotation(FRotator(-38,236,0));
-        Fill->GetLightComponent()->SetIntensity(1.58f);
+        Fill->GetLightComponent()->SetIntensity(1.33f);
         Fill->GetLightComponent()->SetCastShadows(false);
         CastChecked<UDirectionalLightComponent>(Fill->GetLightComponent())->SetAtmosphereSunLight(false);
         Fill->GetLightComponent()->SetLightColor(FLinearColor(.78f,.88f,1));
@@ -405,6 +431,19 @@ void ARevolutionaryController::SetupStage()
         auto* Sky=Piece(TEXT("Sphere"),{0,0},0,{2780,2780,2780},0x98b9c7);
         Sky->SetCastShadow(false);
         Sky->SetMaterial(0,Morning);
+        // Capture the same spring sky the player sees. A low diffuse floor
+        // keeps shaded faces readable at street level when both directional
+        // sources graze a cheek or a dark coat. Capture once, never per tick.
+        if (auto* SkylightActor=GetWorld()->SpawnActor<ASkyLight>())
+        {
+            auto* SkylightComponent=SkylightActor->GetLightComponent();
+            SkylightComponent->SetMobility(EComponentMobility::Movable);
+            SkylightComponent->SkyDistanceThreshold=60000.f;
+            SkylightComponent->SetLowerHemisphereColor(FLinearColor(.17f,.13f,.09f));
+            SkylightComponent->SetIntensity(.38f);
+            SkylightComponent->RecaptureSky();
+            UE_LOG(LogTemp,Display,TEXT("RV_DAYLIGHT spring=1 hemisphere=warm capture=once"));
+        }
         UE_LOG(LogTemp,Display,TEXT("RV_SURFACES_READY count=3"));
     }
     else
@@ -616,7 +655,7 @@ void ARevolutionaryController::ShowWorkerMarker()
 {
     rev::Point At{};
     bWorkerVisible=bCompanyVisible=false;
-    if (WatchedCivilian && !VillageCast->FindCivilian(WatchedCivilian,At))
+    if (WatchedCivilian && !LocateResident(WatchedCivilian,At))
     {
         WatchedCivilian=0;
         bFollowWorker=false;
@@ -651,7 +690,8 @@ void ARevolutionaryController::ShowWorkerMarker()
         if (const auto* Neighbor=State.resident(WatchedCivilian))
         {
             const int32 Left=Neighbor->journeyDuration-Neighbor->journeyElapsed;
-            if (Left>0) Label+="  /  "+std::to_string((Left+rev::Hz-1)/rev::Hz)+"s";
+            if (Neighbor->member) Label+="  /  Company "+std::to_string(Neighbor->member);
+            else if (Left>0) Label+="  /  "+std::to_string((Left+rev::Hz-1)/rev::Hz)+"s";
             else if (State.care.phase==rev::care::Phase::AtHome && State.care.worker==WatchedCivilian)
                 Label+="  /  Home care";
             else if (State.care.cover==WatchedCivilian && State.care.reserved() &&
@@ -894,7 +934,7 @@ void ARevolutionaryController::SetView(float Seconds)
         else if (bFollowWorker)
         {
             rev::Point Target{};
-            if (VillageCast->FindCivilian(WatchedCivilian,Target))
+            if (LocateResident(WatchedCivilian,Target))
             {
                 const double Weight=1.-FMath::Exp(-9.*Seconds);
                 Focus.x+=(Target.x-Focus.x)*Weight;
@@ -1100,7 +1140,7 @@ void ARevolutionaryController::TickVillageFrame()
         }
         else if (bResidentsFrames)
         {
-            if(!SetupResidents(VillageFrameIndex)) { FinishVillageFrame(37,TEXT("Household action failed.")); return; }
+            if(!(bOathFrames?SetupOath(VillageFrameIndex):SetupResidents(VillageFrameIndex))) { FinishVillageFrame(37,TEXT("Household action failed.")); return; }
         }
         else if (bSiteFrames || bHouseFrames)
         {
@@ -1275,11 +1315,12 @@ void ARevolutionaryController::TickVillageFrame()
     }
     const TCHAR* SiteViews[]={TEXT("blocked-plot.png"),TEXT("home-site.png"),TEXT("builder-cart.png"),TEXT("footing.png")};
     const TCHAR* HouseViews[]={TEXT("timber-run.png"),TEXT("foundation.png"),TEXT("raising.png"),TEXT("new-home.png")};
-    if (bResidentsFrames && !CheckResidentsFrame(VillageFrameIndex))
+    if (bResidentsFrames && !(bOathFrames?CheckOath(VillageFrameIndex):CheckResidentsFrame(VillageFrameIndex)))
     {
         FinishVillageFrame(38,TEXT("Household identity or presentation failed."));
         return;
     }
+    const TCHAR* OathViews[]={TEXT("enlisted.png"),TEXT("rank-and-file.png"),TEXT("march-east.png"),TEXT("brook-column.png")};
     const TCHAR* ResidentsViews[]={TEXT("at-the-door.png"),TEXT("new-neighbors.png"),TEXT("first-shift.png"),TEXT("in-service.png")};
     const TCHAR* TradeViews[]={TEXT("on-the-road.png"),TEXT("furrows.png"),TEXT("shavings.png"),TEXT("at-the-bench.png")};
     const TCHAR* CallViews[]={TEXT("a-call-home.png"),TEXT("homeward.png"),TEXT("cover-shift.png"),TEXT("home-again.png")};
@@ -1287,7 +1328,7 @@ void ARevolutionaryController::TickVillageFrame()
     const TCHAR* YardViews[]={TEXT("held-ground.png"),TEXT("timber-survey.png"),TEXT("from-stores.png"),TEXT("stone-feet.png")};
     const TCHAR* BuildViews[]={TEXT("last-turn.png"),TEXT("sleepers.png"),TEXT("raising-bents.png"),TEXT("timber-shed.png")};
     const TCHAR* SawViews[]={TEXT("yard-register.png"),TEXT("first-boards.png"),TEXT("relief-hand.png"),TEXT("back-on-shift.png")};
-    const auto* Views=bYardFrames?YardViews:bRaisingFrames?BuildViews:bSawyerFrames?SawViews:bCallFrames?CallViews:bPortraitFrames?PortraitViews:bTradesFrames?TradeViews:bResidentsFrames?ResidentsViews:bSiteFrames?SiteViews:bHouseFrames?HouseViews:bStandFrames?Stand:bShiftFrames?(bCareFrames?Injury:Shelter):bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
+    const auto* Views=bYardFrames?YardViews:bRaisingFrames?BuildViews:bSawyerFrames?SawViews:bCallFrames?CallViews:bPortraitFrames?PortraitViews:bTradesFrames?TradeViews:bOathFrames?OathViews:bResidentsFrames?ResidentsViews:bSiteFrames?SiteViews:bHouseFrames?HouseViews:bStandFrames?Stand:bShiftFrames?(bCareFrames?Injury:Shelter):bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
     if (bFareFrames || bHaulFrames || bWatchFrames)
         UE_LOG(LogTemp,Display,TEXT("RV_JOURNEY view=%d fare=%d jonas=%d bonus=%d wagon=%d leader=%d reply=%d"),
             VillageFrameIndex,State.fare(),State.jonasLot(),State.fareBonus(State.jonasLot()),State.wagon,State.leader,State.reply);

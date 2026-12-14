@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.16 integration checkpoint
+
+Four concurrent roles covered Unreal identity and follow controls, the Blender cast, company movement and save compatibility. Additional work covered post-commission tests, the separate Spawn implementation, farm placement feasibility and campaign progression. Keep the integration owner responsible for shared code, testing, packaging and the main branch. Complete the game loop through the war outcome before investing in photoreal assets.
+
 ## 0.15 integration checkpoint
 
 Four concurrent roles handled release and Unreal rendering, site simulation and saves, survey controls and visual testing, and the Blender yard kit. Further assignments covered exhaustive site checks, the second defense, a clear route through the company, portrait studies, an interactive guide and the separate Spawn development game. The coordinator serialized the real-time graphics checks. The Google workflow supplied the Work Book yard illustration and visual review.

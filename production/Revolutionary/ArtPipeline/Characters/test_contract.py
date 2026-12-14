@@ -11,7 +11,7 @@ from rig_contract import validate, inspect_fbx
 class Contract(unittest.TestCase):
     def test_original(self):
         result = validate(KIT)["files"]
-        self.assertEqual(len(result), 10)
+        self.assertEqual(len(result), 14)
         self.assertGreater(result["SK_RV_Civilian.fbx"]["triangles"],result["SK_RV_Civilian_LOD1.fbx"]["triangles"])
 
     def test_invalid(self):
@@ -26,6 +26,9 @@ class Contract(unittest.TestCase):
                 ("texture", lambda d: d["textures"].update(BC="../foreign.png")),
                 ("mesh", lambda d: d["models"][2].update(triangles=20000)),
                 ("civilian", lambda d: d.update(models=[m for m in d["models"] if m["name"]!="SK_RV_Civilian"])),
+                ("missing adult", lambda d: d.update(models=[m for m in d["models"] if m["name"]!="SK_RV_EnochPike"])),
+                ("missing reduced head", lambda d: d.update(models=[m for m in d["models"] if m["name"]!="SK_RV_ReubenFiske_LOD1"])),
+                ("duplicated identity", lambda d: d["models"].append(d["models"][0])),
                 ("skin", lambda d: d["models"][0].update(vertices=17)),
                 ("timing", lambda d: d["actions"][0].update(frames=[1, 25])),
                 ("rate", lambda d: d["locomotion"].update(walk_cm_s=100)),
@@ -42,6 +45,18 @@ class Contract(unittest.TestCase):
             (root/"A_RV_Walk.fbx").write_bytes(b"bad")
             with self.assertRaisesRegex(ValueError,"checksum"):
                 validate(root)
+
+    def test_identity_and_bind(self):
+        rows = {m["name"]:m for m in json.loads((KIT/"manifest.json").read_text())["models"]}
+        name = "SK_RV_EnochPike"
+        data = (KIT/(name+".fbx")).read_bytes()
+        with self.assertRaisesRegex(ValueError,"identity"):
+            inspect_fbx(data, "SK_RV_ReubenFiske", rows[name])
+        altered = {}
+        inspect_fbx(data, name, rows[name], altered)
+        altered["head"] = (0.0,)*32
+        with self.assertRaisesRegex(ValueError,"bind differs"):
+            inspect_fbx(data, name, rows[name], altered)
 
     def test_swapped_clip(self):
         with self.assertRaisesRegex(ValueError,"time range"):

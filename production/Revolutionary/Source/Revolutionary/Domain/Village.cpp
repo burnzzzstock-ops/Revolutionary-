@@ -4,6 +4,7 @@
 #include "CrossingDefense.h"
 #include "MorrowCrossing.h"
 #include "Company.h"
+#include "CompanyMarch.h"
 #include "Haul.h"
 #include "GeneralSave.h"
 #include "Record.h"
@@ -128,7 +129,8 @@ bool Village::control(int id) {
 bool Village::walk(Point delta) {
     if(paused || !officer || !(distance({},delta)<=1.25)) return false;
     auto& p=people[officer-1].pos;
-    const Point next{p.x+delta.x,p.y+delta.y};
+    Point next{p.x+delta.x,p.y+delta.y};
+    if(orderedMarch)next=march::slideOfficer(*this,p,next);
     if(!clearStep(p,next)) return false;
     for(const auto& b:buildings)
         if(std::abs(next.x-b.pos.x)<4.1 && std::abs(next.y-b.pos.y)<4.1) return false;
@@ -170,6 +172,7 @@ bool Village::recruitPerson(bool local,int namedCivilian) {
     const int residentWorkplace=local?workerLot(laborOrder[post]):-1;
     const Village previousState=*this;
     if(!company::recruit(*this,local,available)) { message="Need provisions, funds and equipment."; return false; }
+    if(orderedMarch && !march::placeRecruit(*this)){*this=previousState;message="Make room near the company before recruiting.";return false;}
     if(local) {
         auto& person=people.back();
         const int civilian=laborOrder[post];
@@ -401,10 +404,11 @@ void Village::advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp
         approach(band,destination,3.5/Hz);
         int personal=0;
         const Member* controlled=find(officer);
+        if(orderedMarch)march::step(*this);
         for(auto& m:people) if(company::personal(m)) {
             const int index=personal++;
             Point goal=slot(band,index);
-            if(m.id!=officer) follow(m.pos,goal,controlled);
+            if(!orderedMarch && m.id!=officer) follow(m.pos,goal,controlled);
         }
         if(!occupied && defense!=Defense::Approaching) {advanceResidents();advanceCare();}
         if(ticks%Hz==0 && !occupied) {
@@ -536,7 +540,8 @@ bool safeText(const std::string& value) {
 std::string Village::save() const { return saveLayout(false); }
 std::string Village::saveLayout(bool legacy) const {
     std::ostringstream o; o.imbue(std::locale::classic()); o<<std::setprecision(17);
-    bool worksites=!legacy && site.active() && site.kind==Kind::Lumber;
+    const bool formation=!legacy && orderedMarch;
+    bool worksites=!legacy && (formation || (site.active() && site.kind==Kind::Lumber));
     if(!legacy)for(size_t i=6;i<buildings.size() && i<std::size(Lots);++i)
         worksites=worksites || (buildings[i].kind==Kind::Lumber &&
             (buildings[i].pos.x!=Lots[i].x || buildings[i].pos.y!=Lots[i].y));
@@ -547,7 +552,8 @@ std::string Village::saveLayout(bool legacy) const {
     const bool expanded=!legacy && (homes || heldAt || shift.duty!=Duty::Normal);
     const bool managed=!legacy && (expanded || managedLabor(*this));
     const bool caring=!legacy && (worksites || care.phase!=care::Phase::None);
-    o<<"RV-VILLAGE "<<(legacy?1:worksites?9:caring?8:households?7:homes?6:expanded?5:managed?4:3)<<" massachusetts founder "<<std::quoted("Elias Mercer")<<'\n';
+    o<<"RV-VILLAGE "<<(legacy?1:formation?10:worksites?9:caring?8:households?7:homes?6:expanded?5:managed?4:3)<<" massachusetts founder "<<std::quoted("Elias Mercer")<<'\n';
+    if(formation)o<<"FORMATION 1\n";
     auto stock=[&](const Stock& s) {o<<s.food<<' '<<s.timber<<' '<<s.funds<<' '<<s.arms<<' '<<s.ammunition<<'\n';};
     o<<ticks<<' '<<paused<<' '<<slow<<' '<<officer<<' '<<support<<' '<<cooldown<<' '
      <<int(defense)<<' '<<raid<<' '<<pressure<<'\n';
@@ -622,7 +628,8 @@ bool Village::load(const std::string& data,bool migrate) {
     std::istringstream in(record.body); in.imbue(std::locale::classic());
     std::string header; std::getline(in,header);
     const bool legacy=header=="RV-VILLAGE 1 massachusetts founder \"Elias Mercer\"";
-    const bool worksites=header=="RV-VILLAGE 9 massachusetts founder \"Elias Mercer\"";
+    const bool formation=header=="RV-VILLAGE 10 massachusetts founder \"Elias Mercer\"";
+    const bool worksites=formation || header=="RV-VILLAGE 9 massachusetts founder \"Elias Mercer\"";
     const bool caring=worksites || header=="RV-VILLAGE 8 massachusetts founder \"Elias Mercer\"";
     const bool households=caring || header=="RV-VILLAGE 7 massachusetts founder \"Elias Mercer\"";
     const bool homes=households || header=="RV-VILLAGE 6 massachusetts founder \"Elias Mercer\"";
@@ -630,6 +637,11 @@ bool Village::load(const std::string& data,bool migrate) {
     const bool managed=expanded || header=="RV-VILLAGE 4 massachusetts founder \"Elias Mercer\"";
     if(!legacy && !managed && header!="RV-VILLAGE 3 massachusetts founder \"Elias Mercer\"") return false;
     Village v; v.people.clear(); v.buildings.clear();
+    v.orderedMarch=formation;
+    if(formation) {
+        std::string label;int mode=0;
+        if(!(in>>label>>mode) || label!="FORMATION" || mode!=1)return false;
+    }
     v.pack={}; // Old records have only stored goods. Never invent issued balances.
     auto stock=[&](Stock& s){in>>s.food>>s.timber>>s.funds>>s.arms>>s.ammunition;};
     int d=0;

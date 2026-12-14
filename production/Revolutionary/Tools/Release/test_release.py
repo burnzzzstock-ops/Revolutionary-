@@ -132,6 +132,8 @@ class Offline(unittest.TestCase):
             inputs = ("Campaign/alder_brook.jpg", "Campaign/company_13_24.jpg",
                       "Campaign/company_portraits_sheet.jpg", "Campaign/refuge.jpg", "Campaign/doorstep.jpg", "Campaign/workday.jpg", "Campaign/care.jpg", "Campaign/yard.jpg",
                       "Content/Revolutionary/Characters/AlderBrook/SK_RV_Civilian.uasset",
+                      "Content/Revolutionary/Characters/AlderBrook/SK_RV_EnochPike.uasset",
+                      "Content/Revolutionary/Characters/AlderBrook/SK_RV_ReubenFiske.uasset",
                       "Content/Revolutionary/Landscape/M_RV_Furrow.uasset",
                       "Content/Revolutionary/TimberYard/SM_RV_TimberYard.uasset",
                       "Content/Revolutionary/TimberYard/SM_RV_YardFrame.uasset",

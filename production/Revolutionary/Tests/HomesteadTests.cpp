@@ -33,18 +33,18 @@ static void census(const Village& v) {
 }
 static void roundtrip(const Village& v) {
     census(v);
-    const auto saved=v.save();Village copy;
+    const auto saved=v.save();Village copy;copy.orderedMarch=false;
     CHECK(!saved.empty() && copy.load(saved) && copy.save()==saved);
-    disk::VillageCodec codec;Village decoded;
+    disk::VillageCodec codec;Village decoded;decoded.orderedMarch=false;
     CHECK(codec.decode(codec.encode(v),decoded)==disk::Status::Valid && decoded.save()==saved);
     CHECK(home::cartPosition(v.site).x==home::cartPosition(copy.site).x);
     CHECK(home::crewPosition(v.site,1).y==home::crewPosition(copy.site,1).y);
 }
 static void roundtrip(const Story& s) {
     roundtrip(static_cast<const Village&>(s));
-    const auto saved=s.save();Story copy;
+    const auto saved=s.save();Story copy;copy.orderedMarch=false;
     CHECK(copy.load(saved) && copy.save()==saved);
-    disk::StoryCodec codec;Story decoded;
+    disk::StoryCodec codec;Story decoded;decoded.orderedMarch=false;
     CHECK(codec.decode(codec.encode(s),decoded)==disk::Status::Valid && decoded.save()==saved);
 }
 static void rejected(Village& v,std::string body,const std::string& from,const std::string& to) {
@@ -53,7 +53,7 @@ static void rejected(Village& v,std::string body,const std::string& from,const s
     const auto before=v.save();CHECK(!v.load(disk::pack(1,body)) && v.save()==before);
 }
 static Story opening() {
-    Story s;CHECK(s.build(Kind::Farm) && s.choose(0,0) && s.recruit(true));
+    Story s;s.orderedMarch=false;CHECK(s.build(Kind::Farm) && s.choose(0,0) && s.recruit(true));
     CHECK(s.choose(1,0) && s.choose(2,0));s.step(haul::Leg);
     CHECK(s.choose(3,1));return s;
 }
@@ -66,7 +66,7 @@ static void fixture(const char* directory,const char* name,const std::string& sa
 int main(int argc,char** argv) {
     const char* output=argc>1?argv[1]:nullptr;
     {
-        Village v;const auto original=v.save();roundtrip(v);
+        Village v;v.orderedMarch=false;const auto original=v.save();roundtrip(v);
         CHECK(disk::unpack(original).body.find("RV-VILLAGE 3 ")==0);
         CHECK(v.houseProblem(Home).empty());
         CHECK(home::entrance(Home).x==-11 && home::entrance(Home).y==-8.2);
@@ -92,7 +92,7 @@ int main(int argc,char** argv) {
         v.step();CHECK(v.site.stage()==1 && !home::cargo(v.site) && home::material(v.site)==30);roundtrip(v);
         fixture(output,"foundation-village6.sav",v.save());
         v.step(home::FrameAt-home::Delivery);CHECK(v.site.stage()==2);roundtrip(v);
-        Village twin;CHECK(twin.load(v.save()));v.step(home::Duration-home::FrameAt-1);twin.step(home::Duration-home::FrameAt-1);
+        Village twin;twin.orderedMarch=false;CHECK(twin.load(v.save()));v.step(home::Duration-home::FrameAt-1);twin.step(home::Duration-home::FrameAt-1);
         CHECK(v.save()==twin.save() && v.site.active() && v.buildings.size()==6 && v.workers()==workers-2);
         v.step();twin.step();CHECK(v.save()==twin.save());
         CHECK(!v.site.active() && v.buildings.size()==7 && v.workers()==workers+4 && jobs(v)==before);
@@ -150,20 +150,20 @@ int main(int argc,char** argv) {
         const int before=s.site.elapsed;s.step();CHECK(s.site.elapsed==before+1);
     }
     {
-        Village poor;poor.town.timber=29;const auto saved=poor.save();
+        Village poor;poor.orderedMarch=false;poor.town.timber=29;const auto saved=poor.save();
         CHECK(!poor.startHouse(Home) && poor.save()==saved);
         poor.town.timber=30;poor.town.funds=14;const auto funds=poor.save();
         CHECK(!poor.startHouse(Home) && poor.save()==funds);
-        Village full;full.town={10000,10000,10000,300,10000};
+        Village full;full.orderedMarch=false;full.town={10000,10000,10000,300,10000};
         while(full.buildings.size()<16)CHECK(full.build(Kind::House));
         const auto capacity=full.save();CHECK(!full.startHouse(Home) && full.save()==capacity);
-        Village reserved;reserved.town={10000,10000,10000,300,10000};CHECK(reserved.startHouse(Home));
+        Village reserved;reserved.orderedMarch=false;reserved.town={10000,10000,10000,300,10000};CHECK(reserved.startHouse(Home));
         while(reserved.buildings.size()<15)CHECK(reserved.build(Kind::Workshop));
         CHECK(!reserved.build(Kind::House));reserved.step(home::Duration);CHECK(reserved.buildings.size()==16);roundtrip(reserved);
     }
     // Two available people means two actual idle names, not two employed seats.
     {
-        Village v;v.town={10000,10000,10000,300,10000};
+        Village v;v.orderedMarch=false;v.town={10000,10000,10000,300,10000};
         while(v.idleWorkers()>1)CHECK(v.recruit(true));
         CHECK(v.idleWorkers()==1);const auto one=v.save();
         CHECK(!v.startHouse(Home) && v.save()==one);
@@ -185,7 +185,7 @@ int main(int argc,char** argv) {
     // Both banks of the road retain real placement choices. Only one can be
     // under construction, but three completed custom homes can coexist.
     {
-        Village v;
+        Village v;v.orderedMarch=false;
         for(Point center:{Home,Point{28,15},Point{28,-14}}) {
             CHECK(v.houseProblem(center).empty() && v.startHouse(center));
             v.step(home::Duration);CHECK(!v.site.active());roundtrip(v);
@@ -194,7 +194,7 @@ int main(int argc,char** argv) {
         std::puts("Three completed custom homes coexist at (-11,-12), (28,15), (28,-14).");
     }
     {
-        Village v;CHECK(v.startHouse(Home));v.step(19);
+        Village v;v.orderedMarch=false;CHECK(v.startHouse(Home));v.step(19);
         const auto body=disk::unpack(v.save()).body;
         const auto begin=body.find("HOME "),end=body.find('\n',begin);
         const auto line=body.substr(begin,end-begin);
@@ -207,7 +207,7 @@ int main(int argc,char** argv) {
     }
     // In-motion crew spacing and deterministic poses stay finite across corners.
     {
-        Village v;CHECK(v.startHouse(Home));
+        Village v;v.orderedMarch=false;CHECK(v.startHouse(Home));
         auto previous=home::crewPosition(v.site,0);
         for(int tick=0;tick<home::Duration;++tick) {
             const auto forward=home::cartForward(v.site);

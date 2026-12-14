@@ -63,6 +63,8 @@ void UVillageCastComponent::Prepare() {
     Officer = CharacterAsset<USkeletalMesh>(TEXT("SK_RV_Officer"));
     Militia = CharacterAsset<USkeletalMesh>(TEXT("SK_RV_Militiaman"));
     Civil = CharacterAsset<USkeletalMesh>(TEXT("SK_RV_Civilian"));
+    Enoch = CharacterAsset<USkeletalMesh>(TEXT("SK_RV_EnochPike"));
+    Reuben = CharacterAsset<USkeletalMesh>(TEXT("SK_RV_ReubenFiske"));
     WorkTint = LoadObject<UMaterialInterface>(nullptr,
         TEXT("/Game/Revolutionary/Landscape/M_RV_Meadow.M_RV_Meadow"),nullptr,LOAD_NoWarn|LOAD_Quiet);
     if(WorkTint && !WorkTint->CheckMaterialUsage(MATUSAGE_InstancedStaticMeshes))WorkTint=nullptr;
@@ -79,6 +81,16 @@ void UVillageCastComponent::Prepare() {
         FMath::Abs(Walk->GetPlayLength() - 1.f) > .05f) {
         UE_LOG(LogTemp, Warning, TEXT("Alder Brook cast incomplete or incompatible. Using colored stand-ins."));
         return;
+    }
+    for(const auto* Face : {Enoch.Get(),Reuben.Get()}) {
+        double Angle=0.;
+        if(!CheckSkin(Face,Angle) || Face->GetSkeleton()!=Civil->GetSkeleton() ||
+           Face->GetLODNum()!=2 || FMath::Abs(FRotator::NormalizeAxis(FrontYaw-Angle))>1.) {
+            UE_LOG(LogTemp,Warning,TEXT("Incompatible household skin. Check the Alder Brook cast import."));
+            return;
+        }
+        UE_LOG(LogTemp,Display,TEXT("RV_PORTRAIT skin=%s lods=%d bones=%d"),*Face->GetName(),
+            Face->GetLODNum(),Face->GetRefSkeleton().GetRawBoneNum());
     }
     // Same wardrobe order as Figure::wardrobe(). Ochre identifies released
     // companies. The two coat tiles have different underlying weave colors.
@@ -119,20 +131,39 @@ void UVillageCastComponent::Release(FRVStageFigure &Row) {
     Row = FRVStageFigure{};
 }
 
-void UVillageCastComponent::Bind(FRVStageFigure &Row, const rev::cast::Figure &Person) {
+USkeletalMesh* UVillageCastComponent::PortraitMesh(int32 Id) const {
+    return Id==73 ? Enoch.Get() : Id==75 ? Reuben.Get() : nullptr;
+}
+
+bool UVillageCastComponent::CheckPortrait(int32 Key,int32 Id,bool bWorking) const {
+    const auto* Row=Figures.Find(Key);
+    const auto* Expected=PortraitMesh(Id);
+    if (!Expected || !Row || !Row->bVisibleThisFrame || Row->PortraitId!=Id ||
+        !Row->Skin || Row->Skin->GetSkeletalMeshAsset()!=Expected) return false;
+    const bool Active=Row->WorkSkin && Row->WorkSkin->IsVisible();
+    if (Active && Row->WorkSkin->GetSkinnedAsset()!=Expected) return false;
+    return Row->Skin->IsVisible()!=Active && (!bWorking || Active);
+}
+
+void UVillageCastComponent::Bind(FRVStageFigure &Row, const rev::cast::Figure &Person,int32 PortraitId) {
     Release(Row);
     Row.LookId = Person.wardrobe();
+    Row.PortraitId = PortraitId;
     const Look Appearance = Person.look;
     if (bReady) {
         auto *Skin = NewPart<USkeletalMeshComponent>(GetOwner());
-        Skin->SetSkeletalMeshAsset(Appearance==Look::Civilian ? Civil.Get() :
+        // Local volunteers join in their own clothes. Service changes the
+        // waistcoat dye, never their face or their physical proportions.
+        auto* Named=PortraitMesh(PortraitId);
+        Skin->SetSkeletalMeshAsset(Named ? Named : Appearance==Look::Civilian ? Civil.Get() :
             Appearance==Look::Militia ? Militia.Get() : Officer.Get());
         int32 DyeIndex=Row.LookId;
-        if (Appearance==Look::Civilian)
+        if (Appearance==Look::Civilian || Named)
         {
-            const int32 CivilId=Person.key-rev::cast::CivilBase;
+            const int32 CivilId=Named?PortraitId:Person.key-rev::cast::CivilBase;
             const int32 Variants[]={6,7,3,8,9,10,11,12,13};
-            DyeIndex=Variants[CivilId % UE_ARRAY_COUNT(Variants)];
+            DyeIndex=Appearance==Look::Civilian?Variants[CivilId % UE_ARRAY_COUNT(Variants)]:
+                Person.independent?4:0;
             const double Stature=.958+.014*double((CivilId*3)%7);
             const double CivilWidth=.96+.02*double((CivilId*7)%5);
             Skin->SetRelativeScale3D(FVector(CivilWidth,CivilWidth,Stature));
@@ -228,7 +259,7 @@ void UVillageCastComponent::PoseWorker(FRVStageFigure& Row,const rev::craft::Cue
                                       const FVector& Feet,bool bRefresh) {
     if(!Row.WorkSkin) {
         auto* Pose=NewPart<UPoseableMeshComponent>(GetOwner());
-        Pose->SetSkinnedAssetAndUpdate(Civil.Get());
+        Pose->SetSkinnedAssetAndUpdate(Row.Skin->GetSkeletalMeshAsset());
         Pose->SetMaterial(0,Row.Skin->GetMaterial(0));
         Pose->RegisterComponent();
         Row.WorkSkin=Pose;
@@ -236,7 +267,7 @@ void UVillageCastComponent::PoseWorker(FRVStageFigure& Row,const rev::craft::Cue
     const auto Hands=rev::craft::sample(Cue);
     if(bRefresh || !Row.WorkSkin->IsVisible() || Row.Skin->IsVisible()) {
         Row.WorkSkin->SetWorldTransform(Row.Skin->GetComponentTransform());
-        PoseWorkingArms(*Row.WorkSkin,Civil->GetRefSkeleton(),FrontYaw,Hands,Cue.weight);
+        PoseWorkingArms(*Row.WorkSkin,Row.Skin->GetSkeletalMeshAsset()->GetRefSkeleton(),FrontYaw,Hands,Cue.weight);
     }
     Row.Skin->SetVisibility(false);
     Row.WorkSkin->SetVisibility(true);
@@ -282,8 +313,9 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,re
         Pair.Value.bVisibleThisFrame = false;
     for (const auto &Person : Frame) {
         auto &Row = Figures.FindOrAdd(Person.key);
-        if (Row.LookId != Person.wardrobe())
-            Bind(Row, Person);
+        const int32 FaceId=rev::cast::portrait(Village,Person.key);
+        if (Row.LookId != Person.wardrobe() || Row.PortraitId!=FaceId)
+            Bind(Row, Person, FaceId);
         Row.bVisibleThisFrame = true;
         auto &M = Row.Motion;
         const int32 OldTick = M.tick;
@@ -330,13 +362,16 @@ bool UVillageCastComponent::Smoke(bool bRequireWalk) const {
         if (!Pair.Value.Skin || !Pair.Value.Skin->GetSingleNodeInstance() || Pair.Value.LastClip < 0)
             return false;
         const auto* SkinAsset=Pair.Value.Skin->GetSkeletalMeshAsset();
+        const auto* Named=PortraitMesh(Pair.Value.PortraitId);
+        if (Named && !CheckPortrait(Pair.Key,Pair.Value.PortraitId))return false;
         if (Pair.Value.LookId==int(Look::Civilian)) {
-            if(SkinAsset!=Civil.Get() || (Pair.Value.WorkSkin &&
-                Pair.Value.WorkSkin->GetSkinnedAsset()!=Civil.Get()))return false;
+            const auto* Expected=Named?Named:Civil.Get();
+            if(SkinAsset!=Expected || (Pair.Value.WorkSkin &&
+                Pair.Value.WorkSkin->GetSkinnedAsset()!=Expected))return false;
             bResident=true;
         }
         if(Pair.Value.LookId==int(Look::Militia)) {
-            if(SkinAsset!=Militia.Get())return false;
+            if(SkinAsset!=(Named?Named:Militia.Get()))return false;
             bMilitia=true;
         }
         if (Pair.Value.LastClip == 1)

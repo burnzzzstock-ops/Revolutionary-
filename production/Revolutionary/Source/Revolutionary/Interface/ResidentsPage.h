@@ -44,7 +44,13 @@ inline std::string state(const Story& s,const Resident& r) {
 }
 inline std::string cannotFollow(const Story& s,int id) {
     const auto* r=s.resident(id);
-    if(!r || r->member)return "This person has left civilian work.";
+    if(!r || s.occupied())return "This household is unavailable.";
+    if(r->member) {
+        const auto* m=s.find(r->member);
+        if(!m || m->health<=0)return "This volunteer fell in service.";
+        if(m->force)return "This volunteer serves with an independent company.";
+        if(s.officer)return "Return to command to follow a volunteer.";
+    }
     return {};
 }
 inline std::string exchange(const Story& s,int id,int target) {
@@ -134,7 +140,7 @@ void paint(Art& a,const Story& s,int lot,int seat,int target,const std::string& 
         a.button({592,751,866,58},"Enter","Enlist "+r.name,stale?"Review the new terms.":"");
         return;
     }
-    if(!r.member)a.button({1203,180,255,51},"F","Follow resident",cannotFollow(s,id));
+    a.button({1203,180,255,51},"F",r.member?"Follow in ranks":"Follow resident",cannotFollow(s,id));
     a.line(592,343,865,"THIS HOUSEHOLD    /    "+number(civilians)+" CIVILIANS    /    "+
         number(working)+" WORKING    /    "+number(travelling)+" EN ROUTE",15,kBookSepia,true);
     a.line(592,376,864,"Household consumption    "+jobs::amount(s.occupied()?0:civilians*3)+" food/s    /    Village net "+
@@ -150,7 +156,8 @@ void paint(Art& a,const Story& s,int lot,int seat,int target,const std::string& 
                 number(s.count())+" of "+number(BandCap)+"     /     Carried food   "+number(s.pack.food),17,kBookSepia);
         }
         a.line(592,650,853,"No longer on a civilian shift",23,kBookInk,true);
-        a.prose(592,696,838,r.name+" keeps this place in the family register. Choose another resident to take a shift, or return to the village and open the Work Book to fill a vacancy.",18,kBookInk);
+        a.prose(592,696,838,r.name+" keeps this place in the family register. "+(cannotFollow(s,id).empty()?
+            "Press F to follow this volunteer in the ranks. Press End for a closer view.":cannotFollow(s,id)),18,kBookInk);
         a.line(592,796,853,"J   Work Book from the village    /    Esc   Return to the village",16,kBookSepia,true);
         return;
     }

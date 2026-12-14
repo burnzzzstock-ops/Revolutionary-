@@ -1,4 +1,4 @@
-"""Offline contract for the three original Alder Brook skins and their loops."""
+"""Offline contract for the five original Alder Brook skins and their loops."""
 import argparse
 from hashlib import sha256
 import json
@@ -12,7 +12,8 @@ from fbx_probe import Records, insist
 sys.path.pop(0)
 
 TARGET = "/Game/Revolutionary/Characters/AlderBrook"
-SKINS = ("SK_RV_Officer", "SK_RV_Militiaman", "SK_RV_Civilian")
+SKINS = ("SK_RV_Officer", "SK_RV_Militiaman", "SK_RV_Civilian",
+         "SK_RV_EnochPike", "SK_RV_ReubenFiske")
 LOOPS = {"A_RV_Idle": 73, "A_RV_Walk": 25}
 MATERIAL = "M_RV_Militia"
 TEXTURES = ("T_RV_Militia_BC", "T_RV_Militia_ORM")
@@ -34,7 +35,7 @@ def label(value):
     return value.split(b"\0", 1)[0].decode()
 
 
-def inspect_fbx(data, name, row):
+def inspect_fbx(data, name, row, reference_bind=None):
     f = Records(data)
     settings = f.settings(f.one(f.root, b"GlobalSettings"))
     insist([settings[k][0] for k in (b"UnitScaleFactor", b"UpAxis", b"UpAxisSign", b"FrontAxis",
@@ -69,6 +70,8 @@ def inspect_fbx(data, name, row):
         return {"frames": count, "moving_curves": moving}
     insist(not nodes(b"AnimationStack") and len(nodes(b"Geometry")) == 1, f"{name} geometry")
     insist([label(f.values(m)[1]) for m in nodes(b"Material")] == [MATERIAL], f"{name} material")
+    insist([label(title) for _,title,kind in records if kind == b"Mesh"] == [name],
+           f"{name} wrong mesh identity")
     geom = nodes(b"Geometry")[0]
     xyz = f.array(geom, b"Vertices")
     indices = f.array(geom, b"PolygonVertexIndex")
@@ -83,9 +86,15 @@ def inspect_fbx(data, name, row):
     insist(any(int(4*u) == coat and 0 < v < .25 for u, v in zip(uv[::2], uv[1::2])), f"{name} coat tile")
     totals = [0.0]*n
     influences = [0]*n
+    bind = {}
     for cluster in nodes(b"Deformer"):
         if f.values(cluster)[2] != b"Cluster":
             continue
+        bone = label(f.values(cluster)[1])
+        insist(bone not in bind, f"{name} duplicate bind for {bone}")
+        matrices = f.array(cluster, b"Transform") + f.array(cluster, b"TransformLink")
+        insist(len(matrices)==32 and all(map(math.isfinite, matrices)), f"{name} bad bind for {bone}")
+        bind[bone] = matrices
         if not list(f.children(cluster, b"Indexes")):
             continue
         ids, weights = f.array(cluster, b"Indexes"), f.array(cluster, b"Weights")
@@ -94,6 +103,11 @@ def inspect_fbx(data, name, row):
             insist(0 <= i < n and 0 < weight <= 1, f"{name} bad weight")
             totals[i] += weight
             influences[i] += 1
+    insist(bind.keys() == hierarchy().keys(), f"{name} incomplete bind pose")
+    if reference_bind is not None:
+        if not reference_bind:
+            reference_bind.update(bind)
+        insist(reference_bind == bind, f"{name} bind differs from shared skeleton")
     insist(max(influences) <= 2 and all(abs(s-1) < .0001 for s in totals), f"{name} skin weights")
     return {"triangles": len(indices)//3, "weighted_vertices": n, "height_cm": row["dimensions_m"][2]*100}
 
@@ -122,6 +136,10 @@ def validate(root):
         insist(proof["sha256"][filename] == digest, f"{filename} checksum mismatch")
         result[filename] = {"sha256": digest}
         return data
+    expected = {skin+suffix for skin in SKINS for suffix in ("","_LOD1")}
+    insist(len(doc["models"]) == len(expected) and {m["name"] for m in doc["models"]} == expected,
+           "Expected exactly five skins and their authored LOD1s")
+    reference_bind = {}
     for skin in SKINS:
         prior = 100000
         for suffix in ("", "_LOD1"):
@@ -136,7 +154,7 @@ def validate(root):
                    abs(row["dimensions_m"][2]-ref["dimensions_m"][2]) < .001, f"{name} Blender bounds")
             prior = row["triangles"]
             data = read(filename)
-            result[filename].update(inspect_fbx(data, name, row))
+            result[filename].update(inspect_fbx(data, name, row, reference_bind))
     for name, end in LOOPS.items():
         filename = name+".fbx"
         rows = [row for row in doc["actions"] if row["fbx"] == filename]
@@ -161,4 +179,4 @@ if __name__ == "__main__":
         with args.plan.open("x", encoding="utf8") as out:
             json.dump(plan, out, indent=2)
     print(json.dumps(plan["files"], indent=2))
-    print("PASS offline only | three skins, three authored LOD1s, 22 bones, two 24 fps loops, two atlases")
+    print("PASS offline only | five skins, five authored LOD1s, 22 bones, two 24 fps loops, two atlases")

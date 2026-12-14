@@ -150,7 +150,7 @@ bool ARevolutionaryController::CaptureYard(int32 Index)
                     Hand.task.active() && Hand.task.job==rev::Kind::Lumber && Hand.task.weight>.8 &&
                     Hand.task.phase>.2 && Hand.task.phase<.67) Stroke=true;
             if (Ok && !Stroke && FPlatformTime::Seconds()-SampleStarted<13.) return false;
-            Ok=Ok && Stroke && bCleanView && WatchedCivilian==Id && bFollowWorker;
+            Ok=Ok && Stroke && VillageCast->CheckPortrait(rev::cast::CivilBase+Id,Id,true) && bCleanView && WatchedCivilian==Id && bFollowWorker;
         }
     }
     else if (bYardFrames && Index<2)

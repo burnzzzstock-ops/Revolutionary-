@@ -134,7 +134,91 @@ def waves():
         for s in [-1,1]:oval((s*.03,.14,1.493),(.035,.013,.018),'felt',b)
         hat()
 
-def head():
+def taper(points,widths,m,b='head',n=8):
+    # Smooth wide locks in close shots and retain tapered tips at distance.
+    if max(widths)<.009:
+        return lock(points,widths,m,b,n)
+    pts=[V(x) for x in points]
+    end=pts[-1]
+    widths=list(widths)
+    pts.append(end+V((-end.x*.09,-end.y*.077,-.005)) if end.z>1.45 else end+V((.002,.004,-.018)))
+    widths.append(.0005 if end.z>1.45 else .006)
+    if lod:
+        return lock(pts,widths,m,b,n)
+    samples=[];diam=[]
+    for i in range(len(pts)-1):
+        a,u,c,d=pts[max(0,i-1)],pts[i],pts[i+1],pts[min(len(pts)-1,i+2)]
+        samples.extend([u,(9*(u+c)-a-d)/16])
+        diam.extend([widths[i],(widths[i]+widths[i+1])/2])
+    lock(samples+[pts[-1]],diam+[widths[-1]],m,b,n)
+
+def hairline(senior):
+    # Comb around the high temple cuts on Pike, low swept fringe on Fiske.
+    dark,light=('hair','slate') if senior else ('curl','walnut')
+    def pt(u,v,depth=0):
+        edge=(.80+.20*sin(2*u)**2+.46*(1-cos(u)) if senior else
+              1.28+.11*sin(3*u+.4)+.26*(1-cos(u)))
+        theta=.019+v*(edge-.019)
+        d=sin(theta)*(1+depth)
+        return (.095*d*sin(u),.007-.118*d*cos(u),1.648+.144*cos(theta)+.04*depth)
+    shape([[pt(tau*k/40,v) for k in range(40)] for v in (1,.84,.66,.46,.26,.1,.01)],dark,'head')
+    for j in range(27):
+        u=tau*j/27
+        strand=[pt(u-.39*(1-v),v,.024) for v in (.12,.42,.7,.89,.988+.026*sin(j*2.4))]
+        taper(strand,[.003,.011,.014,.012,.003] if senior else [.007,.017,.02,.018,.006],
+             light if abs(sin(u))>.75 and j%4==0 else dark)
+        if not lod:
+            taper([pt(u-.39*(1-v)+.035,v,.145) for v in (.44,.63,.8,.93)],
+                [.001,.002,.002,.0004],dark if j%3 else 'hair',n=6)
+    for side in [-1,1]:
+        for j in range(9):
+            u=1.22+.234*j
+            def arc(t,h,r):return (.092*side*sin(t)*r,-.11*cos(t)*r,h)
+            end=(1.602 if senior else 1.59)-.008*j+.01*sin(j*2)
+            path=[arc(u-.15,1.707,.9),arc(u,1.677,1),arc(u+.11,1.635-.007*j,1.10),
+                  arc(u+.37,end+.005,1.10),arc(u+.27,end,1.03)]
+            taper(path,[.007,.018,.013,.01,.003] if senior else [.012,.023,.025,.018,.006],
+                 light if senior and j<3 else dark)
+            if not lod:taper([arc(u,1.68,1.15),arc(u+.08,1.65-.007*j,1.23),arc(u+.3,end+.008,1.19)],
+                            [.001,.003,.0004], 'slate' if senior and j<2 else dark,n=6)
+        if senior:
+            taper([(.073*side,-.042,1.689),(.081*side,-.042,1.629),(.078*side,-.032,1.581)],
+                 [.014,.011,.005],'slate')
+    if senior:
+        # Low tied nape.
+        taper([(0,.083,1.607),(0,.116,1.558),(0,.144,1.504),(0,.161,1.422)],
+             [.047,.037,.02,.022],'hair')
+        loft([(1.492,.026,.028,.145),(1.516,.025,.027,.136)],'felt','head')
+    else:
+        for j in range(5):
+            k=j*.011
+            taper([(-.067+k,-.038,1.744),(-.044+k,-.084,1.76-k*.54),
+                (.004+k,-.111+k*.34,1.72-k*.8),(.025+k,-.105+k*.59,1.692-k*.37),(.012+k,-.099+k*.48,1.662+k*.51)],
+                [.004,.018,.015,.008,.001], 'walnut' if j==1 else 'curl')
+        taper([(-.067,-.062,1.717),(-.065,-.097,1.69),(-.051,-.091,1.671)],
+             [.011,.017,.003],'curl')
+
+def accents(senior):
+    hairline(senior)
+    for s in (-1,1):
+        if senior:
+            taper([(.009*s,-.105,1.641),(.023*s,-.105,1.645),(.048*s,-.098,1.647),(.066*s,-.077,1.637)],
+                 [.003,.007,.006,.001],'hair')
+            if not lod:
+                for i in range(2):
+                    taper([(.016*s,-.102,1.612-i*.003),(.032*s,-.102,1.608-i*.003),(.052*s,-.096,1.611-i*.003)],
+                         [.0002,.0008,.0002],'blush',n=6)
+                taper([(.019*s,-.104,1.581),(.028*s,-.102,1.571),(.036*s,-.099,1.553)],
+                     [.0003,.001,.0002],'blush',n=6)
+        elif not lod:
+            for i in range(8):
+                x=.024+.004*i+.002*sin(i*17.3);z=1.601+.005*sin(9.28*i+s*.67)
+                y=-.105+.015*(x/.06)**2.8
+                oval((s*x,y,z),(.00091,.00055,.00067),'blush','head',6,4)
+
+def head(resident):
+    senior=resident=='EnochPike'
+
     b='head'
     loft([(1.439,.061,.064,.007),(1.535,.055,.062,.003),(1.585,.06,.067,.01)],'skin','neck')
     stock='cream' if officer else 'sage' if civilian else 'red'
@@ -143,10 +227,18 @@ def head():
     oval((0,-.083,1.454),(.033,.027,.026),stock,'neck')
     if not officer:
         for s in [-1,1]:loft([(1.366,.012,.008,-.143,.038*s),(1.401,.022,.015,-.13,.023*s),(1.455,.014,.013,-.084,s*.004)],stock,'spine_02')
-    jaw=.008 if officer else -.003 if civilian else .003
-    chin=1.501 if officer else 1.513 if civilian else 1.507
+    if resident:
+        jaw=.009 if senior else -.005
+        chin=1.505 if senior else 1.514
+        base=[(chin,.012,.014,-.066),(chin+.003,.027 if senior else .022,.026,-.068)]
+        lift=-.002 if senior else .005
+    else:
+        jaw=.008 if officer else -.003 if civilian else .003
+        chin=1.501 if officer else 1.513 if civilian else 1.507
+        base=[(chin,.022,.029,-.067)]
+        lift=.004 if civilian else -.001 if officer else .001
     skull=[]
-    for z,w,d,y in [(chin,.022,.029,-.067),(1.519,.035+jaw,.041,-.064),
+    for z,w,d,y in base+[(1.519,.035+jaw,.041,-.064),
             (1.529,.049+jaw,.062,-.045),(1.541,.057+jaw,.073,-.029),
             (1.554,.064+jaw,.082,-.023),(1.567,.068+jaw,.086,-.019),
             (1.58,.072+jaw*.5,.09,-.014),(1.597,.078,.095,-.008),
@@ -161,12 +253,20 @@ def head():
                 y+=.005*swell(1.628,.012,.034,.023)-.006*swell(1.606,.015,.05,.02)
                 y-=.003*swell(1.557,.012,.008,.021)
             return x,y,z
-        skull.append([profile(*p) for p in ring(0,y,z,w,d,40,.83)])
+        skull.append([profile(*p) for p in ring(0,y,z,w,d,40,.76 if senior and z<1.592 else .83)])
     shape(skull,'skin',b)
-    tip=-.12 if officer else -.112 if civilian else -.116
-    loft([(1.578,.007,.008,-.106),(1.583,.011,.012,tip+.002),(1.59,.013,.016,tip),
-          (1.597,.012,.016,tip+.002),(1.612,.01,.014,-.107),(1.629,.009,.012,-.102),
-          (1.65,.013,.009,-.097)],'skin',b,n=16)
+    if resident:
+        tip=-.122 if senior else -.111
+        loft([(1.578,.007,.008,-.106),(1.58,.008,.01,tip+.004),(1.583,.011,.013,tip+.001),
+              (1.588 if senior else 1.591,.012 if senior else .015,.016,tip),
+              (1.594,.013,.015,tip+.001),(1.6,.012,.015,tip+.004),
+              (1.612,.012,.014,-.113 if senior else -.103),(1.626,.011,.011,-.106),
+              (1.65,.013,.009,-.097)],'skin',b,n=16)
+    else:
+        tip=-.12 if officer else -.112 if civilian else -.116
+        loft([(1.578,.007,.008,-.106),(1.583,.011,.012,tip+.002),(1.59,.013,.016,tip),
+              (1.597,.012,.016,tip+.002),(1.612,.01,.014,-.107),(1.629,.009,.012,-.102),
+              (1.65,.013,.009,-.097)],'skin',b,n=16)
     for s in [-1,1]:
         oval((.012*s,-.111,1.587),(.009,.009,.006),'skin',b)
         oval((.012*s,-.117,1.584),(.004,.004,.002),'hair',b,8,4)
@@ -180,14 +280,15 @@ def head():
                  [.001,.0028,.0026,.001],'skin')
             lock([(.016*s,-.1,1.626),(.029*s,-.1,1.632),(.04*s,-.098,1.631),(.052*s,-.088,1.626)],
                  [.001,.0018,.002,.0008],'hair')
-        lift=.004 if civilian else -.001 if officer else .001
         lock([(.012*s,-.105,1.641+lift),(.024*s,-.104,1.643+lift),(.043*s,-.098,1.648),(.055*s,-.09,1.646),(.068*s,-.074,1.64)],
              [.002,.005,.004,.003,.0008],'hair')
         lock([(.0003*s,-.107,1.558),(.009*s,-.108,1.56),(.019*s,-.105,1.558),(.027*s,-.1,1.556+lift)],
              [.003,.0038,.0029,.001],'blush')
         lock([(.0003*s,-.111,1.556),(.014*s,-.108,1.556),(.028*s,-.1,1.556+lift)],[.001,.0015,.0007],'hair')
     if not lod:oval((0,-.106,1.552),(.018,.0035,.004),'blush',b)
-    waves()
+    if resident:accents(senior)
+    else:waves()
+
 def work_clothes():
     # Waistcoat over linen, tied apron with edge binding and a folded pocket.
     loft([(.887,.201,.147,.001),(.903,.199,.144,.001),(.97,.19,.137,-.004),(1.08,.154,.123,-.007),
@@ -347,15 +448,15 @@ def atlas():
             split=new('ShaderNodeSeparateColor');split.location=(-320,-50);link(tex.outputs[0],split.inputs[0]);link(split.outputs[1],bs.inputs['Roughness']);link(split.outputs[2],bs.inputs['Metallic'])
         else:link(tex.outputs[0],bs.inputs['Base Color'])
     return mat
-def character(isOfficer,a,material,isCivilian=False):
+def character(isOfficer,a,material,isCivilian=False,resident=None):
     global cloth,officer,civilian
     civilian=isCivilian
     officer=isOfficer;cloth='indigo' if officer else 'walnut'
-    start();head()
+    start();head(resident)
     if civilian:work_clothes()
     else:coat()
     for s,l in sides:limbs(s,l)
-    name='SK_RV_'+('Officer' if officer else 'Civilian' if civilian else 'Militiaman')+('_LOD1' if lod else '')
+    name='SK_RV_'+(resident or ('Officer' if officer else 'Civilian' if civilian else 'Militiaman'))+('_LOD1' if lod else '')
     me=bpy.data.meshes.new(name);me.from_pydata(verts,[],faces);me.update()
     assert not me.validate()
     o=obj(name,me);me.materials.append(material)
@@ -467,9 +568,19 @@ if 'check' in sys.argv:
         for copy in figures:bpy.data.objects.remove(copy,do_unlink=True)
 
 
+residents=('EnochPike','ReubenFiske')
+full=[off,man,civ]+[character(False,a,material,True,name) for name in residents]
 lod=True
 offlow=character(True,a,material);manlow=character(False,a,material)
-models=[off,man,civ,offlow,manlow,character(False,a,material,True)]
+reduced=[offlow,manlow,character(False,a,material,True)]+[character(False,a,material,True,name) for name in residents]
+models=full+reduced
+if 'neighbors' in sys.argv:
+    studio()
+    for m in models:m.hide_render=True
+    for label,pair,angle in [('Household',full[-2:],21),('Profiles',full[-2:],75),('HouseholdLOD1',reduced[-2:],21)]:
+        copies=[figure(m,side*.19,-angle*side) for side,m in zip((-1,1),pair)]
+        shoot(label,1280,752,.8,(0,-3,1.641),(0,0,1.641))
+        for m in copies:bpy.data.objects.remove(m,do_unlink=True)
 if 'portrait' in sys.argv:
     studio()
     for m in models:m.hide_render=True
@@ -495,14 +606,14 @@ def validate():
         me=m.data
         assert all(0<len(v.groups)<=2 and abs(sum(g.weight for g in v.groups)-1)<.0001 for v in me.vertices)
         assert all(0<=min(d.uv) and max(d.uv)<=1 for d in me.uv_layers[0].data)
-        assert all(t.area>1e-12 for t in me.loop_triangles)
+        assert all(t.area>1e-12 for t in me.loop_triangles),m.name
         bm=bmesh.new();bm.from_mesh(me)
         assert all(e.is_manifold and e.is_contiguous for e in bm.edges)
         bm.free()
         uv=me.uv_layers[0].data
         for tri in me.loop_triangles:
             x,y,z=[uv[i].uv for i in tri.loops]
-            assert abs((y-x).cross(z-x))>1e-12
+            assert abs((y-x).cross(z-x))>1e-12,(m.name,tuple(tri.vertices))
         info.append(dict(name=m.name,vertices=len(me.vertices),triangles=len(me.loop_triangles),
             dimensions_m=[round(max(v.co[k] for v in me.vertices)-min(v.co[k] for v in me.vertices),6) for k in range(3)],fbx=m.name+'.fbx'))
     contacts=[];slides=[]
@@ -544,7 +655,7 @@ def deliver():
     bpy.ops.wm.save_as_mainfile(filepath=str(out/'AlderBrook_Militia.blend'))
     for m in models:
         m.hide_set(False);m.hide_render=False
-    for m in models[:3]:
+    for m in full:
         activate(a);m.select_set(True)
         result=bpy.ops.export_scene.gltf(filepath=str(out/(m.name+'.glb')),use_selection=True,export_format='GLB',export_animations=True,export_animation_mode='ACTIONS',export_frame_range=False,export_force_sampling=True,export_optimize_animation_size=False)
         assert 'FINISHED' in result

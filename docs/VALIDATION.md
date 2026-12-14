@@ -1,5 +1,35 @@
 # Game validation
 
+## Unreal 0.16 · Faces in the Ranks
+
+This is a Windows development build and a separate playable [War Council](../production/CampaignLab/README.md). The Unreal chapter still ends its petition sequence at six. The companion can import that state and run a seven-district strategic campaign to either ending. The native village keeps running on its own. There is no live two-way time or cargo exchange yet.
+
+### Chapter and company
+
+- Start a new chapter, accept the proposed house with **4**, **Enter** and let the roof go on. Choose Enoch Pike through **L**, send him to the first farm with **Enter**, and use **F** to follow. Reopen **L** and press **R** to review the vacancy. Confirm with **Enter**, follow in ranks with **F** and order the company toward the crossing with **C**. [All controls](../production/Revolutionary/PLAY-WINDOWS.md)
+- The packaged household run kept resident 73 and member 25 together through the order and a memory save and reload. The register shows 75 village hands and 25 in the company. Independent service and death remove personal follow access. The role restriction on first-person control remains in place.
+- A separate packaged cast test restored two stories in sequence. Member 25 was first Enoch Pike and then Reuben Fiske, residents 73 and 75. Both selected the correct mesh. The [editable cast](../art/characters/README.md) has five 22-bone profiles with two detail levels each. The people remain stylized.
+- New companies travel in ordered files. Early stress runs stalled after an officer left with seven people. Keeping each remaining member in a stable file resolved the tested jams. The final CPU solver passed 65,416,368 checks with redirects and return orders, including transfers from 60 to 53 and 100 to 93. In these measured paths swept center spacing reached a minimum of 0.600 m. Pairwise checks limit scaling. An older formation in a different traffic fixture still allows two members to get about 0.018 m apart. Crew clearance in that fixture was at least 1.105 m. The courtesy displacement is visual only.
+- All 52 portable programs passed, including 3,504 service checks, 26,587,288 yard traffic checks and 273,612 crossing checks. Stress covered 634,130 ticks, 7,680 actions, 41 commissions, 560 restarts and 1,120 rejected corruptions. An additional crossing comparison replayed 169 scenarios. These checks do not establish large-battle performance.
+
+### Save compatibility and releases
+
+- New villages use version 10 and a formation record. Older chapters keep their previous layout. The ALDER1 and ALDER2 chapters and RVSL1 envelope remain supported. The schema suite passed 245 checks. A separate FormationCodec invocation with the ten previous-build records passed 5,908 checks and included 240-tick replay comparisons.
+- Unreal 5.9 passed eight engine tests and packaged for Win64. All 44 packaged files were checked against the artifact manifest. The player folder adds three launch choices and the guide. The editor bundle verifies 309 project inputs, including the imported assets. The 5.8 compatibility editor target compiled from matching native source. The 5.8 editor and player were not run.
+- Seventeen isolated 5.9 launches passed. These covered chapter and cast smoke tests, paired save and restore processes for the yard, family leave, residents, house and worker travel, then five restore launches against copies of the two-slot 0.15 samples. All ten prior files retained their original SHA-256 hashes. No personal save directory was used.
+- The release suite passed 28 tests. The campaign content validator checked 384 budgets and rejected 20 mutations. The [timings](PERFORMANCE.md) cover nine additional offscreen runs, 36 view windows and 47,334 frame intervals. All 16 Standard 1440p views met the 16.67 ms p99 target. At 4K Ultra the approach, lieutenant and withdrawal missed it. These are short sessions with a small company.
+- The offline field guide contains 16 original 3840 × 2160 frames and one older portrait for comparison. All embedded hashes were verified. A browser pass checked navigation, slider and image selection at 1,194 and 390 CSS pixels. The final guide changes only the march caption and title from that pass.
+
+### Playable War Council
+
+The companion uses the native story decoder and an independent save namespace. The prepared start runs the six-petition game dispatcher. Starting with your own file requires a settled defense, a free village and all six answers. The Council freezes local time, subtracts each shipment from the actual copied inventory and records that revised chapter alongside cargo and independent leadership. Every numbered save creates a new file. The Unreal chapter files remain untouched.
+
+- The strategic core passed 10,039 checks. Its rules were exercised across all seven region identities. The playable handoff is Massachusetts only. The bridge replayed all 128 combinations of the six binary decisions and the two recruitment routes, including 64 without a general.
+- The recovery suite passed 78 checks. It covers recapture after withdrawal or occupation, a resolved loss, refusal during a rematch, high stock, duplicate dispatch and impossible shipment origins or durations. The compiled companion refused ten unfinished packaged player fixtures without changing them.
+- Prepared chapter tests started with 276 food, 125 timber, 143 funds, 18 personal members and seven people led by Isaac Ward. Remote investment then relief reached independence in May 1777. Leaving the districts alone led to Crown victory in October 1777. Both outcomes were replayed with the executable extracted from its ZIP.
+- A tighter scenario restored all 96 months. Five home consignments produced Massachusetts control 49 and a Crown victory. A sixth consignment at month 20 raised that result to 64 and independence. Asking Ward to remain home every month changed that supported result to 46 and a Crown victory. The dates and balances are simulation examples.
+- Full historical campaigns, travel between settlements in the 3D world, coordinated production throughout the war and thousands of concurrent soldiers remain unverified. [Spawn](SPAWN_STATUS.md) is a separate development game.
+
 ## Unreal 0.15 · The Timber Yard
 
 ### One delivery, one working family

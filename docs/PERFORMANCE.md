@@ -1,5 +1,78 @@
 # Measured game performance
 
+## Unreal 0.16 · Faces in the Ranks
+
+Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Offscreen, uncapped, with audio disabled and one game process at a time with an isolated profile. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine. The family book and Work Book hold the clock. The camera follows the live simulation outdoors.
+
+Oath begins with Enoch Pike's entry on the company roll. The camera follows his character on level ground, during a live crossing order and after an in-memory round trip through the chapter save. Portrait follows Enoch at the farm, Reuben Fiske covering his work and the family service history. Sawyer measures the Work Book and three working shifts at the new timber yard. The two household scripts advance long trips between windows. Outdoor work captures wait for the working pose. Crossing measures the moving column, first-person command and the retreat of the opposing group. Warmup, skipped portions, launch and PNG writing are excluded.
+
+| Output | Scenario | Seconds | FPS | Views with p95 ≤16.67 ms | p99 ≤16.67 ms | Worst ms | Peak game MiB | Adapter MiB | GPU busy |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4K Ultra | Oath | 20.0 | 175.1 | 4/4 | 4/4 | 19.23 | 1,365 | 4,209–9,369 | 34–99% |
+| 4K Ultra | Portrait | 21.2 | 193.0 | 4/4 | 4/4 | 7.25 | 1,295 | 2,701–4,207 | 1–99% |
+| 4K Ultra | Sawyer | 21.8 | 130.4 | 4/4 | 4/4 | 16.14 | 1,280 | 2,701–9,652 | 1–99% |
+| 4K Ultra | Crossing | 48.0 | 106.0 | 3/4 | 1/4 | 30.87 | 1,251 | 7,666–9,481 | 39–99% |
+| 1440p Standard | Oath | 20.0 | 230.0 | 4/4 | 4/4 | 13.96 | 1,216 | 2,786–9,232 | 1–99% |
+| 1440p Standard | Portrait | 21.2 | 352.3 | 4/4 | 4/4 | 30.95 | 1,199 | 3,595–9,000 | 41–98% |
+| 1440p Standard | Sawyer | 21.8 | 204.8 | 4/4 | 4/4 | 14.84 | 1,203 | 3,018–8,987 | 4–99% |
+| 1440p Standard | Crossing | 48.0 | 228.8 | 4/4 | 4/4 | 33.78 | 1,182 | 3,654–8,723 | 2–98% |
+| 4K Standard | Oath | 20.0 | 214.5 | 4/4 | 4/4 | 15.30 | 1,263 | 3,795–9,033 | 2–99% |
+
+FPS uses all sampled frame intervals divided by their total duration. Each p95 and p99 column counts views that met the threshold independently. Whole-adapter observations include other software on the PC. Peak game RAM is the process working set. Frame intervals include CPU scheduling and GPU contention. Runs across presets occurred at different times under shared load. A difference between two runs cannot be attributed to one setting alone.
+
+### What the numbers cover
+
+**4K Ultra** averaged 139.9 FPS across 15,528 frames over 111.0 seconds. The highest per-view p99 was 19.16 ms in withdrawal. The slowest frame took 30.87 ms in lieutenant. Individual frames went over 16.67 ms in enlisted, approach, lieutenant, withdrawal. The p99 missed 60 FPS in approach, lieutenant, withdrawal.
+
+**1440p Standard** averaged 247.9 FPS across 27,513 frames over 111.0 seconds. The highest per-view p99 was 12.33 ms in lieutenant. The slowest frame took 33.78 ms in withdrawal. Individual frames went over 16.67 ms in family-history, withdrawal.
+
+**4K Standard** averaged 214.5 FPS across 4,293 frames over 20.0 seconds in the four Oath views only. The highest per-view p99 was 13.73 ms in enlisted. The slowest frame took 15.30 ms in enlisted.
+
+These are short, scripted windows on one PC. The village starts with a 24-member company. The crossing scenario has 25 in the company after recruitment. The crossing exercises officer control and a small group encounter with abstract resolution. These samples do not predict large battles, a full campaign, cold loading or on-screen presentation latency.
+
+### Per-view intervals
+
+| Output | View | Frames | Median ms | p95 ms | p99 ms | Worst ms | FPS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 2160p Ultra | enlisted | 542 | 7.64 | 14.31 | 15.98 | 19.23 | 108.2 |
+| 2160p Ultra | rank-and-file | 1084 | 4.60 | 5.26 | 5.56 | 5.79 | 216.7 |
+| 2160p Ultra | march-east | 834 | 6.01 | 6.69 | 6.98 | 7.62 | 166.6 |
+| 2160p Ultra | brook-column | 1046 | 4.77 | 5.36 | 5.70 | 6.02 | 209.0 |
+| 2160p Ultra | enoch | 1241 | 4.92 | 5.49 | 5.66 | 5.82 | 202.4 |
+| 2160p Ultra | beside-the-furrows | 842 | 5.98 | 6.53 | 6.76 | 7.25 | 166.8 |
+| 2160p Ultra | taking-over | 977 | 5.10 | 5.65 | 5.95 | 6.30 | 195.4 |
+| 2160p Ultra | family-history | 1029 | 4.85 | 5.39 | 5.60 | 6.03 | 205.6 |
+| 2160p Ultra | yard-register | 706 | 6.63 | 10.76 | 13.30 | 14.67 | 141.1 |
+| 2160p Ultra | first-boards | 681 | 7.76 | 11.17 | 12.10 | 13.05 | 128.6 |
+| 2160p Ultra | relief-hand | 773 | 5.78 | 12.74 | 14.31 | 15.94 | 136.9 |
+| 2160p Ultra | back-on-shift | 682 | 9.05 | 12.62 | 14.17 | 16.14 | 116.5 |
+| 2160p Ultra | approach | 1339 | 8.73 | 14.78 | 16.86 | 19.65 | 111.5 |
+| 2160p Ultra | lieutenant | 1124 | 10.95 | 15.25 | 17.56 | 30.87 | 93.6 |
+| 2160p Ultra | hold | 1605 | 7.46 | 11.72 | 13.31 | 15.27 | 133.7 |
+| 2160p Ultra | withdrawal | 1023 | 11.80 | 16.86 | 19.16 | 26.45 | 85.2 |
+| 1440p Standard | enlisted | 845 | 5.59 | 9.29 | 10.77 | 13.26 | 169.0 |
+| 1440p Standard | rank-and-file | 1580 | 2.58 | 6.55 | 8.96 | 13.03 | 315.8 |
+| 1440p Standard | march-east | 995 | 4.10 | 9.19 | 10.81 | 13.96 | 198.9 |
+| 1440p Standard | brook-column | 1182 | 3.25 | 8.32 | 11.34 | 13.77 | 236.2 |
+| 1440p Standard | enoch | 1946 | 2.61 | 5.98 | 7.34 | 9.65 | 317.4 |
+| 1440p Standard | beside-the-furrows | 1636 | 3.06 | 3.59 | 3.88 | 4.59 | 324.0 |
+| 1440p Standard | taking-over | 2028 | 2.43 | 3.13 | 3.55 | 4.25 | 405.5 |
+| 1440p Standard | family-history | 1852 | 2.59 | 3.59 | 4.29 | 30.95 | 370.4 |
+| 1440p Standard | yard-register | 755 | 7.00 | 9.83 | 11.05 | 13.23 | 150.9 |
+| 1440p Standard | first-boards | 1191 | 3.49 | 8.01 | 9.53 | 13.49 | 224.7 |
+| 1440p Standard | relief-hand | 1122 | 3.75 | 8.68 | 9.92 | 13.45 | 198.5 |
+| 1440p Standard | back-on-shift | 1397 | 3.19 | 7.81 | 9.13 | 14.84 | 239.0 |
+| 1440p Standard | approach | 2790 | 3.35 | 7.50 | 8.65 | 14.95 | 232.4 |
+| 1440p Standard | lieutenant | 1744 | 5.89 | 10.56 | 12.33 | 16.57 | 145.2 |
+| 1440p Standard | hold | 4366 | 2.65 | 3.56 | 5.71 | 8.97 | 363.8 |
+| 1440p Standard | withdrawal | 2084 | 5.24 | 8.94 | 10.00 | 33.78 | 173.6 |
+| 2160p Standard | enlisted | 746 | 5.61 | 11.83 | 13.73 | 15.30 | 149.1 |
+| 2160p Standard | rank-and-file | 1381 | 3.59 | 4.21 | 4.54 | 4.87 | 276.2 |
+| 2160p Standard | march-east | 932 | 5.34 | 6.15 | 6.51 | 7.00 | 186.2 |
+| 2160p Standard | brook-column | 1234 | 4.03 | 4.67 | 5.00 | 5.76 | 246.7 |
+
+Test with Tools/Release/Measure-Village.ps1, as described in the [Windows project guide](../production/Revolutionary/README.md). Use -Journey Oath, Portrait, Sawyer or Stand. Add -Ultra for the enhanced preset. Source input SHA-256 is `b7fbc5d4fc84748cdaf7eecdfad8c3a313f794f89c49f31d749c7fa8bd2222ee`.
+
 ## Unreal 0.15 · The Timber Yard
 
 Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Each run used a single game process and a fresh profile, offscreen with audio disabled and no frame cap. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine. The family book and Work Book hold the clock. The camera follows the live simulation outdoors.

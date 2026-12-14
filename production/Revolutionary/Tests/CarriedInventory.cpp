@@ -24,7 +24,7 @@ struct Slots {
 };
 
 int main(int argc,char** argv) {
-    Village fresh;
+    Village fresh;fresh.orderedMarch=false;
     CHECK(inventory::valid(fresh) && issued(fresh)==288 && fresh.pack.ammunition==288);
     CHECK(total(fresh,&Stock::ammunition)==1488 && total(fresh,&Stock::food)==236);
     CHECK(fresh.army.ammunition==0 && fresh.army.food==0);
@@ -33,7 +33,7 @@ int main(int argc,char** argv) {
 
     // Both production entry points transfer actual, nonuniform issued balances.
     for(bool host:{false,true}) {
-        Village v;
+        Village v;v.orderedMarch=false;
         CHECK(inventory::spend(v,{1,17}) && issued(v)==271 && v.pack.ammunition==271);
         const int expected=v.find(2)->issuedAmmo+6*12;
         CHECK(expected==79);
@@ -47,16 +47,16 @@ int main(int argc,char** argv) {
     }
 
     // A casualty's recorded inventory cannot silently be spent or reissued.
-    Village casualty;
+    Village casualty;casualty.orderedMarch=false;
     CHECK(company::setHealth(casualty,3,0));
     CHECK(inventory::spend(casualty,{0,276}));
     CHECK(casualty.pack.ammunition==12 && casualty.find(3)->issuedAmmo==12 && issued(casualty)==12);
     const auto fallen=casualty.save();
     CHECK(!inventory::spend(casualty,{0,1}) && inventory::issue(casualty,4,12)==0 && casualty.save()==fallen);
-    Village reread;
+    Village reread;reread.orderedMarch=false;
     CHECK(reread.load(fallen) && reread.find(3)->issuedAmmo==12 && !reread.find(3)->health);
 
-    Village allocation;
+    Village allocation;allocation.orderedMarch=false;
     for(auto& m:allocation.people) m.issuedAmmo=0;
     allocation.pack.ammunition=5;
     const auto free=allocation.save();
@@ -67,7 +67,7 @@ int main(int argc,char** argv) {
     CHECK(allocation.pack.ammunition==0 && issued(allocation)==0);
 
     // W06 with a NONEMPTY camp: only the carried ledger changes in the field.
-    Village held;
+    Village held;held.orderedMarch=false;
     held.army={100,0,0,0,400};
     held.blocked=true;
     CHECK(held.order(Crossing)); held.step(10*Hz);
@@ -80,7 +80,7 @@ int main(int argc,char** argv) {
     CHECK(quiet.pack.food-held.pack.food==7 && total(quiet,&Stock::ammunition)-total(held,&Stock::ammunition)==21);
 
     // Wagon cargo, camp stock and pack are distinct and conserved through pickup.
-    Village travel;
+    Village travel;travel.orderedMarch=false;
     for(auto& m:travel.people) m.issuedAmmo=0;
     travel.pack={};
     haul::Manifest manifest;
@@ -111,7 +111,7 @@ int main(int argc,char** argv) {
     route.step(travel.count());
     CHECK(!travel.cargo.ammunition && total(travel,&Stock::ammunition)==beforeAmmo);
 
-    Village saved;
+    Village saved;saved.orderedMarch=false;
     CHECK(inventory::spend(saved,{2,19}) && saved.commission(2));
     saved.step(103); saved.blocked=saved.paused=true;
     CHECK(saved.order(Crossing));
@@ -138,7 +138,7 @@ int main(int argc,char** argv) {
     slots.bytes[1]=disk::pack(2,"RV-VILLAGE 2 future format");
     CHECK(journal.restore(reread)==disk::Result::Unsupported);
 
-    Village offers;
+    Village offers;offers.orderedMarch=false;
     CHECK(offers.commission(2));
     Member applicant=company::makeMember(25,false,Depot);
     applicant.issuedAmmo=6;

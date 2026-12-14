@@ -1,16 +1,18 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.15 for Windows
+## Current milestone · Unreal 0.16 for Windows
 
-Choose a timber yard, commit village supplies and follow two named builders with their cart. Once the crew has raised the shed, open a job for a neighbor, arrange relief during a family emergency and see what the yard contributes during a defense.
+Enlist a working resident and follow that same person in the ranks. New chapters keep neighboring files together as the company approaches the brook. A commission removes people from the formation, leaving the others to close the gaps in their own columns. The chapter ends after the six petitions and leaves the village running. A separate [War Council](../production/CampaignLab/README.md) reads that chapter and can reach independence or Crown victory. The Unreal game does not yet play those months.
 
 [Player guide](../production/Revolutionary/PLAY-WINDOWS.md) · [Validation](VALIDATION.md) · [Performance](PERFORMANCE.md) · [Spawn](SPAWN_STATUS.md)
 
 ## Next priorities
 
-1. **Make room for farms.** The current grid permits 14 yard centers before the first house and four afterward at the suggested home site. Replace some reserved plots with checked alternatives. Fit a farm with fence gates, planted beds, worker aisles, a clear cart approach and a route to the store. Preserve old sites and all in-flight journeys.
-2. **Distinguish the workforce.** Give Enoch and Reuben distinct faces, hair and builds. Keep identities recognizable in care, work and volunteer roles. Improve the fit of hands on the tools and make a second family decision matter.
-3. **Keep people separated in motion.** The opening company makes space for eastern yard deliveries. Reproduce the near-overlap of Nathaniel and Caleb 8.35 seconds after ordering a crossing. Test staggered arrivals and avoid changing existing save outcomes. Extend this to moving traffic, the independent patrol and larger companies. Keep the camera, collision and simulation consistent while passing command between officers.
+**Finish the playable campaign before visual polish.** Defer a photoreal character rebuild. Limit art changes to work required for gameplay, legibility and performance.
+
+1. Bring the War Council into the Unreal game. Keep one clock for village production, family events, independent commanders and physical deliveries. Preserve completed and interrupted defenses through saves. Replay each ending after retreat and return.
+2. Open the route beyond the far bank. Connect real settlements and historical campaign pressures to the same 3D space. Extend travel, leadership, vulnerable transport and first-person participation with a small working company before raising numbers. Preserve all seven starting regions and the continuous thirteen-colony goal.
+3. Let the player place a farm with a working delivery route and fields. Keep the jobs and cart path clear of gates, houses, other crops and woodland. Preserve the older town layouts. Prove the next region can depend on this food and labor.
 
 ### Reproduce the site survey
 

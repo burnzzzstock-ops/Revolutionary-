@@ -14,7 +14,7 @@ struct Memory {
     bool write(int i,const std::string& value){slots[i]=value;return true;}
 };
 static Story ready() {
-    Story s;CHECK(s.startHouse({-11,-12}));s.step(home::Duration);
+    Story s;s.orderedMarch=false;CHECK(s.startHouse({-11,-12}));s.step(home::Duration);
     CHECK(s.assignResident(73,1));s.step(s.resident(73)->journeyDuration);
     CHECK(s.residentWorking(73));return s;
 }
@@ -29,10 +29,10 @@ static void check(const Village& s) {
         CHECK(s.careBusy(id) && s.workerLot(id)<0 && !s.residentWorking(id));
         CHECK(std::find(s.laborOrder.begin(),s.laborOrder.begin()+s.workers(),id)==s.laborOrder.begin()+s.workers());
     }
-    Village copy;const auto bytes=s.Village::save();CHECK(copy.load(bytes) && copy.save()==bytes);
+    Village copy;copy.orderedMarch=false;const auto bytes=s.Village::save();CHECK(copy.load(bytes) && copy.save()==bytes);
 }
 static void replay(Story& s) {
-    check(s);const auto bytes=s.save();Story copy;CHECK(copy.load(bytes) && copy.save()==bytes);s=std::move(copy);
+    check(s);const auto bytes=s.save();Story copy;copy.orderedMarch=false;CHECK(copy.load(bytes) && copy.save()==bytes);s=std::move(copy);
 }
 static void finish(Story& s) {
     for(int tick=0;s.care.active() && tick<10000;++tick) {s.step();if(tick%101==0)replay(s);}
@@ -46,7 +46,7 @@ int main(int argc,char** argv) {
     CHECK(base.requestCare() && base.care.worker==73 && base.care.relative==74);
     CHECK(base.save().find("RV-VILLAGE 8 ")!=std::string::npos);replay(base);
     const auto opened=base.save();CHECK(!base.requestCare() && base.save()==opened);
-    Memory memory;disk::StoryJournal<Memory> journal(memory);Story restored;
+    Memory memory;disk::StoryJournal<Memory> journal(memory);Story restored;restored.orderedMarch=false;
     CHECK(journal.save(base)==disk::Result::Saved);
     const int workers=base.workers(),support=base.support;const auto town=base.town;
 
@@ -177,7 +177,7 @@ int main(int argc,char** argv) {
     for(int i=1;i<argc;++i) {
         std::ifstream in(argv[i],std::ios::binary);CHECK(bool(in));
         const std::string bytes{std::istreambuf_iterator<char>(in),std::istreambuf_iterator<char>()};
-        const auto raw=disk::unpack(bytes);CHECK(raw.status==disk::Status::Valid);Story oldState;
+        const auto raw=disk::unpack(bytes);CHECK(raw.status==disk::Status::Valid);Story oldState;oldState.orderedMarch=false;
         CHECK(disk::StoryCodec{}.decode(raw.body,oldState)==disk::Status::Valid && oldState.care.phase==care::Phase::None);
         replay(oldState);
     }

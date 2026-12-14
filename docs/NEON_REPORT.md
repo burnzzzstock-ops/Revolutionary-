@@ -1,4 +1,12 @@
-# Neon work report · Revolutionary 0.15
+# Neon work report · Revolutionary 0.16
+
+## Faces in the Ranks
+
+Gemini 4 Neon High reviewed four unaltered 4K frames from the packaged Unreal 5.9 game in two read-only sessions. In the enlistment and brook views it read Enoch Pike's name, company number 25, 75 civilian hands and the follow action. The register shows that he has left his shift. Only the gameplay checks establish the actual staffing change and camera handoff.
+
+In the two farm close-ups the reviewer could distinguish Enoch's gray temples, tied hair and dark waistcoat from Reuben's younger profile and brown waistcoat. The common work clothes make that distinction less certain at overhead distance. Use the household name and follow control to track a specific worker. Neither review measured motion or game performance.
+
+The project retained the eight earlier campaign illustrations. No new image generation was required in this pass. The [character kit](../art/characters/README.md) supplies editable Blender sources and rigged models. Further portrait work is deferred while the campaign, economy and travel are built.
 
 ## The Timber Yard
 

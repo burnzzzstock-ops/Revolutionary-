@@ -44,12 +44,24 @@ bool ARevolutionaryController::OpenHouseAt(FVector Origin,FVector Direction)
     return true;
 }
 
+bool ARevolutionaryController::LocateResident(int32 Civilian,rev::Point& At) const
+{
+    // The register owns the link even if a save reuses a company slot.
+    if (const auto* Resident=State.resident(Civilian); Resident && Resident->member)
+    {
+        const auto* Person=State.find(Resident->member);
+        return Person && !Person->force && Person->health>0 &&
+            VillageCast->FindMember(Resident->member,At);
+    }
+    return VillageCast->FindCivilian(Civilian,At);
+}
+
 bool ARevolutionaryController::FollowResident(int32 Civilian)
 {
     if (State.officer || State.occupied() || !State.resident(Civilian)) return false;
     DrawVillage();
     rev::Point At{};
-    if (!VillageCast->FindCivilian(Civilian,At)) return false;
+    if (!LocateResident(Civilian,At)) return false;
     FollowTeam(false);
     bPatrolCamera=false;
     WatchedCivilian=Civilian;
@@ -57,6 +69,11 @@ bool ARevolutionaryController::FollowResident(int32 Civilian)
     Focus=At;
     Height=6.7; HomeViewZ=.68; Obliquity=1.43;
     Orbit=At.y<0?-14.:166.;
+    if(State.resident(Civilian)->member)
+    {
+        Height=5.6; Obliquity=1.36; HomeViewZ=1.05;
+        Orbit=At.y<State.band.y?-146.:-34.;
+    }
     Desk->UpdateDesk(*this,State,false);
     return true;
 }
@@ -206,7 +223,15 @@ void ARevolutionaryController::FramePortrait()
     Height=.69;
     Obliquity=3.85;
     const int32 Job=State.workerLot(WatchedCivilian);
-    if (Job>=0 && State.buildings[Job].kind==rev::Kind::Farm)
+    if (const auto* Person=State.resident(WatchedCivilian); Person && Person->member)
+    {
+        // Look across the outer file from its open side.
+        HomeViewZ=1.46; Height=.52; Obliquity=3.32;
+        // The boom extends along local +Y. Negative yaw puts the lens
+        // in front of the east-facing column on either side of the road.
+        Orbit=Focus.y<State.band.y?-149.:-31.;
+    }
+    else if (Job>=0 && State.buildings[Job].kind==rev::Kind::Farm)
         Orbit=State.buildings[Job].pos.y<0?-43.:137.;
 }
 
@@ -284,7 +309,8 @@ bool ARevolutionaryController::CaptureCall(int32 Index)
         Index==2?Phase::AtHome:Phase::Complete;
     const int FocusId=Index==2?Request.cover:Request.worker;
     rev::Point Here{};
-    const bool Worker=VillageCast->FindCivilian(FocusId,Here);
+    const bool Worker=VillageCast->FindCivilian(FocusId,Here) &&
+        VillageCast->CheckPortrait(rev::cast::CivilBase+FocusId,FocusId,Portrait || Index==2);
     bool Active=false;
     if (Portrait || Index==2)
     {
@@ -303,5 +329,63 @@ bool ARevolutionaryController::CaptureCall(int32 Index)
     UE_LOG(LogTemp,Display,TEXT("RV_CALL view=%d tick=%d worker=%d relative=%d cover=%d phase=%d focus=%d farm=%d active=%d ok=%d"),
         Index,State.ticks,Request.worker,Request.relative,Request.cover,int(Request.phase),FocusId,State.presentAt(0),int(Active),int(Ok));
     if (!Ok) FinishVillageFrame(45,TEXT("Family journey or work check failed."));
+    return Ok;
+}
+
+// A new household, a real enlistment and a saved march. No positions are
+// injected into the test scene. The UI issues the same orders as a player.
+bool ARevolutionaryController::SetupOath(int32 Index)
+{
+    auto& UI=Desk->SmokeDesk();
+    if (!Index)
+    {
+        if (!rev::desk::firstShift(State,UI) || !rev::desk::joinRoll(State,UI))return false;
+    }
+    else if(Index==2)
+    {
+        if (!UI.key(State,"C") || (State.pending.x!=rev::Crossing.x && State.destination.x!=rev::Crossing.x))return false;
+        HomeViewZ=.87; Height=8.5; Obliquity=1.42; Orbit=117.;
+    }
+    else
+    {
+        if(Index==3)
+        {
+            rev::Story Restored;
+            const auto Saved=State.save();
+            if(!Restored.load(Saved) || Restored.save()!=Saved)return false;
+            State=std::move(Restored);
+            VillageCast->ResetPoses();
+            UI.reset();
+            if(!UI.key(State,"L"))return false;
+        }
+        if(!UI.key(State,"F") || UI.takeFollowResident()!=73 || !FollowResident(73))return false;
+        if(Index==1) FramePortrait();
+        else { Height=8.2; Orbit=-49.; Obliquity=1.34; HomeViewZ=1.; }
+    }
+    bCleanView=Index==1 || Index==2;
+    Desk->SetVisibility(bCleanView?ESlateVisibility::Hidden:ESlateVisibility::HitTestInvisible);
+    Desk->UpdateDesk(*this,State,false);
+    return true;
+}
+
+bool ARevolutionaryController::CheckOath(int32 Index)
+{
+    const auto* Person=State.resident(73);
+    const int Member=Person?Person->member:0;
+    rev::Point At{};
+    const bool Correct=State.orderedMarch && Member==25 && State.find(Member) &&
+        State.find(Member)->name==State.civilianName(73) && State.workerLot(73)<0 &&
+        State.workers()==75 && State.count()==25 && State.handsAt(0)==2 &&
+        VillageCast->CheckPortrait(Member,73) && !VillageCast->FindCivilian(73,At) &&
+        VillageCast->CheckPortrait(rev::cast::CivilBase+75,75) && LocateResident(73,At);
+    const bool Tracking=Index?(!Desk->HoldsClock() && bFollowWorker && WatchedCivilian==73):
+        Desk->SmokeDesk().page()==rev::desk::StoryDesk::Page::Residents;
+    double Gap=1.e6;
+    for (const auto& A:State.people) for (const auto& B:State.people)
+        if (A.id<B.id)Gap=FMath::Min(Gap,std::hypot(A.pos.x-B.pos.x,A.pos.y-B.pos.y));
+    const bool Ok=Correct && Tracking && Gap>=.59999 && (!Index || Index<2 || At.x>12.) &&
+        (Index!=3 || (bWorkerVisible && std::abs(State.band.x-rev::Crossing.x)<.1));
+    UE_LOG(LogTemp,Display,TEXT("RV_OATH view=%d tick=%d resident=73 member=%d hands=%d count=%d x=%.2f gap=%.3f ok=%d"),
+        Index,State.ticks,Member,State.workers(),State.count(),At.x,Gap,int(Ok));
     return Ok;
 }

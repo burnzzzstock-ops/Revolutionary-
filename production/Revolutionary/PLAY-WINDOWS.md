@@ -1,10 +1,20 @@
-# Revolutionary 0.15 · The Timber Yard
+# Revolutionary 0.16 · Faces in the Ranks
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
 Extract the whole game folder and open `Revolutionary.exe`. Keep its neighboring folders together. Press **Enter** to begin, or **F9** to continue your saved chapter.
 
 Press **K** to meet the Sawyer household. The family book connects your promise to Daniel Sawyer, the wagon crew and Jonas Fiske's work in the village. It holds the clock while you read.
+
+## Follow a neighbor into the company
+
+1. Start a new chapter with **Enter**, then press **4**, **Enter** to build the proposed house. Give the crew 60 seconds of village time. Open **L** when the roof is on. Enoch Pike is the first resident. Choose **3** for Reuben Fiske or **1** to return to Enoch.
+2. Leave Enoch and the first farm selected. Press **Enter**, then **F**. Follow him to the field. **End** moves closer. Press it again for his portrait. Rotate with the arrows. **F10** hides the desk for a clear view. Restore it before opening a book.
+3. While he is working, open **L** and use **R**. The offer shows the cost and the job the village will lose. Use **Esc** to cancel or **Enter** to make the enlistment permanent. If a family request has reserved his time, resolve it first and wait for his return.
+4. In Enoch's register entry press **F** again. Find him among the company, then press **C** to head for the crossing. He keeps his own hair, face and build. Use **WASD** to leave the follow camera. You can still take control of an officer. Following a volunteer gives you a view of his service.
+5. With the desk visible, try **F5** during the march. Press **F9**, reopen the home and press **F** to find him again. His place remains in the family register even after he leaves your command. The camera follows living members of your personal company only. Open **J** to fill the vacancy back at the farm.
+
+New chapters form three columns on the approach to the crossing. People wait for space and close gaps in their own column after a commission. Earlier saves retain their original movement rules, including the old risk of people overlapping. Keep an earlier save if you plan to return to an older build. Version 0.15 cannot read new formation records.
 
 ## Open a timber yard
 
@@ -174,7 +184,7 @@ The keys shown on a book or button apply to that screen. Number keys choose prop
 | Q / E in the register | Previous / next home |
 | 1–4 or Up / Down | Select a resident in the register |
 | Left / Right then Enter | Select a workplace and assign the resident |
-| F in the register | Follow the selected civilian |
+| F in the register | Follow the selected resident or personal company volunteer |
 | End while following a worker | Switch between the workplace and a close portrait |
 | U in village, household register or Work Book | Read a call home or its outcome |
 | R then Enter in the register | Review and confirm enlistment |
@@ -208,7 +218,7 @@ Choose **Play 4K Ultra.cmd** for 3840 × 2160 with the highest shadow, foliage, 
 
 ## Saves
 
-Version 0.15 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain the family request, substitute and journeys as well as Jonas's absence, relief hand and remaining recovery time.
+Version 0.16 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain the family request, substitute and journeys as well as Jonas's absence, relief hand and remaining recovery time.
 
 This build contains one village chapter, six petitions and a recovery branch. You can choose sites for homes and timber yards. Farms and workshops use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
 

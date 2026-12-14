@@ -1,4 +1,12 @@
-# Revolutionary save format · RVSL 1, Village 1/3/4/5/6/7/8
+# Revolutionary save format · RVSL 1, Village 1/3/4/5/6/7/8/9/10
+
+## Village 10 · ordered company movement
+
+New chapters set `orderedMarch=true` and write version 10. The next line after the header is exactly `FORMATION 1`. All version-9 sections follow, including empty WATCH, HOME, SITEWORK, SITEPOSE, CARE, LABOR and RESIDENTS records where applicable. Missing, false, unknown or noncanonical formation markers are rejected atomically.
+
+Versions 1 through 9 load with `orderedMarch=false` and keep their previous movement rules. Their existing geometry and household migrations remain unchanged. Legacy chapters continue to use the smallest earlier layout that describes their state. The movement flag is never inferred from positions and loading does not reposition the company. ALDER1, ALDER2, RVSL framing and two-slot generations are unchanged. Future village versions remain protected from overwrite.
+
+Run `FormationCodec` for new and legacy round trips, per-tick replay, malformed markers and future nested records. `validate.py` requires the current `InspectSave` for version 10 and reports `ordered_march`. The schema suite checks an actual native-generated version-10 record and repaired-checksum mutations.
 
 ## Village 9 · adjustable timber yards
 

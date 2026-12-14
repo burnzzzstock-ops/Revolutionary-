@@ -43,6 +43,7 @@ struct Memory {
 // only after a successful restore. Pause and slow motion are campaign state.
 struct Session {
     Village village;
+    Session(){village.orderedMarch=false;}
     desk::FieldDesk desk;
     bool key(const char* token) { return desk.key(village,token); }
     void step(int ticks) { if (!desk.holdsClock()) village.step(ticks); }

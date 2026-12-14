@@ -116,8 +116,9 @@ static void play(bool mouse) {
     const auto roll=ui.paint(s);
     layout(roll);
     CHECK(has(roll,"COMPANY ROLL"));
-    for(const auto& b:roll.buttons)CHECK(b.key!="R" && b.key!="Enter" && b.key!="F");
-    CHECK(ui.key(s,"R") && ui.key(s,"Enter") && ui.key(s,"F") && ui.takeFollowResident()==-1 && s.save()==after);
+    for(const auto& b:roll.buttons)CHECK(b.key!="R" && b.key!="Enter");
+    CHECK(ui.key(s,"R") && ui.key(s,"Enter") && ui.holdsClock() && s.save()==after);
+    CHECK(key("F") && ui.takeFollowResident()==id && !ui.holdsClock() && s.save()==after);
     restore(ui,s);
     CHECK(ui.openResidents(s,first) && s.resident(id)->member==joined && has(ui.paint(s),"0.009"));
     CHECK(key("Esc") && key("4") && !ui.openResidents(s,first));

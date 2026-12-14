@@ -1,6 +1,16 @@
 # Revolutionary
 
-**Unreal 0.15 · The Timber Yard** is a Windows development build. At Alder Brook, every new home takes two idle villagers away from other duties for a minute. A finished house brings four new residents. Supplies and people come from the same village that must survive the crossing.
+**Unreal 0.16 · Faces in the Ranks** is a Windows development build. At Alder Brook, every new home takes two idle villagers away from other duties for a minute. A finished house brings four new residents. Supplies and people come from the same village that must survive the crossing.
+
+## One neighbor, two jobs
+
+Build the suggested house with **Enter**, **4**, **Enter**. When the family arrives, open **L**. Give Enoch Pike the first farm shift and follow him with **F**. Press **End** twice for a portrait. His graying temples and tied hair distinguish him from Reuben Fiske during family leave.
+
+Enlist Enoch through **L**, **R**, **Enter**. Press **F** in the family register to follow him in the company, then **C** to watch the ranks narrow at the brook. His old job is vacant. His place in the household stays. [Controls](production/Revolutionary/PLAY-WINDOWS.md) · [Test evidence](docs/VALIDATION.md) · [Frame timings](docs/PERFORMANCE.md)
+
+## Continue after the petitions
+
+The separate [War Council](production/CampaignLab/README.md) reads a completed Alder Brook chapter or starts from a prepared one. Send relief, invest in other districts and petition your own independent commander. Both sides can win. The Windows companion plays in a console and saves separately. The Unreal village still runs after the sixth petition.
 
 ## Choose the timber yard
 

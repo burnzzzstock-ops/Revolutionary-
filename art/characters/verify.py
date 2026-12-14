@@ -11,7 +11,8 @@ def record(f):
 def only(kind):
     o,=[o for o in bpy.context.scene.objects if o.type==kind]
     return o
-assert {m['name'] for m in manifest['models']}=={'SK_RV_'+role+lod for role in ('Officer','Civilian','Militiaman') for lod in ('','_LOD1')}
+assert {m['name'] for m in manifest['models']}=={'SK_RV_'+role+lod for role in ('Officer','Civilian','Militiaman','EnochPike','ReubenFiske') for lod in ('','_LOD1')}
+rest=None
 for filename in [m['fbx'] for m in manifest['models']+manifest['actions']]+[m['name']+'.glb' for m in manifest['models'] if not m['name'].endswith('_LOD1')]:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     filepath=root/filename
@@ -35,6 +36,12 @@ for filename in [m['fbx'] for m in manifest['models']+manifest['actions']]+[m['n
     result['bones']=len(bones)
     if filename.startswith('SK'):
         print([(o.name,o.type) for o in bpy.context.scene.objects]);mesh=only('MESH');me=mesh.data
+        # Only compare within the FBX import convention. GLB bone axes differ.
+        if filename.endswith('.fbx'):
+            matrices={b.name:tuple(tuple(row) for row in b.matrix_local) for b in arm.data.bones}
+            if rest is None:rest=matrices
+            assert matrices==rest,filename
+            assert mesh.name==filepath.stem,(mesh.name,filename)
         assert mesh.find_armature()==arm
         assert len(me.materials)==1 and me.materials[0].name=='M_RV_Militia'
         assert len(me.uv_layers)==1 and all(0<=min(d.uv) and max(d.uv)<=1 for d in me.uv_layers[0].data)
@@ -71,6 +78,18 @@ bpy.ops.wm.open_mainfile(filepath=str(src))
 assert len(bpy.data.actions)==3 and len(only('ARMATURE').data.bones)==22
 assert len([i for i in bpy.data.images if i.packed_file])==2
 assert {m.name for m in bpy.context.scene.objects if m.type=='MESH'}=={m['name'] for m in manifest['models']}
+# Named civilian variants must keep every non-head vertex attached to the same
+# bones as the default outfit. Check both density levels in the editable rig.
+def body(m):
+    def record(v):
+        weights=tuple(sorted((m.vertex_groups[g.group].name,g.weight) for g in v.groups))
+        return tuple(v.co),weights
+    return sorted(record(v) for v in m.data.vertices
+                  if not any(m.vertex_groups[g.group].name=='head' for g in v.groups))
+for suffix in ('','_LOD1'):
+    ref=body(bpy.data.objects['SK_RV_Civilian'+suffix])
+    for name in ('EnochPike','ReubenFiske'):
+        assert body(bpy.data.objects['SK_RV_'+name+suffix])==ref,(name,suffix)
 report['result']='PASS'
 (root/'validation.json').write_text(json.dumps(report,indent=2))
 print('PASS',len(report['assets']),'reimports plus blend')

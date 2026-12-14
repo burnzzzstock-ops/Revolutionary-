@@ -1,4 +1,12 @@
-# Revolutionary 0.15 development | The Timber Yard
+# Revolutionary 0.16 development | Faces in the Ranks
+
+Follow the [Windows guide](PLAY-WINDOWS.md) to assign a household worker, offer permanent service and find the same person on the march. The [cast](ArtPipeline/Characters/README.md) now includes five rigged models. Enoch Pike and Reuben Fiske keep the same facial geometry, build and animation skeleton through work and enlistment. The rendering component checks the resident-to-member link anew when a different save reuses a company number. The Work Book and household illustration remain separate from the live figures.
+
+The formation solver assigns files by persistent member number. Vacancies close within a file after a commission. New village records store formation mode in version 10. Earlier chapters continue through the previous solver. The [format notes](Schemas/SCHEMA.md) cover compatibility. Use the native inspector for full validation.
+
+Run ServiceIdentity, CompanyMarch and FormationCodec through Tools/Test-Portable.ps1. The packaged cast probe loads two chapters in succession with different people in member slot 25. Use Measure-Village.ps1 with **-Journey Oath** for enlistment, close-up, marching and reloading. **-Journey Portrait** and **-Journey Sawyer** check both faces at work, including the separate working pose. **-Journey Stand** measures the small live crossing encounter. Use a fresh output directory for each run and repeat with **-Ultra** for the enhanced preset.
+
+## Village controls
 
 Use **4** from command view to plan one house or find the current crew. Press **Enter** to confirm. Arrows adjust by a metre. Mouse input previews terrain at grade. An unseen pointer position needs a preview before a second click can spend the supplies. **Esc** or right-click cancels. A house uses 30 timber, 15 funds, two idle people and 60 simulation seconds. The cart arrives at 30 seconds and the frame appears at 45. The completed dwelling returns the two builders and adds four new residents. See [the original construction kit](../../art/construction/README.md) and [its import procedure](ArtPipeline/Homestead/README.md).
 
@@ -107,9 +115,9 @@ python -B ./Schemas/validate.py ./Schemas/interrupted.sav ./Schemas/succession.s
 
 The **eight Unreal automation tests** cover Residents, Homestead, VillageRoundTrip, IndependentGeneral, ReturnFare, Workforce, SawyerHousehold and BrookWatch. See [validation](../../docs/VALIDATION.md). Automation does not replace packaged play, image inspection or frame measurements.
 
-Set `$SaveFile` to the save you want to inspect. **InspectSave is read-only** and uses the live native codecs for village 1/3/4/5/6/7/8/9 and ALDER1/ALDER2, including nested workforce and recovery constraints. Exit 0 means valid, 1 means rejected or unreadable, 2 means unsupported and protected, and 3 means no filename was supplied. It accepts multiple files and reports counts without printing character names or history text.
+Set `$SaveFile` to the save you want to inspect. **InspectSave is read-only** and uses the live native codecs for village 1/3/4/5/6/7/8/9/10 and ALDER1/ALDER2, including nested workforce and recovery constraints. Exit 0 means valid, 1 means rejected or unreadable, 2 means unsupported and protected, and 3 means no filename was supplied. It accepts multiple files and reports counts without printing character names or history text.
 
-The Python inspector independently checks village 1/3/4/5 and ALDER1. For ALDER2 it checks the outer framing, reports `NATIVE VALIDATION REQUIRED`, and exits 2 without a save-validity verdict. Use InspectSave for the full recovery check. See [the schema](Schemas/SCHEMA.md) for exact layouts and compatibility rules.
+The Python inspector checks the original local layouts and delegates newer village layouts to the native inspector. For version 10, supply an up-to-date InspectSave binary. For ALDER2 it checks the outer framing, reports `NATIVE VALIDATION REQUIRED`, and exits 2 without a save-validity verdict. Use InspectSave for the full recovery check. See [the schema](Schemas/SCHEMA.md) for exact layouts and compatibility rules.
 
 ## Build the Unreal candidate
 

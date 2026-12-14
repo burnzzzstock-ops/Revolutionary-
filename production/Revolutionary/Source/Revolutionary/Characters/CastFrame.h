@@ -30,6 +30,17 @@ struct Figure {
         return int(look);
     }
 };
+// Household IDs survive reassignment and enlistment. A company roll number
+// may refer to somebody else after loading a different chapter, so resolve it
+// against the active register instead of caching it by roll number alone.
+inline int portrait(const Village& village,int key) {
+    for (int identity:{73,75}) {
+        const auto* adult=village.resident(identity);
+        if (adult && key==(adult->member?adult->member:CivilBase+identity))
+            return identity;
+    }
+    return 0;
+}
 struct Motion {
     int tick = -1;
     Point at{};

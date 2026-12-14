@@ -8,7 +8,7 @@ param(
     [switch]$WorkFrames,
     [switch]$TraceFrames,
     [switch]$Ultra,
-    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Trades','Call','Portrait','Yard','Raising','Sawyer')][string]$Journey
+    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Oath','Trades','Call','Portrait','Yard','Raising','Sawyer')][string]$Journey
 )
 # Measure a freshly started chapter in the cooked Development build.
 $ErrorActionPreference = 'Stop'
@@ -46,6 +46,7 @@ if ($Journey) {
         'Call' {@('a-call-home','homeward','cover-shift','home-again')}
         'Portrait' {@('enoch','beside-the-furrows','taking-over','family-history')}
         'Trades' {@('on-the-road','furrows','shavings','at-the-bench')}
+        'Oath' {@('enlisted','rank-and-file','march-east','brook-column')}
         'Residents' {@('at-the-door','new-neighbors','first-shift','in-service')}
         'House' {@('timber-run','foundation','raising','new-home')}
         'Stand' {@('approach','lieutenant','hold','withdrawal')}
@@ -152,6 +153,16 @@ if ($TraceFrames) {
                 [int]$Matches[4] -ne [int](!$i) -or [int]$Matches[5] -ne [int]($i -gt 0)) {throw "Wrong arrival at $i"}
         }
     }
+    if ($Journey -eq 'Oath') {
+        $states = @($lines -match 'RV_OATH view=')
+        if ($states.Count -ne 4) {throw 'Missing volunteer checks.'}
+        $previous=-1
+        for ($i=0;$i -lt 4;$i++) {
+            if ($states[$i] -notmatch "view=$i tick=(\d+) resident=73 member=25 hands=75 count=25 .* ok=1" -or
+                [int]$Matches[1] -le $previous) {throw "Service transfer failed at $i"}
+            $previous=[int]$Matches[1]
+        }
+    }
     if ($Journey -eq 'Residents') {
         $states = @($lines -match 'RV_RESIDENTS view=')
         if ($states.Count -ne 4) {throw 'Missing resident evidence.'}
@@ -197,8 +208,11 @@ if ($TraceFrames) {
         !($lines -match 'RV_CAMPAIGN_IMAGES count=8') -or
         !($lines -match 'RV_YARD_MESH model=SM_RV_TimberYard .*material=M_RV_TimberYard lods=2') -or
         !($lines -match 'RV_TILLED material=M_RV_Furrow plots=2') -or
+        !($lines -match 'RV_DAYLIGHT spring=1 hemisphere=warm capture=once') -or
+        !($lines -match 'RV_PORTRAIT skin=SK_RV_EnochPike lods=2 bones=22') -or
+        !($lines -match 'RV_PORTRAIT skin=SK_RV_ReubenFiske lods=2 bones=22') -or
         !($lines -match 'RV_CIVILIAN skin=SK_RV_Civilian lods=2 bones=22') -or !($lines -match 'RV_TEAMSTER_READY seats=1') -or
-        ($Journey -and $Journey -notin @('Residents','Trades','Call','Portrait') -and !$yard -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
+        ($Journey -and $Journey -notin @('Residents','Oath','Trades','Call','Portrait') -and !$yard -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
         ($Journey -eq 'Watch' -and @($lines -match 'RV_PATROL members=7 commander=8 ').Count -ne 2) -or
         ($Journey -eq 'Fare' -and !($lines -match 'RV_JOURNEY view=3 fare=1 jonas=0 bonus=50 .*leader=8 reply=2')) -or
         ($Journey -eq 'Feed' -and !($lines -match 'RV_JOURNEY view=3 fare=2 jonas=2 bonus=40 .*leader=8 reply=3')) -or

@@ -41,8 +41,10 @@ bool writeResidents(Journal& journal,Story& s,StoryDesk& ui) {
 template<class Journal>
 bool readResidents(Journal& journal,Story& s) {
     Story expected,previous;
+    if(journal.restore(previous,true)!=disk::Result::Previous)return false;
+    expected.orderedMarch=previous.orderedMarch;
     StoryDesk ui;
-    if(!firstShift(expected,ui) || journal.restore(previous,true)!=disk::Result::Previous ||
+    if(!firstShift(expected,ui) ||
         previous.save()!=expected.save() || !joinRoll(expected,ui) ||
         journal.restore(s)!=disk::Result::Loaded || s.save()!=expected.save())return false;
     Story replay;

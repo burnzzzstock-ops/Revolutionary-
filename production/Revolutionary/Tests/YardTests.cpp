@@ -13,12 +13,12 @@ static void roundtrip(const Village& v) {
     int employed=0;for(int i=0;i<int(v.buildings.size());++i)employed+=v.handsAt(i);
     CHECK(employed+v.idleWorkers()==v.workers());
     CHECK(std::set<int>(v.laborOrder.begin(),v.laborOrder.end()).size()==136);
-    Village copy;const auto bytes=v.save();CHECK(copy.load(bytes) && copy.save()==bytes);
+    Village copy;copy.orderedMarch=false;const auto bytes=v.save();CHECK(copy.load(bytes) && copy.save()==bytes);
     disk::VillageCodec codec;CHECK(codec.decode(codec.encode(v),copy)==disk::Status::Valid);
     CHECK(copy.save()==bytes);
 }
 static void roundtrip(const Story& s) {
-    roundtrip(static_cast<const Village&>(s));Story copy;CHECK(copy.load(s.save()) && copy.save()==s.save());
+    roundtrip(static_cast<const Village&>(s));Story copy;copy.orderedMarch=false;CHECK(copy.load(s.save()) && copy.save()==s.save());
 }
 static void reject(Village& v,const char* from,const char* to) {
     auto body=disk::unpack(v.save()).body;const auto at=body.find(from);CHECK(at!=std::string::npos);
@@ -30,11 +30,11 @@ static void emit(const char* dir,const char* name,const std::string& value) {
 }
 int main(int argc,char** argv) {
     const char* output=argc>1?argv[1]:nullptr;
-    Village legacy;const auto legacyBytes=legacy.save();roundtrip(legacy);
+    Village legacy;legacy.orderedMarch=false;const auto legacyBytes=legacy.save();roundtrip(legacy);
     CHECK(disk::unpack(legacyBytes).body.find("RV-VILLAGE 3 ")==0);
     int west=0,east=0;
     for(Point p:{Point{-11,-12},Point{27,-14}}) {
-        Village v;CHECK(v.yardProblem(p).empty());
+        Village v;v.orderedMarch=false;CHECK(v.yardProblem(p).empty());
         const int workers=v.workers();const auto stores=v.town;const auto residents=v.residents.size();
         CHECK(v.startYard(p));CHECK(v.site.kind==Kind::Lumber && v.workers()==workers-2);
         CHECK(v.town.timber==stores.timber-25 && v.town.funds==stores.funds-15);
@@ -83,14 +83,14 @@ int main(int argc,char** argv) {
     }
     CHECK(east>west);
     for(Point p:{Point{0,0},Point{0,-6},Point{18,5},Point{-35,-12},Point{-20,19.5},Point{38,0}}) {
-        Village v;const auto before=v.save();CHECK(!v.startYard(p) && v.save()==before);
+        Village v;v.orderedMarch=false;const auto before=v.save();CHECK(!v.startYard(p) && v.save()==before);
     }
     {
-        Village v;v.town.timber=24;const auto before=v.save();CHECK(!v.startYard({27,-14}) && v.save()==before);
+        Village v;v.orderedMarch=false;v.town.timber=24;const auto before=v.save();CHECK(!v.startYard({27,-14}) && v.save()==before);
         v.town.timber=25;v.town.funds=14;const auto poor=v.save();CHECK(!v.startYard({27,-14}) && v.save()==poor);
     }
     {
-        Story s;CHECK(s.startHouse({-11,-12}));s.step(home::Duration);CHECK(s.residents.size()==4);
+        Story s;s.orderedMarch=false;CHECK(s.startHouse({-11,-12}));s.step(home::Duration);CHECK(s.residents.size()==4);
         const int base=s.workers();CHECK(s.startYard({27,-14}));
         CHECK(s.workers()==base-2);emit(output,"yard-story-delivery.sav",s.save());roundtrip(s);
         CHECK(s.assignResident(73,1));s.step(s.resident(73)->journeyDuration);CHECK(s.requestCare(73));
@@ -107,12 +107,12 @@ int main(int argc,char** argv) {
         CHECK(s.build(Kind::Farm));roundtrip(s);
     }
     {
-        Village v;CHECK(v.startYard({27,-14}));const auto progress=v.site.elapsed;
+        Village v;v.orderedMarch=false;CHECK(v.startYard({27,-14}));const auto progress=v.site.elapsed;
         v.stepRecovery(200,true);CHECK(v.site.elapsed==progress);roundtrip(v);
         v.stepRecovery(10,false);CHECK(v.site.elapsed==progress+10);
     }
     {
-        Story s;CHECK(s.startHouse({-11,-12}));s.step(home::Duration);
+        Story s;s.orderedMarch=false;CHECK(s.startHouse({-11,-12}));s.step(home::Duration);
         CHECK(s.assignResident(73,0) && s.workerAt(0,s.handsAt(0)-1)==73);
         CHECK(s.setStaffing(0,s.handsAt(0)-1));
         CHECK(s.nextVolunteer()==73 && s.startYard({27,-14}) && s.site.crew[0]==73);
@@ -122,7 +122,7 @@ int main(int argc,char** argv) {
         CHECK(s.assignResident(73,7));s.step(s.resident(73)->journeyDuration);CHECK(s.residentWorking(73));roundtrip(s);
     }
     {
-        Village v;CHECK(v.reserveHand(0,Duty::Shelter));const int hands=v.workers();
+        Village v;v.orderedMarch=false;CHECK(v.reserveHand(0,Duty::Shelter));const int hands=v.workers();
         CHECK(v.startYard({27,-14}) && v.workers()==hands-2);roundtrip(v);
         CHECK(v.coverHand());roundtrip(v);v.step(home::duration(v.site));roundtrip(v);
         CHECK(v.workers()==hands && v.releaseHand());roundtrip(v);
@@ -130,7 +130,7 @@ int main(int argc,char** argv) {
     for(int i=2;i<argc;++i) {
         std::ifstream in(argv[i],std::ios::binary);CHECK(bool(in));const std::string bytes((std::istreambuf_iterator<char>(in)),{});
         const auto record=disk::unpack(bytes);CHECK(record.status==disk::Status::Valid);
-        const auto canonical=disk::pack(1,record.body);Village v;Story s;
+        const auto canonical=disk::pack(1,record.body);Village v;v.orderedMarch=false;Story s;s.orderedMarch=false;
         if(record.body.find("ALDER")==0) {CHECK(s.load(canonical));roundtrip(s);}
         else {CHECK(v.load(canonical));roundtrip(v);}
     }

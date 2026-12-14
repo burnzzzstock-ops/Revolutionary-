@@ -95,10 +95,12 @@ bool writeYard(Journal& journal,Story& s,StoryDesk& ui) {
 template<class Journal>
 bool readYard(Journal& journal,Story& s) {
     Story previous,expected;
+    if(journal.restore(previous,true)!=disk::Result::Previous)return false;
+    expected.orderedMarch=previous.orderedMarch;
     StoryDesk ui;
     if(!openYard(expected,ui,true) || !dispatchYard(expected,ui))return false;
     expected.step(home::delivery(expected.site)/2);
-    if(journal.restore(previous,true)!=disk::Result::Previous || previous.save()!=expected.save())return false;
+    if(previous.save()!=expected.save())return false;
     expected.step(home::frameAt(expected.site)+2*Hz-expected.site.elapsed);
     return journal.restore(s)==disk::Result::Loaded && s.save()==expected.save() &&
         raiseYard(s) && raiseYard(previous) && s.save()==previous.save();

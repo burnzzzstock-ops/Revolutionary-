@@ -2,7 +2,13 @@
 
 [Enter the development game](https://www.spawn.co/@burnzzz0/revolutionary-the-founders-band@dev)
 
-Development revision `725e7db5b3073d9c9ffe19d63fd44babbb391b83` compiled on Spawn. Only the development room was updated. This game uses its own engine, visual assets and saves.
+Development revision `9e8d3e3ea676a8a0d5ac483d717e7094ff8adf30` compiled on Spawn. Only the development room was updated. This game uses its own engine, visual assets and saves.
+
+## Faces in the Ranks · 0.16
+
+Open the working household, choose a resident and review volunteer service. The review is free. Confirmation charges the listed supplies once. The person stays in the family book, appears on the company roll and changes to a single service body at the same position. **Follow in service** tracks that person. Only a field officer can be possessed. Other idle villagers can take over a vacant job under Spawn's separate staffing model.
+
+Two early views placed the camera inside nearby buildings. Both were corrected and the final captures were inspected. The isolated player passed 22 checks at 1600 × 900, including a moving volunteer, camera tracking and pause. The movement check issued a test order. Five CPU suites also passed from an extracted archive, including 902 volunteer checks. Existing live saves were untouched. A real disconnect and reconnect, general camera collision and the native War Council remain outside this test.
 
 ## The Timber Yard · 0.15
 

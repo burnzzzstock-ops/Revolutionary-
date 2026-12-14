@@ -22,6 +22,7 @@ struct FRVStageFigure {
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Body;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Head;
     rev::cast::Motion Motion;
+    int32 PortraitId = 0;
     int32 LookId = -1;
     int32 LastClip = -1;
     bool bVisibleThisFrame = false;
@@ -50,12 +51,15 @@ class UVillageCastComponent final : public UActorComponent {
         return true;
     }
     bool Smoke(bool bRequireWalk = false) const;
+    bool CheckPortrait(int32 Key,int32 Id,bool bWorking=false) const;
 
   private:
     UPROPERTY(Transient) TMap<int32, FRVStageFigure> Figures;
     UPROPERTY(Transient) TObjectPtr<USkeletalMesh> Officer;
     UPROPERTY(Transient) TObjectPtr<USkeletalMesh> Militia;
     UPROPERTY(Transient) TObjectPtr<USkeletalMesh> Civil;
+    UPROPERTY(Transient) TObjectPtr<USkeletalMesh> Enoch;
+    UPROPERTY(Transient) TObjectPtr<USkeletalMesh> Reuben;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> Idle;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> Walk;
     UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> Coats;
@@ -68,7 +72,8 @@ class UVillageCastComponent final : public UActorComponent {
     std::vector<rev::cast::Figure> Frame;
     double FrontYaw = 0;
     bool bReady = false;
-    void Bind(FRVStageFigure &Row, const rev::cast::Figure &Person);
+    USkeletalMesh* PortraitMesh(int32 Id) const;
+    void Bind(FRVStageFigure &Row, const rev::cast::Figure &Person,int32 PortraitId);
     void Release(FRVStageFigure &Row);
     void PoseWorker(FRVStageFigure& Row,const rev::craft::Cue& Cue,const FVector& Feet,bool bRefresh);
     void UploadProps();

@@ -8,7 +8,7 @@ using namespace rev;
 #define EXPECT(x) do { if(!(x)) { std::fprintf(stderr,"FAIL %d %s\n", __LINE__, #x); return 1; } } while(false)
 
 int main(int argc,char** argv) {
-    Village v, healthy;
+    Village v, healthy; v.orderedMarch=false; // Preserve the original v3 inventory fixture.
     EXPECT(v.control(1) && company::setHealth(v,1,0) && !v.officer);
     const auto fallen=*v.find(1);
     EXPECT(!v.control(1) && !company::setHealth(v,1,5));

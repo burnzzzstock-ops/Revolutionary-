@@ -221,7 +221,7 @@ def homestead_checks(binary, native, temporary):
     reject_native(damaged)
     reject_native(active+b"\n")
 
-    future = mutate_village(active,lambda rows: rows.__setitem__(0,rows[0].replace("VILLAGE 6", "VILLAGE 10")))
+    future = mutate_village(active,lambda rows: rows.__setitem__(0,rows[0].replace("VILLAGE 6", "VILLAGE 11")))
     try:
         validate(future,native=native,scratch=temporary)
     except NativeValidationRequired:
@@ -302,7 +302,7 @@ def run():
         for path in files:
             raw = path.read_bytes()
             item = validate(raw,native=native,scratch=temporary)
-            check(item["schema"]==8 and item["native_canonical"] and item["care_choice"]==2)
+            check(item["schema"] in (8,10) and item["native_canonical"] and item["care_choice"]==2)
             check((item["care_worker"],item["care_relative"],item["care_cover"])==(73,74,75))
             seen[item["generation"]]=item["care_phase"]
             for col, value in ((1,"9"), (3,"73"), (4,"0"), (7,"0"), (10,"601"), (12,"1")):
@@ -320,13 +320,30 @@ def run():
                 else:
                     raise AssertionError("accepted corrupt care field")
         check(seen=={1:2,2:4})
+        formation = Path(os.environ.get("REV_FORMATION_EXE",binary.parent/"FormationCodec.exe")).resolve()
+        formed = Path(temporary)/"formation-v10.sav"
+        subprocess.run([str(formation),str(formed)],check=True)
+        raw = formed.read_bytes()
+        result = validate(raw,native=native,scratch=temporary)
+        check(result["schema"]==10 and result["ordered_march"])
+        for value in ("FORMATION 0","FORMATION 2","FORMATION -1","FORMATION 01","FORMATION 1 1","MARCH 1"):
+            def corrupt_mode(rows):
+                rows[1] = value
+            try:
+                validate(mutate_village(raw,corrupt_mode),native=native,scratch=temporary)
+            except NativeValidationRequired:
+                raise AssertionError("malformed formation was treated as unsupported")
+            except ValueError:
+                check(True)
+            else:
+                raise AssertionError("accepted malformed formation")
         journeys = Path(os.environ.get("REV_YARD_EXE",binary.parent/"YardJourney.exe")).resolve()
         yards = [Path(temporary)/f"yard-{n}.sav" for n in range(6)]
         subprocess.run([str(journeys), *map(str,yards)],check=True)
         for index, path in enumerate(yards):
             raw = path.read_bytes()
             item = validate(raw,native=native,scratch=temporary)
-            check(item["schema"]==9 and item["native_canonical"])
+            check(item["schema"] in (9,10) and item["native_canonical"])
             active = index<3
             check(item["home_active"]==active and item["custom_yards"]==int(not active))
             check(item["residents"]==(0 if index in (2,3) else 4))
@@ -358,7 +375,7 @@ def run():
 
     for name, raw in originals.items():
         check((HERE/name).read_bytes()==raw)
-    print(f"PASS | {checks} schema checks; legacy fixtures unchanged; live v6/v7/v8/v9 and canonical mutation checks passed; temporary files removed.")
+    print(f"PASS | {checks} schema checks; legacy fixtures unchanged; live v6/v7/v8/v9/v10 and canonical mutation checks passed; temporary files removed.")
 
 if __name__=="__main__":
     run()

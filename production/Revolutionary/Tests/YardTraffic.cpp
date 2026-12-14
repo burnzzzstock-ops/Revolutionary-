@@ -13,8 +13,8 @@ static bool bodyClear(Point p,const cast::housepath::Box& b,double radius=.28) {
 }
 int main() {
     double minCrew=100,minPeople=100,maxStep=0;
-    for(bool house:{false,true})for(bool recruit:{false,true})for(int orderAt:{-1,50,150,450}) {
-        Village v;if(house){CHECK(v.startHouse({-11,-12}));v.step(home::Duration);}
+    for(bool ordered:{false,true})for(bool house:{false,true})for(bool recruit:{false,true})for(int orderAt:{-1,50,150,450}) {
+        Village v;v.orderedMarch=ordered;if(house){CHECK(v.startHouse({-11,-12}));v.step(home::Duration);}
         if(recruit)CHECK(v.recruit(true));
         CHECK(v.startYard({27,-14}));
         const int duration=home::duration(v.site);const auto solids=cast::housepath::obstacles(v);
@@ -30,7 +30,9 @@ int main() {
             for(size_t i=0;i<v.people.size();++i) {
                 const auto at=cast::yardtraffic::position(v,v.people[i]);poses.push_back(at);
                 const double stride=gap(at,previous[i]);maxStep=std::max(maxStep,stride);
-                CHECK(stride<.24);previous[i]=at;
+                // Ordered lateral avoidance can add to the five-second courtesy
+                // walk. Bound that combined motion; retain the exact legacy gate.
+                CHECK(stride<(ordered?.30:.24));previous[i]=at;
                 // Underlying company path is already tested by the game. The
                 // courtesy projection must introduce no new solid intersections.
                 for(const auto& b:solids)if(bodyClear(v.people[i].pos,b))CHECK(bodyClear(at,b));

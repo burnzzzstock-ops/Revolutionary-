@@ -23,7 +23,9 @@ inline Point position(const Village& v,const Member& person,bool occupied=false)
     const double area=1.-ease((fromStart-8.)/12.);
     // Rear ranks beyond the original 30-person footprint are not in this study.
     // Smoothly taper them rather than changing all figures on a recruitment tick.
-    const double rear=ease((person.pos.x-v.band.x+7.25)/1.45);
+    // The ordered three-file column is longer than the legacy six-file ranks.
+    // Keep its starting 24/25 people together while the cart passes.
+    const double rear=ease((person.pos.x-v.band.x+(v.orderedMarch?11.:7.25))/1.45);
     return {person.pos.x,person.pos.y+5.3*time*area*rear};
 }
 }

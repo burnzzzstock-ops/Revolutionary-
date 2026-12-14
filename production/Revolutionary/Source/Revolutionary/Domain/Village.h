@@ -84,6 +84,7 @@ struct Village {
     Point band{12,0}, destination{12,0}, pending{};
     int delay=0, ticks=0, officer=0, support=65, cooldown=0;
     bool paused=false, slow=false, blocked=false;
+    bool orderedMarch=true; // New chapters use reserved formation targets; v1-v9 retain legacy movement.
     economy::Carry carry{};
     int trips=0, priority=0;
     int wagon=0; // ticks since dispatch, 0..879, 22 s each way

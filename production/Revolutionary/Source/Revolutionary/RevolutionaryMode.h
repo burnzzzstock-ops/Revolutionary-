@@ -80,7 +80,11 @@ private:
     bool SetupResidents(int32 Index);
     bool CheckResidentsFrame(int32 Index);
     bool OpenHouseAt(FVector Origin,FVector Direction);
+    bool LocateResident(int32 Civilian,rev::Point& At) const;
     bool FollowResident(int32 Civilian);
+    bool bOathFrames=false;
+    bool SetupOath(int32 Index);
+    bool CheckOath(int32 Index);
     bool TestResidents();
     bool SetupHome(int32 Index);
     bool CheckHomeFrame(int32 Index);

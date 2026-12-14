@@ -1,4 +1,4 @@
-"""Read-only RVSL inspector. Village 6, 7, 8, 9 and ALDER2 require canonical native validation."""
+"""Read-only RVSL inspector. Village 6 through 10 and ALDER2 require canonical native validation."""
 import argparse
 from collections import Counter
 import os
@@ -88,8 +88,8 @@ def inspect(raw):
     require(body.endswith("\n") and not re.search(r'[^\x20-\x7e\n]',body), "invalid text")
     lines = iter(body[:-1].split("\n"))
     header = next(lines,None)
-    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3,4,5,6,7,8,9)}
-    require(header in schemas, "unsupported village schema (reads 1, 3, 4, 5, 6, 7, 8 and 9)")
+    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3,4,5,6,7,8,9,10)}
+    require(header in schemas, "unsupported village schema (reads 1, 3, 4, 5, 6, 7, 8, 9 and 10)")
     schema = schemas[header]
     migrated = 0
 
@@ -105,6 +105,9 @@ def inspect(raw):
     def ints(*limits):
         return [integer(t,0,m) for t,m in zip(row(len(limits)), limits)]
 
+    ordered_march = schema==10
+    if ordered_march:
+        require(row(2)==["FORMATION","1"], "formation mode")
     ticks, paused, slow, officer, support, cooldown, defense, raid, pressure = ints(
         1999999999,1,1,5000,100,600,3,900,100)
     require(((not raid and not pressure), raid<900, raid==900 and pressure>=60,
@@ -223,8 +226,8 @@ def inspect(raw):
         homes += k==3
         farms += k==0
     if schema>=6:
-        require(home_active or custom_homes or custom_yards, "redundant construction schema")
-        if schema>=9:
+        require(schema==10 or home_active or custom_homes or custom_yards, "redundant construction schema")
+        if schema==9:
             require(site_kind==1 or custom_yards, "redundant village version 9")
         require(not home_active or buildings<16, "homestead beyond housing register")
     if duty:
@@ -358,7 +361,7 @@ def inspect(raw):
         require(not s[12] or (s[11]==1 and (s[12]==25 or s[7]==(1 if s[10]==1 else 0))),
                 "petition commitment")
     require(not any(owners.values()) and next(lines,None) is None, "orphan force or trailing data")
-    report = dict(generation=gen,schema=schema,ticks=ticks,people=people,personal=personal,forces=forces,
+    report = dict(generation=gen,schema=schema,ordered_march=ordered_march,ticks=ticks,people=people,personal=personal,forces=forces,
                 wounded=wounded,fallen=fallen,officer=officer,delay=delay,wagon=wagon,cargo_food=cargo[0],
                 cargo_ammunition=cargo[4],pack_food=pack[0],pack_ammunition=pack[4],issued=allocated,
                 geometry_migrations=migrated,paused=paused,blocked=blocked,
@@ -389,12 +392,12 @@ def inspect_story(body, generation):
     hold, leader, reply = integer(h[2],0,240), integer(h[3],0,5000), integer(h[4],0,3)
     inner = body[eol+1:]
     require(any(inner[24:].startswith(f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"\n'.encode())
-                for v in (3,4,5,6,7,8,9)), "story requires one v3, v4, v5, v6, v7, v8 or v9 village record")
+                for v in (3,4,5,6,7,8,9,10)), "story requires one v3, v4, v5, v6, v7, v8, v9 or v10 village record")
     report, context = inspect(inner)
     # Story::load reserializes its whole payload, so a legacy inner Village
     # cannot round-trip through this story reader. Standalone v1 is supported.
-    require(report.get("story_page") is None and report["generation"]==1 and report["schema"] in (3,4,5,6,7,8,9),
-            "story requires one generation-1 v3, v4, v5, v6, v7, v8 or v9 village record")
+    require(report.get("story_page") is None and report["generation"]==1 and report["schema"] in (3,4,5,6,7,8,9,10),
+            "story requires one generation-1 v3, v4, v5, v6, v7, v8, v9 or v10 village record")
     require(not reply or leader, "story reply without leader")
     require((page==6 and trail[-1:]=="A")==bool(leader), "story commission outcome")
     require(not leader or leader in context["founders"], "story general identity")
@@ -472,7 +475,7 @@ def validate(raw, native=None, scratch=None):
             raise
         report = recovery_report(raw)
     if report["schema"]>=6 and native is None:
-        raise NativeValidationRequired("Village 6, 7 or 8 requires --native with the current InspectSave executable for canonical geometry and derived poses; no validity verdict")
+        raise NativeValidationRequired("Village 6 through 10 requires --native with the current InspectSave executable for canonical geometry and derived poses; no validity verdict")
     if native is not None:
         report["native_canonical"] = True
     return report

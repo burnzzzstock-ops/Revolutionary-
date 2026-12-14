@@ -46,8 +46,10 @@ bool writeCall(Journal& journal,Story& s,StoryDesk& ui) {
 template<class Journal>
 bool readCall(Journal& journal,Story& s) {
     Story expected,older;
+    if(journal.restore(older,true)!=disk::Result::Previous)return false;
+    expected.orderedMarch=older.orderedMarch;
     StoryDesk ui;
-    if(!callOut(expected,ui) || journal.restore(older,true)!=disk::Result::Previous ||
+    if(!callOut(expected,ui) ||
        older.save()!=expected.save() || !callBack(expected) ||
        journal.restore(s)!=disk::Result::Loaded || s.save()!=expected.save() ||
        !callBack(older) || older.save()!=s.save())return false;
