@@ -1,0 +1,1228 @@
+extends Node3D
+
+const Campaign = preload("res://scripts/campaign_state.gd")
+const Battle = preload("res://scripts/battle_sim.gd")
+const Landscape = preload("res://scripts/world_environment.gd")
+const ColonyMap = preload("res://scripts/colony_map.gd")
+const INK = Color("111e25")
+const PAPER = Color("e7dfc9")
+const GOLD = Color("c6a567")
+const MUTED = Color("a8b5b4")
+const BUILD_COSTS = {"farm":"food production", "lumber":"timber production", "workshop":"arms production", "house":"room for families", "depot":"military provisions"}
+
+var campaign = Campaign.new()
+var battle = Battle.new()
+var landscape: Node3D
+var camera: Camera3D
+var focus := Vector3(260, 5, -900)
+var zoom := 130.0
+var yaw := 0.0
+var pitch := -0.05
+var first_person := false
+var officer_index := 0
+var running := false
+var battle_active := false
+var paused := false
+var time_scale := 1.0
+var selected_building := ""
+var selected_start := 0
+var pending_orders: Array[Dictionary] = []
+var battle_member_ids: Array[String] = []
+var party_panel: Control
+var party_list: ItemList
+var party_title: Label
+var profile: Label
+var profile_name: Label
+var council_title: Label
+var council_notice: Label
+var reports: RichTextLabel
+var priority_button: Button
+var commission_button: Button
+var selected_member := ""
+var soldiers: Array[MultiMeshInstance3D] = []
+var wagon: Node3D
+var ghost: MeshInstance3D
+var muzzle: MeshInstance3D
+var weapon: Node3D
+var tracer_root: Node3D
+var hud: Control
+var start_panel: Control
+var map_panel: Control
+var map_canvas: Control
+var start_map: Control
+var resource_label: Label
+var village_label: Label
+var officer_label: Label
+var status_label: Label
+var combat_label: Label
+var fps_label: Label
+var start_description: Label
+var notice_label: Label
+var pause_button: Button
+var route_button: Button
+var crosshair: Label
+var event_text := "Your village is the beginning of a country."
+var event_ttl := 0.0
+var ui_refresh := 0.0
+var redraw_timer := 0.0
+var casualty_count := 0
+var smoke_capture_requested := false
+var capture_output := ""
+var capture_mode := "gameplay"
+var city_panels: Array[Control] = []
+var save_path := "user://founders_campaign.json"
+
+func _ready() -> void:
+	campaign.new_campaign(0)
+	landscape = Landscape.new()
+	add_child(landscape)
+	landscape.build_world(Campaign.REGIONS)
+	camera = Camera3D.new()
+	camera.far = 8000
+	camera.near = 0.08
+	camera.fov = 60
+	add_child(camera)
+	camera.make_current()
+	tracer_root = Node3D.new()
+	add_child(tracer_root)
+	_build_soldier_renderers()
+	_build_wagon()
+	_build_weapon()
+	ghost = MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(9, 0.3, 9)
+	ghost.mesh = box
+	var preview_mat := StandardMaterial3D.new()
+	preview_mat.albedo_color = Color(0.75, 0.85, 0.5, 0.4)
+	preview_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ghost.material_override = preview_mat
+	ghost.visible = false
+	add_child(ghost)
+	_build_interface()
+	_show_start()
+	_update_camera(0.0)
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--smoke-test":
+			smoke_capture_requested = true
+		if arg.begins_with("--capture="):
+			capture_output = arg.trim_prefix("--capture=")
+		if arg.begins_with("--save-path="):
+			save_path = arg.trim_prefix("--save-path=")
+		if arg.begins_with("--capture-mode="):
+			capture_mode = arg.trim_prefix("--capture-mode=")
+	if smoke_capture_requested:
+		call_deferred("_run_smoke_test")
+
+func _process(delta: float) -> void:
+	var dt := minf(delta, 0.1)
+	_update_camera(dt)
+	if not running:
+		return
+	var sim_dt: float = 0.0 if paused or party_panel.visible else dt * time_scale
+	if first_person and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not paused:
+		_walk_officer(sim_dt)
+	if sim_dt > 0:
+		campaign.step(sim_dt)
+		for order_i in range(pending_orders.size() - 1, -1, -1):
+			pending_orders[order_i]["remaining"] -= sim_dt
+			if pending_orders[order_i]["remaining"] <= 0:
+				battle.issue_move(0, pending_orders[order_i]["destination"])
+				pending_orders.remove_at(order_i)
+				_notify("Orders received. Your militia is moving.")
+		if battle_active:
+			battle.step(sim_dt)
+			_update_battle_outcome()
+		else:
+			for i in range(battle.positions.size()):
+				if battle.teams[i] != 0 or battle.health[i] <= 0: continue
+				battle.cooldowns[i] = maxf(0.0, battle.cooldowns[i] - sim_dt)
+				if i != battle.controlled_index:
+					battle.positions[i] = battle.positions[i].move_toward(battle.targets[i], battle.movement_speed * sim_dt)
+	_update_soldiers()
+	_update_wagon()
+	if not selected_building.is_empty() and not first_person:
+		ghost.visible = true
+		ghost.position = _ground_at_mouse() + Vector3.UP * 0.2
+	else:
+		ghost.visible = false
+	ui_refresh -= dt
+	if ui_refresh <= 0:
+		ui_refresh = 0.2
+		_refresh_hud()
+	event_ttl = maxf(0.0, event_ttl - dt)
+	if map_panel.visible:
+		map_canvas.player_world_pos = camera.global_position
+		map_canvas.queue_redraw()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not running:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_P or (party_panel.visible and event.physical_keycode == KEY_ESCAPE):
+			_toggle_party()
+			return
+		if party_panel.visible: return
+		match event.physical_keycode:
+			KEY_TAB:
+				_toggle_pov()
+			KEY_ESCAPE:
+				if map_panel.visible:
+					map_panel.hide()
+				elif not selected_building.is_empty():
+					selected_building = ""
+				elif first_person:
+					_set_pov(false)
+			KEY_SPACE:
+				_toggle_pause()
+			KEY_M:
+				_toggle_map()
+			KEY_F5:
+				_save_game()
+			KEY_F9:
+				_load_game()
+			KEY_HOME:
+				_set_pov(false)
+				focus = campaign.town_center
+				zoom = 130
+	if party_panel.visible: return
+	if event is InputEventMouseMotion:
+		if first_person and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			yaw -= event.relative.x * 0.0024
+			pitch = clampf(pitch - event.relative.y * 0.0024, -1.3, 1.3)
+		elif event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
+			focus += Vector3(-event.relative.x, 0, -event.relative.y) * zoom * 0.003
+	if event is InputEventMouseButton and event.pressed:
+		if first_person:
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				_fire()
+			return
+		match event.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				zoom = maxf(30, zoom * 0.9)
+			MOUSE_BUTTON_WHEEL_DOWN:
+				zoom = minf(950, zoom * 1.1)
+			MOUSE_BUTTON_LEFT:
+				if not selected_building.is_empty():
+					_place_building(_ground_at_mouse())
+			MOUSE_BUTTON_RIGHT:
+				if not selected_building.is_empty():
+					selected_building = ""
+				else:
+					_order_move(_ground_at_mouse())
+
+func _update_camera(delta: float) -> void:
+	if first_person and officer_index >= 0 and officer_index < battle.positions.size():
+		var p: Vector3 = battle.positions[officer_index]
+		camera.position = Vector3(p.x, landscape.height_at(p.x, p.z) + 1.7, p.z)
+		camera.rotation = Vector3(pitch, yaw, 0)
+		camera.fov = lerpf(camera.fov, 42.0 if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) else 75.0, minf(1.0, delta * 10))
+	else:
+		if running and not map_panel.visible and not party_panel.visible:
+			var pan := Vector3.ZERO
+			if Input.is_physical_key_pressed(KEY_W): pan.z -= 1
+			if Input.is_physical_key_pressed(KEY_S): pan.z += 1
+			if Input.is_physical_key_pressed(KEY_A): pan.x -= 1
+			if Input.is_physical_key_pressed(KEY_D): pan.x += 1
+			var speed := maxf(35, zoom * 0.7)
+			if Input.is_physical_key_pressed(KEY_SHIFT): speed *= 3
+			focus += pan.normalized() * delta * speed
+		focus.x = clampf(focus.x, -1250, 850)
+		focus.z = clampf(focus.z, -1450, 1450)
+		focus.y = maxf(1.0, landscape.height_at(focus.x, focus.z))
+		camera.position = focus + Vector3(zoom * 0.25, zoom * 0.8, zoom * 0.78)
+		camera.look_at(focus)
+		camera.fov = 60
+
+func _walk_officer(dt: float) -> void:
+	if officer_index >= battle.positions.size() or battle.health[officer_index] <= 0:
+		_set_pov(false)
+		_notify("Your officer is down. Command returns to headquarters.")
+		return
+	var movement := Vector3.ZERO
+	if Input.is_physical_key_pressed(KEY_W): movement.z -= 1
+	if Input.is_physical_key_pressed(KEY_S): movement.z += 1
+	if Input.is_physical_key_pressed(KEY_A): movement.x -= 1
+	if Input.is_physical_key_pressed(KEY_D): movement.x += 1
+	movement = movement.normalized().rotated(Vector3.UP, yaw)
+	var speed := 5.4 if Input.is_physical_key_pressed(KEY_SHIFT) else 3.5
+	var p: Vector3 = battle.positions[officer_index] + movement * speed * dt
+	p.x = clampf(p.x, -1250, 850)
+	p.z = clampf(p.z, -1450, 1450)
+	if landscape.height_at(p.x, p.z) > -0.4:
+		battle.positions[officer_index] = p
+		battle.targets[officer_index] = p
+
+func _start_campaign(index: int) -> void:
+	_set_pov(false)
+	campaign.new_campaign(index)
+	battle_member_ids.clear()
+	party_panel.hide()
+	map_panel.hide()
+	selected_member = ""
+	selected_building = ""
+	officer_index = 0
+	battle = Battle.new()
+	selected_start = index
+	focus = campaign.town_center
+	zoom = 130
+	paused = false
+	time_scale = 1.0
+	battle_active = false
+	casualty_count = 0
+	pending_orders.clear()
+	landscape.refresh_settlement(campaign.buildings, campaign.town_center)
+	_reset_parade()
+	running = true
+	start_panel.hide()
+	hud.show()
+	_notify("Welcome to your village. Grow its economy, equip the militia, then prepare a defense.", 14)
+	_refresh_hud()
+
+func _reset_parade() -> void:
+	# Only the first two indices represent offices. All belongings follow the person.
+	var previous := {}
+	for i in range(battle_member_ids.size()):
+		if battle_member_ids[i].is_empty(): continue
+		previous[battle_member_ids[i]] = [battle.ammo[i], battle.cooldowns[i], battle.positions[i], battle.targets[i], battle.morale[i]]
+	battle_member_ids.clear()
+	for officer in campaign.officers.slice(1):
+		battle_member_ids.append(str(officer.member_id) if officer.status == "active" else "")
+	var active := {}
+	for member in campaign.get_active_party():
+		active[member.id] = member
+		if member.id not in battle_member_ids:
+			battle_member_ids.append(member.id)
+	battle.setup(battle_member_ids.size(), campaign.town_center)
+	for i in range(battle_member_ids.size()):
+		var id := battle_member_ids[i]
+		battle.ammo[i] = 0
+		battle.cooldowns[i] = 0.0
+		if id.is_empty():
+			battle.health[i] = 0.0
+			continue
+		battle.health[i] = active[id].health
+		if previous.has(id):
+			var state: Array = previous[id]
+			battle.ammo[i] = state[0]
+			battle.cooldowns[i] = state[1]
+			battle.positions[i] = state[2]
+			battle.targets[i] = state[3]
+			battle.morale[i] = state[4]
+		else:
+			var offset := Vector3(i * 2 - 4, 0, 42) if i < 2 else Vector3(((i - 2) % 12) * 1.4 - 7, 0, 46 + ((i - 2) / 12) * 1.4)
+			battle.positions[i] = campaign.town_center + offset
+			battle.targets[i] = battle.positions[i]
+		var available := floori(float(campaign.army_supplies.ammunition))
+		battle.ammo[i] += int(campaign.take_army_supplies("ammunition", mini(maxi(0, 12 - battle.ammo[i]), available)))
+	battle.rebuild_caches()
+	_resize_soldier_renderers()
+	_update_soldiers()
+
+func _start_battle() -> void:
+	if battle_active:
+		_notify("The defense is already under way.")
+		return
+	if campaign.enlisted < 2:
+		_notify("Recruit at least two militia before engaging.")
+		return
+	_set_pov(false)
+	_reset_parade()
+	battle_active = true
+	casualty_count = 0
+	paused = false
+	battle.issue_move(1, campaign.town_center + Vector3(0, 0, 10))
+	_notify("British troops approach from the south. Position your militia and choose an officer.", 12)
+
+func _update_battle_outcome() -> void:
+	var before: int = campaign.enlisted
+	_sync_party_health()
+	casualty_count += before - campaign.enlisted
+	if first_person and battle.health[officer_index] <= 0:
+		_set_pov(false)
+		_notify("An officer has fallen. His loss follows this campaign.", 10)
+	if battle.get_team_alive(1) == 0:
+		battle_active = false
+		_notify("The village holds. Rebuild supplies and care for the survivors.", 18)
+	elif battle.get_team_alive(0) == 0:
+		battle_active = false
+		_set_pov(false)
+		_notify("The defense has fallen. Retreat and recapture are planned next; reload F9 to continue this test.", 30)
+
+func _sync_party_health() -> void:
+	for i in range(battle_member_ids.size()):
+		var id := battle_member_ids[i]
+		if id.is_empty(): continue
+		var member: Dictionary = campaign.find_party_member(id)
+		if member.status == "active" and not is_equal_approx(float(member.health), battle.health[i]):
+			campaign.apply_party_health(id, battle.health[i])
+
+func _order_move(destination: Vector3) -> void:
+	var origin: Vector3 = campaign.town_center
+	var recipient := Vector3.ZERO
+	var recipients := 0
+	for i in range(battle.positions.size()):
+		if battle.teams[i] == 0 and battle.health[i] > 0:
+			recipient += battle.positions[i]
+			recipients += 1
+	if recipients == 0: return
+	recipient /= float(recipients)
+	var distance: float = origin.distance_to(recipient)
+	var delay: float = 0.2 if distance < 65 else clampf(distance / 70.0, 1.0, 12.0)
+	pending_orders.append({"destination":destination, "remaining":delay})
+	_notify("Courier dispatched: movement order arrives in %.1f seconds." % delay)
+	_draw_order_marker(destination)
+
+func _place_building(position: Vector3) -> void:
+	if position.distance_to(campaign.town_center) > 150:
+		_notify("Build within 150 metres of your village center in this prototype.")
+		return
+	if landscape.height_at(position.x, position.z) < 1:
+		_notify("Choose dry ground for the building.")
+		return
+	if campaign.place_building(selected_building, position):
+		landscape.refresh_settlement(campaign.buildings, campaign.town_center)
+		_notify("Construction complete: %s. Workers follow your city priorities." % selected_building.capitalize())
+		selected_building = ""
+	else:
+		_notify(_last_campaign_message("The village needs more resources or workers."))
+	_refresh_hud()
+
+func _recruit(source: String) -> void:
+	if battle_active:
+		_notify("Reinforcements can be organized after this defense.")
+		return
+	var count := mini(6, Campaign.PARTY_CAP - campaign.enlisted)
+	if count <= 0:
+		_notify("Your company has reached 100 members. Commission a general to make room.")
+		return
+	if campaign.recruit(count, source):
+		_reset_parade()
+		_notify("%d %s recruits join the militia. Equipment and provisions have been allocated." % [count, source])
+	else:
+		_notify(_last_campaign_message("Recruitment requires workers, arms, funds and food."))
+	_refresh_hud()
+
+func _toggle_route() -> void:
+	if campaign.supply_routes.is_empty():
+		_notify("Build a depot to establish a supply route.")
+		return
+	var route: Dictionary = campaign.supply_routes[0]
+	var currently_intact: bool = route.get("intact", true)
+	campaign.set_route_interrupted(str(route.get("id", "")), currently_intact)
+	_notify("Supply route interrupted: cargo cannot reach the army." if currently_intact else "Supply route restored: deliveries can resume.")
+
+func _toggle_pause() -> void:
+	paused = not paused
+	_refresh_hud()
+
+func _toggle_map() -> void:
+	if first_person:
+		_set_pov(false)
+	map_panel.visible = not map_panel.visible
+	map_canvas.selected = selected_start
+	map_canvas.queue_redraw()
+
+func _toggle_pov() -> void:
+	_set_pov(not first_person)
+
+func _set_pov(enabled: bool, index: int = -1) -> void:
+	var candidate_index: int = index if index >= 0 else officer_index
+	if enabled and index < 0 and campaign.officers[candidate_index + 1].status != "active":
+		candidate_index = 1 - candidate_index
+	if enabled:
+		if candidate_index < 0 or candidate_index > 1 or battle.positions.is_empty() or candidate_index >= battle.positions.size() or battle.health[candidate_index] <= 0 or campaign.officers[candidate_index + 1].status != "active" or float(campaign.officers[candidate_index + 1].get("health", 100)) <= 0:
+			_notify("That officer is unavailable.")
+			return
+		officer_index = candidate_index
+		selected_building = ""
+		map_panel.hide()
+		if not first_person:
+			yaw = PI
+			pitch = 0.0
+	first_person = enabled
+	battle.controlled_index = officer_index if enabled else -1
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if enabled else Input.MOUSE_MODE_VISIBLE
+	weapon.visible = enabled
+	crosshair.visible = enabled
+	for panel in city_panels:
+		panel.visible = not enabled
+	if not enabled and running and officer_index < battle.positions.size():
+		focus = battle.positions[officer_index]
+	_refresh_hud()
+
+func _fire() -> void:
+	if paused or not first_person:
+		return
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		return
+	var direction: Vector3 = -camera.global_transform.basis.z
+	var hit := -1
+	var best_distance: float = battle.engagement_range
+	for i in range(battle.positions.size()):
+		if not battle_active or battle.teams[i] == 0 or battle.health[i] <= 0:
+			continue
+		var p: Vector3 = battle.positions[i]
+		p.y = landscape.height_at(p.x, p.z) + 1.0
+		var diff := p - camera.position
+		var distance := diff.length()
+		var along := diff.dot(direction)
+		if along > 0 and distance < best_distance and (diff - direction * along).length() < 0.9:
+			hit = i
+			best_distance = distance
+	if battle.fire_player(officer_index, hit):
+		_shot_effect()
+		_notify("Musket fired. Reloading…" if hit < 0 else "Enemy hit. Reloading…", 3)
+	else:
+		_notify("Reloading — hold your position." if battle.cooldowns[officer_index] > 0 else "No cartridges remaining.", 2)
+
+func _shot_effect() -> void:
+	muzzle.show()
+	var flash_tween := create_tween()
+	flash_tween.tween_interval(0.08)
+	flash_tween.tween_callback(muzzle.hide)
+	for i in range(5):
+		var puff := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.25
+		sphere.height = 0.5
+		puff.mesh = sphere
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.80, 0.81, 0.77, 0.38)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		puff.material_override = mat
+		tracer_root.add_child(puff)
+		puff.position = camera.position - camera.global_transform.basis.z * (1.8 + i * 0.3)
+		var tween := create_tween().set_parallel(true)
+		tween.tween_property(puff, "position", puff.position + Vector3(1.4, 1.4, 1.1), 3.0)
+		tween.tween_property(puff, "scale", Vector3.ONE * 5, 3.0)
+		tween.tween_property(mat, "albedo_color:a", 0.0, 3.0)
+		tween.chain().tween_callback(puff.queue_free)
+
+func _ground_at_mouse() -> Vector3:
+	var mouse := get_viewport().get_mouse_position()
+	var origin := camera.project_ray_origin(mouse)
+	var direction := camera.project_ray_normal(mouse)
+	var t: float = (5.0 - origin.y) / minf(-0.01, direction.y)
+	var p := origin + direction * t
+	for i in range(3):
+		var height: float = landscape.height_at(p.x, p.z)
+		t = (height - origin.y) / minf(-0.01, direction.y)
+		p = origin + direction * t
+	p.y = landscape.height_at(p.x, p.z)
+	return p
+
+func _draw_order_marker(point: Vector3) -> void:
+	var marker := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 2.5
+	torus.outer_radius = 3
+	marker.mesh = torus
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = GOLD
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	marker.material_override = mat
+	add_child(marker)
+	marker.position = point + Vector3.UP * 0.25
+	get_tree().create_timer(4.0).timeout.connect(marker.queue_free)
+
+func _build_soldier_renderers() -> void:
+	for team in range(2):
+		var instance := MultiMeshInstance3D.new()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = _soldier_mesh(Color("354f66") if team == 0 else Color("973b32"))
+		instance.multimesh = mm
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.roughness = 0.94
+		instance.material_override = mat
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		add_child(instance)
+		soldiers.append(instance)
+
+func _soldier_mesh(coat: Color) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_add_mesh_box(surface, Vector3(0, 1.0, 0), Vector3(0.48, 0.72, 0.28), coat)
+	_add_mesh_box(surface, Vector3(0, 1.56, 0), Vector3(0.29, 0.32, 0.29), Color("c89c78"))
+	_add_mesh_box(surface, Vector3(-0.13, 0.35, 0), Vector3(0.17, 0.66, 0.2), Color("c8bf9f"))
+	_add_mesh_box(surface, Vector3(0.13, 0.35, 0), Vector3(0.17, 0.66, 0.2), Color("c8bf9f"))
+	_add_mesh_box(surface, Vector3(0, 1.78, 0), Vector3(0.53, 0.1, 0.42), Color("272727"))
+	_add_mesh_box(surface, Vector3(0.34, 1.1, 0.14), Vector3(0.08, 1.3, 0.08), Color("523f2f"))
+	_add_mesh_box(surface, Vector3(-0.3, 1.0, 0), Vector3(0.15, 0.58, 0.18), coat)
+	surface.generate_normals()
+	return surface.commit()
+
+func _add_mesh_box(st: SurfaceTool, center: Vector3, size: Vector3, color: Color) -> void:
+	var box := BoxMesh.new()
+	box.size = size
+	var arrays := box.get_mesh_arrays()
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	for idx in indices:
+		st.set_color(color)
+		st.add_vertex(vertices[idx] + center)
+
+func _resize_soldier_renderers() -> void:
+	for team in range(2):
+		var count := 0
+		for t in battle.teams:
+			if t == team: count += 1
+		soldiers[team].multimesh.instance_count = count
+
+func _update_soldiers() -> void:
+	var team_offsets := [0, 0]
+	for i in range(battle.positions.size()):
+		var team: int = battle.teams[i]
+		var instance_idx: int = team_offsets[team]
+		team_offsets[team] += 1
+		if instance_idx >= soldiers[team].multimesh.instance_count:
+			continue
+		var p: Vector3 = battle.positions[i]
+		p.y = landscape.height_at(p.x, p.z)
+		var basis := Basis.IDENTITY
+		if team == 1: basis = Basis(Vector3.UP, PI)
+		if battle.health[i] <= 0:
+			basis = basis.rotated(Vector3.RIGHT, PI * 0.5)
+			p.y += 0.22
+		if first_person and i == officer_index:
+			basis = basis.scaled(Vector3.ONE * 0.001)
+		soldiers[team].multimesh.set_instance_transform(instance_idx, Transform3D(basis, p))
+	if soldiers.size() > 1:
+		soldiers[1].visible = battle_active or casualty_count > 0
+
+func _build_wagon() -> void:
+	wagon = Node3D.new()
+	add_child(wagon)
+	_add_box(wagon, Vector3(0, 1, 0), Vector3(2, 0.8, 3.2), Color("73543b"))
+	_add_box(wagon, Vector3(0, 1.6, 0), Vector3(1.8, 0.5, 2.7), Color("c5b58b"))
+	for side in [-1, 1]:
+		for z in [-1.0, 1.0]:
+			var wheel := MeshInstance3D.new()
+			var mesh := CylinderMesh.new()
+			mesh.top_radius = 0.65
+			mesh.bottom_radius = 0.65
+			mesh.height = 0.18
+			wheel.mesh = mesh
+			wheel.rotation.z = PI / 2
+			wheel.position = Vector3(side * 1.1, 0.65, z)
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color("3c3228")
+			wheel.material_override = mat
+			wagon.add_child(wheel)
+
+func _update_wagon() -> void:
+	wagon.visible = not campaign.supply_routes.is_empty()
+	if not wagon.visible:
+		return
+	var route: Dictionary = campaign.supply_routes[0]
+	var from_p := _vec3(route.get("from_position", [campaign.town_center.x, 0, campaign.town_center.z]))
+	var to_p := _vec3(route.get("to_position", [campaign.town_center.x + 35, 0, campaign.town_center.z + 25]))
+	var p: Vector3 = from_p.lerp(to_p, float(route.get("progress", 0)))
+	p.y = landscape.height_at(p.x, p.z)
+	wagon.position = p
+	if from_p.distance_to(to_p) > 0.1:
+		wagon.rotation.y = atan2(to_p.x - from_p.x, to_p.z - from_p.z)
+
+func _build_weapon() -> void:
+	weapon = Node3D.new()
+	camera.add_child(weapon)
+	_add_box(weapon, Vector3(0.25, -0.3, -0.65), Vector3(0.12, 0.12, 0.85), Color("624b32"))
+	_add_box(weapon, Vector3(0.25, -0.25, -1.12), Vector3(0.055, 0.06, 0.9), Color("656d70"))
+	muzzle = _add_box(weapon, Vector3(0.25, -0.25, -1.65), Vector3(0.22, 0.22, 0.22), Color("ffd180"))
+	muzzle.hide()
+	weapon.hide()
+
+func _add_box(parent: Node3D, position: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	instance.mesh = mesh
+	instance.position = position
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.85
+	instance.material_override = mat
+	parent.add_child(instance)
+	return instance
+
+func _vec3(value: Variant) -> Vector3:
+	if value is Vector3: return value
+	if value is Array and value.size() >= 3: return Vector3(value[0], value[1], value[2])
+	return Vector3.ZERO
+
+func _save_game() -> bool:
+	_sync_party_health()
+	var saved_orders: Array[Dictionary] = []
+	for order in pending_orders:
+		var p: Vector3 = order["destination"]
+		saved_orders.append({"destination":[p.x, p.y, p.z], "remaining":order["remaining"]})
+	var data := {"schema":2, "battle_member_ids":battle_member_ids, "campaign":campaign.snapshot(), "battle":battle.snapshot(), "focus":[focus.x, focus.y, focus.z], "battle_active":battle_active, "casualty_count":casualty_count, "pending_orders":saved_orders, "paused":paused, "time_scale":time_scale}
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	if file == null:
+		_notify("Save could not be written: %s" % error_string(FileAccess.get_open_error()))
+		return false
+	file.store_string(JSON.stringify(data, "\t"))
+	file.flush()
+	var write_error := file.get_error()
+	file.close()
+	if write_error != OK:
+		_notify("Save failed: %s" % error_string(write_error))
+		return false
+	_notify("Campaign saved. F9 returns to this moment.")
+	return true
+
+func _load_game() -> bool:
+	if not FileAccess.file_exists(save_path):
+		_notify("No saved campaign yet. Press F5 to save.")
+		return false
+	var data = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	if not data is Dictionary or data.get("schema", 0) != 2 or not data.get("battle_member_ids") is Array or not data.get("campaign", null) is Dictionary or not data.get("battle", null) is Dictionary or not data.get("pending_orders", []) is Array:
+		_notify("The save file could not be validated.")
+		return false
+	if not data.get("paused") is bool or not data.get("battle_active") is bool: return false
+	var count = data.get("casualty_count")
+	if not (count is float or count is int) or not is_finite(count) or count < 0 or count > Campaign.PARTY_CAP or count != floor(count): return false
+	var saved_focus = data.get("focus", null)
+	if not saved_focus is Array or saved_focus.size() != 3:
+		_notify("Invalid saved camera position.")
+		return false
+	for coordinate in saved_focus:
+		if not (coordinate is float or coordinate is int) or not is_finite(float(coordinate)):
+			_notify("Invalid saved camera coordinates.")
+			return false
+	if data.get("time_scale") not in [0.25, 1.0]:
+		return false
+	var next_campaign = Campaign.new()
+	var next_battle = Battle.new()
+	var loaded_orders: Array[Dictionary] = []
+	for order in data.get("pending_orders", []):
+		if not order is Dictionary or not order.get("destination", null) is Array or order["destination"].size() != 3 or not (order.get("remaining", null) is float or order.get("remaining", null) is int):
+			_notify("Invalid orders in the saved campaign.")
+			return false
+		for coordinate in order["destination"]:
+			if not (coordinate is float or coordinate is int) or not is_finite(float(coordinate)):
+				_notify("Invalid order coordinates in the save.")
+				return false
+		if not is_finite(float(order["remaining"])) or order["remaining"] < 0:
+			_notify("Invalid order timing in the save.")
+			return false
+		loaded_orders.append({"destination":_vec3(order["destination"]), "remaining":float(order["remaining"])})
+	if not next_campaign.restore(data.get("campaign", {})) or not next_battle.restore(data.get("battle", {})):
+		_notify("The save contains invalid campaign or battle state.")
+		return false
+	if next_campaign.enlisted != next_battle.get_team_alive(0):
+		_notify("The saved army does not match its campaign roster.")
+		return false
+	if next_battle.health.size() < 2:
+		_notify("The saved army has no persistent officer slots.")
+		return false
+	var expected_roles := ["founder", "lieutenant", "sergeant"]
+	if next_campaign.officers.size() != 3:
+		_notify("The saved officer roster does not match this version.")
+		return false
+	for i in range(3):
+		if next_campaign.officers[i].get("id", "") != expected_roles[i] or next_campaign.officers[i].get("role", "") != expected_roles[i]:
+			_notify("The saved officer identities are inconsistent.")
+			return false
+	var ids: Array = data.battle_member_ids
+	if ids.size() < 2 or ids.size() > Campaign.PARTY_CAP + 2 or ids.size() * 2 != next_battle.teams.size(): return false
+	var seen := {}
+	for i in range(ids.size()):
+		if next_battle.teams[i] != 0 or next_battle.teams[i + ids.size()] != 1 or not ids[i] is String: return false
+		var id: String = ids[i]
+		if i < 2:
+			var officer: Dictionary = next_campaign.officers[i + 1]
+			if officer.status == "active" and id != officer.member_id: return false
+			if officer.status != "active" and next_battle.health[i] > 0: return false
+			if not id.is_empty() and id != officer.member_id: return false
+		if id.is_empty():
+			if i >= 2 or next_battle.health[i] > 0 or next_battle.ammo[i] != 0: return false
+			continue
+		var person: Dictionary = next_campaign.find_party_member(id)
+		if seen.has(id) or person.is_empty() or person.status == "independent": return false
+		if not is_equal_approx(float(person.health), next_battle.health[i]): return false
+		seen[id] = true
+	_set_pov(false)
+	battle_member_ids.assign(ids)
+	party_panel.hide()
+	selected_building = ""
+	campaign = next_campaign
+	battle = next_battle
+	battle.controlled_index = -1
+	selected_start = campaign.selected_region
+	focus = _vec3(data.get("focus", [0, 5, 0]))
+	battle_active = data.get("battle_active", false)
+	casualty_count = int(data.get("casualty_count", 0))
+	pending_orders = loaded_orders
+	landscape.refresh_settlement(campaign.buildings, campaign.town_center)
+	_resize_soldier_renderers()
+	paused = bool(data.get("paused", false))
+	time_scale = 0.25 if float(data.get("time_scale", 1)) < 1 else 1.0
+	_notify("Campaign restored: people, stores, supplies, ammunition, and positions.")
+	_refresh_hud()
+	return true
+
+func _notify(message: String, seconds: float = 6.0) -> void:
+	event_text = message
+	event_ttl = seconds
+	if notice_label: notice_label.text = message
+
+func _last_campaign_message(fallback: String) -> String:
+	return campaign.messages.back() if not campaign.messages.is_empty() else fallback
+
+func _build_interface() -> void:
+	var canvas := CanvasLayer.new()
+	add_child(canvas)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(root)
+	var theme := Theme.new()
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray(["Segoe UI", "Arial"])
+	theme.default_font = font
+	theme.default_font_size = 16
+	theme.set_color("font_color", "Label", PAPER)
+	theme.set_color("font_color", "Button", PAPER)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("263a43") if state == "hover" else Color("1a2c34")
+		style.border_color = GOLD if state == "hover" else Color("385058")
+		style.set_border_width_all(1)
+		style.set_corner_radius_all(3)
+		style.content_margin_left = 12
+		style.content_margin_right = 12
+		style.content_margin_top = 9
+		style.content_margin_bottom = 9
+		theme.set_stylebox(state, "Button", style)
+	root.theme = theme
+	hud = Control.new()
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(hud)
+	var header := _panel(hud, Vector2(18, 16), Vector2(1564, 78))
+	var header_row := HBoxContainer.new()
+	header_row.add_theme_constant_override("separation", 30)
+	header.add_child(header_row)
+	var title := _label("REVOLUTIONARY", 25, GOLD)
+	title.custom_minimum_size.x = 260
+	header_row.add_child(title)
+	resource_label = _label("", 18)
+	resource_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_row.add_child(resource_label)
+	fps_label = _label("", 13, MUTED)
+	header_row.add_child(fps_label)
+	var left := _panel(hud, Vector2(18, 112), Vector2(282, 634))
+	city_panels.append(left)
+	var left_box := VBoxContainer.new()
+	left_box.add_theme_constant_override("separation", 9)
+	left.add_child(left_box)
+	left_box.add_child(_label("THE HOME FRONT", 15, GOLD))
+	village_label = _label("", 15)
+	village_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	left_box.add_child(village_label)
+	left_box.add_child(HSeparator.new())
+	left_box.add_child(_label("BUILD THE CITY", 14, GOLD))
+	for kind in ["farm", "lumber", "workshop", "house", "depot"]:
+		var cost: Dictionary = Campaign.BUILDING_TYPES[kind]["cost"]
+		var b := _button("%s · %d timber · £%d" % [kind.capitalize(), cost.get("timber",0), cost.get("funds",0)], func(): selected_building = kind; _notify("Place your %s on clear ground. Right click cancels." % kind))
+		b.tooltip_text = "%s. Requires %d workers." % [BUILD_COSTS[kind].capitalize(), Campaign.BUILDING_TYPES[kind]["workers"]]
+		b.add_theme_font_size_override("font_size", 13)
+		left_box.add_child(b)
+	left_box.add_child(HSeparator.new())
+	left_box.add_child(_label("MUSTER THE MILITIA", 14, GOLD))
+	left_box.add_child(_button("Recruit 6 townspeople", func(): _recruit("local")))
+	left_box.add_child(_button("Hire 6 outside recruits", func(): _recruit("outside")))
+	left_box.add_child(_button("Prepare a village defense", _start_battle))
+	route_button = _button("Test supply interruption", _toggle_route)
+	left_box.add_child(route_button)
+	var right := _panel(hud, Vector2(1280, 112), Vector2(302, 390))
+	city_panels.append(right)
+	var right_box := VBoxContainer.new()
+	right_box.add_theme_constant_override("separation", 6)
+	right.add_child(right_box)
+	right_box.add_child(_label("FAMILY & FIELD OFFICERS", 15, GOLD))
+	officer_label = _label("", 14)
+	officer_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	right_box.add_child(officer_label)
+	right_box.add_child(_button("Company & council  [P]", _toggle_party))
+	right_box.add_child(_button("Lead the lieutenant  [Tab]", func(): _set_pov(true, 0)))
+	right_box.add_child(_button("Lead the sergeant", func(): _set_pov(true, 1)))
+	right_box.add_child(_button("Return to headquarters  [Home]", func(): _set_pov(false); focus = campaign.town_center))
+	var orders := _panel(hud, Vector2(1280, 510), Vector2(302, 290))
+	city_panels.append(orders)
+	var orders_box := VBoxContainer.new()
+	orders_box.add_theme_constant_override("separation", 6)
+	orders.add_child(orders_box)
+	orders_box.add_child(_label("COMMAND", 15, GOLD))
+	combat_label = _label("", 14)
+	combat_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	orders_box.add_child(combat_label)
+	pause_button = _button("Pause / plan orders  [Space]", _toggle_pause)
+	orders_box.add_child(pause_button)
+	orders_box.add_child(_button("Normal / slow motion", func(): time_scale = 0.25 if time_scale == 1.0 else 1.0; _refresh_hud()))
+	orders_box.add_child(_button("Thirteen colonies  [M]", _toggle_map))
+	var notice := _panel(hud, Vector2(320, 761), Vector2(940, 55))
+	notice_label = _label("", 15)
+	notice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notice.add_child(notice_label)
+	var footer := _panel(hud, Vector2(18, 834), Vector2(1564, 48))
+	status_label = _label("", 14, MUTED)
+	footer.add_child(status_label)
+	crosshair = _label("+", 28, PAPER)
+	crosshair.position = Vector2(788, 433)
+	crosshair.custom_minimum_size = Vector2(24, 28)
+	crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	crosshair.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(crosshair)
+	crosshair.hide()
+	_build_start_panel(root)
+	_build_map_panel(root)
+	_build_party_panel(root)
+
+func _build_party_panel(root: Control) -> void:
+	party_panel = ColorRect.new()
+	party_panel.color = Color(0.035, 0.07, 0.09, 0.99)
+	party_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(party_panel)
+	party_title = _label("", 32)
+	party_title.position = Vector2(64, 50)
+	party_panel.add_child(party_title)
+	var close := _button("Return to village    [P / Esc]", _toggle_party)
+	close.position = Vector2(1290, 54)
+	party_panel.add_child(close)
+	var columns: Array[VBoxContainer] = []
+	for i in range(3):
+		var panel := _panel(party_panel, Vector2([60, 480, 1020][i], 140), Vector2([400, 520, 520][i], 616))
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 12)
+		columns.append(box)
+		panel.add_child(box)
+	var roster := columns[0]
+	roster.add_child(_label("PERSONAL COMPANY", 17, GOLD))
+	party_list = ItemList.new()
+	party_list.focus_mode = Control.FOCUS_NONE
+	var selection_style := StyleBoxFlat.new()
+	selection_style.bg_color = Color("385058")
+	party_list.add_theme_stylebox_override("selected", selection_style)
+	party_list.add_theme_stylebox_override("selected_focus", selection_style)
+	var list_style := StyleBoxFlat.new()
+	list_style.bg_color = Color("111e25")
+	party_list.add_theme_stylebox_override("panel", list_style)
+	party_list.add_theme_color_override("font_color", PAPER)
+	party_list.add_theme_color_override("font_selected_color", GOLD)
+	party_list.add_theme_constant_override("v_separation", 10)
+	party_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	party_list.item_selected.connect(_select_member)
+	roster.add_child(party_list)
+	var details := columns[1]
+	details.add_child(_label("SERVICE RECORD", 17, GOLD))
+	profile_name = _label("", 28)
+	details.add_child(profile_name)
+	profile = _label("", 17)
+	profile.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	profile.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	details.add_child(profile)
+	var appointments := HBoxContainer.new()
+	details.add_child(appointments)
+	for role in ["lieutenant", "sergeant"]:
+		var btn := _button("Appoint " + role, _appoint.bind(role))
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		appointments.add_child(btn)
+	commission_button = _button("Commission as independent general", _commission)
+	details.add_child(commission_button)
+	details.add_child(_label("Six companions leave with the general. You give up command.\nCosts £57, 28 food and 42 cartridges. Requires 60 loyalty.", 15, MUTED))
+	var council := columns[2]
+	council_title = _label("", 17, GOLD)
+	council.add_child(council_title)
+	council.add_child(_button("Protect the harvest    ·    £30    ·    +5 support", _policy.bind("protect_harvest")))
+	council.add_child(_button("War levy    ·    net +£50    ·    20 food    ·    −6 support", _policy.bind("war_levy")))
+	council.add_child(_button("Relief    ·    £20    ·    40 food    ·    +9 support", _policy.bind("provision_relief")))
+	priority_button = _button("", _cycle_priority)
+	council.add_child(priority_button)
+	council.add_child(HSeparator.new())
+	council.add_child(_label("INDEPENDENT COMMANDS", 17, GOLD))
+	reports = RichTextLabel.new()
+	reports.meta_clicked.connect(_toggle_support)
+	reports.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	reports.add_theme_color_override("default_color", PAPER)
+	council.add_child(reports)
+	council_notice = _label("", 17, GOLD)
+	council_notice.position = Vector2(64, 794)
+	party_panel.add_child(council_notice)
+	party_panel.hide()
+
+func _toggle_party() -> void:
+	if party_panel.visible:
+		party_panel.hide()
+		_refresh_hud()
+		return
+	if first_person: _set_pov(false)
+	map_panel.hide()
+	selected_building = ""
+	party_panel.show()
+	_refresh_party("Time is paused here. Return to the village to let policies and patrols take effect.")
+
+func _refresh_party(note: String) -> void:
+	party_title.text = "Company & council    /    %d of 100    ·    £%d    ·    %d food" % [campaign.enlisted, campaign.resources.funds, campaign.resources.food]
+	council_title.text = "VILLAGE COUNCIL    ·    %d support" % campaign.community_support
+	if campaign.council_cooldown > 0: council_title.text += "    ·    %ds" % ceili(campaign.council_cooldown)
+	council_notice.text = note
+	priority_button.text = "Wagon priority    ·    " + campaign.supply_priority.capitalize() + "    ↻"
+	var selection := 0
+	party_list.clear()
+	for member in campaign.get_active_party():
+		var row := party_list.add_item("%s    ·    %s" % [member.name, str(member.role if member.role != "companion" else member.trade).capitalize()])
+		party_list.set_item_metadata(row, member.id)
+		if member.id == selected_member: selection = row
+	if party_list.item_count:
+		party_list.select(selection)
+		party_list.ensure_current_is_visible()
+		_select_member(selection)
+	else:
+		selected_member = ""
+		profile_name.text = "No active companions"
+		profile.text = "Recruit volunteers at the village."
+	reports.clear()
+	if campaign.autonomous_forces.is_empty(): reports.add_text("No general has been commissioned. Independent generals choose their own patrols. Funding a recruit costs £12, 2 food, 1 arm and 6 cartridges each minute.")
+	for force in campaign.autonomous_forces:
+		reports.add_text("%s    ·    %d people    ·    %d loyalty\n%s    ·    %d food    ·    %d cartridges\n%s\n\n" % [force.commander, force.strength, force.loyalty, str(force.stance).capitalize(), force.supplies.food, force.supplies.ammunition, force.reports.back() if not force.reports.is_empty() else "Awaiting dispatch."])
+		reports.push_meta(force.id)
+		reports.push_color(GOLD)
+		reports.add_text("Suspend recruitment funding" if force.support_enabled else "Resume recruitment funding")
+		reports.pop()
+		reports.pop()
+		reports.add_text("\n\n")
+
+func _toggle_support(id: Variant) -> void:
+	for force in campaign.autonomous_forces:
+		if force.id == id:
+			campaign.set_force_support(force.id, not force.support_enabled)
+			_refresh_party(_last_campaign_message("Support updated."))
+			return
+
+func _select_member(row: int) -> void:
+	selected_member = party_list.get_item_metadata(row)
+	var m: Dictionary = campaign.find_party_member(selected_member)
+	profile_name.text = "%s   ·   %d" % [m.name, m.age]
+	profile.text = "%s   /   %s   /   %s\n%s   ·   %s\n\n%s\n\nHealth   %d     ·     Loyalty   %d     ·     Courage   %d\nLeadership   %d     ·     Aim   %d     ·     Logistics   %d\n\n%s" % [str(m.role).capitalize(), str(m.trade).capitalize(), str(m.trait).capitalize(), m.relation, str(m.source).capitalize(), m.background, m.health, m.loyalty, m.courage, m.skills.leadership, m.skills.marksmanship, m.skills.logistics, m.history.back() if not m.history.is_empty() else ""]
+
+func _appoint(role: String) -> void:
+	if battle_active:
+		council_notice.text = "Wait until the defense ends to change field officers."
+		return
+	if selected_member.is_empty(): return
+	if campaign.assign_officer_role(selected_member, role): _reset_parade()
+	_refresh_party(_last_campaign_message("Appointment unavailable."))
+
+func _commission() -> void:
+	if battle_active:
+		council_notice.text = "Wait until the defense ends to commission a general."
+		return
+	if selected_member.is_empty(): return
+	if campaign.promote_commander(selected_member):
+		var force: Dictionary = campaign.autonomous_forces.back()
+		for i in range(battle_member_ids.size()):
+			if battle_member_ids[i] in force.member_ids:
+				force.supplies.ammunition += battle.ammo[i]
+		_reset_parade()
+	_refresh_party(_last_campaign_message("Commission unavailable."))
+
+func _policy(action: String) -> void:
+	campaign.council_action(action)
+	_refresh_party(_last_campaign_message("Policy unavailable."))
+
+func _cycle_priority() -> void:
+	var options := ["balanced", "army", "reserve"]
+	campaign.set_supply_priority(options[(options.find(campaign.supply_priority) + 1) % options.size()])
+	_refresh_party(_last_campaign_message("Priority updated."))
+
+func _build_start_panel(root: Control) -> void:
+	start_panel = ColorRect.new()
+	start_panel.color = Color(0.035, 0.07, 0.09, 0.97)
+	start_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(start_panel)
+	var heading := _label("REVOLUTIONARY", 48, PAPER)
+	heading.position = Vector2(70, 44)
+	start_panel.add_child(heading)
+	var subtitle := _label("A FOUNDER'S CAMPAIGN  /  PLAYABLE SYSTEMS PROTOTYPE", 15, GOLD)
+	subtitle.position = Vector2(74, 108)
+	start_panel.add_child(subtitle)
+	var map_frame := _panel(start_panel, Vector2(60, 155), Vector2(890, 630))
+	start_map = ColonyMap.new()
+	start_map.regions = Campaign.REGIONS
+	start_map.selected = 0
+	start_map.custom_minimum_size = Vector2(850, 590)
+	start_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	start_map.region_selected.connect(_choose_start)
+	map_frame.add_child(start_map)
+	var choices := _panel(start_panel, Vector2(975, 155), Vector2(560, 630))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 11)
+	choices.add_child(box)
+	box.add_child(_label("WHERE YOUR FAMILY TAKES ROOT", 17, GOLD))
+	for i in range(Campaign.REGIONS.size()):
+		var name: String = Campaign.REGIONS[i].get("name", "Region")
+		box.add_child(_button("%02d  %s" % [i + 1, name], _choose_start.bind(i)))
+	start_description = _label("", 16)
+	start_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	start_description.custom_minimum_size.y = 80
+	box.add_child(start_description)
+	box.add_child(_button("BEGIN YOUR CAMPAIGN  →", func(): _start_campaign(selected_start)))
+	var note := _label("Build a village. Supply an army. Know the people you lead.\nContinuous compressed terrain • seven starts • temporary procedural art", 17, MUTED)
+	note.position = Vector2(74, 815)
+	start_panel.add_child(note)
+	_choose_start(0)
+
+func _build_map_panel(root: Control) -> void:
+	map_panel = _panel(root, Vector2(340, 85), Vector2(920, 720))
+	var box := VBoxContainer.new()
+	map_panel.add_child(box)
+	var title_row := HBoxContainer.new()
+	box.add_child(title_row)
+	var title := _label("THE THIRTEEN COLONIES", 25, GOLD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_row.add_child(title)
+	title_row.add_child(_button("Close  [M]", _toggle_map))
+	map_canvas = ColonyMap.new()
+	map_canvas.regions = Campaign.REGIONS
+	map_canvas.allow_selection = false
+	map_canvas.custom_minimum_size = Vector2(850, 580)
+	box.add_child(map_canvas)
+	box.add_child(_label("A continuous terrain scaffold. No region loading or map teleportation.\nFull historical geography, streaming, and occupation systems remain production milestones.", 14, MUTED))
+	map_panel.hide()
+
+func _choose_start(index: int) -> void:
+	selected_start = index
+	start_map.selected = index
+	start_map.queue_redraw()
+	var region: Dictionary = Campaign.REGIONS[index]
+	start_description.text = str(region.get("description", "")) + "\nA small village, farms, workshops, and an inexperienced militia."
+
+func _show_start() -> void:
+	running = false
+	hud.hide()
+	start_panel.show()
+
+func _panel(parent: Node, position: Vector2, size: Vector2) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.position = position
+	panel.size = size
+	panel.custom_minimum_size = size
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.055, 0.10, 0.125, 0.94)
+	style.border_color = Color("415151")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 16
+	style.content_margin_right = 16
+	style.content_margin_top = 14
+	style.content_margin_bottom = 14
+	panel.add_theme_stylebox_override("panel", style)
+	parent.add_child(panel)
+	return panel
+
+func _label(text: String, font_size: int = 16, color: Color = PAPER) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+func _button(text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.pressed.connect(action)
+	button.focus_mode = Control.FOCUS_NONE
+	return button
+
+func _refresh_hud() -> void:
+	if not resource_label:
+		return
+	var r: Dictionary = campaign.resources
+	resource_label.text = "FOOD  %d    TIMBER  %d    FUNDS  £%d    ARMS  %d    CARTRIDGES  %d" % [r.get("food",0),r.get("timber",0),r.get("funds",0),r.get("arms",0),r.get("ammunition",0)]
+	fps_label.text = "%d FPS\nPrototype 0.2" % Engine.get_frames_per_second()
+	village_label.text = "%s\n%d residents  ·  %d idle workers\n%d / 100 company  ·  %d buildings" % [Campaign.REGIONS[campaign.selected_region].get("name","Village"), campaign.population, campaign.available_workers() - campaign.employed_workers(), campaign.enlisted, campaign.buildings.size()]
+	var officer_lines := PackedStringArray()
+	for officer in campaign.officers:
+		if officer.get("status") in ["fallen", "independent"]:
+			officer_lines.append("%s   ·   Vacant\n%s   ·   %s" % [str(officer.role).capitalize(), officer.name, officer.status])
+			continue
+		officer_lines.append("%s\n%s · loyalty %d · health %d" % [officer.get("name","Officer"), str(officer.get("role","")).capitalize(), officer.get("loyalty",0), officer.get("health",100)])
+	officer_label.text = "\n".join(officer_lines)
+	var route_status := "No depot route"
+	if not campaign.supply_routes.is_empty(): route_status = "Supply route: " + str(campaign.supply_routes[0].get("status","active"))
+	combat_label.text = "%s\nPatriots %d  ·  British %d\nArmy reserve: %d cartridges\n%s\nOrders in transit: %d" % ["DEFENSE UNDER WAY" if battle_active else "VILLAGE WATCH",battle.get_team_alive(0),battle.get_team_alive(1) if battle_active else 0,campaign.army_supplies.get("ammunition",0),route_status,pending_orders.size()]
+	pause_button.text = "Resume simulation  [Space]" if paused else "Pause / plan orders  [Space]"
+	if first_person and officer_index < battle.ammo.size():
+		status_label.text = "OFFICER VIEW    WASD move · Shift run · Mouse aim · LMB fire · RMB aim · Tab command    |    Cartridges %d · Reload %.1fs · Health %.0f" % [battle.ammo[officer_index],battle.cooldowns[officer_index],battle.health[officer_index]]
+	else:
+		status_label.text = "WASD / middle mouse pan · Wheel zoom · Right click orders · Tab officer · Space pause · P council · M map · Home village · F5 save · F9 load    |    %s" % ("PAUSED" if paused else "SLOW MOTION" if time_scale < 1 else "REAL TIME")
+
+func _run_smoke_test() -> void:
+	await get_tree().process_frame
+	_start_campaign(0)
+	await get_tree().process_frame
+	var before: Dictionary = campaign.snapshot()
+	campaign.step(1.0)
+	_start_battle()
+	for i in range(120):
+		battle.step(1.0 / 30.0)
+	_update_battle_outcome()
+	_order_move(campaign.town_center + Vector3(-10, 0, 35))
+	_set_pov(true, 0)
+	if not first_person:
+		_fail_smoke("Officer possession failed")
+		return
+	_set_pov(false)
+	focus = campaign.town_center
+	var food_at_save: float = campaign.resources["food"]
+	var orders_at_save := pending_orders.size()
+	if not _save_game():
+		_fail_smoke("Save operation failed")
+		return
+	campaign.resources["food"] = 0.0
+	pending_orders.clear()
+	if not _load_game():
+		_fail_smoke("Load operation failed")
+		return
+	if not is_equal_approx(campaign.resources["food"], food_at_save) or pending_orders.size() != orders_at_save or campaign.selected_region != 0 or campaign.buildings.size() != before.get("buildings", []).size():
+		_fail_smoke("Save/load failed to restore mutated resources, orders, region or buildings")
+		return
+	paused = true
+	_notify("Playable systems check: economy, battle, orders, officer control, and save/load passed.", 20)
+	_refresh_hud()
+	if capture_mode == "menu":
+		_show_start()
+	elif capture_mode == "company":
+		_start_campaign(0)
+		_toggle_party()
+		_select_member(1)
+		_commission()
+		if campaign.enlisted != 17 or campaign.autonomous_forces.size() != 1 or not _save_game() or not _load_game():
+			_fail_smoke("Commission and reload failed")
+			return
+		_toggle_party()
+	elif capture_mode == "officer":
+		_set_pov(true, 0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not capture_output.is_empty() and DisplayServer.get_name() != "headless":
+		await get_tree().create_timer(1.3).timeout
+		await RenderingServer.frame_post_draw
+		var image := get_viewport().get_texture().get_image()
+		var result := image.save_png(capture_output)
+		print("CAPTURE_RESULT=", result)
+	print("SMOKE_TEST_PASS: economy, battle setup, orders, officer view, save/load")
+	get_tree().quit(0)
+
+func _fail_smoke(message: String) -> void:
+	push_error("SMOKE_TEST_FAIL: " + message)
+	get_tree().quit(1)

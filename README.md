@@ -2,9 +2,9 @@
 
 A single-player Revolutionary War game in development: build a colonial village into a city, lead a personal band of familiar people, and support trusted companions as they become independent leaders of the Revolution.
 
-**Current status: playable Godot mechanics prototype with temporary procedural art.** This is not the finished AAA game. Unreal Engine remains a proposed production direction; a migration would be deliberate work, not an automatic conversion.
+**Current status: version 0.2, a playable Windows/Godot mechanics prototype with temporary procedural art.** This is not the finished AAA game. Unreal Engine remains a proposed production direction; a migration would be deliberate work, not an automatic conversion.
 
-**Current design scope:** Manor Lords-like village and economic management is the main game. Battles take their personal stakes and posse atmosphere from The Patriot, with a Bannerlord-like band of at most **100 members** and a maximum major-battle target of **5,000 soldiers total across all factions**. Relationships, loyalties, light family succession, and politics connect the city to the war. Trusted companions can eventually be commissioned as independent generals whose armies grow outside direct player control; the player supports their initiatives through supply, relationships, and political requests. These companion and political systems are development targets, not completed prototype features.
+**Current design scope:** Manor Lords-like village and economic management is the main game. Battles take their personal stakes and posse atmosphere from The Patriot, with a Bannerlord-like band of at most **100 members** and a maximum major-battle target of **5,000 soldiers total across all factions**. Version 0.2 implements a named company, appointments, basic council policies and independent commissions. Generals recruit and report autonomously through campaign records; their armies are not yet visible in the world. Richer relationships, negotiation and family succession remain development targets.
 
 The continuous Skyrim-like thirteen-colony world and seven starts remain the world direction. The current prototype provides a compressed continuous scaffold, not the completed historical landscape.
 
@@ -22,6 +22,8 @@ Use Godot **4.7.2**. Open `prototype/project.godot` and press F6/F5, or on Windo
 
 Choose one of seven starting villages. Build farms, timber yards, workshops, houses and supply depots. Recruit local townspeople or outside volunteers, observe the automatic supply wagon, and start a village defense. Lead the lieutenant or sergeant personally, or direct the militia from overhead.
 
+Press **P** for Company & council. Inspect companions, appoint officers, set supply priority, make council decisions, or commission a loyal companion with six volunteers. Commissioned people leave the personal company and remain mobilized; local workers do not magically return to civilian jobs. You can suspend or resume each independent force's recruitment funding, but cannot issue it tactical orders.
+
 | Control | Action |
 | --- | --- |
 | WASD | Pan in command view; walk in officer view |
@@ -33,11 +35,12 @@ Choose one of seven starting villages. Build farms, timber yards, workshops, hou
 | Tab | Switch officer / command view |
 | Escape | Cancel placement or return to command |
 | Space | Tactical pause |
+| P | Company, council, appointments and independent commands |
 | M | World overview, without teleporting |
 | Home | Return camera to the village |
 | F5 / F9 | Save / load campaign |
 
-The native Windows build uses the same source and can run without an editor. Saves normally live in Godot's per-user `app_userdata` directory. Test commands pass an explicit temporary save path.
+The native Windows build uses the same source and can run without an editor. Saves normally live in Godot's per-user `app_userdata` directory. Test commands pass an explicit temporary save path. Version 0.2 uses save schema 2; earlier prototype saves are rejected rather than silently converted.
 
 ## Implemented
 
@@ -45,6 +48,9 @@ The native Windows build uses the same source and can run without an editor. Sav
 - Farms, timber and arms production; construction costs; workforce changes; local and outside recruitment.
 - Separate city stores, wagon cargo and army reserve. Route interruption preserves undelivered cargo. Soldiers receive actual cartridges from army reserve.
 - Named founder, adult-son lieutenant and trusted sergeant, with persistent wounds and loyalty records. Dynasty mechanics are a later milestone.
+- A personal company capped at 100 distinct members, stable identities, backgrounds, trades, traits, skills, loyalty and wounds. Casualties remain attached to the correct people.
+- Lieutenant and sergeant appointments; independent commissions transfer a leader, six companions and real resources exactly once. Independent forces recruit using resources, send reports and have individual funding controls.
+- Harvest protection, war levy and relief policies affect treasury, food, community support and companion loyalty differently. The council pauses time while open.
 - Command movement, courier delays based on distance to troops, first-person officer movement/aim/fire, finite cartridges, 18-second reload, shared health, pause and slow motion.
 - Formation-based simplified combat and casualties. The current targeting model approximates combat statistically; realistic ballistics, cover and full tactical AI are not complete.
 - Save/load including city state, cargo, battle state, officers and pending orders; validated data before applying a save.
@@ -52,7 +58,7 @@ The native Windows build uses the same source and can run without an editor. Sav
 
 ## Still to build
 
-The full historical thirteen-colony landscape, terrain streaming, detailed cities and civilians, occupation/retreat/recapture, founder succession, a distinct personal band with richer loyalties and relationships, companion politics, autonomous commissioned generals, formation selection/facing, authentic ballistics, artillery, cavalry, navigation around obstacles, finished art/animation/audio, and a complete historical/alternate-history campaign. The separately adapted Spawn implementation also remains to be verified and built.
+The full historical thirteen-colony landscape, terrain streaming, detailed cities and civilians, occupation/retreat/recapture, founder succession, richer relationships and political negotiation, visible autonomous armies and their tactical decision-making, formation selection/facing, authentic ballistics, artillery, cavalry, navigation around obstacles, finished art/animation/audio, and a complete historical/alternate-history campaign. The separately adapted Spawn implementation has its own verification status.
 
 The prototype intentionally uses compressed geography and simple procedural forms. It establishes connected systems and testable limits rather than claiming a complete world or finished production art.
 

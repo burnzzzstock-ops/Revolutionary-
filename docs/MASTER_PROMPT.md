@@ -151,6 +151,14 @@ Give the founder, the family, and at least two named subordinate leaders persist
 
 The milestone is complete when the player can place and staff useful buildings; see resources produced and spent; recruit troops with a real economic cost; issue orders; enter an officer's first-person view; fight and return to command; observe a clear outcome; and save, quit, and reload without losing world state. Package a runnable Windows build and report exactly what was tested.
 
+## Current implementation handoff — version 0.2
+
+The native Windows/Godot prototype has been built and tested. It includes the settlement economy, local/outside recruitment, separate store/wagon/army inventories, officer possession, overhead orders, a 100-member cap, distinct companion identities, appointments, three council policies, independent commissions and save/load. Press P for Company & council. Commissioning transfers the leader and six volunteers with real resources; they leave direct control and retain their identities. Independent generals recruit and report through campaign records, with individual treasury-support controls. They do not yet field visible armies.
+
+Verification passed 115 campaign, 29 integration and 50 scene assertions, the separate battle suite, two headless smokes, and four Windows release renderer runs including commission/save/load. The Windows ZIP passed its integrity check. The current save schema is 2 and does not load earlier prototype saves. Inspect the latest repository and validation report before continuing; this paragraph is a handoff snapshot, not proof that later edits have been tested.
+
+The artwork remains temporary procedural geometry and the geography is a compressed continuous scaffold. Full historical terrain, richer politics and relationships, succession, occupation recovery, visible autonomous armies and representative battles at the 5,000-total target remain unfinished. Earlier milestone language above describes the intended sequence; preserve and extend the basic company/council/commission systems already delivered rather than implementing duplicates.
+
 ## How to work with me
 
 Ask important design questions in small batches, recommend an option when useful, and explain the practical tradeoff. Preserve my answers in the specification. Continue independent authorized work while waiting for answers, but do not decide a fundamental preference for me and present it as settled.

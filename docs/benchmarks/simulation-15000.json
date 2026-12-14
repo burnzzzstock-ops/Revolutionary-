@@ -1,0 +1,20 @@
+{
+  "british_alive": 7058,
+  "engine": "4.7.2-stable (official)",
+  "formations": 118,
+  "limitations": "Formation-targeted probabilistic fire; flat terrain; no physics bodies, graphics, smoke, animation, city simulation, or full-game FPS measurement.",
+  "memory_static_bytes": 26203324.0,
+  "mode": "headless_simulation_only",
+  "patriots_alive": 7376,
+  "renderer_measured": false,
+  "setup_ms": 6.61,
+  "shots_fired": 4430,
+  "simulation_step_seconds": 0.05,
+  "soldiers_initial": 15000,
+  "step_ms_max": 4.423,
+  "step_ms_p50": 2.659,
+  "step_ms_p95": 3.496,
+  "step_ms_p99": 4.155,
+  "steps": 300,
+  "wall_ms": 815.688
+}

@@ -24,11 +24,17 @@ Implemented: seven-start selection, a continuous compressed terrain shell, one a
 
 The founder and officers are fictional placeholders. Their relationships are records, not a finished dynasty system. Buildings use a small procedural kit. There is no completed civilian animation, obstacle navigation, real-world landscape, authentic ballistics or historical campaign yet. The defense loss screen identifies occupation recovery as unfinished.
 
-The latest personal-band, political, and independent-general direction is the product specification. Existing basic recruiting and loyalty fields do not imply the full companion experience is already implemented. The prior 15,000-soldier runs remain archived technical stress tests, not the current gameplay scale.
+The prior 15,000-soldier runs remain archived technical stress tests, not the current gameplay scale.
 
-## Milestone 0.2 — stronger playable battle and town
+## Milestone 0.2 — company, council and commissions (implemented)
 
-1. A personal-band roster capped at 100, distinct identities and service records, plus selectable formations, facing, hold/fire/retreat orders and morale-driven routing.
+The Company & council panel supports a roster capped at 100, distinct identities and histories, officer appointments, three council policies, wagon priorities and independent commissions. A commission transfers the leader and six volunteers with real resources. Local people remain mobilized, their wounds and identities persist, and they leave direct control. Independent forces recruit, make patrol choices and send reports. The player can suspend or resume their recruitment funding.
+
+This is an initial campaign simulation. Independent armies are records, not visible forces moving and fighting in the world. Richer personal relationships, negotiation and autonomous tactical command remain unfinished. Save schema 2 rejects older prototype saves. The Windows release and its commission/reload smoke passed; see `VALIDATION.md`.
+
+## Next — stronger playable battle and town
+
+1. Selectable formations, facing, hold/fire/retreat orders and morale-driven routing.
 2. Terrain-aware movement, fences/buildings as obstacles, line of sight and cover.
 3. Reload/aim/weapon animation, sound, smoke and period ballistic research.
 4. Visible worker routines, construction progress, road placement and city-management priorities.
@@ -40,7 +46,7 @@ The latest personal-band, political, and independent-general direction is the pr
 2. Companions' service histories, relationships, loyalties, political connections, appointments, wounds and capture.
 3. Decide founder exposure and succession; keep family management light.
 4. Persistent settlements and supply routes away from the active camera.
-5. Release or commission trusted companions as independent generals. Preserve their identity, remove direct control, give them their own recruitment/resources/goals, and let relationships, politics, and supplies influence their initiatives.
+5. Expand the working independent commissions into visible forces with persistent world routes, supply needs, strategic goals and autonomous battles. Preserve the existing identity, resource and authority boundaries.
 6. Verify that requests for allied support are autonomous decisions rather than guaranteed remote orders; keep the personal band separate from independent forces in state and UI.
 
 ## Milestone 0.4 — world and historical content
