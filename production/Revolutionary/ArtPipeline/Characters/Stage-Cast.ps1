@@ -49,7 +49,7 @@ $log=Join-Path $dir "$id.log"
     } finally { $env:RV_CAST_PLAN=$prior }
     $result=Get-Content $receipt -Raw | ConvertFrom-Json -AsHashtable
     $expected=Get-Content $plan -Raw | ConvertFrom-Json -AsHashtable
-    if($result.assets.Count -ne 8 -or $result.bones -ne 22 -or $result.lod_count -ne 2){throw "Unexpected imported cast"}
+    if($result.assets.Count -ne 9 -or $result.bones -ne 22 -or $result.lod_count -ne 2){throw "Unexpected imported cast"}
     foreach($name in $expected.files.Keys){
         if($result.files[$name].sha256 -cne $expected.files[$name].sha256){throw "Receipt mismatch $name"}
     }

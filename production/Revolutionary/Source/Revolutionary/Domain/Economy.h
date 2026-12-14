@@ -154,7 +154,7 @@ bool second(Stock& town, Stock& army, Carry& carry, Population pop, int personal
     long long ammo = town.ammunition*1000LL + carry.ammunition;
     long long armyFood = army.food*1000LL + carry.armyFood;
     int plot = -1;
-    if (help.food < 0 || help.timber < 0 || help.dependents<0 || help.dependents>3) return false;
+    if (help.food < 0 || help.timber < 0 || help.dependents<0 || help.dependents>5) return false;
     for (const auto& lot : lots) {
         ++plot;
         using K = decltype(lot.kind);

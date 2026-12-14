@@ -11,7 +11,7 @@ public class Revolutionary : ModuleRules
         PrivateIncludePaths.Add(ModuleDirectory);
         if (Target.Type == TargetType.Game)
         {
-            foreach (string Plate in new [] { "company_portraits_sheet.jpg", "company_13_24.jpg", "alder_brook.jpg", "refuge.jpg", "doorstep.jpg", "workday.jpg" })
+            foreach (string Plate in new [] { "company_portraits_sheet.jpg", "company_13_24.jpg", "alder_brook.jpg", "refuge.jpg", "doorstep.jpg", "workday.jpg", "care.jpg" })
                 RuntimeDependencies.Add("$(ProjectDir)/Campaign/" + Plate, StagedFileType.UFS);
         }
     }

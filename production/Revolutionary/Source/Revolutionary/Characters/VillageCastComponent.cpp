@@ -61,15 +61,18 @@ void UVillageCastComponent::Prepare() {
     if (FParse::Param(FCommandLine::Get(), TEXT("VillageBlockout")))
         return;
     Officer = CharacterAsset<USkeletalMesh>(TEXT("SK_RV_Officer"));
-    Civil = CharacterAsset<USkeletalMesh>(TEXT("SK_RV_Militiaman"));
+    Militia = CharacterAsset<USkeletalMesh>(TEXT("SK_RV_Militiaman"));
+    Civil = CharacterAsset<USkeletalMesh>(TEXT("SK_RV_Civilian"));
     WorkTint = LoadObject<UMaterialInterface>(nullptr,
         TEXT("/Game/Revolutionary/Landscape/M_RV_Meadow.M_RV_Meadow"),nullptr,LOAD_NoWarn|LOAD_Quiet);
     if(WorkTint && !WorkTint->CheckMaterialUsage(MATUSAGE_InstancedStaticMeshes))WorkTint=nullptr;
     Idle = CharacterAsset<UAnimSequence>(TEXT("A_RV_Idle"));
     Walk = CharacterAsset<UAnimSequence>(TEXT("A_RV_Walk"));
     auto *Cloth = CharacterAsset<UMaterialInterface>(TEXT("M_RV_Militia"));
-    double OtherYaw = 0;
+    double OtherYaw = 0, BandYaw = 0;
     if (!CheckSkin(Officer.Get(), FrontYaw) || !CheckSkin(Civil.Get(), OtherYaw) ||
+        !CheckSkin(Militia.Get(), BandYaw) || Militia->GetSkeleton()!=Officer->GetSkeleton() ||
+        FMath::Abs(FRotator::NormalizeAxis(FrontYaw - BandYaw)) > 1. ||
         FMath::Abs(FRotator::NormalizeAxis(FrontYaw - OtherYaw)) > 1. || !Idle || !Walk || !Cloth ||
         Officer->GetSkeleton() != Civil->GetSkeleton() || Idle->GetSkeleton() != Officer->GetSkeleton() ||
         Walk->GetSkeleton() != Officer->GetSkeleton() || FMath::Abs(Idle->GetPlayLength() - 3.f) > .05f ||
@@ -98,6 +101,8 @@ void UVillageCastComponent::Prepare() {
         Dye->SetVectorParameterValue(TEXT("CoatDye"), Tint);
         Coats.Add(Dye);
     }
+    UE_LOG(LogTemp,Display,TEXT("RV_CIVILIAN skin=%s lods=%d bones=%d"),*Civil->GetName(),
+        Civil->GetLODNum(),Civil->GetRefSkeleton().GetRawBoneNum());
     bReady = true;
     UE_LOG(LogTemp, Display, TEXT("Alder Brook skeletal cast ready. Imported forward yaw %.1f."), FrontYaw);
 }
@@ -120,8 +125,8 @@ void UVillageCastComponent::Bind(FRVStageFigure &Row, const rev::cast::Figure &P
     const Look Appearance = Person.look;
     if (bReady) {
         auto *Skin = NewPart<USkeletalMeshComponent>(GetOwner());
-        Skin->SetSkeletalMeshAsset(Appearance == Look::Officer || Appearance == Look::British ? Officer.Get()
-                                                                                              : Civil.Get());
+        Skin->SetSkeletalMeshAsset(Appearance==Look::Civilian ? Civil.Get() :
+            Appearance==Look::Militia ? Militia.Get() : Officer.Get());
         int32 DyeIndex=Row.LookId;
         if (Appearance==Look::Civilian)
         {
@@ -192,9 +197,18 @@ static void PoseWorkingArms(UPoseableMeshComponent& Mesh,const FReferenceSkeleto
         const double Sign=FVector::DotProduct(Shoulder,Side)>0.?1.:-1.;
         const auto Palm=Sign>0.?Hands.right:Hands.left;
         const FVector Contact=Basis.RotateVector(FVector(Palm.x,Palm.y,Palm.z)*100.);
-        // The grip is through the fingers, about six cm beyond the wrist.
-        const FVector PalmDirection=(Forward*.54-Side*Sign*.39-FVector::UpVector*.74).GetSafeNormal();
-        const FVector Reach=Contact-PalmDirection*6.-Shoulder;
+        // The civilian hand curls around a bore running along the FBX
+        // forward axis. Place the centre of that bore on the handle. For
+        // the rake the two fists share the shaft but reach from either side.
+        const FVector Handle=Basis.RotateVector(FVector(Hands.tail.x-Hands.tip.x,
+            Hands.tail.y-Hands.tip.y,Hands.tail.z-Hands.tip.z)).GetSafeNormal();
+        const bool Rake=Hands.tip.z<.35;
+        const FVector Shaft=Rake?Handle:-Handle;
+        const FVector Inward=Forward*.68-Side*Sign*.81-FVector::UpVector*(Rake?.21:.82);
+        const FVector PalmDirection=FVector::VectorPlaneProject(Inward,Shaft).GetSafeNormal();
+        const FQuat Grip=FRotationMatrix::MakeFromXZ(Shaft,-PalmDirection).ToQuat()*Basis.Inverse();
+        const FVector Knuckles=Forward*2.7-Side*(Sign*.35)-FVector::UpVector*8.5;
+        const FVector Reach=Contact-Grip.RotateVector(Knuckles)-Shoulder;
         const FVector Direction=Reach.GetSafeNormal();
         const double D=FMath::Clamp(Reach.Size(),FMath::Abs(A-B)+.1,A+B-.1);
         const double Along=(A*A-B*B+D*D)/(2.*D);
@@ -206,7 +220,7 @@ static void PoseWorkingArms(UPoseableMeshComponent& Mesh,const FReferenceSkeleto
         Bones[Lower].SetTranslation(Shoulder+Elbow);
         Apply(Lower,FQuat::FindBetweenNormals(Second.GetSafeNormal(),Forearm.GetSafeNormal()));
         Bones[Hand].SetTranslation(Shoulder+Direction*D);
-        Apply(Hand,FQuat::FindBetweenNormals((Forward*.29-FVector::UpVector).GetSafeNormal(),PalmDirection));
+        Apply(Hand,Grip);
     }
 }
 
@@ -287,7 +301,9 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,re
             // The simulation clock drives every sample, including quarter-speed and modal pauses.
             if (OldTick != M.tick)
                 Row.Skin->SetPosition(static_cast<float>(M.seconds), false);
-            if(Person.task.active() && !M.walk)
+            // Keep the bench, grip and tool through a breather. A worker
+            // who has left, lost supplies or changed jobs cannot keep it.
+            if(Person.task.equipped() && !M.walk)
                 PoseWorker(Row,Person.task,Feet,OldTick!=M.tick);
             else if(Row.WorkSkin) {
                 Row.WorkSkin->SetVisibility(false);
@@ -309,12 +325,22 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,re
 bool UVillageCastComponent::Smoke(bool bRequireWalk) const {
     if (!bReady || Figures.IsEmpty())
         return false;
-    bool bSawWalk = false;
+    bool bSawWalk = false, bResident = false, bMilitia = false;
     for (const auto &Pair : Figures) {
         if (!Pair.Value.Skin || !Pair.Value.Skin->GetSingleNodeInstance() || Pair.Value.LastClip < 0)
             return false;
+        const auto* SkinAsset=Pair.Value.Skin->GetSkeletalMeshAsset();
+        if (Pair.Value.LookId==int(Look::Civilian)) {
+            if(SkinAsset!=Civil.Get() || (Pair.Value.WorkSkin &&
+                Pair.Value.WorkSkin->GetSkinnedAsset()!=Civil.Get()))return false;
+            bResident=true;
+        }
+        if(Pair.Value.LookId==int(Look::Militia)) {
+            if(SkinAsset!=Militia.Get())return false;
+            bMilitia=true;
+        }
         if (Pair.Value.LastClip == 1)
             bSawWalk = true;
     }
-    return !bRequireWalk || bSawWalk;
+    return bResident && bMilitia && (!bRequireWalk || bSawWalk);
 }

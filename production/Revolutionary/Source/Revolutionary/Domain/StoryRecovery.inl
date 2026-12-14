@@ -25,6 +25,7 @@
         r.outcome=occupation?recovery::Outcome::Occupied:recovery::Outcome::Withdrawn;
         r.entered=ticks;
         if(occupation) {
+            next.evacuateCare();
             r.camp=next.pack;next.pack={};
             r.foodFraction=next.carry.armyFood;next.carry.armyFood=0;
             for(auto& p:next.people) {

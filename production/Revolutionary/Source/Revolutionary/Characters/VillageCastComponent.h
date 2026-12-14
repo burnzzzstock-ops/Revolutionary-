@@ -54,6 +54,7 @@ class UVillageCastComponent final : public UActorComponent {
   private:
     UPROPERTY(Transient) TMap<int32, FRVStageFigure> Figures;
     UPROPERTY(Transient) TObjectPtr<USkeletalMesh> Officer;
+    UPROPERTY(Transient) TObjectPtr<USkeletalMesh> Militia;
     UPROPERTY(Transient) TObjectPtr<USkeletalMesh> Civil;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> Idle;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> Walk;

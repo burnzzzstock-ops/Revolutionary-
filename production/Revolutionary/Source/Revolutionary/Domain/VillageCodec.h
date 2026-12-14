@@ -23,7 +23,7 @@ inline bool validStock(const Stock& s) {
 // Validate relationships as a graph, without calling gameplay methods or
 // rebuilding people. Health and force live only on the persistent member.
 inline bool validVillage(const Village& v) {
-    if(!v.validResidents())return false;
+    if(!v.validResidents() || !v.validCare())return false;
     std::array<bool,136> workers{};
     for(int id:v.laborOrder) {
         if(id<1 || id>int(workers.size()) || workers[id-1]) return false;
@@ -108,7 +108,8 @@ struct VillageCodec {
             bytes.compare(0,13,"RV-VILLAGE 4 ") != 0 &&
             bytes.compare(0,13,"RV-VILLAGE 5 ") != 0 &&
             bytes.compare(0,13,"RV-VILLAGE 6 ") != 0 &&
-            bytes.compare(0,13,"RV-VILLAGE 7 ") != 0) return Status::Unsupported;
+            bytes.compare(0,13,"RV-VILLAGE 7 ") != 0 &&
+            bytes.compare(0,13,"RV-VILLAGE 8 ") != 0) return Status::Unsupported;
         Village next;
         if (!next.load(pack(1,bytes)) || !validVillage(next)) return Status::Invalid;
         scratch=std::move(next);

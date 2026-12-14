@@ -1,14 +1,19 @@
 # Alder Brook characters and draft team
 
-Original Blender 4.5 LTS procedural sources. Run from this directory in a scratch checkout with Blender and Python on your path.
+Original procedural sources for Blender 4.5.17 LTS. Run from this folder with Blender and Python on your path. Use a fresh destination for each character kit.
 
 ```powershell
-blender -b --factory-startup --python-exit-code 1 -P build.py
+blender -b --factory-startup --python-exit-code 1 -P build.py -- export --out ./build
 blender -b --factory-startup --python-exit-code 1 -P verify.py -- ./build
-blender -b --factory-startup --python-exit-code 1 -P horse.py -- ./build
-python share_atlas.py
+python -B ../../production/Revolutionary/ArtPipeline/Characters/rig_contract.py ./build
 ```
 
-The build directory receives the editable character library, two skinned GLBs, individual animation and level-of-detail FBX exports, shared textures and the original draft horse. The atlas step writes the two slim GLBs and shared maps to `prototype/assets/characters`. Copy `build/DraftHorse.glb` there when updating the horse. Reimport the prototype before testing. The committed exports allow a fresh checkout to load the same rigs without running Blender.
+Open `AlderBrook_Militia.blend` and switch visibility between the six meshes on the shared armature. The officer wears a long coat, the militiaman a shorter jacket, and the civilian a dyed waistcoat over linen with rolled sleeves and a tied apron. The three characters share the same adult frame. Their jaws, brows, noses, hair, clothing and finger poses vary by role. They are fictional designs. Civilians share a face and the hands use fixed grips. There are no finger or facial animation bones.
 
-The horse uses vertex colors for its coat and harness. Its movement follows the saved route phase. The human figures use one adult foundation, two outfits, a shared atlas and palette variations. They are prototypes. Officer, civilian and military variants do not depict individual historical figures. Character collision, greater facial variety and more animations remain open.
+The generator exports three self-contained GLBs, six FBX meshes, separate animation FBXs and two packed texture maps. The [Unreal importer](../../production/Revolutionary/ArtPipeline/Characters/README.md) uses the idle and walk loops. The generator validates geometry, weights, UVs and loop contact. The second command reads all twelve exports back into Blender, checks the editable scene and creates validation.json. Compare generated geometry and loop streams when repeating a build. Blender records metadata in FBX and blend files that can vary between runs.
+
+For an optional CPU wardrobe check, run `blender -b --factory-startup --python-exit-code 1 -P build.py -- portrait --out ./review` separately. Studio objects belong only in the review scene.
+
+## Earlier Godot prototype
+
+The prototype already contains playable exports. To deliberately update that separate version, run `blender -b --factory-startup --python-exit-code 1 -P horse.py -- ./build` and `python share_atlas.py`. The latter writes slim GLBs and shared maps into `prototype/assets/characters`. Copy `build/DraftHorse.glb` there when updating the horse and reimport the prototype. Its horse uses vertex colors and the saved route phase.

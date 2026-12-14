@@ -19,7 +19,8 @@ inline double smooth(double u) {
 struct Cue {
     Kind job=Kind::House;
     double phase=0,weight=0;
-    bool active() const {return job!=Kind::House && weight>0.;}
+    bool equipped() const {return job!=Kind::House;}
+    bool active() const {return equipped() && weight>0.;}
 };
 // Stops belong to the route rather than the frame rate. Named residents stay
 // at a saved station, so take short individual breaks between repeated sets.
@@ -34,16 +35,21 @@ inline Cue atBench(Kind kind,int id,int elapsed,int duration) {
 }
 inline Cue station(Kind kind,int id,int tick) {
     const int period=119+(id*11)%19;
-    return atBench(kind,id,(tick%period+id*17)%period,period);
+    const int t=(tick%period+id*17)%period;
+    const auto stroke=atBench(kind,id,t,period);
+    // Phase zero is the shared endpoint of every tool's stroke. Hold that
+    // point while straightening the spine. No bench disappears between sets.
+    return stroke.active()?stroke:Cue{kind,0.,0.};
 }
 // Bed ends face back into the furrow. Other stops face down their own
 // lane, never across the next worker's place or through a wall.
-inline double facing(const cast::WorkPose& pose,Kind kind,int id) {
+inline double facing(const cast::WorkPose& pose,Kind,int id) {
     if(pose.stop<0)return pose.yaw;
     const double turn=smooth(pose.stop/13.);
     const double side=id%2?1.:-1.;
-    const double tend=kind==Kind::Farm?side*19.*smooth(pose.stop/14.)*smooth((pose.duration-pose.stop)/8.):0.;
-    return pose.yaw+side*180.*turn+tend;
+    // Stay parallel to the planting rows through the entire rake stroke.
+    // Turning at the end of the path takes place before picking up a tool.
+    return pose.yaw+side*180.*turn;
 }
 struct Hands {
     V left,right,tip,tail;
@@ -92,7 +98,7 @@ enum class Form { Timber, Round };
 struct Piece { V a,b; double depth,width; unsigned tint; Form shape; };
 template<class Emit>
 void pieces(const Cue& cue,const Hands& h,Emit emit) {
-    if(!cue.active())return;
+    if(!cue.equipped())return;
     constexpr unsigned ash=0xb68049,heart=0x734429,end=0xd6aa6a,iron=0x4b514d;
     auto beam=[&](V a,V b,double d,double w,unsigned tint,Form form=Form::Timber) {
         emit(Piece{a,b,d,w,tint,form});

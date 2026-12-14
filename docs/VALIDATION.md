@@ -1,5 +1,28 @@
 # Game validation
 
+## Unreal 0.14 · A Call Home
+
+Build the suggested house with **Enter**, **4**, **Enter**. Give the crew a minute. Open the register with **L**, assign Enoch Pike to the first farm with **Enter**, then follow him with **F**. Let him reach the field before pressing **U** in command view. Choosing **2** spends two food and eight funds. Follow Reuben Fiske with **G** from the request. Use **End** twice while following for a portrait. Check the farm in **J** before and after arrival. After the home visit, check **U** and **I** for the outcome and history.
+
+| Check | Observed result |
+|---|---|
+| Care and work | 44 portable C++17 programs passed. CareTests covered 4,424 checks in the standard run and 4,628 with older saves. CallPage passed 166,418 keyboard, pointer and layout checks. |
+| Family journey | The replay tracked worker 73, relative 74 and substitute 75 through 1,790 travel ticks and 600 ticks at home. Cover was productive for 559 ticks during the visit. A missing worker in the scene and a forecast that counted expired cover at the production boundary were fixed and retested. |
+| Build | 8 of 8 Unreal 5.9 automation tests passed with no warnings in those tests. Windows Development packaging completed. The 5.8 editor target compiled from matching source. No 5.8 play session was run. |
+| Persistence | Ten isolated 5.9 game processes passed startup, cast and four save/restore pairs. The care test wrote both outbound and returning generations. The last save was at tick 3,673. Both histories converged at 4,485 under a new process. An eleventh run read copies of two 0.13 shift saves. Both hashes stayed unchanged. |
+| Data | 171 schema checks, 28 release tests, 384 campaign opening budgets and 20 rejected mutations passed. Village 8 adds the CARE record only when needed. |
+| Construction | The final site sweep passed 160,964 assertions, 50,689 save round trips, 372 chapter completions and 42 near-capacity sequences. The household sweep passed 45,217 geometry checks across 555 homes plus 24,619 replay checks with 227 mutation attempts and 303 canonical round trips. |
+| Next workplaces | [The CPU pilot](../tools/Test-Placement.ps1) passed 298 assertions over 21,600 site checks. It identified two viable timber yards. Farm approaches still need to respect fences and planted beds. The pilot does not add a build command. |
+| Art | Blender verified twelve reimports and the editable scene. The new civilian uses 22 bones and two mesh detail levels. The packaged scene found the tilled material on two farms, 34,079 woodland instances and all seven campaign paintings. See [visual review](NEON_REPORT.md). |
+| Rendering | Nine measured packaged runs covered 36 views. The offline guide embeds all 16 original 4K Ultra frames and one prior image. Navigation, keyboard input, comparison controls and layout passed at 1,194 and 390 CSS pixels. See [measurements](PERFORMANCE.md). |
+| Spawn | [The separate development game](SPAWN_STATUS.md) passed 2,096 family checks and 50 in-game checks across four isolated sessions. Tests with full travel times ran offline. Returning to a live session with the same identity is still unverified. |
+
+The 5.9 package receipt has SHA-256 `01126c92ca32f89677aec65999dadcfc6836d389217e58ef152e6b49f463587f`. Its 283-file input manifest has SHA-256 `1f65ce0ba1123a22b241eca8f2ec1602641b0fa0cec9855b977b036423ec37e8`. The receipt covers packaging. The runtime checks above ran separately. Use [the project instructions](../production/Revolutionary/README.md), [controls](../production/Revolutionary/PLAY-WINDOWS.md), [site sweeps](../tools/Test-Frontage.ps1) and [household replay](../tools/Test-Households.ps1) to reproduce them with fresh output directories.
+
+The packaged logs still report a missing actor class during startup and an invalid list for PerfToolset.CsvProfilerToolset. The game mode supplies a null HUD class and the engine attempts to spawn that class. The custom interface and the separate frame recorder both operated in every measured run. Removing the redundant HUD request and checking the profiler registration are follow-ups.
+
+This chapter has one family request, shared faces and a small crossing encounter. The close camera can expose stiff hands and tool contact. Larger battles and continuous travel between colonies remain outside these measurements.
+
 ## Unreal 0.13 · A Day’s Work
 
 Enter Alder Brook. Press **4**, then **Enter** with the mouse still. Wait for the house to finish. Use **L** to select Enoch Pike, **Enter** to have him take over a seat at the first farm and **F** to follow him. **End** switches to the close camera and **F10** hides the interface. In **J**, the third seat is reserved while he walks. Confirm the plot rises from 0.44 to 0.66 food per second when he arrives. Move him to a different trade or enlist him and watch the farm lose that contribution.

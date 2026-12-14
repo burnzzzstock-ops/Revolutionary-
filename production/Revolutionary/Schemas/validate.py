@@ -1,4 +1,4 @@
-"""Read-only RVSL inspector. Village 6, 7 and ALDER2 require canonical native validation."""
+"""Read-only RVSL inspector. Village 6, 7, 8 and ALDER2 require canonical native validation."""
 import argparse
 from collections import Counter
 import os
@@ -88,8 +88,8 @@ def inspect(raw):
     require(body.endswith("\n") and not re.search(r'[^\x20-\x7e\n]',body), "invalid text")
     lines = iter(body[:-1].split("\n"))
     header = next(lines,None)
-    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3,4,5,6,7)}
-    require(header in schemas, "unsupported village schema (reads 1, 3, 4, 5, 6 and 7)")
+    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3,4,5,6,7,8)}
+    require(header in schemas, "unsupported village schema (reads 1, 3, 4, 5, 6, 7 and 8)")
     schema = schemas[header]
     migrated = 0
 
@@ -150,6 +150,21 @@ def inspect(raw):
         else:
             require(home_pos==(0.,0.) and not home_elapsed and home_pose==[(0.,0.)]*3,
                     "inactive homestead must be empty")
+    care_fields = {}
+    reserved = 0
+    if schema>=8:
+        fields = row(13)
+        require(fields[0]=="CARE", "household care header")
+        limits = ((1,7),(1,136),(1,136),(0,136),(0,15),(0,15),(1,4),
+                  (0,ticks),(0,ticks),(0,600),(0,ticks),(0,3))
+        phase, carer, kin, replacement, original, returning, care_target, opened, decided, remaining, resolved, choice = (
+            integer(value,*bounds) for value,bounds in zip(fields[1:],limits))
+        require(carer!=kin and replacement not in (carer,kin), "duplicate care identities")
+        reserved = 2 if phase in (2,3) else 0
+        require(bool(replacement)==(choice==2) and bool(remaining)==bool(reserved), "care reservation")
+        care_fields = dict(care_phase=phase,care_worker=carer,care_relative=kin,care_cover=replacement,
+                           care_lot=original,care_return_lot=returning,care_target=care_target,care_opened=opened,
+                           care_decided=decided,care_remaining=remaining,care_resolved=resolved,care_choice=choice)
     movement = row(7)
     position(movement[:2])
     position(movement[2:4])
@@ -203,7 +218,7 @@ def inspect(raw):
                     "default workforce must use canonical village version 3")
     residents, service = {}, {}
     traveling = 0
-    if schema==7:
+    if schema>=7:
         census = row(2)
         require(census[0]=="RESIDENTS", "household header")
         count = integer(census[1],4,40)
@@ -282,13 +297,21 @@ def inspect(raw):
     require(not officer or officer in offices.values(), "ineligible control")
     require(allocated<=pack[4], "issued balances exceed carried ammunition")
     away = duty in (SHELTER,HURT)
-    workers = 88+4*homes-locals_count-int(away)-2*int(home_active)
+    workers = 88+4*homes-locals_count-int(away)-2*int(home_active)-reserved
     require(living[0]<=100 and workers>=0, "company or labor cap")
     if away:
         stop = 135-local_recruits
         require(workers<=stop and labor_order[stop]==3, "missing reserved civilian before local service tail")
+    if schema>=8:
+        require(carer in residents and kin in residents and (not replacement or replacement in residents),
+                "unknown household member")
+        require(original<buildings and returning<buildings and care_target<=CAPACITY[kinds[original]]
+                and CAPACITY[kinds[returning]]>0, "invalid care workplace")
+        if reserved:
+            stop = 136-local_recruits-int(away)
+            require(workers<=stop-2 and labor_order[stop-2:stop]==[carer,kin], "reserved care workers")
     if home_active:
-        end = 136-local_recruits-int(away)
+        end = 136-local_recruits-int(away)-reserved
         require(2<=end<=136 and workers<=end-2 and labor_order[end-2:end]==home_crew,
                 "homestead crew must occupy its exact reserved register positions")
     owners.pop(0,0)
@@ -324,8 +347,9 @@ def inspect(raw):
         report.update(home_active=home_active,home_x=home_pos[0],home_y=home_pos[1],home_elapsed=home_elapsed,
                       home_crew=home_crew,home_cart=list(home_pose[0]),home_crew_positions=[list(p) for p in home_pose[1:]],
                       custom_homes=custom_homes,available_civilians=workers)
-    if schema==7:
+    if schema>=7:
         report.update(residents=len(residents),residents_serving=len(service),residents_traveling=traveling)
+    report.update(care_fields)
     return report, dict(buildings=buildings,farms=farms,founders=founders,trips=trips,
                         defense=defense,duty=duty,raid=raid)
 
@@ -339,12 +363,12 @@ def inspect_story(body, generation):
     hold, leader, reply = integer(h[2],0,240), integer(h[3],0,5000), integer(h[4],0,3)
     inner = body[eol+1:]
     require(any(inner[24:].startswith(f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"\n'.encode())
-                for v in (3,4,5,6,7)), "story requires one v3, v4, v5, v6 or v7 village record")
+                for v in (3,4,5,6,7,8)), "story requires one v3, v4, v5, v6, v7 or v8 village record")
     report, context = inspect(inner)
     # Story::load reserializes its whole payload, so a legacy inner Village
     # cannot round-trip through this story reader. Standalone v1 is supported.
-    require(report.get("story_page") is None and report["generation"]==1 and report["schema"] in (3,4,5,6,7),
-            "story requires one generation-1 v3, v4, v5, v6 or v7 village record")
+    require(report.get("story_page") is None and report["generation"]==1 and report["schema"] in (3,4,5,6,7,8),
+            "story requires one generation-1 v3, v4, v5, v6, v7 or v8 village record")
     require(not reply or leader, "story reply without leader")
     require((page==6 and trail[-1:]=="A")==bool(leader), "story commission outcome")
     require(not leader or leader in context["founders"], "story general identity")
@@ -422,7 +446,7 @@ def validate(raw, native=None, scratch=None):
             raise
         report = recovery_report(raw)
     if report["schema"]>=6 and native is None:
-        raise NativeValidationRequired("Village 6 or 7 requires --native with the current InspectSave executable for canonical geometry and derived poses; no validity verdict")
+        raise NativeValidationRequired("Village 6, 7 or 8 requires --native with the current InspectSave executable for canonical geometry and derived poses; no validity verdict")
     if native is not None:
         report["native_canonical"] = True
     return report

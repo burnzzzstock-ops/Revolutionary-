@@ -6,7 +6,7 @@ namespace rev::desk {
 // No stored campaign pointer. The same code drives keyboard, mouse and CPU tests.
 class StoryDesk {
   public:
-    enum class Page { Title, Village, Petition, Records, Ledger, Jobs, Household, Residents };
+    enum class Page { Title, Village, Petition, Records, Ledger, Jobs, Household, Residents, Call };
     Page page() const { return panel; }
     bool atTitle() const { return panel == Page::Title; }
     bool holdsClock() const { return placing || panel != Page::Village || field.holdsClock(); }
@@ -23,6 +23,7 @@ class StoryDesk {
     bool takeRoadView() { const bool request=roadView; roadView=false; return request; }
     int takeFocusLot() { const int result = focusLot; focusLot = -1; return result; }
     bool openResidents(Story& state, int lot);
+    bool openCall(Story& state);
     int takeFollowResident() { const int result=followResident; followResident=-1; return result; }
     void reset() {
         *this = StoryDesk{};
@@ -42,6 +43,11 @@ class StoryDesk {
     int focusLot = -1;
     int residentLot=-1, residentSeat=0, residentWork=-1, followResident=-1;
     std::string enlistReview;
+    Page callReturn=Page::Village;
+    bool callHistory=false;
+    int callHistoryPage=0;
+    std::string callReview;
+    bool callKey(Story& state,const std::string& token);
     bool residentsKey(Story& state, const std::string& token);
     bool roadView = false, crossingView = false;
     bool placing = false, houseView = false;

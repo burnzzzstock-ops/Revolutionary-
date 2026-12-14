@@ -1,4 +1,4 @@
-# Revolutionary 0.13 development | A Day’s Work
+# Revolutionary 0.14 development | A Call Home
 
 Use **4** from command view to plan one house or find the current crew. Press **Enter** to confirm. Arrows adjust by a metre. Mouse input previews terrain at grade. An unseen pointer position needs a preview before a second click can spend the supplies. **Esc** or right-click cancels. A house uses 30 timber, 15 funds, two idle people and 60 simulation seconds. The cart arrives at 30 seconds and the frame appears at 45. The completed dwelling returns the two builders and adds four new residents. See [the original construction kit](../../art/construction/README.md) and [its import procedure](ArtPipeline/Homestead/README.md).
 
@@ -14,6 +14,21 @@ The [Windows play guide](PLAY-WINDOWS.md) covers the current Unreal controls and
 ## Households
 
 Use **L** or click the house to open a register. Select one of the four residents with **1–4**, choose a workplace with **Left / Right** and confirm with **Enter**. **F** leaves the book and follows this person. At the desk, **R** offers the volunteer a place in the company and **Enter** confirms. The old job loses a staffed seat. Use **J** to fill it. A named resident reserves a job immediately and starts producing on arrival. The Work Book distinguishes on-site workers, reserved places, household food and actual input shortages. Use **End** to move in close and **F10** for a clean view. See [the three trades](PLAY-WINDOWS.md#watch-enochs-first-shift). The animation pauses between strokes. Daily schedules remain future work.
+
+## A Call Home
+
+1. Build the first house and send Enoch Pike to the first farm. The shift has to start before he can ask to leave. If the village is under attack, finish the defense first.
+2. Once he arrives, press **U** in command view to read the request. You can also find it in **L** or **J**. The book holds the clock. The family name, available substitute and supplies come from this village.
+3. Choose an answer. Use **F** to follow Enoch or **G** for his paid substitute. **Esc** returns to the previous screen. If another register is open, close that too to let time pass.
+4. Press **U** to review the outcome or **I** inside the request to see the family history. **J** opens the original work plot. A change of job, enlistment or evacuation can affect who comes back. The request happens once in this chapter.
+
+| Reply | Cost | What changes |
+|---|---|---|
+| **1** Grant leave | 2 food | The plot loses a worker. He walks home and stays for 30 simulation seconds before setting out again. |
+| **2** Arrange cover | 2 food and 8 funds | The named substitute reserves the place immediately and begins contributing after reaching the plot. |
+| **3** Refuse | 3 village support | The original worker stays. The family remembers your refusal. |
+
+Completing care earns 3 support, up to 100. The two adults at home still eat. Try **F5** on the way home and again during the return. **F9** loads the latest generation. **Shift + F9** restores the previous one. A closed job can leave a returning worker available for a new assignment.
 
 ## Resupply after a long build
 
@@ -88,11 +103,11 @@ python -B ./Schemas/validate.py ./Schemas/interrupted.sav ./Schemas/succession.s
 ./Tests/build/InspectSave.exe $SaveFile
 ```
 
-`Test-Portable.ps1` rebuilds and runs **41 suites**. The new suites check camera clipping, arrival accounting, the Work Book, task animation, three transfers with saves and a workshop input bonus. Earlier suites cover resident identity, saved commutes, volunteering, v6 household migration, house placement, a resupply order, crew identity, pose replay, shift relief, household input, crossing rules and crossing cast movement. Existing suites cover household economics, family-book actions, allied patrols, wagon turns, woodland, workforce, journals, inventories and recovery. It also builds `InspectSave.exe` and checks the two committed legacy fixtures. The separate clock and family candidate suites do not establish a completed family campaign in the playable host. Use the current [validation record](../../docs/VALIDATION.md) for results.
+`Test-Portable.ps1` rebuilds and runs **44 suites**. CareTests checks the family, return at the end of a production second, and evacuation. CallPage checks the choices by key and by mouse. CallJourney verifies both saved walks and the rendered cast inputs throughout care. Other suites check camera clipping, arrival accounting, the Work Book, task animation, three transfers with saves and a workshop input bonus. Earlier suites cover resident identity, saved commutes, volunteering, v6 household migration, house placement, a resupply order, crew identity, pose replay, shift relief, household input, crossing rules and crossing cast movement. Existing suites cover household economics, family-book actions, allied patrols, wagon turns, woodland, workforce, journals, inventories and recovery. It also builds `InspectSave.exe` and checks the two committed legacy fixtures. The separate clock and family candidate suites do not establish a completed family campaign in the playable host. Use the current [validation record](../../docs/VALIDATION.md) for results.
 
 The **eight Unreal automation tests** cover Residents, Homestead, VillageRoundTrip, IndependentGeneral, ReturnFare, Workforce, SawyerHousehold and BrookWatch. See [validation](../../docs/VALIDATION.md). Automation does not replace packaged play, image inspection or frame measurements.
 
-Set `$SaveFile` to the save you want to inspect. **InspectSave is read-only** and uses the live native codecs for village 1/3/4/5/6/7 and ALDER1/ALDER2, including nested workforce and recovery constraints. Exit 0 means valid, 1 means rejected or unreadable, 2 means unsupported and protected, and 3 means no filename was supplied. It accepts multiple files and reports counts without printing character names or history text.
+Set `$SaveFile` to the save you want to inspect. **InspectSave is read-only** and uses the live native codecs for village 1/3/4/5/6/7/8 and ALDER1/ALDER2, including nested workforce and recovery constraints. Exit 0 means valid, 1 means rejected or unreadable, 2 means unsupported and protected, and 3 means no filename was supplied. It accepts multiple files and reports counts without printing character names or history text.
 
 The Python inspector independently checks village 1/3/4/5 and ALDER1. For ALDER2 it checks the outer framing, reports `NATIVE VALIDATION REQUIRED`, and exits 2 without a save-validity verdict. Use InspectSave for the full recovery check. See [the schema](Schemas/SCHEMA.md) for exact layouts and compatibility rules.
 
@@ -121,7 +136,7 @@ Complete the art imports in the production project before packaging. Start from 
 
 1. Validate and import the [village kit and ground](ArtPipeline/README.md) with `Stage.ps1` and `Stage-Ground.ps1`. Keep the kit's successful import receipt.
 2. Import the [skeletal cast](ArtPipeline/Characters/README.md) with `Stage-Cast.ps1 -Action Import`, then run its smoke check.
-3. Stage both [woodland jobs](ArtPipeline/Woodland/README.md) with `Stage-Woodland.ps1 -Job Surfaces` and `-Job Foliage`. Keep the eight meshes and three landscape materials in the same project.
+3. Stage both [woodland jobs](ArtPipeline/Woodland/README.md) with `Stage-Woodland.ps1 -Job Surfaces` and `-Job Foliage`. Keep the eight meshes and three landscape materials in the same project. Run `./ArtPipeline/Stage-Furrow.ps1 -EngineRoot $env:UE_ROOT -LockPath $env:REV_GPU_LOCK` once to add the separate close-up soil material.
 4. Generate, validate and import the [seated teamster](ArtPipeline/Teamster/README.md). Set `$TeamsterMeshes` to its generated folder and `$ProjectDir` to this production project.
 
 ```powershell
@@ -130,7 +145,7 @@ Complete the art imports in the production project before packaging. Start from 
 
 Retain each successful receipt and verify the imported assets before packaging. Both `SM_RV_Teamster` and `M_RV_Teamster` must be present under `/Game/Revolutionary/Characters/Teamster`. The teamster is decorative seated art attached to the wagon, without a separate citizen simulation or skeletal animation. Generated Unreal assets, caches and binaries stay out of source control. Primitive fallbacks can keep an incomplete checkout runnable, so a successful launch alone does not establish that the art is present.
 
-Keep the six original campaign images with the project. `Campaign/company_portraits_sheet.jpg` and `company_13_24.jpg` supply the 24 fixed portrait bindings. `alder_brook.jpg` and `refuge.jpg` supply the village and camp illustrations. The household register uses `doorstep.jpg` and the Work Book uses `workday.jpg` while there is room below the site list. The module stages these files as runtime dependencies and the widget reads them from `Campaign`. They do not need a separate texture import.
+Keep the seven original campaign images with the project. `Campaign/company_portraits_sheet.jpg` and `company_13_24.jpg` supply the 24 fixed portrait bindings. `alder_brook.jpg` and `refuge.jpg` supply the village and camp illustrations. The family request uses `care.jpg`. The household register uses `doorstep.jpg` and the Work Book uses `workday.jpg` while there is room below the site list. The module stages these files as runtime dependencies and the widget reads them from `Campaign`. They do not need a separate texture import.
 
 For the release workflow, supply **absolute paths**. `$Run` is a fresh output directory outside the project and engine. `$Kit` contains the Blender manifest, and `$Receipt` is its successful KitImport JSON. Use a distinct run directory for each attempt.
 
@@ -162,7 +177,7 @@ Run these **after a successful package and archive verification**. Every output 
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/village-1440" -LockPath $Lease -Height 1440
 ```
 
-Journey captures write four views with gameplay markers. Residents uses a fresh completed house, tests a ray from the camera through the house, opens the register, follows the selected adult on a live walk and checks their name on the roll after volunteering. The register holds the simulation clock while open. The synthetic hit checks the same house selection code used by a left-click. Site checks a rejected and an accepted site, a cart and a restored foundation at controlled checkpoints. House follows the entire minute in a single live chapter. Use -TraceFrames in a separate diagnostic run to capture an Unreal Insights trace. Instrumentation can change the timings. The 0.10 modes cover Jonas's shelter and return, his injury and care offer, and a live crossing encounter. Run each separately from `-WorkFrames`.
+Journey captures write four views with gameplay markers. Add `-Journey Call` to measure the request, walk, paid cover and decision. Choose `-Journey Portrait` for two angles on the worker, a close view of the substitute and a page of family history. Both use live play between views, with simulation steps to cross longer journeys and the care interval. The two new isolated launches in Test-Workforce check saves while leaving and returning. Residents uses a fresh completed house, tests a ray from the camera through the house, opens the register, follows the selected adult on a live walk and checks their name on the roll after volunteering. The register holds the simulation clock while open. The synthetic hit checks the same house selection code used by a left-click. Site checks a rejected and an accepted site, a cart and a restored foundation at controlled checkpoints. House follows the entire minute in a single live chapter. Use -TraceFrames in a separate diagnostic run to capture an Unreal Insights trace. Instrumentation can change the timings. The 0.10 modes cover Jonas's shelter and return, his injury and care offer, and a live crossing encounter. Run each separately from `-WorkFrames`.
 
 ```powershell
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/fare-1440" -LockPath $Lease -Height 1440 -Journey Fare
@@ -195,7 +210,7 @@ To verify compatibility, point `$PriorRun` at an earlier `Test-Workforce.ps1` re
 
 ## Save continuity and the preview
 
-Unchanged workforce defaults keep the original village-3 bytes. Managed targets or a changed civilian priority register use village 4 inside the existing ALDER1/ALDER2 story envelopes. A recorded crossing victory or household shift uses village 5 to retain the victory time, absence, relief worker and remaining recovery time. Village 6 adds the active site or completed custom plots, including the named crew and canonical cart pose. Village 7 adds named residents and their paths in the same slots. See [the schema](Schemas/SCHEMA.md) for the native validation step. Existing supported saves remain readable. Earlier builds cannot be assumed to read the new records.
+Unchanged workforce defaults keep the original village-3 bytes. Managed targets or a changed civilian priority register use village 4 inside the existing ALDER1/ALDER2 story envelopes. A recorded crossing victory or household shift uses village 5 to retain the victory time, absence, relief worker and remaining recovery time. Village 6 adds the active site or completed custom plots, including the named crew and canonical cart pose. Village 7 adds named residents and their paths in the same slots. A family request adds a Village 8 record. Earlier saves retain the prior minimal version until a request opens. See [the schema](Schemas/SCHEMA.md) for the native validation step. Existing supported saves remain readable. Earlier builds cannot be assumed to read the new records.
 
 Civilian IDs form their own persistent register. Companion casualties do not erase civilians with the same numeric ID. Original local-recruit names remain readable alongside retained civilian names. The household agreement derives from the saved fare choice. Loading it neither charges the fare again nor resends an answered letter.
 

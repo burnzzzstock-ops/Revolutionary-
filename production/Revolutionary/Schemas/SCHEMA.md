@@ -1,4 +1,17 @@
-# Revolutionary save format · RVSL 1, Village 1/3/4/5/6/7
+# Revolutionary save format · RVSL 1, Village 1/3/4/5/6/7/8
+
+## Village 8 · care and temporary cover
+
+The outer RVSL envelope and ALDER1/ALDER2 wrappers are unchanged. Until a household request is opened, the writer still chooses the prior minimal layout. Once opened, the village uses version 8. The only new row follows SITEPOSE.
+
+```
+CARE phase worker relative cover lot returnLot target started decided remaining resolved choice
+```
+
+Phases 1 through 7 mean requested, walking home, at home, returning, complete, refused and evacuated. Positive identities name registered adults. Zero means no substitute. The first two people share a home. Choices 1, 2 and 3 mean leave, paid cover and refusal. Choice 0 records a pending or interrupted request. Times use simulation ticks. The home clock lasts 600 ticks from actual arrival. The normal paths and household histories carry the identities in transit.
+
+During phases 2 and 3 the caregiver and relative occupy two slots ahead of the away shift and service tail in the labor register. Any construction crew sits ahead of them. All four are still fed. Arrival and release change who supplies each plot. Use the current native inspector alongside validate.py to verify these constraints and the exact bytes before reporting a record as valid. Test-Portable.ps1 builds CallJourney, which can write two disposable generations to unused paths for test_validate.py.
+
 
 A slot is one RVSL record. Village writes version 7 for residents of completed custom houses, or 6 for an active first construction site. Otherwise it preserves the earlier selection exactly, using version 5 for a victory clock or shift duty, version 4 for managed staffing, or version 3 for default staffing. It also reads version 1. Version 2 is unsupported. Native Village records always use generation 1. The journal rewraps the payload with the next generation number and reverses that operation on load. The optional `ALDER1` story payload has its own intentional inner Village record.
 

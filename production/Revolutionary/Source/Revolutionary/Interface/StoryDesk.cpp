@@ -575,6 +575,10 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
     }
     if (atTitle())
         titlePage(a);
+    else if (panel == Page::Call) {
+        homes::callPage(a,s,callHistory,callHistoryPage,notice);
+        return std::move(a.f);
+    }
     else if (panel == Page::Residents) {
         homes::paint(a,s,residentLot,residentSeat,residentWork,enlistReview,notice);
         return std::move(a.f);
@@ -656,7 +660,11 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
             a.button({906, y + 62, 147, 34}, "K", "Household");
             a.button({1061, y + 62, 146, 34}, "J", "Jobs");
             const auto objective = current ? recoveryHint(s) : s.objective();
-            a.prose(420, y + 50, 472,
+            if(!s.officer && jobs::careVisible(s)) {
+                a.button({420,y+52,225,37},"U","A Call Home");
+                a.line(665,y+62,226,s.care.phase==care::Phase::None?"A household asks for help.":
+                    "Read the household account.",14,white);
+            } else a.prose(420, y + 50, 472,
                     !objective.empty()     ? objective
                     : s.page < 6           ? "A petition awaits your decision."
                     : s.leader && !s.reply ? "Send a letter to the independent command."
@@ -690,6 +698,57 @@ bool StoryDesk::openResidents(Story& s,int lot) {
     notice.clear();
     enlistReview.clear();
     open(s,Page::Residents);
+    return true;
+}
+bool StoryDesk::openCall(Story& s) {
+    if(atTitle() || placing || field.holdsClock() || s.officer || !enlistReview.empty())return false;
+    if(s.care.phase==care::Phase::None) {
+        const int id=s.careRequestCandidate();
+        if(!id || !s.requestCare(id))return false;
+    }
+    callReturn=panel==Page::Residents || panel==Page::Jobs?panel:Page::Village;
+    callHistory=false;callHistoryPage=0;
+    callReview=s.save();notice.clear();
+    open(s,Page::Call);
+    return true;
+}
+bool StoryDesk::callKey(Story& s,const Text& k) {
+    if(k=="Esc" || k=="U") {
+        open(s,s.occupied() && callReturn==Page::Residents?Page::Village:callReturn);
+    } else if(k=="I") {callHistory=!callHistory;callHistoryPage=0;}
+    else if(callHistory) {
+        if(k=="Up")callHistoryPage=std::min(31,callHistoryPage+1);
+        if(k=="Down")callHistoryPage=std::max(0,callHistoryPage-1);
+    } else if(k=="1" || k=="2" || k=="3") {
+        if(callReview!=s.save()) {
+            notice="The village has changed. Close and reopen this account before deciding.";
+        } else {
+            const auto choice=static_cast<care::Choice>(k[0]-'0');
+            notice=s.careProblem(choice);
+            if(notice.empty()) {
+                if(s.chooseCare(choice)) {notice=s.message;callReview=s.save();}
+                else notice="The household decision could not be recorded. No goods were spent.";
+            }
+        }
+    } else if(k=="F" || k=="G") {
+        const int id=k=="F"?s.care.worker:s.care.cover;
+        const auto* r=s.resident(id);
+        if(r && !r->member && !s.occupied()) {
+            followResident=id;open(s,Page::Village);
+        } else notice="This civilian cannot be followed from the village now.";
+    } else if(k=="J") {
+        workLot=std::clamp(s.care.lot,0,int(s.buildings.size())-1);
+        workSeat=0;focusLot=-1;open(s,Page::Jobs);
+    } else if(k=="L") {
+        const auto* r=s.resident(s.care.worker);
+        if(r && campCommand(s)) {
+            panel=Page::Village;
+            if(openResidents(s,r->home)) {
+                const auto ids=s.household(r->home);
+                residentSeat=int(std::find(ids.begin(),ids.end(),r->id)-ids.begin());
+            }
+        } else notice="The household register is unavailable while the village is occupied.";
+    }
     return true;
 }
 bool StoryDesk::residentsKey(Story& s,const Text& k) {
@@ -845,6 +904,11 @@ bool StoryDesk::key(Story &s, const Text &k) {
             reset();
         }
         return true;
+    }
+    if(panel==Page::Call)return callKey(s,k);
+    if(k=="U" && (panel==Page::Village || panel==Page::Residents || panel==Page::Jobs) &&
+        !field.holdsClock() && enlistReview.empty() && jobs::careVisible(s)) {
+        openCall(s);return true;
     }
     if(panel==Page::Residents)return residentsKey(s,k);
     if (k == "K" && !field.holdsClock()) {

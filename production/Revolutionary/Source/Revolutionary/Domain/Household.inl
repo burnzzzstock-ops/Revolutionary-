@@ -31,8 +31,17 @@ int Village::presentAt(int index) const {
 }
 int Village::enRouteAt(int index) const {return handsAt(index)-presentAt(index);}
 economy::Report Village::workReport(bool occupied,economy::CartHelp help,int arrivalTicks) const {
+    // Returning care hands can replace a paid cover just before this second's
+    // production. Only that transition needs a full copy; ordinary arrival
+    // forecasting still uses the lightweight one-tick presence calculation.
+    if(arrivalTicks>0 && !occupied && defense!=Defense::Approaching &&
+       care.phase==care::Phase::AtHome && care.remaining==1) {
+        Village next=*this;++next.ticks;
+        next.advanceResidents();next.advanceCare();
+        return next.workReport(false,help,0);
+    }
     Stock nextTown=town,nextPack=pack;auto fractions=carry;
-    help.dependents=int(shift.away())+2*int(site.active());
+    help.dependents=int(shift.away())+2*int(site.active())+2*int(care.reserved());
     const auto presence=workPresence(occupied || defense==Defense::Approaching?0:arrivalTicks);
     economy::Report report;
     economy::second(nextTown,nextPack,fractions,{workers(),0},count(),buildings,occupied,report,help,&presence);
@@ -144,6 +153,11 @@ std::string Village::assignmentProblem(int id,int lot) const {
     if(!r)return "Choose a member of this household.";
     if(r->member)return "This resident is already serving with the company.";
     if(defense==Defense::Approaching)return "Wait until the crossing defense ends.";
+    if(careBusy(id)) {
+        if(id==care.relative)return "This relative is resting during home care.";
+        if(lot<0 || lot>=int(buildings.size()) || economy::plan(buildings[lot].kind).jobs<=0)return "Choose a productive return workplace.";
+        return lot==care.returnLot?"This return workplace is already recorded.":std::string{};
+    }
     if(std::find(laborOrder.begin(),laborOrder.begin()+workers(),id)==laborOrder.begin()+workers())return "This resident is reserved for another duty.";
     if(lot<0 || lot>=int(buildings.size()) || economy::plan(buildings[lot].kind).jobs<=0)return "Choose a farm, timber yard or workshop.";
     if(workerLot(id)==lot)return "This resident already works at that site.";
@@ -151,6 +165,10 @@ std::string Village::assignmentProblem(int id,int lot) const {
 }
 bool Village::assignResident(int id,int lot) {
     if(!assignmentProblem(id,lot).empty())return false;
+    if(careBusy(id)) {
+        care.returnLot=lot;careMemory(id,"A new workplace was recorded for my return from home care.");
+        message=civilianName(id)+" will report to the new workplace after home care.";return true;
+    }
     Village next=*this;
     std::vector<std::vector<int>> seats(buildings.size());
     for(int i=0;i<int(buildings.size());++i)for(int n=0;n<handsAt(i);++n)seats[i].push_back(workerAt(i,n));
@@ -180,6 +198,7 @@ std::string Village::enlistProblem(int id) const {
     const auto* r=resident(id);
     if(!r || r->age<18)return "Choose an adult household member.";
     if(r->member)return "This resident has already volunteered.";
+    if(careBusy(id))return "This resident is reserved for home care.";
     if(defense==Defense::Approaching)return "Wait until the crossing defense ends.";
     if(std::find(laborOrder.begin(),laborOrder.begin()+workers(),id)==laborOrder.begin()+workers())return "This resident is reserved for another duty.";
     if(count()>=BandCap || people.size()>=5000)return "The company has no open place.";
@@ -242,7 +261,7 @@ bool Village::validResidents() const {
             if(civilian!=r.id)return false;
         } else {
             const bool crew=site.active() && (site.crew[0]==r.id || site.crew[1]==r.id);
-            if(!crew && std::find(laborOrder.begin(),laborOrder.begin()+workers(),r.id)==laborOrder.begin()+workers())return false;
+            if(!crew && !careBusy(r.id) && std::find(laborOrder.begin(),laborOrder.begin()+workers(),r.id)==laborOrder.begin()+workers())return false;
             if(!crew) {
                 const int lot=workerLot(r.id);if(r.journeyLot!=lot)return false;
                 int seat=0;

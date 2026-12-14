@@ -3,7 +3,7 @@
 #include "Characters/VillageCastComponent.h"
 #include "Interface/RevolutionaryDeskWidget.h"
 #include "Interface/UnrealStorySlots.h"
-#include "Private/Tests/TradesSmoke.h"
+#include "Private/Tests/CallSmoke.h"
 #include "HAL/PlatformMisc.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Guid.h"
@@ -151,7 +151,7 @@ void ARevolutionaryController::FrameCraft()
     Obliquity=3.18;
     const bool East=Focus.x>Site.x;
     const bool Gable=FMath::Abs(Focus.x-Site.x)>3.6 && FMath::Abs(Focus.y-Site.y)<3.55;
-    Orbit=Grain?46.:Gable?(East?-1.:1.)*(Site.y>0?115.:61.):
+    Orbit=Grain?(Site.y>0?142.:38.):Gable?(East?-1.:1.)*(Site.y>0?115.:61.):
         (Site.y>0?(East?-148.:148.):(East?-30.:30.));
 }
 
@@ -195,5 +195,113 @@ bool ARevolutionaryController::CaptureTrade(int32 Index)
     UE_LOG(LogTemp,Display,TEXT("RV_TRADE view=%d id=%d lot=%d assigned=%d present=%d road=%d active=%d tick=%d ok=%d"),
         Index,Id,Lot,State.handsAt(Lot),State.presentAt(Lot),State.enRouteAt(Lot),int(Active),State.ticks,int(Ok));
     if(!Ok)FinishVillageFrame(42,TEXT("Worker, arrival or pose missing."));
+    return Ok;
+}
+
+void ARevolutionaryController::FramePortrait()
+{
+    // Aim below the eye line, giving the hands room during a forward lean.
+    FrameCraft();
+    HomeViewZ=1.22;
+    Height=.69;
+    Obliquity=3.85;
+    const int32 Job=State.workerLot(WatchedCivilian);
+    if (Job>=0 && State.buildings[Job].kind==rev::Kind::Farm)
+        Orbit=State.buildings[Job].pos.y<0?-43.:137.;
+}
+
+bool ARevolutionaryController::TestCall()
+{
+    FString TestId;
+    const bool Writing=FParse::Value(FCommandLine::Get(),TEXT("CallSave="),TestId);
+    if (!Writing && !FParse::Value(FCommandLine::Get(),TEXT("CallRestore="),TestId)) return false;
+    FGuid Parsed;
+    bool Ok=FGuid::ParseExact(TestId,EGuidFormats::Digits,Parsed) && Parsed.IsValid();
+    if (Ok)
+    {
+        using namespace rev::disk;
+        UnrealStorySlots Slots(FString(TEXT("RevCall_"))+Parsed.ToString(EGuidFormats::Digits)+TEXT("_"));
+        StoryJournal<UnrealStorySlots> Journal(Slots);
+        Ok=Writing?(Slots.read(0).status==Status::Missing && Slots.read(1).status==Status::Missing &&
+            rev::desk::writeCall(Journal,State,Desk->SmokeDesk())):rev::desk::readCall(Journal,State);
+    }
+    UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_CALL_%s_%s worker=%d relative=%d cover=%d phase=%d tick=%d"),
+        Writing?TEXT("SAVE"):TEXT("RESTORE"),Ok?TEXT("PASS"):TEXT("FAIL"),
+        State.care.worker,State.care.relative,State.care.cover,int(State.care.phase),State.ticks);
+    FPlatformMisc::RequestExitWithStatus(false,Ok?0:1,TEXT("Family journey test"));
+    return true;
+}
+
+bool ARevolutionaryController::SetupCall(int32 Index)
+{
+    auto& UI=Desk->SmokeDesk();
+    using Phase=rev::care::Phase;
+    if (!Index)
+    {
+        if (!rev::desk::callAtFarm(State,UI))return false;
+        if (bPortraitFrames)
+        {
+            if (!UI.key(State,"F") || UI.takeFollowResident()!=State.care.worker ||
+                !FollowResident(State.care.worker))return false;
+            FramePortrait();
+        }
+    }
+    else if (Index==1)
+    {
+        if (bPortraitFrames) { FrameCraft(); Orbit=-58.; }
+        else
+        {
+            if (!rev::desk::grantCover(State,UI) || !FollowResident(State.care.worker))return false;
+            HomeViewZ=1.04; Height=1.68; Obliquity=3.07; Orbit=-42.;
+        }
+    }
+    else if (Index==2)
+    {
+        if (bPortraitFrames && (!UI.key(State,"U") || !rev::desk::grantCover(State,UI))) return false;
+        if (!rev::desk::reachCare(State,Phase::AtHome) || !UI.key(State,"U") ||
+            !UI.key(State,"G") || UI.takeFollowResident()!=State.care.cover ||
+            !FollowResident(State.care.cover))return false;
+        if (bPortraitFrames) { FramePortrait(); Orbit=24.; }
+        else FrameCraft();
+    }
+    else
+    {
+        if (!rev::desk::reachCare(State,Phase::Complete) || !UI.key(State,"U") ||
+            (bPortraitFrames && !UI.key(State,"I")))return false;
+    }
+    bCleanView=Index<3 && (Index>0 || bPortraitFrames);
+    Desk->SetVisibility(bCleanView?ESlateVisibility::Hidden:ESlateVisibility::HitTestInvisible);
+    Desk->UpdateDesk(*this,State,false);
+    return true;
+}
+
+bool ARevolutionaryController::CaptureCall(int32 Index)
+{
+    const auto& Request=State.care;
+    using Phase=rev::care::Phase;
+    const bool Portrait=bPortraitFrames && Index<2;
+    const Phase Expected=Portrait || !Index?Phase::Requested:Index==1?Phase::WalkingHome:
+        Index==2?Phase::AtHome:Phase::Complete;
+    const int FocusId=Index==2?Request.cover:Request.worker;
+    rev::Point Here{};
+    const bool Worker=VillageCast->FindCivilian(FocusId,Here);
+    bool Active=false;
+    if (Portrait || Index==2)
+    {
+        std::vector<rev::cast::Figure> Scene;
+        rev::cast::project(State,Scene,State.occupied(),State.householdWork());
+        for (const auto& Hand:Scene)
+            if (Hand.key==rev::cast::CivilBase+FocusId && Hand.task.active() &&
+                Hand.task.weight>.84 && Hand.task.phase>.29 && Hand.task.phase<.57)
+                Active=Hand.lot==0 && Hand.onStation && State.residentWorking(FocusId);
+        if (!Active && FPlatformTime::Seconds()-SampleStarted<11.)return false;
+    }
+    const bool Visible=bCleanView?(bFollowWorker && WatchedCivilian==FocusId && !Desk->HoldsClock()):
+        (Desk->HoldsClock() && Desk->SmokeDesk().page()==rev::desk::StoryDesk::Page::Call);
+    const bool Ok=Worker && Visible && Request.phase==Expected && (!(Portrait || Index==2) || Active)
+        && (Index!=3 || (State.residentWorking(FocusId) && State.presentAt(0)==3));
+    UE_LOG(LogTemp,Display,TEXT("RV_CALL view=%d tick=%d worker=%d relative=%d cover=%d phase=%d focus=%d farm=%d active=%d ok=%d"),
+        Index,State.ticks,Request.worker,Request.relative,Request.cover,int(Request.phase),FocusId,State.presentAt(0),int(Active),int(Ok));
+    if (!Ok) FinishVillageFrame(45,TEXT("Family journey or work check failed."));
     return Ok;
 }

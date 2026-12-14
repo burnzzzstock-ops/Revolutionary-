@@ -221,7 +221,7 @@ def homestead_checks(binary, native, temporary):
     reject_native(damaged)
     reject_native(active+b"\n")
 
-    future = mutate_village(active,lambda rows: rows.__setitem__(0,rows[0].replace("VILLAGE 6", "VILLAGE 8")))
+    future = mutate_village(active,lambda rows: rows.__setitem__(0,rows[0].replace("VILLAGE 6", "VILLAGE 9")))
     try:
         validate(future,native=native,scratch=temporary)
     except NativeValidationRequired:
@@ -295,10 +295,35 @@ def run():
         homestead = Path(os.environ.get("REV_HOMESTEAD_EXE",HERE.parent/"Tests/build/HomesteadTests.exe")).resolve()
         native = Path(os.environ.get("REV_INSPECT_SAVE_EXE",HERE.parent/"Tests/build/InspectSave.exe")).resolve()
         homestead_checks(homestead,native,temporary)
+        calls = Path(os.environ.get("REV_CALL_EXE",binary.parent/"CallJourney.exe")).resolve()
+        files = [Path(temporary)/f"call-{index}.sav" for index in (0,1)]
+        subprocess.run([str(calls), *map(str,files)],check=True)
+        seen = {}
+        for path in files:
+            raw = path.read_bytes()
+            item = validate(raw,native=native,scratch=temporary)
+            check(item["schema"]==8 and item["native_canonical"] and item["care_choice"]==2)
+            check((item["care_worker"],item["care_relative"],item["care_cover"])==(73,74,75))
+            seen[item["generation"]]=item["care_phase"]
+            for col, value in ((1,"9"), (3,"73"), (4,"0"), (7,"0"), (10,"601"), (12,"1")):
+                def broken(rows):
+                    pos = next(i for i,row in enumerate(rows) if row.startswith("CARE "))
+                    parts = rows[pos].split()
+                    parts[col] = value
+                    rows[pos] = " ".join(parts)
+                try:
+                    validate(mutate_village(raw,broken),native=native,scratch=temporary)
+                except NativeValidationRequired:
+                    raise AssertionError("unsupported instead of rejecting a corrupt family record")
+                except ValueError:
+                    check(True)
+                else:
+                    raise AssertionError("accepted corrupt care field")
+        check(seen=={1:2,2:4})
 
     for name, raw in originals.items():
         check((HERE/name).read_bytes()==raw)
-    print(f"PASS | {checks} schema checks; legacy fixtures unchanged; live v6/v7 and canonical mutation checks passed; temporary files removed.")
+    print(f"PASS | {checks} schema checks; legacy fixtures unchanged; live v6/v7/v8 and canonical mutation checks passed; temporary files removed.")
 
 if __name__=="__main__":
     run()

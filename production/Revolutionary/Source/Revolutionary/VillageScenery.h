@@ -13,6 +13,7 @@ class FPlanting
     enum EShape : uint32 { Box, Round, Taper, Crown };
     TMap<uint32,TArray<FTransform>> Groups;
     TArray<FTransform> Greens;
+    TMap<uint32,FVector2D> Fields;
 
     void Put(EShape Shape,uint32 RGB,FVector P,FVector D,FRotator R=FRotator::ZeroRotator)
     {
@@ -31,6 +32,10 @@ public:
         if (!Stage || !Stage->GetRootComponent() || Groups.IsEmpty()) return;
         const TCHAR* Names[]={TEXT("Cube"),TEXT("Cylinder"),TEXT("Cone"),TEXT("Sphere")};
         UStaticMesh* Shapes[4]={};
+        auto* Soil=Fields.IsEmpty()?nullptr:LoadObject<UMaterialInterface>(nullptr,
+            TEXT("/Game/Revolutionary/Landscape/M_RV_Furrow.M_RV_Furrow"),nullptr,LOAD_NoWarn|LOAD_Quiet);
+        if (Soil && !Soil->CheckMaterialUsage(MATUSAGE_InstancedStaticMeshes)) Soil=nullptr;
+        if (Soil) UE_LOG(LogTemp,Display,TEXT("RV_TILLED material=%s plots=%d"),*Soil->GetName(),Fields.Num());
         if (Tint && !Tint->CheckMaterialUsage(MATUSAGE_InstancedStaticMeshes)) Tint=nullptr;
         for (auto& Pair:Groups)
         {
@@ -48,14 +53,21 @@ public:
             Batch->SetCanEverAffectNavigation(false);
             Batch->SetStaticMesh(Shapes[K]);
             Batch->SetCastShadow(Pair.Value.Num()<1000 && K!=Taper);
-            if (auto* MID=Batch->CreateDynamicMaterialInstance(0,Tint))
-                MID->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(
-                    FColor(uint8(RGB>>16),uint8(RGB>>8),uint8(RGB))));
+            const auto* Center=Fields.Find(RGB);
+            if (auto* MID=Batch->CreateDynamicMaterialInstance(0,Center && Soil?Soil:Tint))
+            {
+                if (Center && Soil)
+                    MID->SetVectorParameterValue(TEXT("Approach"),FLinearColor(float(Center->X),float(Center->Y),1.f));
+                else
+                    MID->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(
+                        FColor(uint8(RGB>>16),uint8(RGB>>8),uint8(RGB))));
+            }
             Batch->AddInstances(Pair.Value,false,false,false);
             Batch->RegisterComponent();
             if (Lots) Lots->Add(Batch);
         }
         Groups.Reset();
+        Fields.Reset();
         if (!Greens.IsEmpty())
         {
             auto* Model=LoadObject<UStaticMesh>(nullptr,
@@ -133,12 +145,15 @@ public:
     {
         FRandomStream Seed(1775+FMath::RoundToInt(X*31.+Y*73.));
         auto Rand=[&Seed](){return double(Seed.FRand());};
-        Put(Box,0x58402e,{X,Y,.002},{11.8,11.5,.031});
-        constexpr uint32 Earth[]={0x795037,0x67422c,0x73472b};
+        // A single coordinate system for the compacted aisle and rounded
+        // beds keeps the granular clay pattern continuous along every row.
+        const uint32 Earth=0x68452du+uint32(Fields.Num());
+        Fields.Add(Earth,FVector2D(X,Y));
+        Put(Box,Earth,{X,Y,.002},{12.25,12.05,.031});
         for (int32 Row=0;Row<13;++Row)
         {
             const double Bed=X-5.16+Row*.86;
-            Put(Box,Earth[Row%3],{Bed,Y,.037},{.64,11.08,.063});
+            Put(Crown,Earth,{Bed,Y,.018},{.675,11.28,.079});
             for (int32 N=0;N<19;++N)
             {
                 const double Along=Y-5.01+.555*N+.045*(Rand()-.5);
@@ -151,8 +166,14 @@ public:
                 {
                     const double Tilt=K*137.5+Rand()*40.;
                     const double R=.08+.12*Rand();
-                    Put(Crown,Earth[(N+K)%3],{Bed+.58*(Rand()-.5),Along+.48*(Rand()-.5),.049},
-                        {R,R*1.6,.071+.03*Rand()},FRotator(0,Tilt,0));
+                    // Each crown grows out of a small mound. Keep the roots
+                    // inside the soil even at the tapered ends of each bed.
+                    const double Dx=.48*(Rand()-.5), Dy=.48*(Rand()-.5);
+                    const double D=.062+.031*Rand();
+                    if (!K)
+                        Put(Crown,Earth,{Bed,Along,-.016},{.68+R*.32,1.31+R,.188},FRotator(0,Tilt*.18,0));
+                    else
+                        Put(Crown,Earth,{Bed+Dx,Along+Dy,.035},{R,R*1.6,D},FRotator(0,Tilt,0));
                 }
             }
         }

@@ -10,7 +10,9 @@ from rig_contract import validate, inspect_fbx
 
 class Contract(unittest.TestCase):
     def test_original(self):
-        self.assertEqual(len(validate(KIT)["files"]), 8)
+        result = validate(KIT)["files"]
+        self.assertEqual(len(result), 10)
+        self.assertGreater(result["SK_RV_Civilian.fbx"]["triangles"],result["SK_RV_Civilian_LOD1.fbx"]["triangles"])
 
     def test_invalid(self):
         with TemporaryDirectory(dir=SCRATCH) as folder:
@@ -23,6 +25,7 @@ class Contract(unittest.TestCase):
                 ("chain", lambda d: d["bones"][5].update(parent="root")),
                 ("texture", lambda d: d["textures"].update(BC="../foreign.png")),
                 ("mesh", lambda d: d["models"][2].update(triangles=20000)),
+                ("civilian", lambda d: d.update(models=[m for m in d["models"] if m["name"]!="SK_RV_Civilian"])),
                 ("skin", lambda d: d["models"][0].update(vertices=17)),
                 ("timing", lambda d: d["actions"][0].update(frames=[1, 25])),
                 ("rate", lambda d: d["locomotion"].update(walk_cm_s=100)),

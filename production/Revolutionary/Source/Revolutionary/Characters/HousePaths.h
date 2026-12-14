@@ -142,7 +142,9 @@ inline bool residentPose(const Village& v,int id,WorkPose& result) {
         return true;
     }
     const auto end=v.laborOrder.begin()+std::clamp(v.workers(),0,int(v.laborOrder.size()));
-    if(std::find(v.laborOrder.begin(),end,id)==end)return false;
+    // A visit home holds two adults out of the labor pool. Both still
+    // occupy their real, saved positions in the village.
+    if(!v.careBusy(id) && std::find(v.laborOrder.begin(),end,id)==end)return false;
     result.at=v.residentPosition(id);
     const int home=person->home;
     result.yaw=home>=0 && home<int(v.buildings.size()) && v.buildings[home].pos.y<0 ? 90.:-90.;

@@ -160,7 +160,7 @@ def main():
         objects.append(seq)
     insist(assets.save_loaded_assets(objects, only_if_is_dirty=False), "Could not save all cast assets")
     paths = [obj.get_path_name() for obj in objects]
-    insist(len(set(paths)) == 8 and all(assets.does_asset_exist(p) for p in paths), "Incomplete saved cast")
+    insist(len(set(paths)) == 4+len(SKINS)+len(LOOPS) and all(assets.does_asset_exist(p) for p in paths), "Incomplete saved cast")
     receipt = {"engine": version, "assets": paths, "durations": durations,
                "files": plan["files"], "bones": 22, "lod_count": 2}
     with plan_path.with_suffix(".receipt.json").open("x", encoding="utf8") as file:

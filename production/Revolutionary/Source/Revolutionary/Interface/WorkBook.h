@@ -6,6 +6,16 @@
 #include <algorithm>
 
 namespace rev::desk::jobs {
+inline bool careVisible(const Story& s) {
+    return s.care.phase!=care::Phase::None || s.careRequestCandidate()!=0;
+}
+inline bool careAt(const Story& s,int lot) {
+    if(s.care.phase==care::Phase::None) {
+        const int id=s.careRequestCandidate();
+        return id && s.workerLot(id)==lot;
+    }
+    return s.care.lot==lot || s.care.returnLot==lot;
+}
 inline std::string kindName(Kind kind) {
     switch (kind) {
     case Kind::Farm: return "Farm";
@@ -166,6 +176,10 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
     } else if(s.nextWorkHelp().lot==index)detail=s.fare()==1?
         "Includes 0.05 food from the Sawyer harvest cart. Jonas Fiske must keep working this field.":
         "Includes 0.04 timber from the Sawyer team. Jonas Fiske must keep working this yard.";
+    if(s.care.phase!=care::Phase::None && careAt(s,index)) {
+        detail=s.civilianName(s.care.worker)+" / "+s.careStatus()+". U opens the household account.";
+        if(s.care.cover)detail+=" Cover / "+s.civilianName(s.care.cover)+".";
+    }
     a.line(540,419,545,output,20,bookInk,true);
     if (!cost.empty()) a.line(540,450,545,cost,17,bookInk);
     a.prose(540,483,530,detail,17,(s.occupied()||(o.paid<o.present&&kind==Kind::Workshop))?bookRust:bookInk);
@@ -202,7 +216,11 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
             "Release the last person on this shift. Other open work targets may take the available hand.";
         else if (hover->key=="Equals") hint="Assign the next available civilian to this shift. Staffing itself costs no funds.";
     }
-    a.prose(540,737,915,hint,17,s.occupied()?bookRust:bookInk);
+    if(careAt(s,index)) {
+        a.button({540,735,250,42},"U","A Call Home");
+        a.line(810,746,645,s.care.phase==care::Phase::None?
+            "A household needs a word. Read the request before deciding.":s.careStatus(),16,bookInk);
+    } else a.prose(540,737,915,hint,17,s.occupied()?bookRust:bookInk);
     const int next=s.nextVolunteer();
     a.line(540,786,915,next?(s.idleWorkers()>0?"Next available / local volunteer    ":"Local muster would take assigned worker    ")+
         s.civilianName(next)+"    /    Civilian "+number(next):

@@ -14,7 +14,7 @@ void URevolutionaryDeskWidget::PreparePaintings()
     if (!Paintings.IsEmpty() || !FApp::CanEverRender()) return;
     int32 Verified=0;
     for (const TCHAR* File : {TEXT("company_portraits_sheet.jpg"),TEXT("company_13_24.jpg"),
-                              TEXT("alder_brook.jpg"),TEXT("refuge.jpg"),TEXT("doorstep.jpg"),TEXT("workday.jpg")})
+                              TEXT("alder_brook.jpg"),TEXT("refuge.jpg"),TEXT("doorstep.jpg"),TEXT("workday.jpg"),TEXT("care.jpg")})
     {
         UTexture2D* Plate=FImageUtils::ImportFileAsTexture2D(FPaths::Combine(FPaths::ProjectDir(),TEXT("Campaign"),File));
         const bool Sheet=Paintings.Num()<2;
@@ -191,7 +191,7 @@ int32 URevolutionaryDeskWidget::NativePaint(const FPaintArgs &Args, const FGeome
                                                              static_cast<uint8>(Item.rgb >> 8),
                                                              static_cast<uint8>(Item.rgb), 255));
         ++Top;
-        if (Item.plate>0 && Item.plate<=28)
+        if (Item.plate>0)
         {
             const int32 Cell=Item.plate-1;
             const int32 Atlas=Cell<24?Cell/12:Cell-22;

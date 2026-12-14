@@ -1,4 +1,4 @@
-# Revolutionary 0.13 · A Day’s Work
+# Revolutionary 0.14 · A Call Home
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
@@ -28,7 +28,24 @@ Start a new village, build the proposed house and press **L** when the roof is c
 
 When he arrives, the field produces 0.66 food each second. Press **End** while following him, then **F10** to hide the desk. Use the arrow keys to turn or tilt the view and the wheel to zoom. Press **F10** again before opening a book. Reopen **L**, move **Right** twice for timber or three times for the workshop and press **Enter**. Check who will exchange places before confirming. Follow again and press **End** at the new workplace. Watch his hands during each stroke. He takes short rests. Production continues through these short animation breaks.
 
+While following a worker, press **End** once for the full work area, then again for a portrait. A third press restores the wider view. **F10** hides or restores the interface. During a short break, a resident keeps hold of the tool. A shift with no inputs can stop altogether.
+
 The next work second is a forecast. Households eat even when workers are walking. A workshop needs both funds and timber. Hauling, one-time payments and camp supplies are separate. Existing villagers without household journeys can start a job immediately. Residents return home after release. A complete daily shift schedule is still in development.
+
+## A Call Home
+
+1. Build the first house and send Enoch Pike to the first farm. The shift has to start before he can ask to leave. If the village is under attack, finish the defense first.
+2. Once he arrives, press **U** in command view to read the request. You can also find it in **L** or **J**. The book holds the clock. The family name, available substitute and supplies come from this village.
+3. Choose an answer. Use **F** to follow Enoch or **G** for his paid substitute. **Esc** returns to the previous screen. If another register is open, close that too to let time pass.
+4. Press **U** to review the outcome or **I** inside the request to see the family history. **J** opens the original work plot. A change of job, enlistment or evacuation can affect who comes back. The request happens once in this chapter.
+
+| Reply | Cost | What changes |
+|---|---|---|
+| **1** Grant leave | 2 food | The plot loses a worker. He walks home and stays for 30 simulation seconds before setting out again. |
+| **2** Arrange cover | 2 food and 8 funds | The named substitute reserves the place immediately and begins contributing after reaching the plot. |
+| **3** Refuse | 3 village support | The original worker stays. The family remembers your refusal. |
+
+Completing care earns 3 support, up to 100. The two adults at home still eat. Try **F5** on the way home and again during the return. **F9** loads the latest generation. **Shift + F9** restores the previous one. A closed job can leave a returning worker available for a new assignment.
 
 ## Feed the company before you call it back
 
@@ -118,7 +135,7 @@ The battle watch appears in command and officer views. The encounter lasts **45 
 
 Reach **60 progress** to secure the crossing. That success remains secured while the encounter finishes. The watch also shows time remaining, carried supplies, separate camp reserves and whether an order is travelling, moving or holding. Fit, supplied independent guards can help when they actually reach the crossing. Their people and stores remain their own. Pause stops the encounter and slow mode runs at quarter speed. Remaining seconds round upward.
 
-Use coat colours to read the scene. Your company wears brown, its officers indigo, British figures red and civilian workers green. Independent companies wear ochre. These colours identify roles in this fictional scene. They do not change who you can control. After a successful defense, the opposing column visibly withdraws.
+Use coat colours to read the scene. Your company wears brown, its officers indigo and the British red. Independent companies wear ochre. Look for rolled sleeves and aprons on civilian workers. Their waistcoats vary by person. These colours identify roles in this fictional scene. They do not change who you can control. After a successful defense, the opposing column visibly withdraws.
 
 During recovery, settle the camp accounts and press **B** when the return becomes available. Bring a living company member to the crossing and hold it for **12 continuous simulation seconds**. The watch counts down the remaining hold. If every survivor leaves the crossing area, the hold resets to 12 seconds. **B** during the attempt orders a fallback. Opening a book holds time while you read.
 
@@ -145,7 +162,8 @@ The keys shown on a book or button apply to that screen. Number keys choose prop
 | 1–4 or Up / Down | Select a resident in the register |
 | Left / Right then Enter | Select a workplace and assign the resident |
 | F in the register | Follow the selected civilian |
-| End while following a worker | Frame their work at close range, including in clean view |
+| End while following a worker | Switch between the workplace and a close portrait |
+| U in village, household register or Work Book | Read a call home or its outcome |
 | R then Enter in the register | Review and confirm enlistment |
 | J / N / I in the family book | Inspect Jonas's shift / open the petition with Daniel selected when eligible / read Daniel's service record |
 | H / U in the family book before danger | Send Jonas home / ask him to work late |
@@ -177,7 +195,7 @@ Choose **Play 4K Ultra.cmd** for 3840 × 2160 with the highest shadow, foliage, 
 
 ## Saves
 
-Version 0.13 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain Jonas's absence, relief hand and remaining recovery time.
+Version 0.14 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain the family request, substitute and journeys as well as Jonas's absence, relief hand and remaining recovery time.
 
 This build contains one village chapter, six petitions and a recovery branch. You can position homes on open ground. Other buildings use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
 

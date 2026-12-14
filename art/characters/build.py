@@ -4,8 +4,8 @@ from math import pi, tau, cos, sin, radians as rad
 from mathutils import Vector as V, Matrix
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
-out=HERE/'build'
-out.mkdir(exist_ok=True)
+out=Path(sys.argv[sys.argv.index('--out')+1]).resolve() if '--out' in sys.argv else HERE/'build'
+out.mkdir(exist_ok=True,parents=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
 sc.unit_settings.system='METRIC'
@@ -18,7 +18,7 @@ lod=False
 def shape(rings,m,b,close=True):
     if lod:
         extents=[max(axis)-min(axis) for axis in zip(*(v for ring in rings for v in ring))]
-        if max(extents)<.082 and b!='head':return
+        if max(extents)<.082 and b not in ('head','hand_l','hand_r'):return
         if b=='head' and max(extents)<.045 and m not in ('shadow','hair','linen'):return
         n=len(rings[0])
         if n>=8 and n!=42 and n%2==0:
@@ -83,40 +83,143 @@ def line(points,r,m,b,n=6):
         a=v.cross(ref).normalized();d=v.cross(a)
         rs.append([p+r*(cos(t*tau/n)*a+sin(t*tau/n)*d) for t in range(n)])
     shape(rs,m,b)
+def lock(points,widths,m,b='head',n=8):
+    """Parallel transport keeps tapered strands smooth through tight curves."""
+    pts=list(map(V,points));rs=[]
+    for i,p in enumerate(pts):
+        t=(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]).normalized()
+        a=t.orthogonal().normalized() if not i else (a-t*t.dot(a)).normalized()
+        d=t.cross(a)
+        if b=='head' and max(widths)>.009 and not lod:n=12
+        rs.append([p+widths[i]*(cos(k*tau/n)*a+sin(k*tau/n)*d) for k in range(n)])
+    shape(rs,m,b)
+
+def waves():
+    # Scalp, offset part, swept temple locks and layered nape.
+    b='head'
+    loft([(1.582,.051,.04,.076),(1.639,.086,.076,.044),(1.682,.093,.104,.012),
+          (1.718,.095,.117,.008),(1.751,.081,.101,.007),(1.782,.046,.065,.005),
+          (1.788,.018,.032,.0)],'hair',b,n=28)
+    for s in (-1,1):
+        if civilian:
+            for j in range(7):
+                t=j*.021
+                lock([(-.033,-.091+t,1.718+.035*sin(j*.45)),
+                      (s*.038,-.093+t,1.762+.017*sin(j*.56)),
+                      (s*.079,-.070+t,1.741+.009*cos(j)),
+                      (s*.09,-.043+t,1.701),(s*.078,-.035+t,1.667)],
+                     [.012,.024,.025,.016,.005],'curl' if j in (1,4) else 'hair')
+            if not lod and s>0:
+                for j in range(4):
+                    dx=.013*j
+                    lock([(-.044+dx,-.099,1.743),(.023+dx,-.122,1.743-.008*j),
+                          (.051+dx,-.091,1.704-.007*j),(.041+dx,-.09,1.677-.004*j)],
+                          [.006,.012,.008,.001],'curl' if j==1 else 'hair')
+        for j in range(8):
+            t=1.12+j*.254
+            def arc(u,h,r):
+                return (s*.085*sin(u)*r,-.103*cos(u)*r,h)
+            end=1.596-.012*j+.009*sin(j*3.1) if civilian else 1.608-.009*j
+            lock([arc(t-.15,1.707,.92),arc(t-.09,1.66,1.04),arc(t+.11,1.638-.01*j,1.07),
+                  arc(t+.29,end+.025,1.09),arc(t+.21,end,1.03)],
+                 [.011,.018,.019,.015,.003],'hair' if j%3 else 'curl')
+            if not lod:
+                lock([arc(t-.09,1.663,1.18),arc(t+.09,1.63-.009*j,1.254),arc(t+.31,end+.017,1.18)],
+                     [.001,.004,.001],'curl' if j%3 else 'hair',n=6)
+        lock([(.073*s,-.055,1.679),(.082*s,-.044,1.637),(.077*s,-.034,1.593)],
+             [.014,.012,.003],'hair')
+    if not civilian:
+        loft([(1.369,.021,.017,.17),(1.389,.033,.024,.173),(1.502,.02,.022,.112),(1.57,.056,.041,.084)],'hair',b)
+        loft([(1.482,.025,.027,.124),(1.508,.026,.026,.11)],'felt',b)
+        for s in [-1,1]:oval((s*.03,.14,1.493),(.035,.013,.018),'felt',b)
+        hat()
+
 def head():
     b='head'
     loft([(1.439,.061,.064,.007),(1.535,.055,.062,.003),(1.585,.06,.067,.01)],'skin','neck')
-    stock='cream' if officer else 'red'
+    stock='cream' if officer else 'sage' if civilian else 'red'
     loft([(1.44,.082,.083,0),(1.474,.077,.079,0),(1.499,.069,.072,.004),(1.506,.067,.069,.004)],stock,'neck')
     loft([(1.461,.078,.082,-.004),(1.471,.077,.081,-.005),(1.485,.073,.077,-.002)],stock,'neck')
     oval((0,-.083,1.454),(.033,.027,.026),stock,'neck')
     if not officer:
         for s in [-1,1]:loft([(1.366,.012,.008,-.143,.038*s),(1.401,.022,.015,-.13,.023*s),(1.455,.014,.013,-.084,s*.004)],stock,'spine_02')
-    loft([(1.51,.029,.033,-.069),(1.524,.049,.054,-.053),(1.556,.071,.081,-.02),(1.594,.079,.095,-.008),(1.615,.085,.098,-.006),(1.633,.084,.095,-.003),(1.649,.085,.103,-.002),(1.699,.087,.104,.002),(1.748,.076,.095,.007),(1.777,.047,.058,.01)],'skin',b,n=24,power=.8)
-    loft([(1.578,.009,.01,-.108),(1.587,.016,.016,-.114),(1.597,.012,.016,-.115),(1.623,.009,.011,-.102),(1.654,.01,.008,-.096)],'skin',b,n=10)
+    jaw=.008 if officer else -.003 if civilian else .003
+    chin=1.501 if officer else 1.513 if civilian else 1.507
+    skull=[]
+    for z,w,d,y in [(chin,.022,.029,-.067),(1.519,.035+jaw,.041,-.064),
+            (1.529,.049+jaw,.062,-.045),(1.541,.057+jaw,.073,-.029),
+            (1.554,.064+jaw,.082,-.023),(1.567,.068+jaw,.086,-.019),
+            (1.58,.072+jaw*.5,.09,-.014),(1.597,.078,.095,-.008),
+            (1.608,.083,.098,-.006),(1.618,.083,.096,-.005),
+            (1.63,.082,.094,-.005),(1.642,.082,.10,-.004),
+            (1.652,.084,.103,-.003),(1.68,.086,.104,.001),
+            (1.719,.084,.103,.006),(1.752,.072,.091,.009),(1.777,.043,.053,.01)]:
+        def profile(x,y,z):
+            # Raise the cheek arc under the lower lid, recess the eye socket.
+            swell=lambda h,t,c,f:math.exp(-((z-h)/t)**2-((abs(x)-c)/f)**2)
+            if y<-.04:
+                y+=.005*swell(1.628,.012,.034,.023)-.006*swell(1.606,.015,.05,.02)
+                y-=.003*swell(1.557,.012,.008,.021)
+            return x,y,z
+        skull.append([profile(*p) for p in ring(0,y,z,w,d,40,.83)])
+    shape(skull,'skin',b)
+    tip=-.12 if officer else -.112 if civilian else -.116
+    loft([(1.578,.007,.008,-.106),(1.583,.011,.012,tip+.002),(1.59,.013,.016,tip),
+          (1.597,.012,.016,tip+.002),(1.612,.01,.014,-.107),(1.629,.009,.012,-.102),
+          (1.65,.013,.009,-.097)],'skin',b,n=16)
     for s in [-1,1]:
         oval((.012*s,-.111,1.587),(.009,.009,.006),'skin',b)
         oval((.012*s,-.117,1.584),(.004,.004,.002),'hair',b,8,4)
         oval((.083*s,0,1.603),(.016,.02,.034),'skin',b)
         oval((.093*s,-.007,1.606),(.007,.012,.021),'blush',b)
-        oval((.033*s,-.096,1.626),(.0165,.0062,.0055),'linen',b,12)
-        oval((.032*s,-.102,1.626),(.006,.002,.0056),'shadow',b)
-        oval((.032*s-.002,-.104,1.628),(.00125,.001,.00125),'cream',b,6,4)
-        line([(.015*s,-.101,1.625),(.029*s,-.103,1.632),(.041*s,-.1,1.631),(.053*s,-.092,1.626)],.0021,'hair',b)
-        line([(.013*s,-.104,1.64),(.038*s,-.101,1.646),(.053*s,-.093,1.645),(.065*s,-.079,1.641)],.0046,'hair',b)
-        line([(0,-.103,1.559),(.009*s,-.104,1.56),(.027*s,-.099,1.558)],.0036,'blush',b)
-        line([(0,-.107,1.557),(.014*s,-.105,1.557),(.027*s,-.1,1.558)],.0016,'hair',b)
-        for j in range(5):
-            t=.95+.42*j
-            x=.082*s*sin(t); y=-.098*cos(t)
-            oval((x,y,1.665-j*.016),(.021,.032,.063),'hair',b)
-            oval((x*1.09,y+.009,1.661-j*.017),(.018,.031,.047),'curl' if j%2 else 'hair',b)
-        oval((.079*s,-.047,1.628),(.01,.014,.042),'hair',b)
-    oval((0,.079,1.629),(.081,.048,.115),'hair',b)
-    loft([(1.369,.021,.017,.17),(1.389,.033,.024,.173),(1.502,.02,.022,.112),(1.57,.056,.041,.084)],'hair',b)
-    loft([(1.482,.025,.027,.124),(1.508,.026,.026,.11)],'felt',b)
-    for s in [-1,1]:oval((s*.03,.14,1.493),(.035,.013,.018),'felt',b)
-    hat()
+        oval((.033*s,-.093,1.626),(.016,.0068,.0056),'linen',b,12)
+        oval((.032*s,-.099,1.626),(.0059,.002,.0056),'shadow',b)
+        if not lod:
+            oval((.032*s-.002,-.101,1.628),(.00125,.001,.00125),'cream',b,6,4)
+            lock([(.015*s,-.099,1.624),(.03*s,-.099,1.62),(.043*s,-.095,1.621),(.052*s,-.089,1.626)],
+                 [.001,.0028,.0026,.001],'skin')
+            lock([(.016*s,-.1,1.626),(.029*s,-.1,1.632),(.04*s,-.098,1.631),(.052*s,-.088,1.626)],
+                 [.001,.0018,.002,.0008],'hair')
+        lift=.004 if civilian else -.001 if officer else .001
+        lock([(.012*s,-.105,1.641+lift),(.024*s,-.104,1.643+lift),(.043*s,-.098,1.648),(.055*s,-.09,1.646),(.068*s,-.074,1.64)],
+             [.002,.005,.004,.003,.0008],'hair')
+        lock([(.0003*s,-.107,1.558),(.009*s,-.108,1.56),(.019*s,-.105,1.558),(.027*s,-.1,1.556+lift)],
+             [.003,.0038,.0029,.001],'blush')
+        lock([(.0003*s,-.111,1.556),(.014*s,-.108,1.556),(.028*s,-.1,1.556+lift)],[.001,.0015,.0007],'hair')
+    if not lod:oval((0,-.106,1.552),(.018,.0035,.004),'blush',b)
+    waves()
+def work_clothes():
+    # Waistcoat over linen, tied apron with edge binding and a folded pocket.
+    loft([(.887,.201,.147,.001),(.903,.199,.144,.001),(.97,.19,.137,-.004),(1.08,.154,.123,-.007),
+          (1.166,.168,.127,-.006),(1.31,.203,.145,-.002),(1.396,.21,.117,.003),
+          (1.443,.116,.083,.006),(1.456,.089,.069,.008)],cloth,torso,n=32)
+    for s in [-1,1]:
+        lock([(.004*s,-.153,1.29),(.048*s,-.132,1.36),(.092*s,-.077,1.433),(.078*s,.016,1.456)],
+              [.005,.012,.019,.011],'linen','spine_02')
+        lock([(.008*s,-.138,1.056),(.009*s,-.138,1.177),(.009*s,-.151,1.30)],
+             [.003,.003,.003],'ox',torso)
+    for j in range(6):
+        oval((0,-.14-.013*(j/5)**2,1.08+j*.043),(.008,.006,.008),'brass',torso,8,4)
+    loft([(1.004,.187,.145,-.004),(1.046,.17,.14,-.006)],'ox',torso,n=32)
+    loft([(1.028,.176,.145,-.006),(1.042,.174,.143,-.006)],'buff',torso,n=32)
+    # Follow leg weights only toward the hem. Leave the knees free.
+    def bib(t,z,off):
+        drop=(1.025-z)/.43
+        x=t*(.146+.027*drop)
+        y=-.155+.058*t*t-drop*(.023+.009*cos(t*15)+.004*sin(t*23))
+        return (x,y+off,z+.012*drop*drop*cos(t*5))
+    def piece(lo,hi,z0,z1,dye,offset):
+        samples=[lo+(hi-lo)*i/16 for i in range(17)]
+        shape([[bib(t,z,offset) for t in samples]+[bib(t,z,offset+.006) for t in samples[::-1]]
+               for z in [z0,(z0+z1)*.5,z1]],dye,torso)
+    piece(-1,1,.594,1.026,'buff',0)
+    piece(-1,1,.598,.612,'ox',-.002)
+    piece(-.83,-.08,.78,.905,'linen',-.009)
+    piece(-.83,-.08,.891,.907,'buff',-.013)
+    for s in (-1,1):
+        oval((s*.039,.143,1.026),(.055,.019,.016),'buff',torso)
+        lock([(0,.15,1.023),(.04*s,.16,.96),(.031*s,.149,.837)], [.012,.015,.009],'buff',torso)
+
 def coat():
     vest='buff' if officer else 'sage'
     loft([(.864,.158,.119,-.006),(.957,.173,.13,-.005),(1.08,.15,.112,-.009),(1.166,.159,.119,-.005),(1.315,.193,.136,-.002),(1.396,.195,.114,.003),(1.448,.079,.069,.004)],vest,torso,n=24)
@@ -169,16 +272,30 @@ def limbs(s,suf):
     line([(x+a,-.108+b*.77,.099+b) for a,b in [(-.025,-.012),(.025,-.012),(.025,.012),(-.025,.012),(-.025,-.012)]],.0037,'brass',foot)
     def sleeve(j,p):
         return blend(fore,arm,(p[2]-1.049)/.112)
-    loft([(.839,.04,.045,-.069,s*.307),(.923,.047,.053,-.049,s*.292),(1.02,.058,.062,-.018,s*.271),(1.072,.056,.058,0,s*.259),(1.095,.062,.063,.005,s*.256),(1.115,.057,.064,.005,s*.252),(1.2,.068,.076,.001,s*.236),(1.329,.078,.093,0,s*.213),(1.387,.076,.09,.002,s*.199),(1.422,.062,.074,.004,s*.176),(1.438,.033,.043,.005,s*.152)],cloth,sleeve)
-    loft([(.829,.052,.054,-.069,s*.307),(.841,.053,.055,-.068,s*.306),(.918,.055,.06,-.049,s*.292),(.928,.051,.057,-.046,s*.29)],cloth,fore)
-    loft([(.808,.037,.04,-.074,s*.311),(.833,.042,.048,-.069,s*.307)],'cream',fore)
-    for i in range(3):oval((s*(.355-.004*i),-.071+.006*i,.848+.029*i),(.007,.007,.007),'brass',fore,8,4)
-    loft([(.726,.024,.041,-.101,s*.319),(.757,.03,.045,-.096,s*.322),(.791,.028,.035,-.084,s*.318),(.833,.028,.03,-.071,s*.311)],'skin',hand,n=12)
+    upper=[(1.072,.056,.058,0,s*.259),(1.095,.062,.063,.005,s*.256),(1.115,.057,.064,.005,s*.252),(1.2,.068,.076,.001,s*.236),(1.329,.078,.093,0,s*.213),(1.387,.076,.09,.002,s*.199),(1.422,.062,.074,.004,s*.176),(1.438,.033,.043,.005,s*.152)]
+    if civilian:
+        loft([(.81,.028,.032,-.075,s*.314),(.845,.03,.034,-.066,s*.308),(.923,.037,.042,-.049,s*.292),
+              (.987,.046,.051,-.028,s*.277),(1.027,.047,.052,-.017,s*.269),(1.08,.042,.048,0,s*.261)],'skin',sleeve)
+        loft([(1.012,.06,.064,-.021,s*.273),(1.033,.07,.072,-.013,s*.265),
+              (1.059,.063,.067,-.008,s*.262)]+upper,'linen',sleeve)
+        for j in range(3):
+            z=1.007+.026*j
+            loft([(z,.063,.065,-.021+j*.008,s*(.272-.006*j)),
+                  (z+.013,.069+j*.003,.074,-.018+j*.008,s*(.27-.006*j)),
+                  (z+.03,.065,.069,-.015+j*.008,s*(.267-.006*j))],'cream' if j==1 else 'linen',sleeve)
+    else:
+        loft([(.839,.04,.045,-.069,s*.307),(.923,.047,.053,-.049,s*.292),(1.02,.058,.062,-.018,s*.271)]+upper,cloth,sleeve)
+        loft([(.829,.052,.054,-.069,s*.307),(.841,.053,.055,-.068,s*.306),(.918,.055,.06,-.049,s*.292),(.928,.051,.057,-.046,s*.29)],cloth,fore)
+        loft([(.808,.037,.04,-.074,s*.311),(.833,.042,.048,-.069,s*.307)],'cream',fore)
+        for i in range(3):oval((s*(.355-.004*i),-.071+.006*i,.848+.029*i),(.007,.007,.007),'brass',fore,8,4)
+    loft([(.728,.018,.039,-.10,s*.331),(.757,.021,.045,-.096,s*.327),(.791,.024,.035,-.084,s*.318),(.833,.027,.03,-.071,s*.311)],'skin',hand,n=12)
     for i in range(4):
-        y=-.134+.021*i
-        z=.676+.005*(i-1)**2
-        loft([(z,.007,.007,y,s*.291),(z+.012,.011,.01,y,s*.303),(z+.032,.012,.011,y,s*.318),(.752,.013,.011,y+.007,s*.322)],'skin',hand,n=8)
-    loft([(.713,.01,.011,-.149,.283*s),(.747,.016,.014,-.14,.294*s),(.781,.016,.017,-.108,.31*s)],'skin',hand,n=8)
+        y=-.13+.02*i
+        z=(.71 if civilian else .688)+.004*(i-1)**2
+        lock([(.333*s,y+.006,.754),(.335*s,y,.731),(.32*s,y-.003,z),(.298*s,y-.004,z+.002),
+              (.286*s,y-.004,z+(.022 if civilian else .009))],[.011,.0115,.011,.01,.007],'skin',hand)
+    lock([(.311*s,-.099,.787),(.297*s,-.12,.769),(.286*s,-.131,.747),(.287*s,-.121,.73)],
+          [.016,.016,.014,.01],'skin',hand)
 def activate(o):
     bpy.ops.object.select_all(action='DESELECT')
     bpy.context.view_layer.objects.active=o;o.select_set(True)
@@ -230,12 +347,15 @@ def atlas():
             split=new('ShaderNodeSeparateColor');split.location=(-320,-50);link(tex.outputs[0],split.inputs[0]);link(split.outputs[1],bs.inputs['Roughness']);link(split.outputs[2],bs.inputs['Metallic'])
         else:link(tex.outputs[0],bs.inputs['Base Color'])
     return mat
-def character(isOfficer,a,material):
-    global cloth,officer
+def character(isOfficer,a,material,isCivilian=False):
+    global cloth,officer,civilian
+    civilian=isCivilian
     officer=isOfficer;cloth='indigo' if officer else 'walnut'
-    start();head();coat()
+    start();head()
+    if civilian:work_clothes()
+    else:coat()
     for s,l in sides:limbs(s,l)
-    name='SK_RV_'+('Officer' if officer else 'Militiaman')+('_LOD1' if lod else '')
+    name='SK_RV_'+('Officer' if officer else 'Civilian' if civilian else 'Militiaman')+('_LOD1' if lod else '')
     me=bpy.data.meshes.new(name);me.from_pydata(verts,[],faces);me.update()
     assert not me.validate()
     o=obj(name,me);me.materials.append(material)
@@ -275,6 +395,7 @@ def shoot(name,w,h,span,xyz,focus):
     sc.render.filepath=str(out/(name+'.png'));bpy.ops.render.render(write_still=True)
 a=rig();material=atlas()
 off=character(True,a,material);man=character(False,a,material)
+civ=character(False,a,material,True)
 def pose_clip(label,frames):
     action=bpy.data.actions.new('A_RV_'+label)
     action.use_fake_user=True
@@ -338,7 +459,7 @@ def figure(o,pos,angle):
     copy=obj('Study',geo);copy.location.x=pos;copy.rotation_euler.z=rad(angle)
     return copy
 if 'check' in sys.argv:
-    studio();off.hide_render=man.hide_render=True
+    studio();off.hide_render=man.hide_render=civ.hide_render=True
     for index,(act,f) in enumerate([(actions[1],1),(actions[1],7),(actions[2],1)]):
         activate_clip(act,f)
         figures=[figure(o,x,r) for o,x,r in [(off,-.53,26),(man,.53,-78)]]
@@ -348,7 +469,14 @@ if 'check' in sys.argv:
 
 lod=True
 offlow=character(True,a,material);manlow=character(False,a,material)
-models=[off,man,offlow,manlow]
+models=[off,man,civ,offlow,manlow,character(False,a,material,True)]
+if 'portrait' in sys.argv:
+    studio()
+    for m in models:m.hide_render=True
+    copies=[figure(m,x,r) for m,x,r in [(civ,-.35,24),(off,.35,-18)]]
+    shoot('Portrait',1024,720,1.39,(0,-5,1.66),(0,0,1.385))
+    shoot('Wardrobe',768,896,2.26,(0,-5,1.50),(0,0,.93))
+    for m in copies:bpy.data.objects.remove(m,do_unlink=True)
 if 'beauty' in sys.argv:
     studio();sc.cycles.samples=12
     for m in models:m.hide_render=True
@@ -416,7 +544,7 @@ def deliver():
     bpy.ops.wm.save_as_mainfile(filepath=str(out/'AlderBrook_Militia.blend'))
     for m in models:
         m.hide_set(False);m.hide_render=False
-    for m in models[:2]:
+    for m in models[:3]:
         activate(a);m.select_set(True)
         result=bpy.ops.export_scene.gltf(filepath=str(out/(m.name+'.glb')),use_selection=True,export_format='GLB',export_animations=True,export_animation_mode='ACTIONS',export_frame_range=False,export_force_sampling=True,export_optimize_animation_size=False)
         assert 'FINISHED' in result

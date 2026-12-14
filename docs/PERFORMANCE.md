@@ -1,5 +1,88 @@
 # Measured game performance
 
+## Unreal 0.14 · A Call Home
+
+Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Offscreen, uncapped, one game process at a time with an isolated profile. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine. The family book and Work Book hold the clock. The camera follows the live simulation outdoors.
+
+Trades follows Enoch Pike from a paused ledger to three live workplaces. The harness advances the remaining walk in the same simulation and checks the final tick against a saved copy before framing the worker. Each active sample includes real animated work, with a short wait for a stroke before taking the picture. Call includes the request, the walk home, the substitute at work and the recorded decision. Portrait shows the requester from two angles, the substitute at the same plot and the family history. Both use simulation steps outside the measured windows to advance through long trips and the home interval. Crossing follows a moving encounter through command and officer views. All scenarios use four views per process. Measurements exclude startup, camera warmup, fast-forwarded portions of the journeys and PNG writing.
+
+| Output | Scenario | Seconds | FPS | Views with p95 ≤16.67 ms | p99 ≤16.67 ms | Worst ms | Peak game MiB | Adapter MiB | GPU busy |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4K Ultra | Trades | 23.1 | 146.3 | 4/4 | 4/4 | 23.46 | 1,275 | 3,525–8,507 | 1–99% |
+| 4K Ultra | Portrait | 21.2 | 141.9 | 4/4 | 4/4 | 20.07 | 1,242 | 6,989–8,506 | 1–99% |
+| 4K Ultra | Crossing | 48.0 | 164.1 | 4/4 | 4/4 | 16.93 | 1,246 | 3,458–8,787 | 35–99% |
+| 4K Ultra | Call | 20.9 | 120.3 | 4/4 | 3/4 | 40.74 | 1,265 | 5,301–8,723 | 1–99% |
+| 4K Standard | Trades | 23.1 | 201.2 | 4/4 | 4/4 | 18.01 | 1,264 | 2,011–3,373 | 1–99% |
+| 1440p Standard | Trades | 23.0 | 194.8 | 4/4 | 4/4 | 19.25 | 1,163 | 6,547–8,706 | 35–98% |
+| 1440p Standard | Portrait | 21.2 | 382.3 | 4/4 | 4/4 | 15.06 | 1,165 | 2,011–3,355 | 1–98% |
+| 1440p Standard | Crossing | 48.0 | 240.7 | 4/4 | 4/4 | 22.47 | 1,152 | 3,104–8,143 | 1–98% |
+| 1440p Standard | Call | 20.8 | 229.6 | 4/4 | 4/4 | 15.72 | 1,169 | 2,088–8,433 | 1–98% |
+
+FPS uses all sampled frame intervals divided by their total duration. Each p95 and p99 column counts views that met the threshold independently. Whole-adapter observations include other software on the PC. Peak game RAM is the process working set. Frame intervals include CPU scheduling and GPU contention. Runs across presets occurred at different times under shared load. A difference between two runs cannot be attributed to one setting alone.
+
+### The 60 FPS target
+
+The nine test runs recorded 50,332 intervals. The first two percentile columns count views that stayed inside the 16.67 ms budget at that percentile. The last column counts views with at least one frame over budget.
+
+| Preset | Intervals | Overall FPS | p95 in budget | p99 in budget | Any frame over |
+|---|---:|---:|---:|---:|---:|
+| 4K Ultra | 16,766 | 148.2 | 16/16 | 15/16 | 8/16 |
+| 4K Standard | 4,639 | 201.2 | 4/4 | 4/4 | 1/4 |
+| 1440p Standard | 28,927 | 255.8 | 16/16 | 16/16 | 3/16 |
+
+All 16 views at 1440p met the target at p99. The worst single interval was 22.47 ms in the officer view at this resolution. At Ultra 4K, the substitute at work reached 16.982 ms at p99. The longest individual interval was 40.744 ms on the return screen. Standard 4K covers the four work views only.
+
+### Separate trace of the crossing
+
+The earlier 207 ms withdrawal hitch did not recur in these runs. An additional 1440p Standard crossing with frame, CPU, GPU and bookmark tracing captured 14,704 intervals. The four p99 values in scene order were 3.588, 6.620, 3.381 and 4.703 ms. One hold interval lasted 51.964 ms. This trace is excluded from the tables.
+
+Unreal Insights exported 45,894 timing events from 33.530 to 33.630 seconds. The 52.401 ms engine tick at 33.5615 s includes 44.159 ms in the game thread's WaitForTasks. The render thread spent about 48.45 ms waiting for visibility tasks at the same time. These waits overlap. No recorded CPU scope boundary appears between 33.566 and 33.605 s. The neighboring screenshot exports were outside this interval. The trace identifies the stall but cannot establish its cause. The next profiling pass should include operating system scheduling and a longer interactive run.
+
+Short offscreen tests cover the current village and small encounter. A sustained frame rate in a crowded, traversable campaign remains unproven.
+
+### Per-view intervals
+
+| Output | View | Frames | Median ms | p95 ms | p99 ms | Worst ms | FPS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 2160p Ultra | on-the-road | 550 | 7.19 | 14.85 | 16.66 | 23.46 | 109.8 |
+| 2160p Ultra | furrows | 1137 | 6.04 | 8.81 | 13.18 | 18.21 | 157.9 |
+| 2160p Ultra | shavings | 1001 | 5.82 | 6.69 | 7.25 | 8.58 | 171.2 |
+| 2160p Ultra | at-the-bench | 684 | 6.25 | 12.38 | 13.92 | 19.59 | 136.8 |
+| 2160p Ultra | enoch | 932 | 5.10 | 11.71 | 14.20 | 20.07 | 151.7 |
+| 2160p Ultra | beside-the-furrows | 609 | 6.29 | 14.31 | 16.59 | 19.60 | 120.6 |
+| 2160p Ultra | taking-over | 714 | 5.51 | 12.10 | 14.16 | 15.23 | 142.6 |
+| 2160p Ultra | family-history | 753 | 5.51 | 10.96 | 12.94 | 14.93 | 150.5 |
+| 2160p Ultra | approach | 1603 | 5.90 | 13.36 | 15.43 | 16.93 | 133.6 |
+| 2160p Ultra | lieutenant | 1929 | 6.20 | 6.87 | 7.20 | 14.18 | 160.7 |
+| 2160p Ultra | hold | 2522 | 4.73 | 5.36 | 5.71 | 6.90 | 210.1 |
+| 2160p Ultra | withdrawal | 1823 | 6.56 | 7.62 | 8.60 | 12.59 | 151.9 |
+| 2160p Ultra | a-call-home | 470 | 10.84 | 13.67 | 15.27 | 16.61 | 94.0 |
+| 2160p Ultra | homeward | 716 | 5.95 | 12.56 | 15.23 | 16.47 | 143.0 |
+| 2160p Ultra | cover-shift | 689 | 6.48 | 15.01 | 16.98 | 23.13 | 118.0 |
+| 2160p Ultra | home-again | 634 | 6.14 | 12.97 | 15.53 | 40.74 | 126.7 |
+| 2160p Standard | on-the-road | 942 | 5.27 | 5.98 | 6.43 | 10.78 | 188.2 |
+| 2160p Standard | furrows | 1523 | 4.68 | 5.35 | 5.74 | 18.01 | 211.5 |
+| 2160p Standard | shavings | 1194 | 4.89 | 5.57 | 6.47 | 10.57 | 204.2 |
+| 2160p Standard | at-the-bench | 980 | 5.08 | 5.78 | 6.14 | 8.02 | 195.8 |
+| 1440p Standard | on-the-road | 841 | 5.47 | 10.20 | 11.01 | 11.64 | 168.1 |
+| 1440p Standard | furrows | 1554 | 3.51 | 9.28 | 11.80 | 14.38 | 215.9 |
+| 1440p Standard | shavings | 1166 | 3.86 | 9.67 | 11.61 | 19.25 | 199.4 |
+| 1440p Standard | at-the-bench | 928 | 4.10 | 10.05 | 12.37 | 14.75 | 185.5 |
+| 1440p Standard | enoch | 2423 | 2.50 | 2.98 | 3.32 | 9.41 | 395.9 |
+| 1440p Standard | beside-the-furrows | 1655 | 3.02 | 3.65 | 4.11 | 4.96 | 328.0 |
+| 1440p Standard | taking-over | 2100 | 2.34 | 2.96 | 3.32 | 4.50 | 419.9 |
+| 1440p Standard | family-history | 1916 | 2.51 | 3.38 | 4.09 | 15.06 | 383.1 |
+| 1440p Standard | approach | 2964 | 2.99 | 8.15 | 10.06 | 19.42 | 247.0 |
+| 1440p Standard | lieutenant | 1881 | 4.78 | 11.88 | 14.13 | 22.47 | 156.7 |
+| 1440p Standard | hold | 3530 | 2.63 | 7.21 | 9.81 | 12.93 | 294.2 |
+| 1440p Standard | withdrawal | 3181 | 3.74 | 4.33 | 4.61 | 5.85 | 265.1 |
+| 1440p Standard | a-call-home | 779 | 6.25 | 9.68 | 10.29 | 10.78 | 155.8 |
+| 1440p Standard | homeward | 1392 | 3.07 | 6.80 | 8.12 | 11.24 | 278.1 |
+| 1440p Standard | cover-shift | 1175 | 3.73 | 9.67 | 11.48 | 15.72 | 201.1 |
+| 1440p Standard | home-again | 1442 | 3.39 | 3.97 | 6.89 | 12.18 | 288.4 |
+
+Test with Tools/Release/Measure-Village.ps1, as described in the [Windows project guide](../production/Revolutionary/README.md). Use -Journey Call, Portrait, Trades or Stand. Add -Ultra for the enhanced preset. Source input SHA-256 is `1f65ce0ba1123a22b241eca8f2ec1602641b0fa0cec9855b977b036423ec37e8`.
+
 ## Unreal 0.13 · A Day’s Work
 
 Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Offscreen, uncapped, one game process at a time with an isolated profile. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine. The two household book pages are paused. The close-up and walk use live time.

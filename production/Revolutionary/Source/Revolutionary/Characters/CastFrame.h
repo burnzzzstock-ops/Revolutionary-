@@ -160,7 +160,6 @@ inline void project(const Village &v, std::vector<Figure> &out, bool occupied=fa
         if(arrived) {
             const auto& b=v.buildings[lot];
             pose.yaw=workPath(b,stations[resident.id],CivilBase+resident.id,0,false).outbound;
-            if(b.kind==Kind::Farm)pose.yaw+=resident.id%2?19.:-19.;
             if(producing[resident.id])task=craft::station(b.kind,resident.id,v.ticks);
         }
         out.push_back({CivilBase+resident.id,Look::Civilian,pose.at,pose.yaw,

@@ -3,6 +3,7 @@
 #include <string>
 #include "Economy.h"
 #include "GeneralStrategy.h"
+#include "Care.h"
 #include <vector>
 
 namespace rev {
@@ -56,6 +57,17 @@ struct Village {
     std::vector<Member> people;
     std::vector<Force> forces;
     std::vector<Resident> residents;
+    care::State care{};
+    int careRequestCandidate() const;
+    std::string careRequestProblem(int id) const;
+    bool requestCare(int id=0);
+    int careCoverCandidate() const;
+    std::string careProblem(care::Choice choice) const;
+    bool chooseCare(care::Choice choice);
+    std::string careStatus() const;
+    bool careBusy(int id) const;
+    bool validCare() const;
+    void evacuateCare();
     const Resident* resident(int id) const;
     std::vector<int> household(int lot) const;
     int workerLot(int id) const;
@@ -123,6 +135,10 @@ private:
     Site encodedSite{};
     std::array<Point,3> encodedPoses{};
     bool recruitPerson(bool local,int civilian=0);
+    bool releaseResidentWork(int id);
+    void advanceCare();
+    bool returnCare(bool evacuated);
+    void careMemory(int id,const std::string& event);
     bool refreshJourneys();
     std::vector<int> workPresence(int arrivalTicks=0) const;
     void advanceResidents();

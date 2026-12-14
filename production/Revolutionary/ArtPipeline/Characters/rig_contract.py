@@ -1,4 +1,4 @@
-"""Offline contract for the two original Alder Brook skins and their loops."""
+"""Offline contract for the three original Alder Brook skins and their loops."""
 import argparse
 from hashlib import sha256
 import json
@@ -12,7 +12,7 @@ from fbx_probe import Records, insist
 sys.path.pop(0)
 
 TARGET = "/Game/Revolutionary/Characters/AlderBrook"
-SKINS = ("SK_RV_Officer", "SK_RV_Militiaman")
+SKINS = ("SK_RV_Officer", "SK_RV_Militiaman", "SK_RV_Civilian")
 LOOPS = {"A_RV_Idle": 73, "A_RV_Walk": 25}
 MATERIAL = "M_RV_Militia"
 TEXTURES = ("T_RV_Militia_BC", "T_RV_Militia_ORM")
@@ -161,4 +161,4 @@ if __name__ == "__main__":
         with args.plan.open("x", encoding="utf8") as out:
             json.dump(plan, out, indent=2)
     print(json.dumps(plan["files"], indent=2))
-    print("PASS offline only | two skins, two authored LOD1s, 22 bones, two 24 fps loops, two atlases")
+    print("PASS offline only | three skins, three authored LOD1s, 22 bones, two 24 fps loops, two atlases")

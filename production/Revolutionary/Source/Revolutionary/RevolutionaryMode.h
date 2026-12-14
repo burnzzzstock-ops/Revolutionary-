@@ -60,7 +60,11 @@ private:
     bool bPatrolCamera = false;
     bool bWatchFrames = false;
     bool bSiteFrames=false, bHouseFrames=false, bFollowBuilders=false;
-    bool bTradesFrames=false;
+    bool bTradesFrames=false, bCallFrames=false, bPortraitFrames=false;
+    bool TestCall();
+    bool SetupCall(int32 Index);
+    bool CaptureCall(int32 Index);
+    void FramePortrait();
     bool SetupTrade(int32 Index);
     bool CaptureTrade(int32 Index);
     void FrameCraft();

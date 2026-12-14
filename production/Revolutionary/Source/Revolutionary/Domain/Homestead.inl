@@ -21,7 +21,7 @@ bool Village::startHouse(Point center) {
     const auto problem=houseProblem(center);
     if(!problem.empty())return false;
     const int begin=workers()-idleWorkers();
-    const int end=int(laborOrder.size())-(company::unavailableLocals(*this)-24)-int(shift.away());
+    const int end=int(laborOrder.size())-(company::unavailableLocals(*this)-24)-int(shift.away())-2*int(care.reserved());
     if(begin<0 || begin+2>workers() || end>int(laborOrder.size()) || end-2<workers()-2)return false;
     Site next{center,0,{laborOrder[begin],laborOrder[begin+1]}};
     if(!economy::spend(town,{0,home::Timber,home::Funds,0,0}))return false;
@@ -43,7 +43,7 @@ bool Village::validHomestead() const {
        site.crew[0]<1 || site.crew[0]>int(laborOrder.size()) ||
        site.crew[1]<1 || site.crew[1]>int(laborOrder.size()) || site.crew[0]==site.crew[1] ||
        buildings.size()>=16 || !home::plotProblem(*this,site.pos).empty())return false;
-    const int end=int(laborOrder.size())-(company::unavailableLocals(*this)-24)-int(shift.away());
+    const int end=int(laborOrder.size())-(company::unavailableLocals(*this)-24)-int(shift.away())-2*int(care.reserved());
     return end>=2 && end<=int(laborOrder.size()) && end-2>=workers() &&
            laborOrder[end-2]==site.crew[0] && laborOrder[end-1]==site.crew[1];
 }
@@ -59,7 +59,7 @@ void Village::advanceHouse() {
         const int returning[2]={site.crew[0],site.crew[1]};
         const Point returnFrom[2]={home::crewPosition(site,0),home::crewPosition(site,1)};
         const int begin=workers()-idleWorkers();
-        const int end=int(laborOrder.size())-(company::unavailableLocals(*this)-24)-int(shift.away());
+        const int end=int(laborOrder.size())-(company::unavailableLocals(*this)-24)-int(shift.away())-2*int(care.reserved());
         auto first=laborOrder.begin();
         std::rotate(first+begin,first+end-2,first+end);
         site={};

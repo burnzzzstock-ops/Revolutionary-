@@ -78,3 +78,7 @@ One original 1344 × 756 JPEG from Nano Banana through Gemini Neon in Antigravit
 ## Work Book illustration · 0.13
 
 [workday.jpg](workday.jpg) is an original illustration produced in a single request through the signed-in Neon client and its built-in Nano Banana generator. The existing front-step illustration supplied color guidance. The 1344 × 756 JPEG is unchanged. With ten or fewer sites, the book has room below the site list for a view of field workers in May. The settlement model supplies all names, travel times and production rates.
+
+## A Call Home · 0.14
+
+[Care at home](care.jpg) is the shared illustration for the family request. Gemini 4 Neon High used its built-in Nano Banana generator once with the existing workday painting for color guidance. The original 1344 × 756 JPEG shows a worker entering a Massachusetts household. The cast and arrangement are illustrative. The current household register supplies the actual identities, relationships, shift and decision.

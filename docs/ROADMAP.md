@@ -1,18 +1,26 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.13 for Windows
+## Current milestone · Unreal 0.14 for Windows
 
-A Day’s Work connects Enoch Pike’s walk to the food in the village store. Ask him to join the first farm and watch the assigned and working totals in **J**. The third worker contributes on arrival. His name, journey and place on the shift persist through a save. Try **End** and **F10** at the farm, timber yard and workshop. Look for the new spring trees through the officer camera. The overhead company label follows the personal command at the crossing.
+A Call Home connects the family register to village production. Follow a caregiver, pay a named substitute or bear the cost of refusing. Watch two people change places, save during the crossing of their paths and check who goes back to the job. Use **End** twice on a worker to see the new civilian clothes and face at eye level.
 
 [Play the chapter](../production/Revolutionary/PLAY-WINDOWS.md) · [Validation](VALIDATION.md) · [Performance](PERFORMANCE.md)
 
 ## Next priorities
 
-1. **Let families ask for help.** Give one resident a reason to take time off and another a chance to cover the shift. Let the trip home, missing income, replacement, recovery and response follow them into the records. Improve faces, clothing, wrist contact, resting poses and evening routines.
-2. **Expand the village.** Give farms and workshops the same siting feedback. Replace reserved building positions with explicit paths and flexible fields. Handle conflicting cart trips, difficult ground and congested entrances.
-3. **Make a second defense matter.** Keep the company visible behind the command desk. Show when a distant request can arrive in time and when an independent commander has competing needs. Keep profiling the moving village, patrol and crossing together with the camera at street level and overhead.
+1. **Place a workplace.** Give the timber yard an adjustable site and mark the footprint, storage access and the spaces where workers actually stand. Deliver materials and pay real workers. Preserve the old village layout and keep the planned farm plots accessible.
+2. **Recognize individual residents.** Vary hair, clothing, builds and ages while preserving identity across work, care, volunteering and service. Improve faces and wrist motion up close. Add household schedules and a second request with a different cost.
+3. **Make a second defense matter.** Keep the company visible behind the command desk. Show when a distant request can arrive in time and when an independent commander has competing needs. Profile the moving village, patrol and crossing together at street level and overhead.
 
-Then bring the tested clock and family rules into the live save. Exercise succession and interrupted orders. Connect two settlements by a continuous road with measured travel costs before extending the colonial world.
+### Testing workplace placement
+
+Run [the placement pilot](../tools/Test-Placement.ps1) from the repository root using PowerShell 7, LLVM-MinGW and a fresh output path.
+
+    ./tools/Test-Placement.ps1 -Compiler clang++.exe -OutDir ../workplace-check
+
+Two timber yards fit independently at (-11, -12) and (27, -14), preserving all future fixed plots. For the larger test, reserve the first site for a new home and put the yard at (27, -14). A full farm fits at (-22, 28) if those two future plots have already been used. The ordinary cart approach strikes a fence there. The alternate cargo route clears it. The worker path goes around to the headland and down the aisle. The longest of 93 test paths uses 10 of the 12 available waypoints. This CPU test checks geometry. The live game still limits free placement to homes.
+
+Then bring the tested clock and founder rules into the live save. Exercise succession and interrupted orders. Connect two settlements by a continuous road with measured travel costs before extending the colonial world.
 
 ## Playable references and current limits
 

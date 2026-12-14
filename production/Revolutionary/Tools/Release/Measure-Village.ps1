@@ -8,7 +8,7 @@ param(
     [switch]$WorkFrames,
     [switch]$TraceFrames,
     [switch]$Ultra,
-    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Trades')][string]$Journey
+    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Trades','Call','Portrait')][string]$Journey
 )
 # Measure a freshly started chapter in the cooked Development build.
 $ErrorActionPreference = 'Stop'
@@ -40,6 +40,8 @@ if ($Journey) {
         'Shelter' {@('who-comes-home','shelter','relief','returned')}
         'Care' {@('late-shift','injury','refuge','care')}
         'Site' {@('blocked-plot','home-site','builder-cart','footing')}
+        'Call' {@('a-call-home','homeward','cover-shift','home-again')}
+        'Portrait' {@('enoch','beside-the-furrows','taking-over','family-history')}
         'Trades' {@('on-the-road','furrows','shavings','at-the-bench')}
         'Residents' {@('at-the-door','new-neighbors','first-shift','in-service')}
         'House' {@('timber-run','foundation','raising','new-home')}
@@ -85,6 +87,23 @@ if ($TraceFrames) {
     $brook = $Journey -in @('Shelter','Care','Stand')
     $construction = $Journey -in @('Site','House')
     if (!($lines -match 'RV_CROPS mesh=SM_RV_Greens count=[1-9]\d+')) {throw 'Field planting missing.'}
+    if ($Journey -in @('Call','Portrait')) {
+        $rows = @($lines -match 'RV_CALL view=')
+        if ($rows.Count -ne 4) { throw 'Family sequence missing.' }
+        $expected = if ($Journey -eq 'Call') {1,2,3,5} else {1,1,3,5}
+        for ($i=0;$i -lt 4;$i++) {
+            if ($rows[$i] -notmatch "view=$i tick=(\d+) worker=([1-9]\d*) relative=([1-9]\d*) cover=(\d+) phase=$($expected[$i]) focus=(\d+) farm=(\d+) active=(\d+) ok=1") {
+                throw "Family journey failed at $i"
+            }
+            if (!$i) {$id=$Matches[2];$other=$Matches[3]}
+            if ($Matches[2] -ne $id -or $Matches[3] -ne $other -or $id -eq $other) { throw 'Household changed.' }
+            if ($i -eq 2) {
+                $paid=$Matches[4]
+                if ($paid -in @('0',$id,$other) -or $Matches[5] -ne $paid -or $Matches[7] -ne '1') { throw 'Cover missing.' }
+            }
+            if ($i -eq 3 -and ($Matches[4] -ne $paid -or $Matches[5] -ne $id -or $Matches[6] -ne '3')) { throw 'Worker failed to return.' }
+        }
+    }
     if ($Journey -eq 'Trades') {
         $rows = @($lines -match 'RV_TRADE view=')
         if ($rows.Count -ne 4) {throw 'Expected four shift samples.'}
@@ -140,8 +159,10 @@ if ($TraceFrames) {
     }
     if (!($lines -match 'RV_SURFACES_READY count=3') -or !($lines -match 'RV_WOODLAND_READY instances=') -or
         @($lines -match 'RV_PLANTED kind=').Count -ne 7 -or
-        !($lines -match 'RV_CAMPAIGN_IMAGES count=6') -or !($lines -match 'RV_TEAMSTER_READY seats=1') -or
-        ($Journey -and $Journey -notin @('Residents','Trades') -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
+        !($lines -match 'RV_CAMPAIGN_IMAGES count=7') -or
+        !($lines -match 'RV_TILLED material=M_RV_Furrow plots=2') -or
+        !($lines -match 'RV_CIVILIAN skin=SK_RV_Civilian lods=2 bones=22') -or !($lines -match 'RV_TEAMSTER_READY seats=1') -or
+        ($Journey -and $Journey -notin @('Residents','Trades','Call','Portrait') -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
         ($Journey -eq 'Watch' -and @($lines -match 'RV_PATROL members=7 commander=8 ').Count -ne 2) -or
         ($Journey -eq 'Fare' -and !($lines -match 'RV_JOURNEY view=3 fare=1 jonas=0 bonus=50 .*leader=8 reply=2')) -or
         ($Journey -eq 'Feed' -and !($lines -match 'RV_JOURNEY view=3 fare=2 jonas=2 bonus=40 .*leader=8 reply=3')) -or

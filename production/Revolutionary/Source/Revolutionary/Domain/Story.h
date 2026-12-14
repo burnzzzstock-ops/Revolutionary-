@@ -42,7 +42,7 @@ struct Story : Village {
     }
     economy::CartHelp householdWork() const {
         economy::CartHelp help{};
-        help.dependents=int(shift.away())+2*int(site.active());
+        help.dependents=int(shift.away())+2*int(site.active())+2*int(care.reserved());
         if(!fare() || occupied() || !fareDelivered())return help;
         const int lot=jonasLot();
         if(lot<0)return help;
@@ -108,6 +108,11 @@ struct Story : Village {
         return occupied()?"The village is occupied.":Village::enlistProblem(id);
     }
     bool enlistResident(int id) {return !occupied() && Village::enlistResident(id);}
+    int careRequestCandidate() const {return occupied()?0:Village::careRequestCandidate();}
+    std::string careRequestProblem(int id) const {return occupied()?"The village is occupied.":Village::careRequestProblem(id);}
+    bool requestCare(int id=0) {return !occupied() && Village::requestCare(id);}
+    std::string careProblem(care::Choice choice) const {return occupied()?"The village is occupied.":Village::careProblem(choice);}
+    bool chooseCare(care::Choice choice) {return !occupied() && Village::chooseCare(choice);}
     bool build(Kind kind) {
         if(occupied())return false;
         if(!page && buildings.size()+int(site.active())>=15 && !hasFarm() && kind!=Kind::Farm) {

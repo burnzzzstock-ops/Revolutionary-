@@ -1,4 +1,12 @@
-# Neon work report · Revolutionary 0.13
+# Neon work report · Revolutionary 0.14
+
+## A Call Home
+
+Gemini 4 Neon High used its built-in Nano Banana tool once to produce the [care request illustration](../production/Revolutionary/Campaign/care.jpg). The reference was the earlier [Work Book painting](../production/Revolutionary/Campaign/workday.jpg). The project uses the original 1344 × 756 JPEG, 853,958 bytes, unchanged. The tool exposed no separate version for the image model. The painting appears in the household book. The worker portraits show live Blender geometry rendered by Unreal. All seven campaign images loaded in the Windows game.
+
+Neon read the initial and final 4K request screens. It correctly identified Enoch Pike, Caleb Munroe and Reuben Fiske, both resource costs, the support difference and the outcome. Neither screen showed clipping. In a second review it could distinguish the slate and brown waistcoats but found the repeated face, angular hands and stiff grips conspicuous. Both close portraits crop out the tool head. They cannot establish contact with the soil. Varying the heads and refining the hands through a full work cycle are the next character priorities.
+
+The reviews used four stills from the packaged game. [Replay and process tests](VALIDATION.md) cover continuity and saving. The [performance report](PERFORMANCE.md) covers frame intervals.
 
 ## A Day’s Work
 

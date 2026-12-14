@@ -75,7 +75,9 @@ void ARevolutionaryController::BeginPlay()
     bHouseFrames=FParse::Param(FCommandLine::Get(),TEXT("HouseFrames"));
     bResidentsFrames=FParse::Param(FCommandLine::Get(),TEXT("ResidentsFrames"));
     bTradesFrames=FParse::Param(FCommandLine::Get(),TEXT("TradesFrames"));
-    bVillageFrame=bTradesFrames || bResidentsFrames || bSiteFrames || bHouseFrames || bShiftFrames || bStandFrames || bWatchFrames || bFareFrames || bHaulFrames || bWorkFrames || FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
+    bCallFrames=FParse::Param(FCommandLine::Get(),TEXT("CallFrames"));
+    bPortraitFrames=FParse::Param(FCommandLine::Get(),TEXT("PortraitFrames"));
+    bVillageFrame=bCallFrames || bPortraitFrames || bTradesFrames || bResidentsFrames || bSiteFrames || bHouseFrames || bShiftFrames || bStandFrames || bWatchFrames || bFareFrames || bHaulFrames || bWorkFrames || FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
     if (bVillageFrame)
     {
         VillageFrameStarted=VillageFramePhaseStarted=FPlatformTime::Seconds();
@@ -113,7 +115,7 @@ void ARevolutionaryController::BeginPlay()
     SetView(0);
     DrawVillage();
     UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_STAGE_READY members=%d"),State.count());
-    if (TestResidents()) return;
+    if (TestCall() || TestResidents()) return;
     FString TestId;
     const bool Laying=FParse::Value(FCommandLine::Get(),TEXT("HomeSave="),TestId);
     if (Laying || FParse::Value(FCommandLine::Get(),TEXT("HomeRestore="),TestId))
@@ -191,7 +193,11 @@ void ARevolutionaryController::BeginPlay()
     if (bVillageFrame)
     {
         // Enter the fresh in-memory chapter through the real HUD; never read a save.
-        if (bTradesFrames)
+        if (bCallFrames || bPortraitFrames)
+        {
+            if (!SetupCall(0)) { FinishVillageFrame(43,TEXT("No household request.")); return; }
+        }
+        else if (bTradesFrames)
         {
             if (!SetupTrade(0)) { FinishVillageFrame(39,TEXT("No first shift.")); return; }
         }
@@ -352,6 +358,18 @@ void ARevolutionaryController::SetupStage()
         Fill->GetLightComponent()->SetCastShadows(false);
         CastChecked<UDirectionalLightComponent>(Fill->GetLightComponent())->SetAtmosphereSunLight(false);
         Fill->GetLightComponent()->SetLightColor(FLinearColor(.78f,.88f,1));
+    }
+    // A low, warm bounce from the ground keeps the underside of a hat
+    // or sleeve readable against a sunlit field without another shadow pass.
+    if (auto* Bounce=GetWorld()->SpawnActor<ADirectionalLight>())
+    {
+        auto* Body=CastChecked<UDirectionalLightComponent>(Bounce->GetLightComponent());
+        Body->SetMobility(EComponentMobility::Movable);
+        Bounce->SetActorRotation(FRotator(38.,302.,0.));
+        Body->SetIntensity(.47f);
+        Body->SetLightColor(FLinearColor(1.f,.82f,.66f));
+        Body->SetCastShadows(false);
+        Body->SetAtmosphereSunLight(false);
     }
     if (auto* Mist=GetWorld()->SpawnActor<AExponentialHeightFog>())
     {
@@ -620,6 +638,10 @@ void ARevolutionaryController::ShowWorkerMarker()
         {
             const int32 Left=Neighbor->journeyDuration-Neighbor->journeyElapsed;
             if (Left>0) Label+="  /  "+std::to_string((Left+rev::Hz-1)/rev::Hz)+"s";
+            else if (State.care.phase==rev::care::Phase::AtHome && State.care.worker==WatchedCivilian)
+                Label+="  /  Home care";
+            else if (State.care.cover==WatchedCivilian && State.care.reserved() &&
+                State.residentWorking(WatchedCivilian)) Label+="  /  Cover";
             else if (State.residentWorking(WatchedCivilian)) Label+="  /  On site";
         }
     }
@@ -641,7 +663,11 @@ void ARevolutionaryController::ReadActions()
         Desk->SetVisibility(bCleanView?ESlateVisibility::Hidden:ESlateVisibility::HitTestInvisible);
     }
     if (!Desk->HoldsClock() && !State.officer && !State.occupied() && bFollowWorker &&
-        WatchedCivilian>0 && WasInputKeyJustPressed(EKeys::End)) FrameCraft();
+        WatchedCivilian>0 && WasInputKeyJustPressed(EKeys::End))
+    {
+        if (Height<2. && HomeViewZ<1.12) FramePortrait();
+        else FrameCraft();
+    }
     // Keep the camera and simulation live, but never click an invisible command.
     if (bCleanView) return;
     if (!Desk->AtTitle() && WasInputKeyJustPressed(EKeys::F5))
@@ -861,7 +887,8 @@ void ARevolutionaryController::SetView(float Seconds)
                 Focus.y+=(Target.y-Focus.y)*Weight;
             }
         }
-        ViewCamera->GetCameraComponent()->SetFieldOfView(70);
+        const bool Portrait=bFollowWorker && Height<2. && HomeViewZ>1.12;
+        ViewCamera->GetCameraComponent()->SetFieldOfView(Portrait?46.f:70.f);
         const FVector Aim=WorldPoint(Focus,bFollowTeam?.82:bFollowBuilders?1.23:HomeViewZ);
         FVector Boom=FRotator(0,Orbit,0).RotateVector(FVector(0,Height*Obliquity,Height));
         if (bFollowWorker && Height<4.)
@@ -1045,7 +1072,11 @@ void ARevolutionaryController::TickVillageFrame()
         ++VillageFrameIndex;
         VillageFrameWarmup=0;VillageFramePhaseStarted=Now;
         FrameSamples.Reset();PreviousFrameTime=0;
-        if (bTradesFrames)
+        if (bCallFrames || bPortraitFrames)
+        {
+            if(!SetupCall(VillageFrameIndex)) { FinishVillageFrame(44,TEXT("Care journey failed.")); return; }
+        }
+        else if (bTradesFrames)
         {
             if(!SetupTrade(VillageFrameIndex)) { FinishVillageFrame(40,TEXT("Shift transfer failed.")); return; }
         }
@@ -1158,6 +1189,7 @@ void ARevolutionaryController::TickVillageFrame()
     else SampleStarted=Now;
     PreviousFrameTime=Now;
     if (FrameSamples.Num()<96 || Now-SampleStarted<(bStandFrames?12.:5.)) return;
+    if ((bCallFrames || bPortraitFrames) && !CaptureCall(VillageFrameIndex)) return;
     if (bTradesFrames && !CaptureTrade(VillageFrameIndex)) return;
     if(bStandFrames && VillageFrameIndex==3 && State.defense==rev::Defense::Approaching)return;
     if (bHouseFrames)
@@ -1231,7 +1263,9 @@ void ARevolutionaryController::TickVillageFrame()
     }
     const TCHAR* ResidentsViews[]={TEXT("at-the-door.png"),TEXT("new-neighbors.png"),TEXT("first-shift.png"),TEXT("in-service.png")};
     const TCHAR* TradeViews[]={TEXT("on-the-road.png"),TEXT("furrows.png"),TEXT("shavings.png"),TEXT("at-the-bench.png")};
-    const auto* Views=bTradesFrames?TradeViews:bResidentsFrames?ResidentsViews:bSiteFrames?SiteViews:bHouseFrames?HouseViews:bStandFrames?Stand:bShiftFrames?(bCareFrames?Injury:Shelter):bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
+    const TCHAR* CallViews[]={TEXT("a-call-home.png"),TEXT("homeward.png"),TEXT("cover-shift.png"),TEXT("home-again.png")};
+    const TCHAR* PortraitViews[]={TEXT("enoch.png"),TEXT("beside-the-furrows.png"),TEXT("taking-over.png"),TEXT("family-history.png")};
+    const auto* Views=bCallFrames?CallViews:bPortraitFrames?PortraitViews:bTradesFrames?TradeViews:bResidentsFrames?ResidentsViews:bSiteFrames?SiteViews:bHouseFrames?HouseViews:bStandFrames?Stand:bShiftFrames?(bCareFrames?Injury:Shelter):bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
     if (bFareFrames || bHaulFrames || bWatchFrames)
         UE_LOG(LogTemp,Display,TEXT("RV_JOURNEY view=%d fare=%d jonas=%d bonus=%d wagon=%d leader=%d reply=%d"),
             VillageFrameIndex,State.fare(),State.jonasLot(),State.fareBonus(State.jonasLot()),State.wagon,State.leader,State.reply);

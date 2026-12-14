@@ -2,7 +2,11 @@
 
 [Enter the development game](https://www.spawn.co/@burnzzz0/revolutionary-the-founders-band@dev)
 
-Development revision `74fb91b8f0b4492f2ced69a40ab378a54e846d06` compiled on Spawn. The camera movement now runs on the owning player’s device. This game remains a separate development project. No public release was made.
+Development revision `8bcab0a1821b1b9932f64752e911b60009d12775` compiled on Spawn. The camera movement now runs on the owning player’s device. This game remains a separate development project. No public release was made.
+
+## A Call Home
+
+Open the working household. Assign Gideon Fiske to a farm and leave Martha at home. Once Gideon is working, read his request. Let him go for two food, add eight funds for cover, or keep him at work and lose three support. For paid cover, the game sends the first available adult at home, checking Ruth before Joseph. Gideon must reach the door before his thirty seconds of care begin. Support rises by up to three after he returns, to a maximum of 100. A substitute contributes only after arriving. One request is available in this household.
 
 ## The Fiske household
 
@@ -19,15 +23,16 @@ The household register activates the new fields once, without a population or re
 
 ## What ran
 
-The updated source passed 54 local workforce checks and the existing company, supply and council regressions. The official Spawn player passed 35 checks in three isolated games at 1600 × 900. The eight resulting captures showed no overlap warnings. No creator campaign was used.
+The updated source passed 2,096 family checks, 54 local workforce checks and the existing company, supply and council regressions. The official Spawn player passed 50 checks in four isolated games at 1600 × 900. The ten resulting captures showed no overlap warnings. No creator campaign was used.
 
 | Scenario | Checks | Coverage |
 |---|---:|---|
+| Care | 15 | Farm assignment, named cover, single payment, pause, home care, travel and support on return |
 | Household | 15 | Opening and reopening, pause and resume, conserved stores, four residents, walking, arrival, work pose and camera exit |
 | Officers and council | 12 | Founding, initial company, officer control and return, movement, council costs, independent commission |
 | Capacity and orders | 8 | Company limit, rejection without a charge, movement orders, raid, visible people and independent command restrictions |
 
-The household test shortened the last part of the trip in its isolated fixture after checking movement. The cap case supplied abundant resources. Local tests cover typed fields and legacy state. Each isolated play starts with a fresh identity. Persistence after reconnecting an existing player remains unverified.
+The short household and care plays advanced the final section of the walk inside their isolated test data. Care also advanced the middle of the timer. Node tests separately covered 42 full journeys across seven starts, three jobs and both leave choices. The cap case supplied abundant resources. Local tests cover typed fields and legacy state. Each isolated play starts with a fresh identity. Persistence after reconnecting an existing player remains unverified.
 
 ## Scope
 

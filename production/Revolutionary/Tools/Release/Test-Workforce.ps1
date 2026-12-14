@@ -18,6 +18,8 @@ $id=[Guid]::NewGuid().ToString('N')
     $checks=[ordered]@{
         'VillageSmoke'='REVOLUTIONARY_SMOKE_PASS'
         'VillageCastSmoke'='REVOLUTIONARY_CAST_PASS'
+        "CallSave=$id"='REVOLUTIONARY_CALL_SAVE_PASS'
+        "CallRestore=$id"='REVOLUTIONARY_CALL_RESTORE_PASS'
         "ResidentsSave=$id"='REVOLUTIONARY_RESIDENTS_SAVE_PASS'
         "ResidentsRestore=$id"='REVOLUTIONARY_RESIDENTS_RESTORE_PASS'
         "HomeSave=$id"='REVOLUTIONARY_HOME_SAVE_PASS'

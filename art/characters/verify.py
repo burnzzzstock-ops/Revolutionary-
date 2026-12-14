@@ -11,7 +11,8 @@ def record(f):
 def only(kind):
     o,=[o for o in bpy.context.scene.objects if o.type==kind]
     return o
-for filename in [m['fbx'] for m in manifest['models']+manifest['actions']]+[m['name']+'.glb' for m in manifest['models'][:2]]:
+assert {m['name'] for m in manifest['models']}=={'SK_RV_'+role+lod for role in ('Officer','Civilian','Militiaman') for lod in ('','_LOD1')}
+for filename in [m['fbx'] for m in manifest['models']+manifest['actions']]+[m['name']+'.glb' for m in manifest['models'] if not m['name'].endswith('_LOD1')]:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     filepath=root/filename
     record(filepath)
@@ -69,7 +70,7 @@ src=root/'AlderBrook_Militia.blend';record(src)
 bpy.ops.wm.open_mainfile(filepath=str(src))
 assert len(bpy.data.actions)==3 and len(only('ARMATURE').data.bones)==22
 assert len([i for i in bpy.data.images if i.packed_file])==2
-assert len([m for m in bpy.context.scene.objects if m.type=='MESH'])==4
+assert {m.name for m in bpy.context.scene.objects if m.type=='MESH'}=={m['name'] for m in manifest['models']}
 report['result']='PASS'
 (root/'validation.json').write_text(json.dumps(report,indent=2))
 print('PASS',len(report['assets']),'reimports plus blend')

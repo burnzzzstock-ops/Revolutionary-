@@ -1,12 +1,22 @@
 # Revolutionary
 
-**Unreal 0.13 · A Day’s Work** is a Windows development build. At Alder Brook, every new home takes two idle villagers away from other duties for a minute. A finished house brings four new residents. Supplies and people come from the same village that must survive the crossing.
+**Unreal 0.14 · A Call Home** is a Windows development build. At Alder Brook, every new home takes two idle villagers away from other duties for a minute. A finished house brings four new residents. Supplies and people come from the same village that must survive the crossing.
 
 Start with **Enter**, then **4**. Leave the mouse still and press **Enter** to accept the proposed site. Or move the stakes in one-metre steps and check the road access before committing. The cost is 30 timber and 15 funds. Follow the cart with **4**, save with **F5** and restore with **F9**. The [play guide](production/Revolutionary/PLAY-WINDOWS.md) covers the full chapter.
 
 Click the completed home or press **L**. Select one of its four adults. Use **Left** or **Right**, then **Enter** to put a name on a shift. Press **F** to watch the neighbor walk to work. Reopen the home and press **R** to see the costs of taking that person into the company. **Enter** accepts. The village loses a worker and a staffed job becomes vacant. Check the same name in the company roll and the reduced staffing target in **J**.
 
 In **J**, a farm with two workers on site and one on the road supplies 0.44 food per second. When Enoch arrives the same plot produces 0.66. Press **End** while following him and **F10** to hide the interface. Watch the rake move between the plants. A change of workplace brings a different motion and a fresh walk. Lack of timber or funds can leave a workshop crew waiting. The game preserves these people and journeys across saves.
+
+## A Call Home
+
+Enoch has just replaced Jonas on the first farm when word comes that Caleb is ill. Press **U** after Enoch reaches his shift. **1** grants leave for 2 food. **2** pays another 8 funds for a substitute. **3** keeps the worker on duty and costs 3 support. If you pay for relief, press **G** inside the request to follow Reuben Fiske. He has to walk from the house before he can earn his place on the shift.
+
+Enoch spends 30 seconds at home once he gets there. While he is away the two adults still eat. Let the shift finish, or change his return job. Use **U**, then **I** to read the account. **F5** and **F9** keep both walks and the cost of the decision. One family request is available in a chapter.
+
+Press **End** twice while following someone to study the [new civilian model](art/characters/README.md). The game shares a skeleton between the civilian, militia and officer outfits. It still reuses faces. The farm now has rounded planting beds, visible stones and raked aisles. **F10** hides the overlay and the arrow keys turn the camera.
+
+## Construction, work and the crossing
 
 The [foundation and frame](art/construction/README.md) share the completed dwelling's atlas. The [Unreal import checks](production/Revolutionary/ArtPipeline/Homestead/README.md) verify them independently. Only houses use free placement. Other workplaces still open in sequence on reserved ground.
 
@@ -18,7 +28,7 @@ Press **Enter** to begin and **K** for the Sawyer family book. Paying 16 funds g
 
 After the repairs, **K**, **N**, then **1** reviews Daniel Sawyer for an independent commission with six volunteers. The chronicle's **Y** requests a bridge watch. He needs 60 loyalty after cash payment or 85 after the feed agreement, plus fit people and provisions. **G** follows the resulting independent command in the village. Its small visible patrol follows its own strategy and stores. It remains outside your direct orders. **K**, then **I** keeps Daniel's portrait and service record available after he leaves.
 
-**J** manages village jobs. **F** follows the wagon and its two horses, and **Tab** enters the lieutenant's view. A new seated Blender teamster travels with the wagon as it turns through the delivery route. The village retains its seven-model woodland kit, moving brook and detailed timber bridge. The horses remain procedural, and character animation still needs work.
+**J** manages village jobs. **F** follows the wagon and its two horses, and **Tab** enters the lieutenant's view. A new seated Blender teamster travels with the wagon as it turns through the delivery route. The village has an eight-model spring planting kit, a moving brook and a timber bridge. The horses remain procedural, and character animation still needs work.
 
 [Play the chapter](production/Revolutionary/PLAY-WINDOWS.md) · [Build and test Unreal](production/Revolutionary/README.md) · [Blender teamster](production/Revolutionary/ArtPipeline/Teamster/README.md) · [Test coverage](docs/VALIDATION.md) · [Performance evidence](docs/PERFORMANCE.md)
 

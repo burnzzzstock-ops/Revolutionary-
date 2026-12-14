@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.14 integration checkpoint
+
+Four concurrent roles covered the game and release, family labor and saves, the interactive household book, and character art. Follow-up assignments covered Spawn, site feasibility, independent replays and the offline gallery. A full cast replay caught an invisible caregiver. A boundary test caught the forecast treating the substitute as still employed at the instant of release. Both have regression coverage. The coordinator owns the Unreal scene, controller, shared test runner, packaging and final commits. Measurements run one game at a time.
+
 ## 0.13 integration checkpoint
 
 Four slots carried the Windows game. One owner integrated Unreal, camera controls, vegetation, the crop beds, staging and performance. The others handled labor economics and saves, interface and independent replay, and 3D motion. Follow-up work covered the low camera checks, the offline gallery, the Blender collection and the separate Spawn checkout. The group checked the roster against the actual workshop animation and found a missing hire-cart bonus in the visual projection. Six previous package saves exposed a compiler difference in a computed cart position. Both fixes have regression checks. The Google client supplied the Work Book illustration.
