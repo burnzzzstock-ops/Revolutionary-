@@ -898,7 +898,7 @@ func _load_game() -> bool:
 	_resize_soldier_renderers()
 	paused = bool(data.get("paused", false))
 	time_scale = 0.25 if float(data.get("time_scale", 1)) < 1 else 1.0
-	_notify("Campaign restored: people, stores, supplies, ammunition, and positions.")
+	_notify("Campaign restored: people, stores, supplies, cartridges, and positions.")
 	_refresh_hud()
 	return true
 
@@ -1214,7 +1214,7 @@ func _build_start_panel(root: Control) -> void:
 	var heading := _label("REVOLUTIONARY", 48, PAPER)
 	heading.position = Vector2(70, 44)
 	start_panel.add_child(heading)
-	var subtitle := _label("A FOUNDER'S CAMPAIGN  /  WINDOWS PROTOTYPE 0.5", 15, GOLD)
+	var subtitle := _label("A FOUNDER'S CAMPAIGN  /  WINDOWS PROTOTYPE 0.5.1", 15, GOLD)
 	subtitle.position = Vector2(74, 108)
 	start_panel.add_child(subtitle)
 	var map_frame := _panel(start_panel, Vector2(60, 155), Vector2(890, 630))
@@ -1354,7 +1354,7 @@ func _refresh_hud() -> void:
 	if campaign.city_occupied and story != null:
 		var carried: Dictionary = story.get_state().camp_manifest.goods
 		resource_label.text = "RIDGE CAMP     /     FOOD  %d     /     CARTRIDGES  %d     /     VILLAGE STORES SEALED" % [carried.get("food",0),carried.get("ammunition",0)]
-	fps_label.text = "%d FPS\nPrototype 0.5" % Engine.get_frames_per_second()
+	fps_label.text = "%d FPS\nPrototype 0.5.1" % Engine.get_frames_per_second()
 	village_label.text = "%s\n%d residents  ·  %d idle workers\n%d / 100 company  ·  %d buildings" % [Campaign.REGIONS[campaign.selected_region].get("name","Village"), campaign.population, campaign.available_workers() - campaign.employed_workers(), campaign.enlisted, campaign.buildings.size()]
 	var officer_lines := PackedStringArray()
 	for officer in campaign.officers:
@@ -1366,6 +1366,8 @@ func _refresh_hud() -> void:
 	var route_status := "No depot route"
 	if not campaign.supply_routes.is_empty(): route_status = "Supply route: " + str(campaign.supply_routes[0].get("status","active"))
 	combat_label.text = "%s\nPatriots %d  ·  British %d\nArmy reserve: %d cartridges\n%s\nOrders in transit: %d" % ["DEFENSE UNDER WAY" if battle_active else "VILLAGE WATCH",battle.get_team_alive(0),battle.get_team_alive(1) if battle_active else 0,campaign.army_supplies.get("ammunition",0),route_status,pending_orders.size()]
+	if campaign.city_occupied and not battle_active:
+		combat_label.text = "RIDGE CAMP\n%d survivors  ·  village occupied\nArmy reserve inaccessible\nSupply wagon stranded\nJ  ·  Retreat ledger" % campaign.enlisted
 	pause_button.text = "Resume simulation  [Space]" if paused else "Pause / plan orders  [Space]"
 	if first_person and officer_index < battle.ammo.size():
 		status_label.text = "OFFICER VIEW    WASD move · Shift run · Mouse aim · LMB fire · RMB aim · Tab command    |    Cartridges %d · Reload %.1fs · Health %.0f" % [battle.ammo[officer_index],battle.cooldowns[officer_index],battle.health[officer_index]]
@@ -1405,7 +1407,7 @@ func _run_smoke_test() -> void:
 	paused = true
 	_notify("Playable systems check: economy, battle, orders, officer control, and save/load passed.", 20)
 	_refresh_hud()
-	if capture_mode in ["camp","ridge","ledger","petition","promise","bridge","defense","repairs","supper","story","withdraw","meal","occupied"]:
+	if capture_mode in ["camp","camp-hud","ridge","ledger","petition","promise","bridge","defense","repairs","supper","story","withdraw","meal","occupied"]:
 		if not _story_playthrough(capture_mode):
 			_fail_smoke("Story failed at stage " + _story_stage() + " / " + event_text)
 			return
@@ -1735,13 +1737,13 @@ func _story_playthrough(mode: String) -> bool:
 		paused = true
 		_refresh_hud()
 		return true
-	if mode in ["camp","ridge","ledger"]:
+	if mode in ["camp","camp-hud","ridge","ledger"]:
 		_evacuate()
 		if not campaign.city_occupied or recovery == null: return false
 		if mode == "ledger": journal._open_retreat_book()
-		if mode == "camp":
-			journal.hide()
-			hud.hide()
+		if mode in ["camp","camp-hud"]:
+			_toggle_journal()
+			if mode == "camp": hud.hide()
 			_update_soldiers()
 			_update_wagon()
 			focus = _refuge()

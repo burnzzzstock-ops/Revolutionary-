@@ -4,7 +4,7 @@ Act as the production lead for **Revolutionary**. Build this game with me, using
 
 ## Active handoff · After the Crossing
 
-Start with [the 0.5 reference game](PLAY.md), [validation](VALIDATION.md) and [the Neon work report](NEON_REPORT.md). It has 24 illustrated companions, an opening chapter with six decisions and a recovery branch with up to six more. Preserve the independent command, costs of occupation, shortages, wounds, interrupted wagon and once-only return of carried goods. Seven sandbox starts and the story share one separate 0.5 slot. Keep prior builds and saves.
+Start with [the 0.5.1 reference game](PLAY.md), [validation](VALIDATION.md) and [the Neon work report](NEON_REPORT.md). It has 24 illustrated companions, an opening chapter with six decisions and a recovery branch with up to six more. Preserve the independent command, costs of occupation, shortages, wounds, interrupted wagon and once-only return of carried goods. Seven sandbox starts and the story share one separate 0.5 slot. Keep prior builds and saves.
 
 Next, make the repair work visible in the village and improve the readability of the retreat and return encounter. For a focused Google assignment use the next task in the Neon work report. Check that the existing paintings and roster stay consistent. Bring tested rules into the production project and verify them in-engine. Earlier handoffs below describe the history. One editor owns shared changes. Validate each contribution in isolation, then test it in the running game.
 

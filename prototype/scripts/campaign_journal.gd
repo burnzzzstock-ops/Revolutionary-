@@ -66,6 +66,9 @@ func _button(title: String, x: float, y: float, width: float, action: Callable) 
 	add_child(btn)
 	return btn
 
+func _resource_name(key: String) -> String:
+	return "cartridges" if key == "ammunition" else key
+
 func _choice(choice: Dictionary, number: int) -> void:
 	var y := 318.0 + number * 182
 	_rule(526, y, 995, 166, SEA)
@@ -75,7 +78,7 @@ func _choice(choice: Dictionary, number: int) -> void:
 	var deltas := PackedStringArray()
 	var costs := PackedStringArray()
 	for key in choice.cost:
-		costs.append("£%d" % choice.cost[key] if key == "funds" else "%d %s" % [choice.cost[key], key])
+		costs.append("£%d" % choice.cost[key] if key == "funds" else "%d %s" % [choice.cost[key], _resource_name(key)])
 	for reaction in choice.loyalty:
 		var person: Dictionary = game.campaign.find_party_member(reaction.target)
 		if person.get("status") != "active": continue
@@ -85,7 +88,7 @@ func _choice(choice: Dictionary, number: int) -> void:
 	if game.campaign.city_occupied: store = game.story.get_state().camp_manifest.goods
 	var shortfalls := PackedStringArray()
 	for key in choice.cost:
-		if int(store.get(key,0)) < choice.cost[key]: shortfalls.append(str(key))
+		if int(store.get(key,0)) < choice.cost[key]: shortfalls.append(_resource_name(key))
 	if not shortfalls.is_empty():
 		btn.disabled = true
 		costs.append("short of " + ", ".join(shortfalls))
@@ -302,5 +305,6 @@ func _draw_refuge_cover() -> void:
 	_text("The wagon stays where it stopped. Its cargo cannot pay for the retreat.",1110,469,388,19,DIM)
 	_rule(1110,594,390)
 	_text("%d survivors\n%d food   ·   %d cartridges" % [game.campaign.enlisted,stock.get("food",0),stock.get("ammunition",0)],1110,618,385,21,GOLD)
-	_button("Open the retreat ledger    →",1110,753,391,_open_retreat_book)
+	var advance := _button("Continue to the retreat ledger    →",1110,753,391,_open_retreat_book)
+	advance.add_theme_color_override("font_color",GOLD)
 	notice = _text("The company keeps its names, injuries and supplies. Press F5 to save.",78,764,985,18,DIM)

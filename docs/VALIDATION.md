@@ -1,5 +1,9 @@
 # Prototype validation
 
+## Version 0.5.1 · Ridge camp interface
+
+Windows archive SHA-256 `d779a7b146b2c0d5049a8465106be4a727359a439887bc80c1d6071eeb0ce553`. The three release checks show the journal cover, ledger and actual camp HUD. The occupied view marks village reserves as inaccessible and the wagon as stranded. The journal leads directly to the next choice and uses the same resource name as the header. The 0.5 save slot is unchanged. The same seven Godot suites passed with models and again using fallback buildings.
+
 ## Version 0.5 · After the Crossing
 
 Windows ZIP SHA-256 `e25ee7aaf7a4fe2c6b16e7e8a0f976b8aae0984bef7fae39383aaa53347976c2`. Four graphics checks of the packaged build passed, covering the ridge, ledger, camp and chapter. The coordinator checked the compressed archive and matched each extracted file byte for byte. The Godot suites passed 115 campaign, 29 integration, 228 opening chapter, 110 scene with generated art, 218 recovery and 84 recovery scene assertions. The separate battle suite passed.

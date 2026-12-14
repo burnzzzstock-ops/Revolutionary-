@@ -2,7 +2,7 @@
 
 A single-player Revolutionary War game in development: build a colonial village into a city, lead a personal band of familiar people, and support trusted companions as they become independent leaders of the Revolution.
 
-**Play version 0.5 in Godot 4.7.2.** Choose **Begin the story** for *The Return Fare*. Your son promised to pay a wagoner for the trip home. The council paid for the trip out. Keep a working farm, choose who gets paid, and find out who will still follow you at the bridge. Press **J** for your journal and **P** for your company. Read the [chapter guide](docs/PLAY.md).
+**Play version 0.5.1 in Godot 4.7.2.** Choose **Begin the story** for *The Return Fare*. Your son promised to pay a wagoner for the trip home. The council paid for the trip out. Keep a working farm, choose who gets paid, and find out who will still follow you at the bridge. Press **J** for your journal and **P** for your company. Read the [chapter guide](docs/PLAY.md).
 
 At the defense journal, **Evacuate to ridge camp** opens *After the Crossing*. Account for what your people carried out, assign scarce labor, retake the bridge and decide whose house gets a roof before winter. Withdrawal offers a shorter recovery. Save before committing to the defense. A company with no survivors needs a reload.
 

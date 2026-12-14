@@ -55,6 +55,8 @@ A version-1 read preserves its town, stationary army, wagon cargo, fractional ba
 
 The Python inspector performs the same geometric calculation without modifying files and reports `geometry_migrations`. It checks decoded relationships rather than reproducing the C++ canonical-byte comparison. The two committed `.sav` files remain legacy fixtures. For a fresh version-3 fixture, run `Tests/build/Continuity.exe TEMP.sav`, then `python -B Schemas/validate.py Schemas/interrupted.sav Schemas/succession.sav TEMP.sav`.
 
+Run `python -B Schemas/test_validate.py` from the production project for 35 checks covering both fixture hashes, temporary native-generated v3 data, over-allocation, independent/deceased allocations, old/current geometry, unsupported versions, story framing/prerequisites and corruption. It removes its temporary fixture after testing and never rewrites the committed saves.
+
 ## Optional story envelope
 
 An RVSL body may start with `ALDER1 trail hold leader reply` plus LF, followed immediately by one complete generation-1 RVSL Village-3 record. Both checksums and lengths must validate. This is the intentional story container, not extra journal framing. The header is at most 50 bytes before LF. `trail` is `-` for empty or 1–6 A/B choices; its length is the chapter page. Hold is 0–240 ticks, leader is zero or a founding general ID, and reply is 0–3 (nonzero requires a leader). The loader also checks farm/recruit/delivery/defense prerequisites, road closures, the final commission outcome and general identity. The inspector mirrors those relationships. Nested story containers are rejected.

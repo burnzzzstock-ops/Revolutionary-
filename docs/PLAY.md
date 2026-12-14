@@ -1,4 +1,4 @@
-# Revolutionary 0.5 | After the Crossing
+# Revolutionary 0.5.1 | After the Crossing
 
 Extract the entire ZIP and open Revolutionary.exe. Choose **Begin the story** beneath the illustration. The regional list on the right starts a sandbox. The illustration depicts the fictional village of Alder Brook in Massachusetts, May 1775.
 
@@ -15,7 +15,7 @@ Your son signed for the wagon’s return trip. The village only paid for the jou
 
 ## After the Crossing
 
-Choose **Evacuate to ridge camp** in the defense journal for the full six-decision recovery. Choose withdrawal for a shorter path that keeps the village open. Open the retreat ledger beneath the survivor count.
+Choose **Evacuate to ridge camp** in the defense journal for the full six-decision recovery. Choose withdrawal for a shorter path that keeps the village open. Select **Continue to the retreat ledger** below the survivor count.
 
 - Surviving companions retain their wounds. The stranded wagon cannot supply the camp. While the village is occupied, upkeep and decisions consume only what reached the ridge.
 - If neither retreat option is affordable, leave that obligation unmet. At camp, you can assign survivors to a 90-second shift when supplies run short. Close the journal to let time pass.
@@ -39,7 +39,7 @@ Choose **Evacuate to ridge camp** in the defense journal for the full six-decisi
 | Escape | Leave a panel, placement mode or officer view |
 | F5 and F9 | Save and load. F9 works from the title screen |
 
-The story and sandbox share one 0.5 save slot. Each F5 replaces the previous 0.5 save. Earlier releases keep their own saves.
+The story and sandbox share one 0.5 save slot. Each F5 replaces the previous 0.5 save. This update shares the 0.5 save. Versions 0.4 and earlier keep their own saves.
 
 ## Scope
 
