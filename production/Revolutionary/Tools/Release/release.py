@@ -86,14 +86,18 @@ def commands(o):
     if os.environ.get("UE-LocalDataCachePath", "").strip().lower() not in ("", "none"):
         headless.append(ddc)
         cooker += " " + ddc
+    # This Windows package shares its host with other interactive projects.
+    # Bound both UBT calls locally. Avoid changes to engine or user config.
+    lanes = ["-NoUBA", "-MaxParallelActions=2"]
     return {
         "build-editor": [str(batch / "Build.bat"), GAME + "Editor", "Win64", "Development",
-                         f"-Project={project}", "-WaitMutex", "-NoHotReloadFromIDE"],
+                         f"-Project={project}", "-WaitMutex", "-NoHotReloadFromIDE", *lanes],
         "validate": [*headless, "-run=DataValidation"],
         "tests": [*headless, f"-ExecCmds=Automation RunTest {o.filter};Quit",
                   f"-ReportExportPath={o.run / 'automation'}"],
         "package": [str(batch / "RunUAT.bat"), "BuildCookRun", f"-project={project}",
                     "-noP4", "-unattended", "-utf8output", "-platform=Win64",
+                    "-ubtargs=" + " ".join(lanes),
                     f"-clientconfig={o.config}", "-build", "-cook", "-stage", "-pak",
                     # Keep the cooked payload beside this snapshot. A separate UnrealPak
                     # process can attach to a different local Zen instance during handoff.

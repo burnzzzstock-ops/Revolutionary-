@@ -200,6 +200,19 @@ bool warPetition(int commander, int region) {
     message = "That person does not lead an independent company.";
     return false;
 }
+// Stage calendar and crop together. No native work, meals or cart travel
+// are repeated by a council jump or by the journal decoder.
+bool advanceRegional(int seconds) {
+    if(!farm.active() || war.seconds+seconds<war::MonthSeconds)
+        return war.advance(seconds,false,blocked);
+    auto next=war;
+    auto crop=farm;
+    if(farm.month!=war.month || !next.advance(seconds,false,blocked) ||
+       !regionalfarm::season(crop,millBook,next.month))return false;
+    farm=std::move(crop);
+    war=std::move(next);
+    return true;
+}
 void warFeedback() {
     // Regional provisions can raise readiness above the health of the
     // actual people in service. Reconcile before exposing the new month.
@@ -222,7 +235,7 @@ bool warMonth() {
         message = problem;
         return false;
     }
-    if (!war.advance(war::MonthSeconds - war.seconds, false, blocked))
+    if (!advanceRegional(int(war::MonthSeconds - war.seconds)))
         return false;
     warFraction = 0;
     warFeedback();
@@ -239,7 +252,7 @@ bool warAdvanceSeconds(int seconds) {
     const int before = war.month;
     if (war.seconds + seconds >= war::MonthSeconds)
         syncWar();
-    if (!war.advance(seconds, false, blocked))
+    if (!advanceRegional(seconds))
         return false;
     if (war.month != before)
         warFeedback();

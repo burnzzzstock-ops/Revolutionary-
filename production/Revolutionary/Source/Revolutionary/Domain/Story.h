@@ -2,6 +2,7 @@
 
 #include "Company.h"
 #include "MillTrade.h"
+#include "SeasonFarm.h"
 #include "StoryContent.h"
 #include "CampaignClock.h"
 #include "WarCampaign.h"
@@ -24,6 +25,14 @@ struct Story : Village {
     std::string trail, receipt, answer;
     recovery::State recovery{};
     milltrade::State millBook{};
+    regionalfarm::State farm{};
+    int barnSite() const { return farm.stage ? farm.site : 0; }
+    bool clearFarmSite() const {
+        const auto barn=mill::farmBarn(farm.site);
+        for(const auto& person:people)
+            if(company::personal(person) && mill::inside(barn,person.pos.x,person.pos.y,.23))return false;
+        return true;
+    }
     Story() { message="Alder Brook. Build one farm, then open the petition with N."; }
 
 #include "StoryRecovery.inl"
@@ -31,13 +40,14 @@ struct Story : Village {
 #include "StoryWar.inl"
 #include "WarJournal.inl"
 #include "MillJournal.inl"
+#include "FarmJournal.inl"
 
     bool afterWarAction(bool ok) {
         if(ok && warActive())syncWar();
         return ok;
     }
     void tickWar(Defense previous) {
-        if(millBook.active())milltrade::advance(millBook,*this);
+        if(farm.active() || millBook.active())regionalfarm::advance(farm,millBook,*this,occupied());
         if(!warActive())return;
         syncWar();
         if(war.outcome!=war::Outcome::Ongoing)return;
@@ -212,7 +222,7 @@ struct Story : Village {
             const auto previous=defense;
             blocked=blocked||closed();
             const int signer=reply?roadLeader():0;
-            Village::step(1,ticks%Hz==Hz-1?householdWork():economy::CartHelp{});
+            Village::step(1,ticks%Hz==Hz-1?householdWork():economy::CartHelp{},barnSite());
             shiftAfterTick(previous);
             if(reply && roadLeader()!=signer)recallText();
             if(hold) --hold;

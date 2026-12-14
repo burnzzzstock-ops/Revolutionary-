@@ -1,5 +1,6 @@
 #include "VillageCastComponent.h"
 #include "AlliedPatrol.h"
+#include "FarmTraffic.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -306,19 +307,18 @@ void UVillageCastComponent::UploadProps() {
     }
 }
 
-void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,rev::economy::CartHelp Help,bool MillOpen,double Fraction) {
+void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,rev::economy::CartHelp Help,bool MillOpen,double Fraction,
+                                    const rev::regionalfarm::State* Farm) {
     for(auto& Group:PropPoses)Group.Value.Reset();
     rev::cast::project(Village,Frame,Occupied,Help);
     if(!Occupied)rev::cast::appendPatrols(Village, Frame);
     if(MillOpen) {
         // Separate character namespace. Local civilian keys already occupy 20001+.
-        constexpr rev::Point Posts[]={{233.1,-3.43},{206.,-6.16},{237.,6.12},{224.,5.}};
+        const rev::regionalfarm::State EmptyPlot{};
         for(int Index=0;Index<4;++Index) {
-            const auto& Resident=rev::milltrade::Residents[Index];
-            auto At=Posts[Index];
-            const bool Walking=Index>0;
-            if(Walking)At.x+=(Index==3?4.:1.3)*std::sin((Village.ticks+Index*60)*.017);
-            Frame.push_back({10000+Resident.id,rev::cast::Look::Civilian,At,At.y<0?90.:-90.,Walking});
+            auto Guest=rev::farmtraffic::resident(Farm?*Farm:EmptyPlot,Index,Village.ticks);
+            if(Occupied || Village.defense==rev::Defense::Approaching)Guest.task={};
+            Frame.push_back(Guest);
         }
     }
     for (auto &Pair : Figures)

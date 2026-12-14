@@ -4,6 +4,12 @@
 
 The Spawn edition uses its own engine, artwork and saves. Development and public releases stay separate.
 
+## The Mill Harvest · 0.19
+
+The private build is **7c8354163595a65ed142529a444d992db037761e**. Choose a home and press **J** for the farm. Compare the five plots, fund a holding with 35 timber and 20 funds and pack two food. Press **M** for the road. Take your company to Mill Hollow and deliver the materials. After the cart journey and construction, assign workers and let them reach the field. Sow in spring, advance to September and send the first load. Collect the harvest, exchange food with Ruth, then bring the goods back home. **P** pauses.
+
+The official isolated player completed 49 checks over 408.6 simulated seconds in a fresh profile. The archived edition contains the game source, tests, four captures and a walkthrough. All nine CPU suites passed again after extraction, including 71,535 seasonal checks. A separate offline migration test played eight snapshots produced with the 0.18 functions. It matched the old fields for 90 seconds per case and passed 21,917 checks. A live reconnect remains untested. Verify that the service restores the player's body position along with a possessed officer, since resetting the body to the origin could also move the officer. The grass still shows through some of the plot. The public edition is unchanged.
+
 ## Mill Road · 0.18
 
 The private development version is **f00c6c117ab94a8606bded57d26f760f345ed588**. After choosing a region, press **M**. Pack four food at home, take the company across the bridge, trade at Mill Hollow, return home and unload twelve timber and eight funds. If the person carrying the pack falls, another survivor can pick it up. The road panel runs in live time. Native Unreal uses a different layout and controls.

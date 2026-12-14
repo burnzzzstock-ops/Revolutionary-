@@ -1,10 +1,33 @@
-# Revolutionary 0.18 · Mill Road
+# Revolutionary 0.19 · The First Harvest
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
 Extract the whole game folder and open `Revolutionary.exe`. Keep its neighboring folders together. Press **Enter** to begin, or **F9** to continue your saved chapter.
 
 Press **K** to meet the Sawyer household. The family book connects your promise to Daniel Sawyer, the wagon crew and Jonas Fiske's work in the village. It holds the clock while you read.
+
+## Try the first harvest
+
+Open **Try Harvest.cmd** in the extracted Windows folder. This launcher keeps a separate pair of saves. Use either key at the title screen. Saving with **F5** rotates the pair for that trial. Keep the original ZIP to reset it.
+
+**Shift + F9 starts in May.** Your company is at Mill Hollow. The new barn is complete and the seed has been paid for. Press **9** right away to open the field book. It holds local time while you decide.
+
+* Press **1** for Gideon alone, **2** for Gideon and Mercy, or **3** to include Thomas. **R** releases everyone. Gideon makes no sawmill timber while working the farm. Thomas drives the cart when a load is out.
+* Press **Space** four times in the field book to reach September. Each press settles one real War Council month. It can move a shipment, change a commander's plans or affect the outcome of the war. The local cart and the company stay put during these turns.
+* One worker through three fed summer months earns **12 food**. All three can earn **36**. The smallest crew available throughout each month counts. Sending everyone away and adding them back at the last moment loses that month's work. Running out of Mill food also costs growth. Leave space in the field and depot. Together with the cart they hold 48 food.
+* In September press **T** to send up to 12 food to the depot. Press **F** to close the book and watch Thomas. The cart takes about 18–22 seconds depending on the plot. Wait for it to arrive and press **9**, **C** to take up to 12 into the company's pack. Repeat for the remaining field stock. Press **R** to release the farm crew when you're done.
+
+**F9 starts on the first delivery in September.** The full crew earned 36 food. Thomas has 12 on the way to the depot and 24 remain at the field. Press **9** for the numbers and **F** to let the cart finish. Collect with **9**, **C**. If you waited at the title or arrived after delivery, check the depot.
+
+**Bring grain home.** Inside the farm book, **8** opens the road, then **H** sends the company home. Wait for the courier and the walk. At the receiving yard, **8**, **Enter** settles any timber and funds. In the farm book **B** moves up to 12 real food from the pack to Alder Brook. You can repeat the transfer. Keep enough for the return journey. The company eats on the road.
+
+## Start a farm in your own campaign
+
+1. At the home receiving yard, enter command view and press **9**. Compare the five surveyed fields with **Q** and **E**. They share a growing area but have different handcart trips. **Esc** cancels the survey. **Enter** commits 35 timber and 20 funds. Your company carries the building materials. There is room for one regional holding.
+2. Press **8**, **Enter** to fill the pack at the home yard before marching east with **E**. In a fresh campaign this raises your provisions from 36 to 52 food. Let the ranks settle in Mill Hollow square and press **8**, **Enter** to trade with Ruth. This supplies the households that work your field.
+3. Press **9**, **Enter** to hand over the timber. **F** resumes local work and leaves the camera over the plot. Gideon Hale and Mercy Bell build for about 80 seconds, including the cart journey. If the game is paused, close the book and press **Space** to resume. In the field book Space advances the wider calendar instead.
+4. At the Mill in March, April or May assign hands with **1–3** and use **Enter** to sow two carried food. Planting costs two food once per year. Advance the Council as in the trial. Mill Hollow consumes local provisions while the book is closed.
+5. If you start before the six petitions, use **8**, **H** to return after sowing. At the home receiving yard press **8**, **Enter**, **Enter**. The first press unloads the trade goods and the next refills your pack. A short pack makes the crossing harder to hold. To progress beyond May, finish the opening chapter, settle the crossing, and open the War Council with **7**. The ordinary Alder Brook farm still supplies the first petition. The Mill Hollow farm is separate. In a late campaign, wait for the next spring if you missed the planting window.
 
 ## Take the company to Mill Hollow
 
@@ -55,7 +78,7 @@ After the sixth petition, press **7** in the village or the finished petition bo
 
 **How time works.** While the Council is open, local activity holds. Month and season controls settle regional agriculture, expenses, cargo and political support. They never credit the village with a second harvest. Press **Esc** to grow local stocks, move people and answer threats. Once the Council has opened, five minutes of unpaused village activity add an hour to the strategic calendar. Defense runs in real time. Saving records the exact month, cargo, policies and people. Loading returns to the village. Open **7** again to see the saved Council.
 
-These regions currently share one strategic ledger. Only the Alder Brook area is playable in 3D. A shipment beyond the village is tracked as cargo on a route. The strategic ledger is separate from the physical cart that serves your local crossing.
+These regions currently share one strategic ledger. Alder Brook, Mill Hollow and their connecting road are playable in 3D. A shipment beyond the village is tracked as cargo on a route. The strategic ledger is separate from the physical cart that serves your local crossing.
 
 ## Follow a neighbor into the company
 
@@ -269,9 +292,9 @@ Choose **Play 4K Ultra.cmd** for 3840 × 2160 with the highest shadow, foliage, 
 
 ## Saves
 
-Version 0.18 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain the family request, substitute and journeys as well as Jonas's absence, relief hand and remaining recovery time.
+Version 0.19 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain the family request, substitute and journeys as well as Jonas's absence, relief hand and remaining recovery time.
 
-This build connects Alder Brook to a second trade settlement over one traversable road. It contains one village chapter, six petitions, recovery after losing the crossing and a strategic campaign through independence or Crown victory. You can choose sites for homes and timber yards. Farms and workshops use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
+This build connects Alder Brook to a second trade settlement over one traversable road. It contains one village chapter, six petitions, recovery after losing the crossing and a strategic campaign through independence or Crown victory. You can choose sites for homes, timber yards and one seasonal Mill Hollow farm. The original Alder Brook farms and workshops use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
 
 ## Follow an independent command
 

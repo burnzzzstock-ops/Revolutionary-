@@ -11,6 +11,7 @@ inline constexpr Point Square{232,0}, Door{232,-3.5};
 constexpr double Join=86, Bend=196, End=244, Shoulder=3.25, Boundary=18;
 constexpr int Courier=274; // 3 + floor(hypot(244,18)*20/18)
 struct House {const char* use; double x,y,halfX,halfY;};
+inline constexpr House farmBarn(int site) { return {"farm barn",double(site),-13,4.5,3.75}; }
 inline constexpr House Buildings[]={
     {"orchard barn",204,-11,5,4},{"cottage",208,10,4,4},
     {"store",232,-8,4,4},{"cottage",227,10,4,4},{"mill",238,11,4,4}

@@ -1,4 +1,20 @@
-# Revolutionary 0.18 development | Mill Road
+# Revolutionary 0.19 development | The First Harvest
+
+Open **9** at the home receiving yard to survey five connected parcels. The two saves in **Try Harvest.cmd** let you change the crew in May or resume the first cart in September. See the [player guide](PLAY-WINDOWS.md).
+
+Run **Tools/Test-Portable.ps1** with LLVM-MinGW to test SeasonFarm, FarmTraffic and HarvestInterface alongside the earlier journeys. Use **Tools/Release/Test-Workforce.ps1** against the Windows package for cross-process journals, including the harvest pair. Run **Tools/Release/Measure-Village.ps1 -Journey Harvest** for the survey, timber frame, late summer and moving grain cart. Use **-Height 1440** for the standard preset at 2560 × 1440, or **-Ultra** for 4K Ultra.
+
+The seasonal holding is separate from the original continuous Alder Brook production. Only the War Council advances full months. The village runs construction, hunger, movement and delivered inventory on native ticks. Gideon stops earning Mill timber while assigned. Mercy and Thomas have visible duties, with no separate milling and carriage wages. Each growing month credits the minimum eligible crew. Hungry months add no growth.
+
+### Farm saves
+
+A purchase wraps a canonical chapter, Council or Mill record in **ALDER5 HARVEST-1**. The single FARM 1 line preserves site, working crew, construction, dates, annual yields, time, a delivery and its receipts. The outer generation rotates. All inner generations are one. Reject unsupported nested versions before choosing a slot to write. Test a save with **Schemas/validate.py --native** and the current InspectSave executable. The Python report requires the native decoder for ALDER5.
+
+### Rebuild on Windows
+
+Keep the project and the isolated build scratch on a fast local drive with room for generated files. The Windows release script limits simultaneous compiler actions to two and requests local execution for this project. Keep the two engine versions on independent copies. Serialize engine builds on the same Windows account to avoid contention for the shared build log. The Python preflight and the editor build use the installed toolchain. Preview figures are never a substitute for a cooked game test.
+
+## Mill Road
 
 Press **Enter, 8, E** for a continuous march to Mill Hollow. Use **8, Enter** in the square, then **H** in the same book to return and **8, Enter** at home to unload. [Detailed controls](PLAY-WINDOWS.md)
 

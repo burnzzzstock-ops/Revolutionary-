@@ -1,6 +1,8 @@
 # Revolutionary
 
-**Unreal 0.18 · Mill Road** is a Windows development build. Press **Enter**, **8**, **E** to set out for Mill Hollow. Cross the brook with your company. Carry four food to Ruth Bell and bring home timber and funds. The [player guide](production/Revolutionary/PLAY-WINDOWS.md) explains trade, first-person movement and the return order. [Verification](docs/VALIDATION.md) · [Performance](docs/PERFORMANCE.md)
+**Unreal 0.19 · The First Harvest** is a Windows development build. Press **Enter, 9** to survey five fields at Mill Hollow. Pay for a barn at Alder Brook, take your people east and decide who can leave their old work to bring in the harvest. [Player guide](production/Revolutionary/PLAY-WINDOWS.md) · [Validation](docs/VALIDATION.md) · [Performance](docs/PERFORMANCE.md)
+
+In the Windows package, open **Try Harvest.cmd** and press **Shift + F9, 9**. Leave Gideon alone with **1** or send all three hands with **3**. Advance four Council months with **Space**. A fed crew earns 12 or 36 food. Send Thomas with **T** and watch him with **F**. The alternative **F9** save opens on his first delivery.
 
 ## The village behind the company
 

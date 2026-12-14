@@ -1,4 +1,4 @@
-"""Read-only RVSL inspector. Village 6 through 11, ALDER2, ALDER3 and ALDER4 require canonical native validation."""
+"""Read-only RVSL inspector. Village 6 through 11, ALDER2, ALDER3, ALDER4 and ALDER5 require canonical native validation."""
 import argparse
 from collections import Counter
 import os
@@ -80,6 +80,8 @@ def inspect(raw):
     magic, version, gen, size, crc = struct.unpack_from("<4sIQII", raw)
     require(magic==b"RVSL" and version==1 and gen>0, "unknown format or generation")
     require(size==len(raw)-24 and crc==zlib.crc32(raw[:20]+raw[24:]), "length or CRC mismatch")
+    if raw[24:].startswith(b"ALDER5 "):
+        raise NativeValidationRequired("ALDER5 Harvest needs the native StoryCodec.")
     if raw[24:].startswith(b"ALDER4 "):
         raise NativeValidationRequired("ALDER4 Mill Road needs the native StoryCodec.")
     if raw[24:].startswith(b"ALDER3 "):
@@ -507,6 +509,23 @@ def road_report(raw):
     return report
 
 
+def farm_report(raw):
+    """Unwrap only after canonical native crop, calendar and road validation."""
+    header, crop, nested = raw[24:].split(b"\n", 2)
+    require(header == b"ALDER5 HARVEST-1" and crop.startswith(b"FARM 1 "), "farm account")
+    if nested[24:].startswith(b"ALDER4 "):
+        report = road_report(nested)
+    elif nested[24:].startswith(b"ALDER3 "):
+        report = war_report(nested)
+    elif nested[24:].startswith(b"ALDER2 "):
+        report = recovery_report(nested)
+    else:
+        report, _ = inspect(nested)
+    report.update(generation=struct.unpack_from("<Q", raw, 8)[0], story_format="ALDER5",
+                  farm_account_bytes=len(crop))
+    return report
+
+
 def validate(raw, native=None, scratch=None):
     if native is not None:
         require(24<len(raw)<=LIMIT+24, "record length")
@@ -516,7 +535,7 @@ def validate(raw, native=None, scratch=None):
     except NativeValidationRequired:
         if native is None:
             raise
-        report = road_report(raw) if raw[24:].startswith(b"ALDER4 ") else war_report(raw) if raw[24:].startswith(b"ALDER3 ") else recovery_report(raw)
+        report = farm_report(raw) if raw[24:].startswith(b"ALDER5 ") else road_report(raw) if raw[24:].startswith(b"ALDER4 ") else war_report(raw) if raw[24:].startswith(b"ALDER3 ") else recovery_report(raw)
     if report["schema"]>=6 and native is None:
         raise NativeValidationRequired("Village 6 through 11 requires --native with the current InspectSave executable for canonical geometry and derived poses; no validity verdict")
     if native is not None:

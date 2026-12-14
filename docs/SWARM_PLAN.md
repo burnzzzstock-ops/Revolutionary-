@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.19 integration checkpoint
+
+Four concurrent roles covered the Unreal controller and journal, seasonal labor and production, field movement and construction, and the separate private Spawn implementation. Follow-up work covered economic commitments, early chapter play, an offline guide and save replay. The integration owner coordinates packaging and graphics runs. Workstreams describe responsibilities, and concurrency follows the PC's available memory and tools.
+
 ## 0.18 integration checkpoint
 
 Four roles worked concurrently on local movement and collision, Mill Hollow production and trade, the separate private Spawn game, and native controller, scenery, persistence and delivery. Follow-up checks covered detached officers, the calendar, earlier snapshots and an offline guide. One person owns the live source snapshot, build and validation. Run the real renderer on this PC one process at a time.

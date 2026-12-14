@@ -1,18 +1,18 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.18 for Windows
+## Current milestone · Unreal 0.19 for Windows
 
-The same company can now travel east from the village, carry its real provisions across the bridge, support Mill Hollow and bring supplies home. Press **8** for the road and **7** for the wider war after the petitions. Both accounts survive closing the game. The first settlement can still be lost and recovered. The second has a working store and a shared household economy.
+Alder Brook can now fund one of five Mill Hollow plots. Take the building materials east and pay for a crop with food. Named labor and household hunger determine the yield. The first cart brings grain to the remote depot. Use the company to move it back home. The existing Council decides which months pass.
 
 [Player guide](../production/Revolutionary/PLAY-WINDOWS.md) · [Validation](VALIDATION.md) · [Performance](PERFORMANCE.md) · [Spawn](SPAWN_STATUS.md)
 
 ## Next priorities
 
-**Finish the playable campaign before visual polish.** Defer a photoreal character rebuild. Limit art changes to work required for gameplay, legibility and performance.
+**Finish the playable campaign before visual polish.**
 
-1. Choose the site of a working farm. Charge labor and building costs, bring in a first harvest and take that food down Mill Road. Keep the route clear of existing fields, yards, households and the forest.
-2. Give the Mill Hollow households real jobs, hunger choices and stakes in the next shipment. Extend the single physical road into a network with costs, interruptions and branches.
-3. Tie requests from independent commands and the seven strategic districts to these deliveries and historical events. Progress toward seven starting communities in a connected thirteen-colony world. Keep the existing Council verdict and recovery tests.
+1. Give the town, Mill families and a named independent general competing claims on the same food. Let the player set standing priorities. Track cost, interrupted deliveries, refusals, succession and consequences.
+2. Add a branch to the connected road and make a blocked route a local problem that residents and the company can see and resolve. Preserve the officer walk, home recovery and council endings.
+3. Tie this regional economy to the historical campaign. Extend toward seven playable starting communities across all thirteen colonies. Keep the family, leadership and strategic stakes tied to real people and goods.
 
 ### Reproduce the site survey
 

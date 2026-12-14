@@ -8,9 +8,9 @@ inline std::string count(int value) { return std::to_string(value); }
 inline double progress(const Story& s) {
     return std::clamp((s.band.x-milltrade::HomeSquare.x)/(mill::Square.x-milltrade::HomeSquare.x),0.,1.);
 }
-inline std::string where(const Story& s) {
+inline std::string where(const Story& s,bool bookOpen=false) {
     if(s.delay)return "Courier   /   "+count((s.delay+Hz-1)/Hz)+" s";
-    if(s.paused)return "Paused   /   Space to resume";
+    if(s.paused)return bookOpen?"Paused   /   Esc then Space":"Paused   /   Space to resume";
     if(s.band.x>=228)return "Mill Hollow";
     if(s.band.x>196)return "Orchard lane";
     if(s.band.x>86)return "Mill Road";
@@ -20,8 +20,13 @@ inline std::string where(const Story& s) {
 template<class Art> void strip(Art& a,const Story& s) {
     const bool journey=mill::extended(s) || s.millBook.carrying();
     const float y=s.officer?138.f:239.f;
-    a.panel({398,y,journey?825.f:188.f,46},0x142c2c);
+    a.panel({398,y,journey?825.f:s.officer?188.f:369.f,46},0x142c2c);
     a.button({404,y+5,176,36},"8","Mill Road");
+    if(!s.officer && s.defense!=Defense::Approaching) {
+        if(journey)a.panel({1223,y,170,46},0x142c2c);
+        const std::string label=s.farm.stage==1?"Building":s.farm.cart?"Hauling":s.farm.depot?"Collect":s.farm.bin?"Harvest":"Farm";
+        a.button({journey?1228.f:586.f,y+5,158,36},"9",label);
+    }
     if(!journey)return;
     a.line(598,y+11,226,where(s),16,0xfff8e9,true);
     a.block({828,y+21,156,4},0x54746a);
@@ -41,8 +46,9 @@ template<class Art> void book(Art& a,const Story& s,const std::string& notice) {
     a.block({146,68,1308,4},roadGold);
     a.line(195,97,605,"Mill Road",36,roadWhite,true);
     a.line(195,154,630,"MASSACHUSETTS     /     COMPANY ACCOUNT",16,roadGold,true);
-    a.line(863,108,330,"Time held   /   "+where(s),18,roadWhite,true);
+    a.line(863,108,330,"Time held   /   "+where(s,true),18,roadWhite,true);
     a.button({1214,98,190,48},"Esc","Close");
+    if(!s.officer)a.button({620,98,215,48},"9","Mill farm");
     a.block({146,201,1308,467},roadPaper);
     a.line(195,229,310,"Alder Brook",26,roadInk,true);
     a.line(630,229,398,n(s.count())+" in your company",22,roadLeaf,true);

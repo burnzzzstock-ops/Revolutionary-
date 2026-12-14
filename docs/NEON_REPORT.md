@@ -1,4 +1,10 @@
-# Neon work report · Revolutionary 0.18
+# Neon work report · Revolutionary 0.19
+
+## The First Harvest
+
+Gemini Neon reviewed a general game-testing question from an empty directory. It suggested checking for a last-minute labor swap, a reload while the grain cart is moving and rapid calendar turns while stock is committed. Only the general question was sent. The earlier automatic approval review blocked external review of proprietary source. Source and project images stayed outside the model request.
+
+[HarvestInterface](../production/Revolutionary/Tests/HarvestInterface.cpp) runs these controls through the game dispatcher. Releasing everyone in June and immediately rehiring all three produces 24 instead of 36 food. The cart trial restores at 360 points and checks that exactly 12 food become available once. The [farm tests](../production/Revolutionary/Tests/SeasonFarm.cpp) cover assignment, hunger, reserved goods and failed actions. Staffing stays assigned across seasons until the player releases the crew. The cart remains on native time while a Council turn changes the month. The existing Blender kit supports this gameplay work.
 
 ## Mill Road
 

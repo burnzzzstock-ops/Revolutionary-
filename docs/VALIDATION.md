@@ -1,5 +1,32 @@
 # Game validation
 
+## Unreal 0.19 · The First Harvest
+
+In the extracted Windows folder, **Try Harvest.cmd** starts an isolated trial. **Shift + F9** loads May with two food already spent on seed. Press **9**, choose one or three hands, then use **Space** four times to reach September. A full, fed summer produces 12 or 36 food. **F9** resumes a different moment with the first 12 food already rolling toward the depot. Use **9** to check the stores, **F** to watch and **9**, **C** to collect when it arrives. The [player guide](../production/Revolutionary/PLAY-WINDOWS.md) covers the full story, returning food, the earlier trials and the risk of saving over a trial.
+
+### What the tests established
+
+- The 5.9 editor compiled, ran data validation and passed nine automation cases. Win64 Development produced 44 game files. The editor archive contains all 338 verified inputs including 55 imported assets. The separate 5.8 editor compile used matching C++ sources. Windows play and rendering used 5.9.
+- [Test-Workforce.ps1](../production/Revolutionary/Tools/Release/Test-Workforce.ps1) started 18 isolated package processes, including eight write and restore pairs. Seven more restores read copies of the 0.18 pairs. All fourteen original hashes matched after replay. Both harvest slots reached the same final game state with 12 food collected and a single paid return.
+- [Test-Portable.ps1](../production/Revolutionary/Tools/Test-Portable.ps1) ran 62 C++17 suites. SeasonFarm passed 29,440 checks, FarmTraffic 4,562,387 and HarvestInterface 785. Restoring each of 360 remaining journey ticks credited the depot only on arrival. The time cursor also advanced from live play across a month boundary. Releasing and rehiring three hands mid-June reduced the season from 36 to 24.
+- [Test-WarReplay.ps1](../tools/Test-WarReplay.ps1) ran 1,897 campaign checks with 122 disk reopens and [FarmRoutes](../tools/FarmRoutes.cpp) ran 790 checks with 215 in-memory journal restores. The five sites each went through five supply plans. All fifteen adequately stocked routes reached the end of the six petitions and harvested 36 food. Ten deliberately short routes ended the first defense in occupation with seed payment preserved. The inspector passed 251 regression checks, and the 28 release-tool tests ran with the Blender kit. The archive check read all six packaged trial slots.
+- [Performance](PERFORMANCE.md) covers 20,693 sampled intervals across 7 offscreen D3D12 runs. The 18-member harvest scenario places a real field, two builders, three named workers, summer crops and a moving autumn cart. Separate runs cover the 24-member road trip, an officer walk and the live crossing encounter. Two Ultra crossing runs missed their required worker state because recovery came early. Their original timing lines remain in the frame archive. The third 4K crossing screenshot shows the first quarter second after victory.
+- [Spawn](SPAWN_STATUS.md) is a separate private development implementation. It passed 49 isolated player checks and nine CPU suites from the extracted archive. Fresh profiles were verified. A real old-player reconnect remains open.
+
+### Scope
+
+Players can fund one regional holding among five sites. The original village farms retain their own production. The Council calendar opens after the six petitions, and it stops at the war verdict. Local construction, hunger and cart travel need live village time. Field hands take up their starting positions when dispatched. During the journey the farm shortcut can cover part of a right-hand wagon hint. The controls remain accessible. The cart delivers to the Mill depot, and the player chooses when to bring the food home. Standing harvest orders and autonomous contracts remain in development. The seven strategic regions still extend beyond the traversable terrain. The game has abstract crossing encounters, partial family progression and prototype art. Individual combat, the continuous thirteen-colony map and large-scale battles remain unfinished.
+
+### Build identity
+
+| Artifact | SHA-256 |
+|---|---|
+| Input manifest | 372de47a5236309da97bb5c1ecbddf547adc9653ab5bc46688d747b5e44d4f7f |
+| Build receipt | 583792725aa6830f5ab4d1f85375daca0366a7fb685bb3fa718addbaf35ffd0d |
+| Windows ZIP, 57 verified files | 5aacb581c9766820c9238225afff8fbb41c407eeafc02658e15ac2269202f705 |
+| Unreal editor project ZIP | 14dd320bbd72ba3a9df0b0c1b459172e46839328a07f2ea1256c68b75d656dfe |
+| Offline field guide | 3348a23f2591ca05b8dc4d9878e1421d0856fb8b8bd2991634d489196e74b43e |
+
 ## Unreal 0.18 · Mill Road
 
 The Windows Development game starts at Alder Brook. Press **Enter, 8, E**. The camera follows the same company across Morrow Crossing and into Mill Hollow. Press **8, Enter** with the band at Ruth’s store. Choose **H** while the book is open, wait for the return courier and march, then **8, Enter** at the home receiving yard. A trade takes four carried food. The twelve timber and eight funds become village property only once the load comes home. The [controls](../production/Revolutionary/PLAY-WINDOWS.md) cover both trial profiles.

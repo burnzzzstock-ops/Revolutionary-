@@ -1,3 +1,4 @@
+#include "Private/Tests/HarvestSmoke.h"
 #include "Private/Tests/WarSmoke.h"
 #include "Private/Tests/MillSmoke.h"
 #include <filesystem>
@@ -17,7 +18,7 @@ struct Trial {
     }
 };
 int main(int argc, char **argv) {
-    if (argc != 2 && argc != 3)
+    if (argc < 2 || argc > 4)
         return 1;
     Trial demo{fs::path(argv[1])};
     disk::StoryJournal<Trial> journal(demo);
@@ -35,7 +36,7 @@ int main(int argc, char **argv) {
         return 3;
     std::printf("PASS trial. Shift+F9 control %d, F9 control %d. Two real saves read-only.\n",
                 old.war.regions[0].control, current.war.regions[0].control);
-    if (argc == 3) {
+    if (argc >= 3) {
         Trial mill{fs::path(argv[2])};
         disk::StoryJournal<Trial> road(mill);
         Story home, arrival;
@@ -52,5 +53,25 @@ int main(int argc, char **argv) {
             return 6;
         std::printf("PASS Mill Road trial. Both slots return one load. Delayed exchange reached x=%.2f.\n",
                     arrival.band.x);
+    }
+    if (argc == 4) {
+        Trial harvest{fs::path(argv[3])};
+        disk::StoryJournal<Trial> crop(harvest);
+        Story home, may;
+        desk::StoryDesk book, farm;
+        if (!desk::readHarvest(crop, home, book) || home.farm.collected != 12 ||
+            crop.restore(may, true) != disk::Result::Previous)
+            return 7;
+        farm.reset();
+        may.step(15 * Hz);
+        if (!farm.key(may,"9") || !farm.key(may,"1"))
+            return 8;
+        for (int turn = 0; turn < 4; ++turn)
+            if (!farm.key(may,"Space"))
+                return 9;
+        if (may.farm.bin != 12 || home.farm.produced != 36 || home.farm.bin != 24)
+            return 10;
+        std::printf("PASS Harvest trial. Delayed single-hand yield %d, full crew %d, collected %d.\n",
+                    may.farm.bin,home.farm.produced,home.farm.collected);
     }
 }

@@ -124,7 +124,7 @@ if($identity.Schema -ne 1 -or $identity.EngineVersion -ne $EngineVersion -or
    $copyProject.EngineAssociation -ne $EngineVersion) {
     throw 'Copy identity, engine path or descriptor mismatch. Create a fresh copy; do not downgrade in place.'
 }
-$arguments=@('RevolutionaryEditor','Win64','Development',"-Project=$project",'-WaitMutex','-NoHotReloadFromIDE')
+$arguments=@('RevolutionaryEditor','Win64','Development',"-Project=$project",'-WaitMutex','-NoHotReloadFromIDE','-NoUBA','-MaxParallelActions=2')
 $report['BuildArguments']=$arguments
 if(!$PSCmdlet.ShouldProcess($clone,"Compile RevolutionaryEditor using UE $EngineVersion; no editor launch")){return [pscustomobject]$report}
 $logs=(New-Item -ItemType Directory -Path (Join-Path $clone 'Saved/Logs') -Force).FullName

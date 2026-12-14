@@ -6,7 +6,8 @@ namespace rev::desk {
 // No stored campaign pointer. The same code drives keyboard, mouse and CPU tests.
 class StoryDesk {
   public:
-    enum class Page { Title, Village, Petition, Records, Ledger, Jobs, Household, Residents, Call, War, Mill };
+    enum class Page { Title, Village, Petition, Records, Ledger, Jobs, Household, Residents, Call, War, Mill, Farm };
+    int farmSite=2; // Survey index. Only the purchased site belongs in a save.
     Page page() const { return panel; }
     bool atTitle() const { return panel == Page::Title; }
     bool holdsClock() const { return placing || panel != Page::Village || field.holdsClock(); }

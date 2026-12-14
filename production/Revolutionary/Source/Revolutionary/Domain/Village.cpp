@@ -414,13 +414,13 @@ int Village::alliedReady() const {
 }
 double Village::enemyX() const { return crossing::front(*this); }
 Point Village::wagonPosition() const {return haul::position(wagon);}
-void Village::step(int n,economy::CartHelp help) {
-    advanceTicks(n,false,false,help);
+void Village::step(int n,economy::CartHelp help,int farmSite) {
+    advanceTicks(n,false,false,help,farmSite);
 }
-void Village::stepRecovery(int n,bool occupied,economy::CartHelp help) {
-    advanceTicks(n,occupied,true,help);
+void Village::stepRecovery(int n,bool occupied,economy::CartHelp help,int farmSite) {
+    advanceTicks(n,occupied,true,help,farmSite);
 }
-void Village::advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp help) {
+void Village::advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp help,int farmSite) {
     if(paused || n<=0) return;
     haul::Manifest manifest{trips,static_cast<haul::Priority>(priority)};
     auto route=haul::bind(*this,manifest);
@@ -431,7 +431,7 @@ void Village::advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp
         approach(band,destination,3.5/Hz);
         int personal=0;
         const Member* controlled=find(officer);
-        if(orderedMarch)march::step(*this);
+        if(orderedMarch)march::step(*this,farmSite);
         for(auto& m:people) if(company::personal(m)) {
             const int index=personal++;
             Point goal=slot(band,index);

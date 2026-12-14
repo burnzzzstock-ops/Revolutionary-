@@ -62,20 +62,20 @@ inline bool valid(const State &s, int nativeTicks) {
            s.funds == SeedFunds + s.fundsMade - ReturnFunds * s.trades;
 }
 // Native elapsed ticks only. Repeating the same tick is inert. Default legacy state stays empty.
-inline bool advance(State &state, const Village &v) {
-    if (!valid(state, v.ticks))
+inline bool advanceTo(State &state, int nativeTicks, bool paused, bool sawyerAvailable = true) {
+    if (!valid(state, nativeTicks))
         return false;
-    if (!state.active() || v.ticks == state.lastTick)
+    if (!state.active() || nativeTicks == state.lastTick)
         return true;
-    if (v.paused)
+    if (paused)
         return false;
     State s = state;
     int at = s.lastTick;
-    while (at < v.ticks) {
+    while (at < nativeTicks) {
         const int age = at - s.started;
         const int nextFood = FoodPeriod - age % FoodPeriod, nextTimber = TimberPeriod - age % TimberPeriod,
                   nextFunds = FundsPeriod - age % FundsPeriod;
-        const int step = std::min({v.ticks - at, nextFood, nextTimber, nextFunds});
+        const int step = std::min({nativeTicks - at, nextFood, nextTimber, nextFunds});
         at += step;
         const int now = at - s.started;
         if (now % FoodPeriod == 0) {
@@ -85,7 +85,7 @@ inline bool advance(State &state, const Village &v) {
             } else
                 ++s.hungry;
         }
-        if (s.food > 0 && now % TimberPeriod == 0 && s.timber < TimberCap) {
+        if (sawyerAvailable && s.food > 0 && now % TimberPeriod == 0 && s.timber < TimberCap) {
             ++s.timber;
             ++s.timberMade;
         }
@@ -94,11 +94,14 @@ inline bool advance(State &state, const Village &v) {
             ++s.fundsMade;
         }
     }
-    s.lastTick = v.ticks;
-    if (!valid(s, v.ticks))
+    s.lastTick = nativeTicks;
+    if (!valid(s, nativeTicks))
         return false;
     state = s;
     return true;
+}
+inline bool advance(State &state, const Village &v, bool sawyerAvailable = true) {
+    return advanceTo(state, v.ticks, v.paused, sawyerAvailable);
 }
 inline int loadTarget(const Village &v) {
     return std::clamp(v.count() * 2 + FoodOffer, 24, inventory::PackLimit.food);

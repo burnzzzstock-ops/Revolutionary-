@@ -20,7 +20,7 @@
         inner=nested.body;
         return Status::Valid;
     }
-    std::string save() const {
+    std::string saveRoad() const {
         if(!milltrade::valid(millBook,ticks))return {};
         const auto core=saveCore();
         if(!millBook.active() || core.empty())return core;
@@ -28,7 +28,7 @@
         if(book.empty() || book.size()>512 || book.find('\n')!=std::string::npos)return {};
         return disk::pack(1,RoadTag+book+"\n"+core);
     }
-    bool load(const std::string& data) {
+    bool loadRoad(const std::string& data) {
         const auto top=disk::unpack(data);
         if(top.status!=disk::Status::Valid || top.generation!=1)return false;
         if(top.body.compare(0,7,"ALDER4 "))return loadCore(data);
@@ -37,7 +37,7 @@
         if(splitRoad(top.body,book,inner)!=disk::Status::Valid ||
            !candidate.loadCore(disk::pack(1,inner)) ||
            !milltrade::decode(book,candidate.millBook,candidate.ticks) ||
-           !candidate.millBook.active() || candidate.save()!=data)return false;
+           !candidate.millBook.active() || candidate.saveRoad()!=data)return false;
         candidate.message=candidate.millBook.carrying()?"Return cargo aboard. Open Mill Road [8] to bring it home.":
             "Mill Hollow account restored. Press 8 for the road.";
         *this=std::move(candidate);

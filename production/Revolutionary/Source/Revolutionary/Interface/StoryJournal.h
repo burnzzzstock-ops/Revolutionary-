@@ -47,6 +47,18 @@ struct StoryCodec {
     Status decode(const std::string &body, Story &target) const {
         if (body.empty() || body.size() > MaxBody)
             return Status::Invalid;
+        if(body.compare(0,7,"ALDER5 ")==0) {
+            std::string crop,inner;
+            const auto framing=Story::splitFarm(body,crop,inner);
+            if(framing!=Status::Valid)return framing;
+            Story next;
+            const auto core=decode(inner,next);
+            if(core!=Status::Valid)return core;
+            if(!regionalfarm::decode(crop,next.farm,next.ticks) || !next.farm.active() ||
+               next.save()!=pack(1,body))return Status::Invalid;
+            target=std::move(next);
+            return Status::Valid;
+        }
         if(body.compare(0,7,"ALDER4 ")==0) {
             std::string manifest,inner;
             const auto framing=Story::splitRoad(body,manifest,inner);

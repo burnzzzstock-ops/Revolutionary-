@@ -119,7 +119,7 @@ inline bool placeRecruit(Village& v) {
     }
     return false;
 }
-inline void step(Village& v) {
+inline void step(Village& v,int farmSite=0) {
     std::vector<size_t> ids;std::vector<Point> before;
     for(size_t i=0;i<v.people.size();++i)if(company::personal(v.people[i])){ids.push_back(i);before.push_back(v.people[i].pos);}
     auto after=before;const auto goals=targets(v);
@@ -153,6 +153,7 @@ inline void step(Village& v) {
         auto safe=[&](double fraction) {
             const Point p{before[i].x+(next.x-before[i].x)*fraction,before[i].y+(next.y-before[i].y)*fraction};
             if(!terrain::roadClear(before[i],p))return false;
+            if(farmSite && mill::intersects(mill::farmBarn(farmSite),before[i],p,.23))return false;
             for(size_t j=0;j<ids.size();++j)if(j!=i &&
                 swept(before[i],p,before[j],after[j])<std::min(Gap,distance(before[i],before[j]))-1e-10)return false;
             return true;
@@ -180,4 +181,3 @@ inline void step(Village& v) {
     for(size_t i=0;i<ids.size();++i)v.people[ids[i]].pos=after[i];
 }
 }
-

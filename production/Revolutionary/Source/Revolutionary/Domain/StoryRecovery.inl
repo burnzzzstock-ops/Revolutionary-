@@ -5,7 +5,14 @@
     bool control(int id) { return !busy(id) && Village::control(id); }
     bool walk(Point delta) {
         if(occupied() && officer && find(officer) && find(officer)->pos.x+delta.x>mill::Join)return false;
-        return !busy(officer) && Village::walk(delta);
+        if(busy(officer) || !officer || !find(officer))return false;
+        auto& at=people[officer-1].pos;
+        const Point before=at;
+        if(!Village::walk(delta))return false;
+        if(barnSite() && mill::intersects(mill::farmBarn(barnSite()),before,at,.23)){
+            at=before;return false;
+        }
+        return true;
     }
     bool recruit(bool local) { return afterWarAction(!occupied() && Village::recruit(local)); }
     bool commission(int id) { return afterWarAction(!occupied() && Village::commission(id)); }
@@ -13,6 +20,10 @@
     bool order(Point target) {
         if(occupied() && target.x>mill::Join) {
             message="Recover Alder Brook before crossing the high road.";
+            return false;
+        }
+        if(barnSite() && target.x>mill::Bend && target.y < -6.) {
+            message="Keep the company north of the growing fields. Walk the farm with an officer.";
             return false;
         }
         return (!recovery.active() || recovery.recovered || recovery.returning) && Village::order(target);
@@ -198,7 +209,7 @@ private:
         const bool inCamp=occupied();
         std::vector<std::pair<int,Point>> working;
         for(const auto& p:people)if(busy(p.id))working.push_back({p.id,p.pos});
-        blocked=true;Village::stepRecovery(1,inCamp,ticks%Hz==Hz-1?householdWork():economy::CartHelp{});
+        blocked=true;Village::stepRecovery(1,inCamp,ticks%Hz==Hz-1?householdWork():economy::CartHelp{},barnSite());
         for(const auto& p:working)people[p.first-1].pos=p.second;
         if(inCamp) {
             ++recovery.occupiedTicks;

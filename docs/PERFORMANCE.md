@@ -1,5 +1,73 @@
 # Measured game performance
 
+## Unreal 0.19 · The First Harvest
+
+Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Offscreen, uncapped, one game process at a time with an isolated profile. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine. The survey holds the local clock. The camera follows the live simulation outdoors.
+
+Harvest measures a live 3D survey with the book open, two builders raising the barn, three people tending the August crop and a cart carrying twelve food away from the field. This run has 18 company members, a separate independent force and the active campaign calendar. Crossing measures a live approach, the officer view, a stand on the bridge and the withdrawal. Mill Road follows 24 people up the rise, a walk into town as their lieutenant, the trade square and an account held open on return. Movement between sampled stretches runs in accelerated native ticks and is excluded from measurement. Warmup, launch and PNG writing are excluded.
+
+| Output | Scenario | Seconds | FPS | Views with p95 ≤16.67 ms | p99 ≤16.67 ms | Worst ms | Peak game MiB | Adapter MiB | GPU busy |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4K Ultra | Harvest | 20.0 | 136.3 | 4/4 | 4/4 | 16.42 | 1,329 | 18,925–28,867 | 99–100% |
+| 4K Ultra | Mill Road | 49.0 | 7.8 | 0/4 | 0/4 | 180.48 | 2,583 | 30,502–31,729 | 100–100% |
+| 1440p Standard | Harvest | 20.0 | 181.1 | 4/4 | 4/4 | 12.45 | 1,238 | 22,598–31,713 | 95–100% |
+| 1440p Standard | Mill Road | 20.0 | 137.3 | 4/4 | 4/4 | 16.58 | 1,226 | 30,326–31,425 | 99–100% |
+| 1440p Standard | Crossing | 48.0 | 130.8 | 3/4 | 3/4 | 23.54 | 1,199 | 30,326–31,439 | 99–100% |
+| 4K Standard | Crossing | 48.0 | 94.5 | 3/4 | 3/4 | 24.60 | 1,830 | 30,356–31,680 | 99–100% |
+| 4K Ultra | Mill Road repeat | 35.6 | 10.8 | 0/4 | 0/4 | 145.42 | 2,373 | 30,296–31,504 | 99–100% |
+
+FPS uses all sampled frame intervals divided by their total duration. Each p95 and p99 column counts views that met the threshold independently. Whole-adapter observations include other software on the PC. Peak game RAM is the process working set. Frame intervals include CPU scheduling and GPU contention. Runs across presets occurred at different times under shared load. Use the readings below for this machine under the measured load. They do not isolate the game’s own video memory or the cost of each setting.
+
+### Per-view intervals
+
+| Output | View | Frames | Median ms | p95 ms | p99 ms | Worst ms | FPS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 2160p Ultra | farm-survey | 929 | 5.28 | 6.40 | 9.99 | 11.31 | 185.5 |
+| 2160p Ultra | farm-raising | 684 | 6.42 | 11.58 | 13.78 | 14.86 | 136.7 |
+| 2160p Ultra | august-field | 633 | 7.26 | 12.44 | 14.02 | 16.42 | 126.5 |
+| 2160p Ultra | grain-cart | 482 | 10.34 | 13.48 | 14.98 | 16.16 | 96.3 |
+| 2160p Ultra | mill-road | 96 | 149.81 | 164.24 | 172.27 | 172.27 | 6.7 |
+| 2160p Ultra | mill-approach | 96 | 152.45 | 164.55 | 180.48 | 180.48 | 6.5 |
+| 2160p Ultra | mill-square | 96 | 127.61 | 147.84 | 158.03 | 158.03 | 7.6 |
+| 2160p Ultra | return-account | 96 | 76.50 | 84.75 | 94.14 | 94.14 | 13.0 |
+| 1440p Standard | farm-survey | 893 | 5.24 | 8.54 | 9.62 | 11.88 | 178.5 |
+| 1440p Standard | farm-raising | 979 | 4.77 | 8.34 | 9.54 | 12.45 | 195.8 |
+| 1440p Standard | august-field | 974 | 4.86 | 8.26 | 9.58 | 11.55 | 194.7 |
+| 1440p Standard | grain-cart | 779 | 6.74 | 9.65 | 10.39 | 12.42 | 155.6 |
+| 1440p Standard | mill-road | 705 | 7.27 | 10.17 | 11.96 | 13.74 | 140.8 |
+| 1440p Standard | mill-approach | 461 | 10.50 | 14.31 | 15.46 | 16.58 | 92.2 |
+| 1440p Standard | mill-square | 675 | 7.65 | 10.12 | 11.46 | 13.14 | 134.8 |
+| 1440p Standard | return-account | 907 | 5.05 | 8.48 | 9.41 | 11.34 | 181.3 |
+| 1440p Standard | approach | 1955 | 6.03 | 8.85 | 9.95 | 12.55 | 162.9 |
+| 1440p Standard | lieutenant | 747 | 15.65 | 19.05 | 20.23 | 23.54 | 62.2 |
+| 1440p Standard | hold | 2124 | 5.32 | 8.63 | 9.82 | 13.63 | 177.0 |
+| 1440p Standard | withdrawal | 1457 | 8.31 | 11.04 | 12.91 | 14.48 | 121.4 |
+| 2160p Standard | approach | 1291 | 9.09 | 11.88 | 13.28 | 16.84 | 107.5 |
+| 2160p Standard | lieutenant | 668 | 18.02 | 20.92 | 22.29 | 24.60 | 55.6 |
+| 2160p Standard | hold | 1464 | 8.26 | 10.64 | 12.16 | 14.37 | 122.0 |
+| 2160p Standard | withdrawal | 1118 | 10.42 | 14.30 | 15.62 | 16.63 | 93.1 |
+| 2160p Ultra repeat | mill-road | 96 | 125.05 | 135.53 | 145.42 | 145.42 | 8.0 |
+| 2160p Ultra repeat | mill-approach | 96 | 94.07 | 101.73 | 110.25 | 110.25 | 10.6 |
+| 2160p Ultra repeat | mill-square | 96 | 91.59 | 102.57 | 109.14 | 109.14 | 10.8 |
+| 2160p Ultra repeat | return-account | 96 | 58.38 | 70.29 | 74.42 | 74.42 | 16.8 |
+
+Test with Tools/Release/Measure-Village.ps1, as described in the [Windows project guide](../production/Revolutionary/README.md). Use -Journey Harvest, Mill or Stand. Add -Ultra for the enhanced preset. Source input SHA-256 is `372de47a5236309da97bb5c1ecbddf547adc9653ab5bc46688d747b5e44d4f7f`.
+
+### Gameplay budget
+
+Of the 12 views at 1440p, 11 met the 16.67 ms p99 target. The slowest was lieutenant at 20.23 ms. At that resolution, the four harvest views averaged 181.1 FPS and the crossing averaged 130.8 FPS. The harvest sequence at 4K Ultra averaged 136.3 FPS. Its first view holds the local clock while the last three run live.
+
+The first 4K Ultra Mill Road run averaged 7.8 FPS, with 31,729 MiB used on the adapter at peak. The same settings on repeat averaged 10.8 FPS. Both runs are included. The 5.8 editor compilation overlapped the opening measurements. The first 4K Ultra crossing attempt missed the third duty checkpoint at tick 1,585, five ticks into recovery. The game wrote its images and timings, but the scenario verifier rejected the sequence. The timing tables above include only accepted runs. The frame archive separately preserves the readings from every rejected attempt. Counters include all graphics applications on this PC and cannot establish which one caused a stall.
+
+Both 4K Ultra attempts completed the defense earlier than the third camera checkpoint. The capture requires at least 96 frames per view. Under low frame rates those frames take longer while the village continues in real time. The verifier required the worker to remain on duty until after view three. The offline guide shows the first 4K attempt at the moment just after the crossing held. These measurements remain informative about stutter, even though the scene changed too early for a like-for-like comparison.
+
+| Excluded 4K run | Third checkpoint tick | Recovery tick | Officer FPS | Officer p99 ms |
+|---|---:|---:|---:|---:|
+| stand4k | 1585 | 1580 | 9.62 | 119.30 |
+| standretry4k | 1690 | 1580 | 4.21 | 272.84 |
+
+Across both resolutions, 18 of 28 windows met the p99 target over 20,693 measured intervals. Shared system load varied during the session. Recheck the slowest moving views with a stable background workload before increasing the rendered population. These measurements cover the current village and company scenes. They establish no performance guarantee for 100 active people or larger battles.
+
 ## Unreal 0.18 · Mill Road
 
 Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Offscreen, uncapped, one game process at a time with an isolated profile. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine. The War Council holds the local clock. The camera follows the live simulation outdoors.

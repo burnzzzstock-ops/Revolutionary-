@@ -7,6 +7,7 @@
 #include "ResidentsPage.h"
 #include "WarPage.h"
 #include "MillPage.h"
+#include "FarmPage.h"
 #include <sstream>
 #include <utility>
 
@@ -581,6 +582,10 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
     }
     if (atTitle())
         titlePage(a);
+    else if (panel == Page::Farm) {
+        harvest::paint(a,s,farmSite,notice);
+        return std::move(a.f);
+    }
     else if (panel == Page::Mill) {
         road::book(a,s,notice);
         return std::move(a.f);
@@ -935,6 +940,22 @@ bool StoryDesk::key(Story &s, const Text &k) {
             s.enableRecovery();
             reset();
         }
+        return true;
+    }
+    if(panel==Page::Farm) {
+        if(k=="Esc" || k=="9" || k=="F") {
+            companyView=k!="F" && (!s.farm.active() || !s.farm.stage || road::west(s));
+            open(s,Page::Village);
+        } else if(k=="8")open(s,Page::Mill);
+        else if(!s.occupied() && !recovering(s) && s.defense!=Defense::Approaching && !s.officer)
+            harvest::action(s,k,farmSite,notice);
+        return true;
+    }
+    if(k=="9" && (panel==Page::Village || panel==Page::Mill) && !field.holdsClock() &&
+       !s.occupied() && !recovering(s) && s.defense!=Defense::Approaching) {
+        if(s.officer){notice="Return to command to survey the farm.";return true;}
+        if(s.farm.active())farmSite=s.farm.site-215;
+        open(s,Page::Farm);
         return true;
     }
     if (panel == Page::Mill) {

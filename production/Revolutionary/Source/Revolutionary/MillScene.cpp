@@ -10,6 +10,82 @@
 #include "Misc/Guid.h"
 #include "HAL/PlatformMisc.h"
 
+#include "Characters/FarmTraffic.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "GameFramework/Actor.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+
+namespace {
+using FFieldParts=TArray<TObjectPtr<UStaticMeshComponent>>;
+
+// The same 67 authored crowns leave three real work aisles. All seedlings
+// share one mesh and one instance buffer. Till the ground before sowing.
+void PlantBeds(AActor* Host,FFieldParts& Parts,int Site,int Growth) {
+    const auto& Bed=rev::regionalfarm::plan(Site).layout;
+    TArray<FTransform> Earth,Leaves;
+    FRandomStream Scatter(1775+Site);
+    Earth.Emplace(FRotator::ZeroRotator,FVector(100.*Site,-625.,319.),FVector(11.,5.28,.046));
+    for(const auto& P:Bed.crowns) {
+        const double Rotation=Scatter.FRand()*360.;
+        const double Size=(.76+.13*Scatter.FRand())*(.29+.071*Growth);
+        Earth.Emplace(FRotator(0.,Rotation,0.),FVector(P.x*100.,P.y*100.,321.8),FVector(.76,.74,.13));
+        const double Stretch=.97+.13*Scatter.FRand();
+        if(Growth>0)Leaves.Emplace(FRotator(0.,Rotation,0.),FVector(P.x*100.,P.y*100.,327.),
+                                    FVector(Size,Size,Size*Stretch));
+    }
+    // Keep a distinct low base beneath the rounded planting holes.
+    for(int32 Type=0;Type<3;++Type) {
+        if(Type==2 && Leaves.IsEmpty())continue;
+        const TCHAR* Path=Type==2?TEXT("/Game/Revolutionary/Landscape/Woodland/SM_RV_Greens.SM_RV_Greens"):
+            Type==1?TEXT("/Engine/BasicShapes/Sphere.Sphere"):TEXT("/Engine/BasicShapes/Cube.Cube");
+        auto* Mesh=LoadObject<UStaticMesh>(nullptr,Path);
+        if(!Mesh)continue;
+        auto* Batch=NewObject<UInstancedStaticMeshComponent>(Host);
+        Batch->SetupAttachment(Host->GetRootComponent());
+        Batch->SetMobility(EComponentMobility::Movable);
+        Batch->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Batch->SetCanEverAffectNavigation(false);
+        Batch->SetStaticMesh(Mesh);
+        if(Type==2) {
+            Batch->ComponentTags.Add(TEXT("SeasonCrop"));
+            Batch->AddInstances(Leaves,false,false,false);
+        } else {
+            auto* Ground=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Revolutionary/Landscape/M_RV_Furrow.M_RV_Furrow"));
+            if(Ground)if(auto* Layer=Batch->CreateDynamicMaterialInstance(0,Ground))
+                Layer->SetVectorParameterValue(TEXT("Approach"),FLinearColor(float(Site),-6.25f,1.f));
+            if(!Type)Batch->AddInstance(Earth[0],false);
+            else {
+                Earth.RemoveAt(0);
+                Batch->AddInstances(Earth,false,false,false);
+            }
+        }
+        Batch->RegisterComponent();
+        Parts.Add(Batch);
+    }
+}
+
+// Cart items occupy the first slots only during an active trip. The rest
+// of this scene is rebuilt only on a site, construction or crop change.
+void PlaceFarmCart(FFieldParts& Parts,const rev::farmtraffic::Cart& Delivery) {
+    if(!Delivery.live || Parts.Num()<4)return;
+    const auto At=Delivery.at;
+    const FRotator Heading(0.,rev::farmtraffic::yaw(Delivery.forward),0.);
+    const FVector Axle(At.x*100.,At.y*100.,rev::mill::height(At.x,At.y)*100.);
+    Parts[0]->SetWorldLocationAndRotation(Axle,Heading);
+    for(int32 Index=1;Index<=2;++Index) {
+        const auto Center=Axle+Heading.RotateVector(FVector(0.,Index==1?-56.3:56.3,39.5));
+        const auto Spin=FRotator(-FMath::RadiansToDegrees(Delivery.travel/.395),0.,0.);
+        Parts[Index]->SetWorldLocationAndRotation(Center,Heading.Quaternion()*Spin.Quaternion());
+    }
+    for(int32 K=3;K<Parts.Num() && Parts[K]->ComponentHasTag(TEXT("SeasonLoad"));++K) {
+        FVector Local=FVector::ZeroVector;
+        if(Delivery.produce)Local=FVector(((K-3)/2-1)*45.,K%2?-18.:18.,57.);
+        Parts[K]->SetWorldLocationAndRotation(Axle+Heading.RotateVector(Local),Heading);
+    }
+}
+}
+
 void ARevolutionaryController::PlaceMill()
 {
     // Tangent sections keep the existing world-space pasture and its continuous
@@ -45,7 +121,7 @@ void ARevolutionaryController::PlaceMill()
         Building->SetRelativeScale3D(FVector(FMath::Min(Scale,1.12)));
     }
     for(int32 J=0;J<4;++J) {
-        Add(J%2?TEXT("Crate"):TEXT("GrainSack"),229.1+J*.63,-4.33,12.*J,.93);
+        Add(J%2?TEXT("Crate"):TEXT("GrainSack"),237.05+J*.72,-7.53,12.*J,.93);
         Add(TEXT("Barrel"),235.75+J*.65,7.45,0.,1.);
     }
     for(const double Side:{-1.,1.})for(int32 J=0;J<14;++J)
@@ -83,6 +159,91 @@ void ARevolutionaryController::DrawMill()
     }
     for(int32 J=0;J<MillCargo.Num();++J)
         MillCargo[J]->SetVisibility((J>=3)==Returning && J%3<Shown);
+
+    using FarmStage=rev::farmtraffic::Phase;
+    const auto& Plot=State.farm;
+    const bool Survey=Desk && Desk->SmokeDesk().page()==rev::desk::StoryDesk::Page::Farm;
+    const int32 Site=Plot.active()?Plot.site:215+(Survey?FMath::Clamp(Desk->SmokeDesk().farmSite,0,4):0);
+    const auto Phase=rev::farmtraffic::phase(Plot);
+    const int32 Growth=rev::farmtraffic::foliage(Plot);
+    const auto Cart=rev::farmtraffic::cart(Plot);
+    // Each visible sack represents up to four food. Bag counts never write
+    // back to the ledger and a collected or departed stack disappears.
+    const int32 Stored=(Plot.bin+3)/4,Received=(Plot.depot+3)/4,Loaded=(Plot.transit+1)/2;
+    const int32 Stamp=bMillVisible && (Survey || Plot.active())?
+        (((((Site-215)*6+int32(Phase))*11+Growth)*13+Stored)*13+Received)*7+Loaded:-1;
+    if(FarmDisplay!=Stamp) {
+        for(auto& Part:FarmPieces)if(Part)Part->DestroyComponent();
+        FarmPieces.Reset();
+        FarmDisplay=Stamp;
+        if(Stamp<0)return;
+        const auto& Layout=rev::regionalfarm::plan(Site).layout;
+        const double X=Layout.barn.x,Y=Layout.barn.y;
+        auto KitPart=[&](const TCHAR* Asset,double PX,double PY,double Z,double Angle=0.) {
+            auto* Part=Piece(TEXT("Cube"),{PX,PY},Z,{1.,1.,1.},0x926a49,Angle,Asset);
+            Part->SetRelativeLocation(FVector(PX,PY,Z)*100.);
+            FarmPieces.Add(Part);
+            return Part;
+        };
+        auto Sack=[&](double PX,double PY,double Z,double Angle) {
+            auto* Part=KitPart(TEXT("GrainSack"),PX,PY,Z,Angle);
+            const auto Half=Part->GetStaticMesh()->GetBounds().BoxExtent;
+            Part->SetRelativeScale3D(FVector(19./Half.X,15./Half.Y,22./Half.Z));
+            return Part;
+        };
+        if(Cart.live) {
+            KitPart(TEXT("Handcart_Bed"),0.,0.,0.);
+            for(int32 I=0;I<2;++I)KitPart(TEXT("Handcart_Wheel"),0.,0.,0.);
+            if(Cart.produce) {
+                for(int32 I=0;I<Loaded;++I)Sack(0.,0.,0.,0.)->ComponentTags.Add(TEXT("SeasonLoad"));
+            } else KitPart(TEXT("Handcart_Load"),0.,0.,0.)->ComponentTags.Add(TEXT("SeasonLoad"));
+        }
+        auto Strip=[&](double PX,double PY,double Z,FVector Dimensions,uint32 Tint) {
+            FarmPieces.Add(Piece(TEXT("Cube"),{PX,PY},3.2+Z,Dimensions,Tint));
+        };
+        // Corner poles mark the selected parcel before there is a building.
+        // A narrow gold cord separates the barn yard from the planting strip.
+        if(Phase<=FarmStage::Delivering) {
+            for(const double Edge:{Layout.field.left,Layout.field.right}) {
+                for(const double End:{Layout.yard.low,Layout.field.low,Layout.field.high}) {
+                    Strip(Edge,End,.47,{.105,.105,.94},0x805331);
+                    Strip(Edge,End,.85,{.125,.125,.12},0xf4d68b);
+                }
+                Strip(Edge,-10.675,.29,{.028,14.15,.028},0xe7c979);
+            }
+            for(const double End:{Layout.yard.low,Layout.field.low,Layout.field.high})
+                Strip(X,End,.29,{11.,.028,.028},0xe7c979);
+            for(int32 Row=0;Row<5;++Row)
+                Strip(X,-7.82+Row*.915,.012,{10.45,.19,.023},0xb9a26a);
+        }
+        // Worn twin wheelways lead to the unloading bay, clear of the crops.
+        for(const double Edge:{-.563,.563})
+            Strip(X+7.2+Edge,-8.,.007,{.16,10.4,.015},0x96734f);
+        if(Phase>=FarmStage::Foundation) {
+            const TCHAR* Asset=Phase==FarmStage::Foundation?TEXT("TimberDwelling_Foundation"):
+                Phase==FarmStage::Framing?TEXT("TimberDwelling_Frame"):TEXT("EnglishBarn");
+            auto* Structure=KitPart(Asset,X,Y,3.2,90.);
+            const auto Extent=Structure->Bounds.BoxExtent*.01;
+            const double Size=FMath::Min(4.1/FMath::Max(.1,Extent.X),3.35/FMath::Max(.1,Extent.Y));
+            Structure->SetRelativeScale3D(FVector(Size));
+            // Recenter asymmetric roofs and porch overhangs inside the reserved yard.
+            const auto Delta=FVector(X,Y,3.2)*100.-Structure->Bounds.Origin;
+            Structure->AddWorldOffset(FVector(Delta.X,Delta.Y,Delta.Z+Structure->Bounds.BoxExtent.Z));
+            if(Phase!=FarmStage::Ready)KitPart(TEXT("Handcart_Load"),X-4.88,Y,2.663,90.);
+            if(Phase==FarmStage::Ready) {
+                PlantBeds(Stage.Get(),FarmPieces,Site,Growth);
+                KitPart(TEXT("Barrel"),X+4.84,Y-2.1,3.2);
+                KitPart(TEXT("Crate"),X+4.84,Y-1.14,3.2,7.);
+                for(int32 I=0;I<Stored;++I)
+                    Sack(X-5.16+(I%2)*.52,Y-1.55+(I/2)*.57,3.2,4.*(I%3));
+            }
+        }
+        for(int32 I=0;I<Received;++I)
+            Sack(237.1+(I%3)*.55,-5.05-(I/3)*.54,3.2,9.*(I%2));
+        UE_LOG(LogTemp,Display,TEXT("RV_FARM_DRAW site=%d phase=%d growth=%d sacks=%d/%d/%d pieces=%d"),
+            Site,int32(Phase),Growth,Stored,Loaded,Received,FarmPieces.Num());
+    }
+    PlaceFarmCart(FarmPieces,Cart);
 }
 
 void ARevolutionaryController::TrackCompany()

@@ -84,6 +84,13 @@ private:
     bool FollowResident(int32 Civilian);
     bool bOathFrames=false;
     bool bWarFrames=false;
+    bool bHarvestFrames=false;
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> FarmPieces;
+    int32 FarmDisplay=-1;
+    void ViewFarm(bool WithBook);
+    bool TestHarvest();
+    bool SetupHarvest(int32 Index);
+    bool CheckHarvest(int32 Index);
     bool bMillFrames=false, bFollowCompany=false, bMillVisible=false;
     UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> MillPieces;
     UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> MillCargo;
