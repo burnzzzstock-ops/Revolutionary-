@@ -23,7 +23,7 @@ const BUILDING_TYPES := {
 	"farm": {"label": "Farm", "cost": {"timber": 35.0, "funds": 20.0}, "workers": 3},
 	"lumber": {"label": "Timber yard", "cost": {"timber": 25.0, "funds": 15.0}, "workers": 4},
 	"workshop": {"label": "Workshop", "cost": {"timber": 55.0, "funds": 45.0}, "workers": 4},
-	"house": {"label": "House", "cost": {"timber": 30.0, "funds": 15.0}, "workers": 0},
+	"house": {"label": "House", "cost": {"timber": 30.0, "funds": 15.0, "food": 12.0}, "workers": 0},
 	"depot": {"label": "Supply depot", "cost": {"timber": 45.0, "funds": 30.0}, "workers": 2},
 }
 
@@ -109,13 +109,52 @@ func employed_workers() -> int:
 	return employed
 
 
+func staffing_target(index: int) -> int:
+	if index < 0 or index >= buildings.size(): return 0
+	var site: Dictionary = buildings[index]
+	return int(site.get("staff_limit", BUILDING_TYPES[site.kind].workers))
+
+
+func set_staffing(index: int, target: int) -> bool:
+	if city_occupied or index < 0 or index >= buildings.size(): return false
+	var site: Dictionary = buildings[index]
+	var capacity := int(BUILDING_TYPES[site.kind].workers)
+	if capacity == 0 or target < 0 or target > capacity: return false
+	if target == capacity:
+		site.erase("staff_limit")
+	else:
+		site.staff_limit = target
+	_reassign_workers()
+	return true
+
+
+func has_depot_crew() -> bool:
+	for site in buildings:
+		if site.kind == "depot" and int(site.workers) == 2: return true
+	return false
+
+
+func site_flow(index: int) -> Dictionary:
+	if city_occupied or index < 0 or index >= buildings.size(): return {}
+	var site: Dictionary = buildings[index]
+	var n := float(site.workers)
+	match site.kind:
+		"farm": return {"food": n * 0.22}
+		"lumber": return {"timber": n * 0.12}
+		"workshop":
+			var units := minf(n, minf(float(resources.timber) / 0.08, float(resources.funds) / 0.018))
+			return {"timber": -units*0.08, "funds": -units*0.018, "arms": units*0.025, "ammunition": units*0.12}
+	return {}
+
+
 func step(delta: float) -> void:
 	if not is_finite(delta) or delta <= 0.0:
 		return
 	_tick_remainder += delta
 	# Fixed ticks ensure resource and transport outcomes do not depend on rendering FPS.
-	while _tick_remainder >= 1.0:
-		_tick_remainder -= 1.0
+	# Ten 0.1 s frames or thirty 1/30 s frames can land one ULP short.
+	while _tick_remainder >= 1.0 - 1.0e-10:
+		_tick_remainder = maxf(0.0, _tick_remainder - 1.0)
 		elapsed_seconds += 1.0
 		_tick_economy()
 		_tick_routes()
@@ -140,8 +179,10 @@ func place_building(kind: String, position: Vector3) -> bool:
 		return false
 	_pay(cost)
 	_add_building(kind, position)
+	if kind == "house":
+		population += 4
 	_reassign_workers()
-	_message(str(BUILDING_TYPES[kind]["label"]) + " established.")
+	_message("A new household brings four civilian workers." if kind == "house" else str(BUILDING_TYPES[kind]["label"]) + " established.")
 	return true
 
 
@@ -495,6 +536,12 @@ func snapshot() -> Dictionary:
 
 func restore(data: Dictionary) -> bool:
 	# Fully validate before assigning anything: malformed saves must not corrupt a live campaign.
+	# Older saves rounded a nearly due tick up to 1.0 in JSON. Keep it
+	# pending until play resumes, without mutating the caller's payload.
+	var remainder = data.get("tick_remainder")
+	if (remainder is int or remainder is float) and remainder == 1.0:
+		data = data.duplicate()
+		data["tick_remainder"] = 0.999999999
 	if not _valid_snapshot(data):
 		return false
 	resources = data["resources"].duplicate(true)
@@ -525,17 +572,10 @@ func restore(data: Dictionary) -> bool:
 
 func _tick_economy() -> void:
 	if city_occupied: return
-	for building in buildings:
-		var workers := float(building["workers"])
-		match building["kind"]:
-			"farm": resources["food"] = float(resources["food"]) + workers * 0.22
-			"lumber": resources["timber"] = float(resources["timber"]) + workers * 0.12
-			"workshop":
-				var capacity := minf(workers, minf(float(resources["timber"]) / 0.08, float(resources["funds"]) / 0.018))
-				resources["timber"] = maxf(0.0, float(resources["timber"]) - capacity * 0.08)
-				resources["funds"] = maxf(0.0, float(resources["funds"]) - capacity * 0.018)
-				resources["arms"] = float(resources["arms"]) + capacity * 0.025
-				resources["ammunition"] = float(resources["ammunition"]) + capacity * 0.12
+	for index in range(buildings.size()):
+		var changes := site_flow(index)
+		for key in changes:
+			resources[key] = maxf(0.0, float(resources[key]) + float(changes[key]))
 	resources["funds"] = float(resources["funds"]) + available_workers() * 0.004
 	resources["food"] = maxf(0.0, float(resources["food"]) - available_workers() * 0.003)
 	army_supplies["food"] = maxf(0.0, float(army_supplies["food"]) - enlisted * 0.004)
@@ -547,6 +587,7 @@ func _tick_economy() -> void:
 
 
 func _tick_routes() -> void:
+	if not has_depot_crew(): return
 	for route in supply_routes:
 		if not route["intact"] or city_occupied:
 			continue
@@ -594,9 +635,9 @@ func _add_building(kind: String, position: Vector3) -> void:
 
 func _reassign_workers() -> void:
 	var remaining := available_workers()
-	for building in buildings:
-		var assigned := mini(remaining, int(BUILDING_TYPES[building["kind"]]["workers"]))
-		building["workers"] = assigned
+	for i in range(buildings.size()):
+		var assigned := mini(remaining, staffing_target(i))
+		buildings[i]["workers"] = assigned
 		remaining -= assigned
 
 
@@ -648,7 +689,9 @@ func _valid_snapshot(data: Dictionary) -> bool:
 	for building in data["buildings"]:
 		if not building is Dictionary or not BUILDING_TYPES.has(building.get("kind")) or not _valid_vector(building.get("position")) or not _is_count(building.get("workers")):
 			return false
-		if int(building["workers"]) > int(BUILDING_TYPES[building["kind"]]["workers"]):
+		var capacity := int(BUILDING_TYPES[building["kind"]]["workers"])
+		var limit_value = building.get("staff_limit", capacity)
+		if not _is_count(limit_value) or int(limit_value) > capacity or int(building["workers"]) > int(limit_value):
 			return false
 		employed += int(building["workers"])
 	if employed > int(data["population"]) - int(data["local_enlisted"]):

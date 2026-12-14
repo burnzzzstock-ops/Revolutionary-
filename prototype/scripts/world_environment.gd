@@ -14,6 +14,7 @@ var _world_root: Node3D
 var _settlement_root: Node3D
 var _materials: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
+var harvest := preload("res://scripts/harvest.gd").new()
 
 
 const ART := "res://assets/generated/"
@@ -167,12 +168,8 @@ func refresh_settlement(buildings: Array, center: Vector3, routes: Array = [], c
 func _make_tree_line(center: Vector3, buildings: Array) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 1724
-	var crown := SphereMesh.new()
-	crown.radial_segments = 9
-	crown.rings = 5
-	crown.radius = 1
-	crown.height = 2
-	var foliage := ["304b32", "566539", "70783c", "825f32", "52622c"]
+	var plants := []
+	var foliage := ["8a9d75", "b4ba77", "c9b873", "d68c4d", "a5af70"]
 	for anchor in [Vector2(-51,-37), Vector2(-19,-37), Vector2(4,-53), Vector2(35,-52), Vector2(58,19), Vector2(64,-16), Vector2(-74,13), Vector2(-64,34)]:
 		for i in range(9):
 			var p := center + Vector3(anchor.x + random.randf_range(-10,10), 0, anchor.y + random.randf_range(-8,8))
@@ -185,14 +182,8 @@ func _make_tree_line(center: Vector3, buildings: Array) -> void:
 			var size := random.randf_range(0.59, 1.42)
 			_add_cylinder(_settlement_root, size * 0.38, 5 * size, p + Vector3.UP * 2.5 * size, _material("bark", Color("594635")), size * 0.15)
 			var tone: String = foliage[random.randi_range(0, foliage.size() - 1)]
-			for part in range(4):
-				var leaves := MeshInstance3D.new()
-				leaves.mesh = crown
-				leaves.material_override = _material("grove_" + tone, Color(tone))
-				var angle := float(part) * TAU / 3.0
-				leaves.position = p + (Vector3.UP * 7.8 if part == 3 else Vector3(sin(angle) * 1.65, random.randf_range(4.5, 6.5), cos(angle) * 1.65)) * size
-				leaves.scale = Vector3(2.15, 2.7, 2.15) * size
-				_settlement_root.add_child(leaves)
+			plants.append([p,size,Color(tone)])
+	harvest.grove(_settlement_root,plants)
 
 func _coastline(z: float) -> float:
 	return 350.0 - 0.2 * z + 45.0 * sin(z / 160.0)
@@ -559,13 +550,10 @@ func _make_farm(parent: Node3D) -> void:
 		_house_shell(parent, 8, 10, 4.5, Color("a4815e"), Color("6c5843"))
 	var field := _material("field", Color("7c6441"))
 	_add_box(parent, Vector3(22, 0.14, 24), Vector3(-19, 0.1, 0), field)
-	for row in range(11):
-		var x: float = -9.0 - float(row) * 1.9
-		_add_box(parent, Vector3(0.85, 0.4, 21.5), Vector3(x, 0.36, 0), _material("crops", Color("b1a35d")))
+	harvest.field(parent)
 	_make_fence(parent, Vector3(-7, 0, -13), Vector3(-31, 0, -13), 8)
 	_make_fence(parent, Vector3(-31, 0, -13), Vector3(-31, 0, 13), 8)
-	for offset in [Vector3(-7, 0, -3), Vector3(-7, 0, 1)]:
-		_add_cylinder(parent, 1.3, 2.1, offset + Vector3.UP * 1.05, _material("hay", Color("bea968")))
+
 
 
 func _make_lumberyard(parent: Node3D) -> void:

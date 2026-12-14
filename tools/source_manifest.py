@@ -8,6 +8,7 @@ allowed_roots = {"docs", "prototype", "tools", "art", "production"}
 allowed_top = {".gitignore", "AGENTS.md", "README.md"}
 excluded = {".git", ".godot", "work", "builds", "__pycache__"}
 allowed_suffixes = {".md", ".gd", ".uid", ".json", ".godot", ".tscn", ".cfg", ".ps1", ".py", ".png", ".jpg", ".import", ".cpp", ".h", ".cs", ".uproject", ".ini", ".sav", ".mjs", ".ksy"}
+allowed_suffixes.add(".glb")
 files = []
 for path in sorted(root.rglob("*")):
     if not path.is_file():
@@ -23,7 +24,7 @@ for path in sorted(root.rglob("*")):
         continue
     if path.stat().st_size > 2_000_000:
         raise ValueError(f"Source artifact is unexpectedly large: {relative}")
-    binary = path.suffix in {".png", ".jpg", ".sav"}
+    binary = path.suffix in {".png", ".jpg", ".sav", ".glb"}
     files.append({
         "path": relative.as_posix(),
         "encoding": "base64" if binary else "utf-8",

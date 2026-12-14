@@ -154,7 +154,54 @@ func redraw(message := "") -> void:
 	else:
 		_draw_summary(index)
 	_rule(80,787,1440)
-	notice = _text(message if not message.is_empty() else "The clock pauses here. Choose once, or return to the village and decide later.",80,810,1420,18,GOLD)
+	var repaired: bool = not game.marks.choice.is_empty()
+	notice = _text(message if not message.is_empty() else "The clock pauses here. Choose once, or return to the village and decide later.",80,810,1140 if repaired else 1420,18,GOLD)
+	if repaired:
+		var review := _button("Inspect the repairs    →",1254,798,262,review_repairs)
+		review.add_theme_color_override("font_color",GOLD)
+
+func review_repairs() -> void:
+	var i: int = game.marks.KEYS.find(game.marks.choice)
+	if i < 0: return
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	event = {}
+	_text("ALDER BROOK     /     THE WORKS ACCOUNT",79,46,875,17,GOLD)
+	_button("Back to the journal",1272,34,244,redraw)
+	_rule(78,110,1440)
+	var painting := AtlasTexture.new()
+	painting.atlas = load("res://data/mending.jpg")
+	painting.region = Rect2(672*(i%2)+2,378*floori(i/2.0)+2,668,374)
+	painting.filter_clip = true
+	var illustration := TextureRect.new()
+	illustration.name = "RepairView"
+	illustration.texture = painting
+	illustration.position = Vector2(78,178)
+	illustration.size = Vector2(934,523)
+	illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	add_child(illustration)
+	_text("ACCOUNT SETTLED",1060,201,455,16,GOLD)
+	_text(game.marks.TITLES[i],1058,238,466,34)
+	_text(game.marks.NOTES[i],1060,333,437,21,DIM)
+	var mission: Dictionary = game.story.get_state()
+	var entry: Dictionary = mission.resolved_choices.get("span_account",{})
+	if game.recovery != null:
+		entry = game.recovery.get_state().resolved_choices.get("quiet_shavings",{})
+	var cost: Dictionary = entry.get("cost",{})
+	_text("Timber   %d      /      Wages   £%d" % [cost.get("timber",0),cost.get("funds",0)],1060,546,441,20,GOLD)
+	_button("See the work in the village    →",1060,647,445,_survey)
+	_rule(78,770,1440)
+	notice = _text("The work is paid for. Inspecting it leaves the ledger unchanged.",78,800,1272,17,DIM)
+
+func _survey() -> void:
+	game._toggle_journal()
+	game.focus = game.marks.viewpoint
+	game.zoom = 13.3 if game.marks.choice == "mend_roofs_first" else 11.0
+	game.orbit = 0.13 if game.marks.choice == "mend_roofs_first" else -0.4
+	var title: String = game.marks.TITLES[game.marks.KEYS.find(game.marks.choice)]
+	game._notify(title+"   /   "+game._route_readout()+"    ·    Q / E turn    ·    J journal",12)
+	game._update_camera(0)
 
 func _draw_leader() -> void:
 	var eligible := []

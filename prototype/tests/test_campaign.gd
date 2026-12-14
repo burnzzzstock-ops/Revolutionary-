@@ -71,26 +71,23 @@ func _test_recruitment() -> void:
 func _test_supply_conservation_and_interruption() -> void:
 	var state = Campaign.new()
 	state.new_campaign(0)
-	# Isolate transport from production and food consumption to check its conservation law.
-	state.buildings.clear()
-	state.population = 0
-	state.local_enlisted = 0
-	state.enlisted = 0
+	# Run only the transport ticks, keeping a real, staffed depot in the village.
+	check(state.has_depot_crew(), "Transport starts with staffed wagons")
 	state.army_supplies = {"food": 0.0, "ammunition": 0.0}
 	var original_food: float = state.resources["food"]
 	var original_ammo: float = state.resources["ammunition"]
-	state.step(1.0)
+	state._tick_routes()
 	var route: Dictionary = state.supply_routes[0]
 	check(route["status"] == "outbound", "Wagon leaves with real cargo")
 	check(route["cargo"]["food"] == 12.0 and route["cargo"]["ammunition"] == 80.0, "Wagon carries finite food and cartridges")
 	check(state.army_supplies["ammunition"] == 0.0, "Undelivered cargo is not accessible to the army")
 	check(is_equal_approx(state.resources["food"] + route["cargo"]["food"], original_food), "Loading conserves food")
 	check(state.set_route_interrupted("village_army", true), "Known route can be interrupted")
-	state.step(30.0)
+	for i in range(30): state._tick_routes()
 	check(route["progress"] == 0.0 and state.army_supplies["food"] == 0.0, "Blocked wagon cannot progress or deliver")
 	check(route["cargo"]["ammunition"] == 80.0, "Interrupted route retains its actual cargo")
 	state.set_route_interrupted("village_army", false)
-	state.step(22.0)
+	for i in range(22): state._tick_routes()
 	check(route["status"] == "returning", "Wagon delivers then returns")
 	check(state.army_supplies["ammunition"] == 80.0, "Delivered powder becomes available")
 	check(is_equal_approx(state.resources["food"] + state.army_supplies["food"] + route["cargo"]["food"], original_food), "Delivery conserves food")
