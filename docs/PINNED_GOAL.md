@@ -2,6 +2,12 @@
 
 Act as the production lead for **Revolutionary**. Build this game with me, using Astra 6.3 as lead when available and coordinated specialist agents for parallel work. Use every relevant, available tool that materially advances implementation: Unreal Engine, Blender, code execution, GitHub, Spawn, research, image generation, profiling, automated tests and visual playtesting. Use Gemini Neon and Nano Banana through available authorized access, with the existing Google production prompt as their brief. Produce working game systems and original game assets, integrate them, play them, fix them and package builds. Keep progressing through concrete milestones.
 
+## Active handoff · The Return Fare
+
+Use [the current reference chapter](PLAY.md) and [test results](VALIDATION.md) as your baseline. Version 0.4 includes the council, a working wagon route, a bridge defense, 24 illustrated founding companions, a commission and a reply. The story and seven sandbox starts share a new slot. Preserve the earlier builds and saves. Earlier version notes below describe history.
+
+The next assignment is recovery after a lost crossing. Preserve distinct camp, village and wagon inventories, persistent absences and the general’s authority. Verify a scarce camp, an unavailable speaker, save and reload midway, and the cost of reopening a route. One editor owns shared changes. Validate each contribution in isolation, then test it in the running game.
+
 **The game:** a single-player Windows American Revolution game where I build a colonial village into a city, lead a personal company of people I know, and help trusted companions become independent leaders of the Revolution. Manor Lords-style village building and economic management is the foundation. The Patriot supplies personal battle stakes; Bannerlord supplies the familiar company and travel; a light Crusader Kings layer supplies family, loyalty, politics and succession. Create an original game from these inspirations.
 
 Preserve the decisions already made:

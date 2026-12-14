@@ -2,7 +2,9 @@
 
 A single-player Revolutionary War game in development: build a colonial village into a city, lead a personal band of familiar people, and support trusted companions as they become independent leaders of the Revolution.
 
-**Version 0.3 is a playable Windows prototype in Godot.** The village uses eleven original Blender meshes with a shared material atlas. The supply wagon switches between loaded and empty models as its actual cargo changes. The [art importer](prototype/assets/README.md) documents generation, import and testing. A source checkout without the generated kit uses procedural substitutes. The Unreal production project is in development separately.
+**Play version 0.4 in Godot 4.7.2.** Choose **Begin the story** for *The Return Fare*. Your son promised to pay a wagoner for the trip home. The council paid for the trip out. Keep a working farm, choose who gets paid, and find out who will still follow you at the bridge. Press **J** for your journal and **P** for your company. Read the [chapter guide](docs/PLAY.md).
+
+This reference build includes 24 illustrated founding companions, six decisions, an independent command and a reply that can go against your wishes. The packaged Windows build uses twelve original Blender meshes. The [source kit](art/README.md) and [art importer](prototype/assets/README.md) reproduce the village. A fresh checkout uses procedural buildings until you generate the kit. The Unreal project remains in development.
 
 **Current design scope:** Manor Lords-like village and economic management is the main game. Battles take their personal stakes and posse atmosphere from The Patriot, with a Bannerlord-like band of at most **100 members** and a maximum major-battle target of **5,000 soldiers total across all factions**. Version 0.2 implements a named company, appointments, basic council policies and independent commissions. Generals recruit and report autonomously through campaign records; their armies are not yet visible in the world. Richer relationships, negotiation and family succession remain development targets.
 
@@ -20,7 +22,7 @@ Use Godot **4.7.2**. Open `prototype/project.godot` and press F6/F5, or on Windo
 ./tools/run.ps1 -Godot 'C:\path\to\Godot_v4.7.2-stable_win64.exe'
 ```
 
-Choose one of seven starting villages. Build farms, timber yards, workshops, houses and supply depots. Recruit local townspeople or outside volunteers, observe the automatic supply wagon, and start a village defense. Lead the lieutenant or sergeant personally, or direct the militia from overhead.
+For free play, choose one of seven starting villages. Build farms, timber yards, workshops, houses and supply depots. Recruit local townspeople or outside volunteers, observe the automatic supply wagon, and start a village defense. Lead the lieutenant or sergeant personally, or direct the militia from overhead.
 
 Press **P** for Company & council. Inspect companions, appoint officers, set supply priority, make council decisions, or commission a loyal companion with six volunteers. Commissioned people leave the personal company and remain mobilized; local workers do not magically return to civilian jobs. You can suspend or resume each independent force's recruitment funding, but cannot issue it tactical orders.
 
@@ -35,12 +37,13 @@ Press **P** for Company & council. Inspect companions, appoint officers, set sup
 | Tab | Switch officer / command view |
 | Escape | Cancel placement or return to command |
 | Space | Tactical pause |
+| J | Chapter journal and current objective |
 | P | Company, council, appointments and independent commands |
 | M | World overview, without teleporting |
 | Home | Return camera to the village |
 | F5 / F9 | Save / load campaign |
 
-The native Windows build runs without an editor. Versions 0.2 and 0.3 share the same save slot and use schema 2. Saving from either replaces the slot. Older schema 1 saves are rejected. Saves normally live in Godot's per-user `app_userdata` directory. Test commands pass an explicit temporary save path.
+Extract the Windows ZIP completely and open Revolutionary.exe. The story and sandbox share one fresh 0.4 slot. F5 replaces it. Versions 0.2 and 0.3 share the same save slot and use schema 2. Saving from either replaces the slot. Older schema 1 saves are rejected. Saves normally live in Godot's per-user `app_userdata` directory. Test commands pass an explicit temporary save path.
 
 ## Implemented
 
@@ -98,4 +101,4 @@ New-Item -ItemType Directory -Force builds
 godot --headless --path prototype --export-release 'Windows Desktop' ../builds/Revolutionary.exe
 ```
 
-The template downloader uses the official Godot release and checks the release asset's SHA-256 when available. It does not install global tools. Godot runtime license notices must accompany distributed builds. No paid model calls, API secrets or external generation jobs are part of this repository.
+The template downloader uses the official Godot release and checks the release asset's SHA-256 when available. It does not install global tools. Godot runtime license notices must accompany distributed builds. The game requires no model login or external generation service. See [art credits](prototype/assets/README.md) for the illustrations created with Gemini Neon and Nano Banana.

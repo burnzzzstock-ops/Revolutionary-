@@ -21,6 +21,7 @@ func _run() -> void:
 	_test_scene_save()
 	_test_party_panel()
 	_test_village_art()
+	_test_opening_scene()
 	game._set_pov(false)
 	game.queue_free()
 	await process_frame
@@ -232,3 +233,32 @@ func _test_village_art() -> void:
 	game.campaign.step(22)
 	game._update_wagon()
 	check(game.wagon_empty.visible and not game.wagon_full.visible, "Wagon returns empty after delivery")
+
+func _test_opening_scene() -> void:
+	game._start_campaign(0,true)
+	check(game.story != null and game.journal.visible, "New Massachusetts story starts in its journal")
+	check(game.campaign.party.size() == 24, "Story profiles enrich the existing company")
+	for member in game.campaign.party:
+		check(game.journal.faces.has(member.id), "Alder Brook portrait mapped for " + member.name)
+	if game.landscape.village_meshes.has("TimberBridge"):
+		check(game.landscape._settlement_root.find_child("TimberBridge",true,false) != null, "The Blender crossing is in the story village")
+	var first_button: Button
+	for child in game.journal.get_children():
+		if child is Button and child.text.begins_with("A     "): first_button = child
+	check(first_button != null, "The first card offers a clickable choice")
+	if first_button: first_button.pressed.emit()
+	check(game._answered("flour_book") and game.campaign.resources.food == 176, "Card click spends flour once")
+	game._answer("flour_book","sealed_tally")
+	check(game.campaign.resources.food == 176, "Replaying an old click has no effect")
+	for branch in ["story","meal","withdraw","occupied"]:
+		check(game._story_playthrough(branch), "Story playthrough and reload for " + branch)
+		if branch == "story":
+			check(game.story.get_state().resolved_choices.size() == 6, "Six decisions persisted")
+			check(game.campaign.autonomous_forces.size() == 1, "One independent command persists")
+			var damaged: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(game.save_path))
+			damaged.story.mission.stage_id = "bread"
+			_write_payload(damaged)
+			check(not game._load_game() and game._story_stage() == "complete", "Inconsistent stage cannot replace the live story")
+	for index in range(7):
+		game._start_campaign(index)
+		check(game.story == null and game.campaign.selected_region == index and not game.journal.visible, "Sandbox start %d remains independent" % index)

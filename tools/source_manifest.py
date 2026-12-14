@@ -4,16 +4,16 @@ import base64
 import json
 
 root = Path(__file__).resolve().parent.parent
-allowed_roots = {"docs", "prototype", "tools"}
+allowed_roots = {"docs", "prototype", "tools", "art", "production"}
 allowed_top = {".gitignore", "AGENTS.md", "README.md"}
 excluded = {".git", ".godot", "work", "builds", "__pycache__"}
-allowed_suffixes = {".md", ".gd", ".uid", ".json", ".godot", ".tscn", ".cfg", ".ps1", ".py", ".png"}
+allowed_suffixes = {".md", ".gd", ".uid", ".json", ".godot", ".tscn", ".cfg", ".ps1", ".py", ".png", ".jpg", ".import", ".cpp", ".h", ".cs", ".uproject", ".ini", ".sav", ".mjs"}
 files = []
 for path in sorted(root.rglob("*")):
     if not path.is_file():
         continue
     relative = path.relative_to(root)
-    if any(part in excluded for part in relative.parts):
+    if any(part in excluded for part in relative.parts) or any(part in {"Generated", "Binaries", "Intermediate", "Saved", "DerivedDataCache", "Local", "build"} for part in relative.parts):
         continue
     if relative.parts[:3] == ("prototype", "assets", "generated"):
         continue
@@ -23,7 +23,7 @@ for path in sorted(root.rglob("*")):
         continue
     if path.stat().st_size > 2_000_000:
         raise ValueError(f"Source artifact is unexpectedly large: {relative}")
-    binary = path.suffix == ".png"
+    binary = path.suffix in {".png", ".jpg", ".sav"}
     files.append({
         "path": relative.as_posix(),
         "encoding": "base64" if binary else "utf-8",

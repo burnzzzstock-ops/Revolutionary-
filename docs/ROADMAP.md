@@ -1,5 +1,9 @@
 # Decisions and development milestones
 
+## Current milestone
+
+Play *The Return Fare* in [0.4](PLAY.md). Carry the chapter forward after withdrawal or occupation, let a family establish a refuge, and connect recovery to actual stocks and absent people. Keep the 0.4 slot intact. Measure the village and defense on the same machine. Continue moving tested rules into Unreal and verify in the editor before calling that port playable.
+
 ## Confirmed by the creator
 
 - Single-player Windows first; Patriots first; historical people and starting conditions with a war outcome the player can change.

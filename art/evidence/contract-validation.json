@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "blender": "4.5.17 LTS",
+  "manifest_schema": "revolutionary.alderbrook.1",
+  "verified_files": 29,
+  "asset_variants": 13,
+  "fbx_files": 26,
+  "godot_03_asset_inputs": [
+    "Barrel",
+    "Crate",
+    "EnglishBarn",
+    "FenceEnd",
+    "FieldstoneWall",
+    "GrainSack",
+    "SplitRail",
+    "SupplyWagon",
+    "SupplyWagonEmpty",
+    "TimberDwelling",
+    "VillageSmithy"
+  ],
+  "note": "Input contract and Blender round-trip verified; this does not exercise Unreal or Godot import."
+}

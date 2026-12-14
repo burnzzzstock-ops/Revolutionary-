@@ -2,6 +2,14 @@
 
 Prepared December 13, 2026, using current official Google documentation. Native repository: <https://github.com/burnzzzstock-ops/Revolutionary->. Second build target: <https://www.spawn.co/@burnzzz0/game-2@dev>.
 
+## Active handoff · The Return Fare
+
+Use [the current reference chapter](PLAY.md) and [test results](VALIDATION.md) as your baseline. Version 0.4 includes the council, a working wagon route, a bridge defense, 24 illustrated founding companions, a commission and a reply. The story and seven sandbox starts share a new slot. Preserve the earlier builds and saves. Earlier version notes below describe history.
+
+The next assignment is recovery after a lost crossing. Preserve distinct camp, village and wagon inventories, persistent absences and the general’s authority. Verify a scarce camp, an unavailable speaker, save and reload midway, and the cost of reopening a route. One editor owns shared changes. Validate each contribution in isolation, then test it in the running game.
+
+Neon has already supplied the Alder Brook illustration and both portrait sheets with character lines. Reuse their palette, face order and IDs. Work in an assigned folder with only relevant inputs. For each job return the actual filenames, useful checks and known limits. If a run times out, inspect and test any written artifacts before retrying. Use the existing allowance only. Reserve Extra High for difficult logic or review, and use one image generation per requested composition. Keep new work separate from the live game until reviewed.
+
 “Google Neon” is identifiable as **Gemini 4 Neon**. It is a reasoning and coding model, distinct from Google's Genie world models. Google describes Neon as suitable for extended coding and orchestration workflows, including tool-driven Blender work; those examples demonstrate workflows, not guaranteed output quality for this game. [Official Neon announcement](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/)
 
 Use the prompt below in the repository's Google Antigravity project with Neon selected. Antigravity's documented `/swarm` command supports coordinated workers and verification. If using AI Studio without repository or execution tools, use the same brief to produce scoped handoff files and patches; do not claim that code has run. [Antigravity swarm documentation](https://antigravity.google/docs/swarm/)

@@ -2,6 +2,12 @@
 
 Act as my game director, systems designer, gameplay programmer, and technical artist. Help me design and build an ambitious Windows PC game set during the American Revolution. Work toward AAA production quality through playable, measurable milestones. Deliver working systems and builds as development progresses; distinguish clearly between a design document, a prototype, a polished vertical slice, and a finished game. Do not promise an instant AAA release or describe untested code as a completed game.
 
+## Active handoff · The Return Fare
+
+Use [the current reference chapter](PLAY.md) and [test results](VALIDATION.md) as your baseline. Version 0.4 includes the council, a working wagon route, a bridge defense, 24 illustrated founding companions, a commission and a reply. The story and seven sandbox starts share a new slot. Preserve the earlier builds and saves. Earlier version notes below describe history.
+
+The next assignment is recovery after a lost crossing. Preserve distinct camp, village and wagon inventories, persistent absences and the general’s authority. Verify a scarce camp, an unavailable speaker, save and reload midway, and the cost of reopening a route. One editor owns shared changes. Validate each contribution in isolation, then test it in the running game.
+
 The central fantasy is: **I build a village into a city, lead a personal band of people whose lives and loyalties I know, and help trusted companions become independent leaders of the Revolution. My city's economy sustains that struggle, and its consequences follow us home.**
 
 Keep Manor Lords as the dominant inspiration for village building and economic management. Use The Patriot as a tonal reference for personal stakes, a growing posse, tense engagements, and familiar people fighting together; it is not a source of historical facts or assets to reproduce. Add a Bannerlord-like personal band and travel experience, a light Crusader Kings-like layer of relationships, loyalty, succession, and politics, and readable overhead command. Battlefield-style presence and Command & Conquer-style control clarity remain secondary inspirations. Develop original characters, assets, interfaces, and mechanics appropriate to the setting.

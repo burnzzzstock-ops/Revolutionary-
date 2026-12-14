@@ -1,0 +1,93 @@
+{
+  "schema": "revolutionary.alderbrook.source.1",
+  "origin": "Project-authored procedural mesh, atlas and village scripts supplied for this task. No third-party mesh, photograph, font or binary included.",
+  "original_source_files": 11,
+  "scripts": [
+    {
+      "file": "src/build.py",
+      "bundle_sha256": "bc090e5009af3553a4699b5abb4542a10452190c1a24d56d825895b8bd4f75bb",
+      "original_sha256": "bc090e5009af3553a4699b5abb4542a10452190c1a24d56d825895b8bd4f75bb",
+      "change": "Unmodified original project generator."
+    },
+    {
+      "file": "src/catalog.py",
+      "bundle_sha256": "c7b47eaa97278da47116c122f14e5f258228e6301507fc2f4a8eed2fc62a179e",
+      "original_sha256": "c6a5f3fd5374f022b796b247e9e0200be79d3da642cadb0ad0b6d6a5c9b201e1",
+      "change": "Replaced platform-specific font paths with Blender bundled Bfont."
+    },
+    {
+      "file": "src/crossing.py",
+      "bundle_sha256": "857958e7e06e85acbb1545fb73904a22be2cc1b240766cd03b366950485f25e4",
+      "original_sha256": "857958e7e06e85acbb1545fb73904a22be2cc1b240766cd03b366950485f25e4",
+      "change": "Unmodified original project generator."
+    },
+    {
+      "file": "src/dwelling.py",
+      "bundle_sha256": "7a65e66b7ed96f28357671bd3e727ec7228aeccb76b4e2c7998d2d014ae1d8b2",
+      "original_sha256": "7a65e66b7ed96f28357671bd3e727ec7228aeccb76b4e2c7998d2d014ae1d8b2",
+      "change": "Unmodified original project generator."
+    },
+    {
+      "file": "src/outbuildings.py",
+      "bundle_sha256": "323acfdc0a5adac2ad983e4070d2aaa24e44afb03f5ac542a297acbe8d025ce9",
+      "original_sha256": "323acfdc0a5adac2ad983e4070d2aaa24e44afb03f5ac542a297acbe8d025ce9",
+      "change": "Unmodified original project generator."
+    },
+    {
+      "file": "src/surfaces.py",
+      "bundle_sha256": "5fe95707c943c97169f078be5110cdf58c18b8b9ad47e7558fac01b4f180ddff",
+      "original_sha256": "5fe95707c943c97169f078be5110cdf58c18b8b9ad47e7558fac01b4f180ddff",
+      "change": "Unmodified original project generator."
+    },
+    {
+      "file": "src/timber.py",
+      "bundle_sha256": "5173bc181003a4f588160a05ad804fd9e52e771d3c6b06a313c4e4778b3c6c12",
+      "original_sha256": "5173bc181003a4f588160a05ad804fd9e52e771d3c6b06a313c4e4778b3c6c12",
+      "change": "Unmodified original project generator."
+    },
+    {
+      "file": "src/trees.py",
+      "bundle_sha256": "6e9900a27cf7887e91fecdf8aeaea2578b5bec336e0a91f8d1c8eb06fa7bb490",
+      "original_sha256": "6e9900a27cf7887e91fecdf8aeaea2578b5bec336e0a91f8d1c8eb06fa7bb490",
+      "change": "Unmodified original project generator."
+    },
+    {
+      "file": "src/verify_contract.py",
+      "bundle_sha256": "58db544b9ef76f8d7f13a18fb03adee5447a77afff776668f7bcce2f5dca6212",
+      "original_sha256": null,
+      "change": "New local contract validator authored for this source bundle."
+    },
+    {
+      "file": "src/verify_fbx.py",
+      "bundle_sha256": "2f3c72948ee9e17573c58cd725a63944f63d822476b2f72b06d7242767e3d2d5",
+      "original_sha256": "fc7519c223b3cd81fc38ac70d46cc0de9a0e7a8f961bc31da014f14256c6d30a",
+      "change": "Added manifest SHA-256 comparison and corrected atlas pixel-gutter measurement to 4096/6."
+    },
+    {
+      "file": "src/village.py",
+      "bundle_sha256": "e7d2e59d8ae73a14a4fe1c2e76550f33a4ba62e589dc1584611804bda3779235",
+      "original_sha256": "24fdf12cf7fd3f63774670b269071e453306bc2f9c04a5151f6920891cf2e4b8",
+      "change": "Added --no-render so scene generation can save the .blend without invoking a render."
+    },
+    {
+      "file": "src/wheelwright.py",
+      "bundle_sha256": "2905595b163a514aaa53c8e76f578bd1b1c37f0aef37a33fa43d13a329dfa99a",
+      "original_sha256": "2905595b163a514aaa53c8e76f578bd1b1c37f0aef37a33fa43d13a329dfa99a",
+      "change": "Unmodified original project generator."
+    }
+  ],
+  "new_tools": [
+    "build_assets.py",
+    "pack_sources.py",
+    "src/verify_contract.py"
+  ],
+  "dependency_modules": [
+    "Blender bpy",
+    "Blender mathutils",
+    "Blender bmesh",
+    "Blender bundled NumPy",
+    "Python standard library"
+  ],
+  "portability": "No asset downloads, external Python packages, credentials or machine-specific source paths are required.",
+  "reproducibility": "Fixed seeds for geometry and textures; generated FBX and .blend metadata may differ, with fresh manifest hashes per run."
+}

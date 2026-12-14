@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "pack_id": "alder_brook",
+  "setting": "Alder Brook, Massachusetts, circa May 1775 (original fiction)",
+  "source_campaign": "campaign.json",
+  "portrait_sheet": {
+    "file": "company_13_24.jpg",
+    "format": "image/jpeg",
+    "width": 1152,
+    "height": 864,
+    "columns": 4,
+    "rows": 3,
+    "cell_width": 288,
+    "cell_height": 288,
+    "order": "row_major_zero_based",
+    "generation_tool": "Antigravity built-in image-generator (generate_image, powered by Nano Banana)",
+    "generations": 1
+  },
+  "cast": [
+    {
+      "row": 0,
+      "column": 0,
+      "id": "patriot_00013",
+      "name": "Robert Foster",
+      "age": 26,
+      "trade": "teamster",
+      "role": "companion",
+      "line": "I grease my hubs before dawn; a dry axle costs more than a long detour."
+    },
+    {
+      "row": 0,
+      "column": 1,
+      "id": "patriot_00014",
+      "name": "David Morris",
+      "age": 29,
+      "trade": "farmer",
+      "role": "companion",
+      "line": "My north furrow yields early turnips, and half the cellar stays open to kin."
+    },
+    {
+      "row": 0,
+      "column": 2,
+      "id": "patriot_00015",
+      "name": "Silas Price",
+      "age": 32,
+      "trade": "merchant",
+      "role": "companion",
+      "line": "I weigh every salt cask twice and lock the daybook before I snuff the lamp."
+    },
+    {
+      "row": 0,
+      "column": 3,
+      "id": "patriot_00016",
+      "name": "James Parker",
+      "age": 35,
+      "trade": "miller",
+      "role": "companion",
+      "line": "I dress the millstones every fortnight so wet rye never gums the hopper."
+    },
+    {
+      "row": 1,
+      "column": 0,
+      "id": "patriot_00017",
+      "name": "Levi Hughes",
+      "age": 38,
+      "trade": "smith",
+      "role": "companion",
+      "line": "I keep scrap iron by the hearth for widows whose hearth hooks snap in frost."
+    },
+    {
+      "row": 1,
+      "column": 1,
+      "id": "patriot_00018",
+      "name": "Jonathan Cook",
+      "age": 41,
+      "trade": "teamster",
+      "role": "companion",
+      "line": "I walk the creek ford on foot before I trust a loaded dray to the mud."
+    },
+    {
+      "row": 1,
+      "column": 2,
+      "id": "patriot_00019",
+      "name": "Nathan Brooks",
+      "age": 44,
+      "trade": "farmer",
+      "role": "companion",
+      "line": "I cleared these stone walls by hand, and no Boston bailiff will price them."
+    },
+    {
+      "row": 1,
+      "column": 3,
+      "id": "patriot_00020",
+      "name": "Amos Collins",
+      "age": 47,
+      "trade": "merchant",
+      "role": "companion",
+      "line": "I trade wool for barrel staves when coin dries up; empty shelves feed nobody."
+    },
+    {
+      "row": 2,
+      "column": 0,
+      "id": "patriot_00021",
+      "name": "Matthew Baker",
+      "age": 21,
+      "trade": "miller",
+      "role": "companion",
+      "line": "I sweep the bolting bin at dusk and bag the fine middlings for the schoolhouse."
+    },
+    {
+      "row": 2,
+      "column": 1,
+      "id": "patriot_00022",
+      "name": "Andrew Bishop",
+      "age": 24,
+      "trade": "carpenter",
+      "role": "companion",
+      "line": "I season my oak pins a full year; green pegs loosen before the roof settles."
+    },
+    {
+      "row": 2,
+      "column": 2,
+      "id": "patriot_00023",
+      "name": "Simon Bennett",
+      "age": 27,
+      "trade": "hunter",
+      "role": "companion",
+      "line": "I track deer along the frost ridge and pack winter venison to the elders."
+    },
+    {
+      "row": 2,
+      "column": 3,
+      "id": "patriot_00024",
+      "name": "Edward Cole",
+      "age": 30,
+      "trade": "sailor",
+      "role": "companion",
+      "line": "I learned coastal soundings as a boy and mean to own a sloop share by autumn."
+    }
+  ]
+}

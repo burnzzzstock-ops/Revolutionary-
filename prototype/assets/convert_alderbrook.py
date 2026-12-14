@@ -11,7 +11,7 @@ destination = Path(__file__).resolve().parent / "generated"
 destination.mkdir(exist_ok=True)
 manifest = json.loads((source / "manifest.json").read_text(encoding="utf-8-sig"))
 assert manifest["schema"] == "revolutionary.alderbrook.1" and manifest["units"] == "m"
-wanted = {"TimberDwelling", "EnglishBarn", "VillageSmithy", "SupplyWagon",
+wanted = {"TimberBridge", "TimberDwelling", "EnglishBarn", "VillageSmithy", "SupplyWagon",
           "SupplyWagonEmpty", "Barrel", "Crate", "GrainSack", "SplitRail", "FenceEnd", "FieldstoneWall"}
 
 def verified(entry):
@@ -51,3 +51,4 @@ for key, entry in manifest["textures"].items():
     shutil.copyfile(verified(entry), destination / (key + ".png"))
     used[key] = entry["sha256"]
 (destination.parent / "source_hashes.json").write_text(json.dumps(used, indent=2, sort_keys=True) + "\n")
+

@@ -16,4 +16,8 @@ if (-not $Godot) {
 if (-not $Godot -or -not (Test-Path -LiteralPath $Godot)) { throw 'Godot 4.7.2 is required. Pass -Godot with its executable path.' }
 $arguments = @('--path', (Join-Path $repoPath 'prototype'))
 if ($Editor) { $arguments += '--editor' }
+if (-not $Editor -and -not (Test-Path -LiteralPath (Join-Path $repoPath 'prototype/.godot/imported'))) {
+    & $Godot @arguments --headless --import
+    if ($LASTEXITCODE -ne 0) { throw 'Campaign asset import failed.' }
+}
 & $Godot @arguments

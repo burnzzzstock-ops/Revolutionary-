@@ -2,6 +2,14 @@
 
 /swarm Build Revolutionary into a polished, playable American Revolution game. Use Gemini Neon for coding, integration, research and difficult debugging; use available Nano Banana image tools for original concept/reference, portraits, icons and appropriate texture work. Use Unreal for native production and Blender for actual editable 3D assets. Work from the latest master prompt, pinned goal, swarm ownership plan and verification reports in https://github.com/burnzzzstock-ops/Revolutionary- . The separate Spawn development target is https://www.spawn.co/@burnzzz0/game-2@dev . Inspect actual tools and account access before claiming execution.
 
+## Active handoff · The Return Fare
+
+Use [the current reference chapter](PLAY.md) and [test results](VALIDATION.md) as your baseline. Version 0.4 includes the council, a working wagon route, a bridge defense, 24 illustrated founding companions, a commission and a reply. The story and seven sandbox starts share a new slot. Preserve the earlier builds and saves. Earlier version notes below describe history.
+
+The next assignment is recovery after a lost crossing. Preserve distinct camp, village and wagon inventories, persistent absences and the general’s authority. Verify a scarce camp, an unavailable speaker, save and reload midway, and the cost of reopening a route. One editor owns shared changes. Validate each contribution in isolation, then test it in the running game.
+
+Neon has already supplied the Alder Brook illustration and both portrait sheets with character lines. Reuse their palette, face order and IDs. Work in an assigned folder with only relevant inputs. For each job return the actual filenames, useful checks and known limits. If a run times out, inspect and test any written artifacts before retrying. Use the existing allowance only. Reserve Extra High for difficult logic or review, and use one image generation per requested composition. Keep new work separate from the live game until reviewed.
+
 Move fast: implement a small running or visible increment, play or inspect it, fix the biggest problem, repeat, then polish. Deliver code, game assets and builds. Keep architecture proportional to the immediate playable slice. Use deeper reasoning where a concrete hard problem requires it. Keep the last working build and preserve other owners' changes.
 
 The game is primarily a Manor Lords-like village economy. The player grows a colonial settlement, supplies the military, and leads a Bannerlord-like personal company with The Patriot-style personal stakes. Add light family, loyalty, politics and succession. Patriots first; historical starting conditions and figures; a war outcome the player can change.

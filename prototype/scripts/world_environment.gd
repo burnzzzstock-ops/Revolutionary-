@@ -104,7 +104,7 @@ func _sample_height(x: float, z: float) -> float:
 	return ground
 
 
-func refresh_settlement(buildings: Array, center: Vector3, routes: Array = []) -> void:
+func refresh_settlement(buildings: Array, center: Vector3, routes: Array = [], crossing := false) -> void:
 	if is_instance_valid(_settlement_root):
 		remove_child(_settlement_root)
 		_settlement_root.queue_free()
@@ -120,7 +120,20 @@ func refresh_settlement(buildings: Array, center: Vector3, routes: Array = []) -
 	_make_flag(_settlement_root, town_center + Vector3(-5, 0, -10))
 	_make_well(_settlement_root, town_center + Vector3(-5, 0, 3))
 	for route in routes:
-		_make_road(_settlement_root, _to_vector3(route.from_position), _to_vector3(route.to_position), 3.25)
+		var a := _to_vector3(route.from_position)
+		var b := _to_vector3(route.to_position)
+		if crossing:
+			var span := a.lerp(b,0.67)
+			span.y = height_at(span.x,span.z) + 0.04
+			var direction := (b-a).normalized()
+			var yaw := atan2(direction.x,direction.z)
+			_make_road(_settlement_root, a, span - direction * 4.95, 3.25)
+			_make_road(_settlement_root, span + direction * 4.95, b, 3.25)
+			_make_brook(span, yaw)
+			if not add_visual(_settlement_root,"TimberBridge",span,yaw):
+				_add_box(_settlement_root,Vector3(3.4,0.16,10),span,_material("plank",Color("82613c")),yaw)
+		else:
+			_make_road(_settlement_root, a, b, 3.25)
 	_make_tree_line(town_center, buildings)
 	for index in range(buildings.size()):
 		var entry: Variant = buildings[index]
@@ -666,3 +679,49 @@ func _make_worker_details(parent: Node3D, workers: int) -> void:
 	for index in range(mini(workers, 3)):
 		if add_visual(parent, "Crate", Vector3(3 + index, 0, -5.2), 0.09 * index): continue
 		_add_box(parent, Vector3(0.8, 0.65, 0.8), Vector3(3 + index, 0.325, -5.2), _material("crate", Color("ac8d60")))
+
+func _make_brook(center: Vector3, yaw: float) -> void:
+	var channel := Node3D.new()
+	channel.position = center
+	channel.rotation.y = yaw
+	_settlement_root.add_child(channel)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var edge := SurfaceTool.new()
+	edge.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1775
+	for i in range(-54,55):
+		var x := float(i)
+		var u := x / 54.0
+		var width := minf(1, (1.0 - absf(u))*6) * (3.4 + sin(x*0.53)*0.25 + rng.randf_range(-0.28,0.28))
+		var bend := smoothstep(3,22,absf(x)) * (4.5 * sin(x*0.14) + 1.8 * sin(x*0.37))
+		for bank in [-1,1]:
+			var pos := Vector3(x,-0.011,bend + width * bank)
+			surface.set_normal(Vector3.UP)
+			surface.add_vertex(pos)
+			edge.set_normal(Vector3.UP)
+			edge.add_vertex(pos)
+			edge.set_normal(Vector3.UP)
+			edge.add_vertex(pos + Vector3(0,0.017,bank * rng.randf_range(0.18,0.75)))
+			if absf(x)>3.0 and rng.randf() < 0.40:
+				var rock := _add_cylinder(channel, rng.randf_range(0.17,0.58),rng.randf_range(0.2,0.55),pos,_material("riverstone",Color("696753")),0.14)
+				rock.rotation.z = rng.randf_range(-0.4,0.4)
+				rock.scale.z = 1.55
+			if i > -54:
+				var e := (i+54)*4 + (0 if bank == -1 else 2)
+				for n in [e-4,e-3,e,e,e-3,e+1]: edge.add_index(n)
+		if i > -54:
+			var c := (i+54)*2
+			for n in [c-2,c-1,c,c,c-1,c+1]: surface.add_index(n)
+	for layer in [surface,edge]:
+		var visual := MeshInstance3D.new()
+		visual.mesh = layer.commit()
+		visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat := _material("brook", Color("40656a"),0.44) if layer == surface else _material("earth", Color("766649"))
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.albedo_texture = _materials["turf"].albedo_texture
+		mat.uv1_triplanar = true
+		mat.uv1_scale = Vector3(0.055,0.15,0.85)
+		visual.material_override = mat
+		channel.add_child(visual)

@@ -1,5 +1,13 @@
 # Prototype validation
 
+## Version 0.4 · The Return Fare
+
+Windows ZIP SHA-256 `6B105857BF022789C5B854F93820934AC9FC31DFE0729EC82CAD902DB7CDE5F2`. The packaged files were checked against their originals. Eight release runs on the development RTX 5090 exercised the game and captured the menu, village, company, journal and crossing. They establish visual and functional coverage only.
+
+The 0.4 story suite passed 175 assertions. Tests include a delayed wagon and reload, an independent reply, keeping the company, withdrawal and loss. The release includes six decisions and 24 founding profiles. Losing or leaving the crossing concludes this version of the chapter. The river is scenic. Independent armies are represented by reports.
+
+Use the repository test script for an asset import, campaign, battle, integration, story, scene and smoke checks. Blender sources and export validation are in [the art kit](../art/README.md).
+
 Validated on the development Windows PC with Godot 4.7.2. See `PERFORMANCE.md` for hardware, scenarios, limitations and measured timings.
 
 ## Version 0.3 village art

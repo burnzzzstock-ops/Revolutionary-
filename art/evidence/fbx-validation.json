@@ -1,0 +1,2084 @@
+{
+  "assets": 13,
+  "atlas_min_padding_px": 10,
+  "blender": "4.5.17 LTS",
+  "check": "Blender default FBX reimport",
+  "errors": [],
+  "files": [
+    {
+      "bounds_m": [
+        [
+          -0.2873124,
+          -0.2873124,
+          0.0
+        ],
+        [
+          0.2873124,
+          0.2873124,
+          0.8
+        ]
+      ],
+      "collision": [
+        {
+          "bounds_m": [
+            [
+              -0.233,
+              -0.233,
+              0.0
+            ],
+            [
+              0.233,
+              0.233,
+              0.8
+            ]
+          ],
+          "mesh": "UCX_SM_RV_Barrel_00"
+        }
+      ],
+      "dimensions_m": [
+        0.5746249,
+        0.5746249,
+        0.8
+      ],
+      "errors": [],
+      "file": "FBX/SM_RV_Barrel.fbx",
+      "id": "Barrel",
+      "lod": 0,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_Barrel",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "339156c98fc09703b0c5be468bf2f6dde110c0633194b7c35e906175ef6d8616",
+      "shells": 34,
+      "triangles": 2520,
+      "uv0": {
+        "cells_used": 4,
+        "collapsed_triangles": 0,
+        "corners": 7560,
+        "min_padding_px": 23.9207
+      },
+      "vertices": 1312
+    },
+    {
+      "bounds_m": [
+        [
+          -0.279,
+          -0.279,
+          0.0
+        ],
+        [
+          0.279,
+          0.279,
+          0.8
+        ]
+      ],
+      "collision": [],
+      "dimensions_m": [
+        0.558,
+        0.558,
+        0.8
+      ],
+      "errors": [],
+      "file": "LOD1/SM_RV_Barrel_LOD1.fbx",
+      "id": "Barrel",
+      "lod": 1,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_Barrel",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "660f13606152d021dffc43574412d7491ca3ccf775796ba6a58c3bec87f2a7a9",
+      "shells": 3,
+      "triangles": 172,
+      "uv0": {
+        "cells_used": 2,
+        "collapsed_triangles": 0,
+        "corners": 516,
+        "min_padding_px": 26.0603
+      },
+      "vertices": 88
+    },
+    {
+      "bounds_m": [
+        [
+          -0.39,
+          -0.258,
+          0.0
+        ],
+        [
+          0.39,
+          0.258,
+          0.46
+        ]
+      ],
+      "collision": [
+        {
+          "bounds_m": [
+            [
+              -0.39,
+              -0.255,
+              0.0
+            ],
+            [
+              0.39,
+              0.255,
+              0.46
+            ]
+          ],
+          "mesh": "UCX_SM_RV_Crate_00"
+        }
+      ],
+      "dimensions_m": [
+        0.7800001,
+        0.516,
+        0.46
+      ],
+      "errors": [],
+      "file": "FBX/SM_RV_Crate.fbx",
+      "id": "Crate",
+      "lod": 0,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_Crate",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "d398da1ac654a8297851b68c8d57f1302845d4996c04ecfb0f05616a43d3ecfb",
+      "shells": 33,
+      "triangles": 1100,
+      "uv0": {
+        "cells_used": 5,
+        "collapsed_triangles": 0,
+        "corners": 3300,
+        "min_padding_px": 24.282
+      },
+      "vertices": 616
+    },
+    {
+      "bounds_m": [
+        [
+          -0.386,
+          -0.252,
+          0.0
+        ],
+        [
+          0.386,
+          0.252,
+          0.46
+        ]
+      ],
+      "collision": [],
+      "dimensions_m": [
+        0.7720001,
+        0.5040001,
+        0.46
+      ],
+      "errors": [],
+      "file": "LOD1/SM_RV_Crate_LOD1.fbx",
+      "id": "Crate",
+      "lod": 1,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_Crate",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "35e1f0cee267c33aea44da9a4526109c43cf8f26e1a57d9697a18618316ab113",
+      "shells": 1,
+      "triangles": 12,
+      "uv0": {
+        "cells_used": 1,
+        "collapsed_triangles": 0,
+        "corners": 36,
+        "min_padding_px": 27.936
+      },
+      "vertices": 8
+    },
+    {
+      "bounds_m": [
+        [
+          -5.4650002,
+          -3.9920515,
+          -0.05
+        ],
+        [
+          6.2569523,
+          3.7235002,
+          6.6800003
+        ]
+      ],
+      "collision": [
+        {
+          "bounds_m": [
+            [
+              -5.1150001,
+              -3.2150004,
+              -0.03
+            ],
+            [
+              5.1150001,
+              3.2150004,
+              3.8299999
+            ]
+          ],
+          "mesh": "UCX_SM_RV_EnglishBarn_00"
+        },
+        {
+          "bounds_m": [
+            [
+              -5.1050002,
+              -1.6300004,
+              3.8150001
+            ],
+            [
+              5.1050002,
+              1.6300004,
+              5.145
+            ]
+          ],
+          "mesh": "UCX_SM_RV_EnglishBarn_01"
+        },
+        {
+          "bounds_m": [
+            [
+              -5.3600001,
+              -3.5461817,
+              3.5597181
+            ],
+            [
+              5.3600004,
+              0.0601815,
+              6.6002817
+            ]
+          ],
+          "mesh": "UCX_SM_RV_EnglishBarn_02"
+        },
+        {
+          "bounds_m": [
+            [
+              -5.3600004,
+              -0.0601815,
+              3.5597181
+            ],
+            [
+              5.3600001,
+              3.5461817,
+              6.6002817
+            ]
+          ],
+          "mesh": "UCX_SM_RV_EnglishBarn_03"
+        },
+        {
+          "bounds_m": [
+            [
+              5.2555976,
+              -0.4449995,
+              -0.0286024
+            ],
+            [
+              6.2684026,
+              0.1050006,
+              3.7306023
+            ]
+          ],
+          "mesh": "UCX_SM_RV_EnglishBarn_04"
+        }
+      ],
+      "dimensions_m": [
+        11.7219525,
+        7.7155517,
+        6.7300003
+      ],
+      "errors": [],
+      "file": "FBX/SM_RV_EnglishBarn.fbx",
+      "id": "EnglishBarn",
+      "lod": 0,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_EnglishBarn",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "278781829ff393dc7097016c8169561181941cdaa59d03ec5c3e94b7f1545b1b",
+      "shells": 1914,
+      "triangles": 17812,
+      "uv0": {
+        "cells_used": 17,
+        "collapsed_triangles": 0,
+        "corners": 53436,
+        "min_padding_px": 23.8932
+      },
+      "vertices": 12734
+    },
+    {
+      "bounds_m": [
+        [
+          -5.4650002,
+          -3.9920515,
+          -0.05
+        ],
+        [
+          6.2569523,
+          3.7235002,
+          6.6800003
+        ]
+      ],
+      "collision": [],
+      "dimensions_m": [
+        11.7219525,
+        7.7155517,
+        6.7300003
+      ],
+      "errors": [],
+      "file": "LOD1/SM_RV_EnglishBarn_LOD1.fbx",
+      "id": "EnglishBarn",
+      "lod": 1,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_EnglishBarn",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "7bf0594b6dc38d6c7f3ee3ea23f0e22404a237c48d1fab44ea0de27fc1ae9c05",
+      "shells": 161,
+      "triangles": 2024,
+      "uv0": {
+        "cells_used": 12,
+        "collapsed_triangles": 0,
+        "corners": 6072,
+        "min_padding_px": 23.8932
+      },
+      "vertices": 1334
+    },
+    {
+      "bounds_m": [
+        [
+          -0.09975,
+          -0.09975,
+          -0.2
+        ],
+        [
+          0.09975,
+          0.09975,
+          1.302
+        ]
+      ],
+      "collision": [
+        {
+          "bounds_m": [
+            [
+              -0.095,
+              -0.095,
+              -0.15
+            ],
+            [
+              0.095,
+              0.095,
+              1.27
+            ]
+          ],
+          "mesh": "UCX_SM_RV_FenceEnd_00"
+        }
+      ],
+      "dimensions_m": [
+        0.1995,
+        0.1995,
+        1.502
+      ],
+      "errors": [],
+      "file": "FBX/SM_RV_FenceEnd.fbx",
+      "id": "FenceEnd",
+      "lod": 0,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_FenceEnd",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "8e5cd5d514c1e464eb93fa78f0c85f70005550d66797f5cca207064ed243c7c8",
+      "shells": 1,
+      "triangles": 60,
+      "uv0": {
+        "cells_used": 1,
+        "collapsed_triangles": 0,
+        "corners": 180,
+        "min_padding_px": 26.3927
+      },
+      "vertices": 32
+    },
+    {
+      "bounds_m": [
+        [
+          -0.095,
+          -0.095,
+          -0.2
+        ],
+        [
+          0.095,
+          0.095,
+          1.27
+        ]
+      ],
+      "collision": [],
+      "dimensions_m": [
+        0.19,
+        0.19,
+        1.47
+      ],
+      "errors": [],
+      "file": "LOD1/SM_RV_FenceEnd_LOD1.fbx",
+      "id": "FenceEnd",
+      "lod": 1,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_FenceEnd",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "198d9fdf0bd3616668c5dd4ed5e8686b3b6ca57bcfdeb7f3252d74296e2becbd",
+      "shells": 1,
+      "triangles": 12,
+      "uv0": {
+        "cells_used": 1,
+        "collapsed_triangles": 0,
+        "corners": 36,
+        "min_padding_px": 23.8934
+      },
+      "vertices": 8
+    },
+    {
+      "bounds_m": [
+        [
+          -0.12705,
+          -0.1369998,
+          -0.2
+        ],
+        [
+          2.9691477,
+          0.12705,
+          1.432
+        ]
+      ],
+      "collision": [
+        {
+          "bounds_m": [
+            [
+              -0.1129999,
+              -0.122,
+              -0.0225
+            ],
+            [
+              2.977,
+              0.1220003,
+              1.2225001
+            ]
+          ],
+          "mesh": "UCX_SM_RV_FieldGate_00"
+        }
+      ],
+      "dimensions_m": [
+        3.0961977,
+        0.2640498,
+        1.632
+      ],
+      "errors": [],
+      "file": "FBX/SM_RV_FieldGate.fbx",
+      "id": "FieldGate",
+      "lod": 0,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_FieldGate",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "9160c9d78a754a35a2f9dcb762b4163f70ec89beb93b20a6a856e85ea12d82e2",
+      "shells": 31,
+      "triangles": 1024,
+      "uv0": {
+        "cells_used": 4,
+        "collapsed_triangles": 0,
+        "corners": 3072,
+        "min_padding_px": 23.8933
+      },
+      "vertices": 574
+    },
+    {
+      "bounds_m": [
+        [
+          -0.121,
+          -0.1369998,
+          -0.2
+        ],
+        [
+          2.9700577,
+          0.121,
+          1.4000001
+        ]
+      ],
+      "collision": [],
+      "dimensions_m": [
+        3.0910577,
+        0.2579998,
+        1.6000001
+      ],
+      "errors": [],
+      "file": "LOD1/SM_RV_FieldGate_LOD1.fbx",
+      "id": "FieldGate",
+      "lod": 1,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_FieldGate",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "4213795762e53513cac0592c2f42e8b995a6a4fe78db5349f478b4100b4a15e4",
+      "shells": 16,
+      "triangles": 192,
+      "uv0": {
+        "cells_used": 4,
+        "collapsed_triangles": 0,
+        "corners": 576,
+        "min_padding_px": 23.8933
+      },
+      "vertices": 128
+    },
+    {
+      "bounds_m": [
+        [
+          -0.047544,
+          -0.3983945,
+          -0.1113397
+        ],
+        [
+          3.0342655,
+          0.3598372,
+          0.993016
+        ]
+      ],
+      "collision": [
+        {
+          "bounds_m": [
+            [
+              -0.0,
+              -0.2725,
+              -0.0725
+            ],
+            [
+              3.0,
+              0.2725003,
+              0.9025
+            ]
+          ],
+          "mesh": "UCX_SM_RV_FieldstoneWall_00"
+        }
+      ],
+      "dimensions_m": [
+        3.0818095,
+        0.7582317,
+        1.1043558
+      ],
+      "errors": [],
+      "file": "FBX/SM_RV_FieldstoneWall.fbx",
+      "id": "FieldstoneWall",
+      "lod": 0,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_FieldstoneWall",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "e4e0cb4a98b88cbd4dca23445785fa2bba4957aed79a2926019243cd16473621",
+      "shells": 61,
+      "triangles": 3660,
+      "uv0": {
+        "cells_used": 3,
+        "collapsed_triangles": 0,
+        "corners": 10980,
+        "min_padding_px": 23.9074
+      },
+      "vertices": 1952
+    },
+    {
+      "bounds_m": [
+        [
+          -0.0,
+          -0.3278495,
+          -0.1006729
+        ],
+        [
+          3.0,
+          0.3243127,
+          0.9303291
+        ]
+      ],
+      "collision": [],
+      "dimensions_m": [
+        3.0000001,
+        0.6521622,
+        1.031002
+      ],
+      "errors": [],
+      "file": "LOD1/SM_RV_FieldstoneWall_LOD1.fbx",
+      "id": "FieldstoneWall",
+      "lod": 1,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_FieldstoneWall",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "8e7ec56f3e5ccf39332d54d74da887cf111ac9b20b01ca2623343f2a715d230e",
+      "shells": 19,
+      "triangles": 228,
+      "uv0": {
+        "cells_used": 3,
+        "collapsed_triangles": 0,
+        "corners": 684,
+        "min_padding_px": 23.8933
+      },
+      "vertices": 152
+    },
+    {
+      "bounds_m": [
+        [
+          -0.2129215,
+          -0.1635501,
+          0.0
+        ],
+        [
+          0.2270785,
+          0.1684499,
+          0.676
+        ]
+      ],
+      "collision": [
+        {
+          "bounds_m": [
+            [
+              -0.1975,
+              -0.1405,
+              0.0
+            ],
+            [
+              0.1975,
+              0.1405,
+              0.504
+            ]
+          ],
+          "mesh": "UCX_SM_RV_GrainSack_00"
+        }
+      ],
+      "dimensions_m": [
+        0.44,
+        0.332,
+        0.676
+      ],
+      "errors": [],
+      "file": "FBX/SM_RV_GrainSack.fbx",
+      "id": "GrainSack",
+      "lod": 0,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_GrainSack",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "a67426a19096ea1593ebec7f9ad97a46a596a7c900442de8bee0902211da6db5",
+      "shells": 8,
+      "triangles": 848,
+      "uv0": {
+        "cells_used": 3,
+        "collapsed_triangles": 0,
+        "corners": 2544,
+        "min_padding_px": 24.2782
+      },
+      "vertices": 434
+    },
+    {
+      "bounds_m": [
+        [
+          -0.2129215,
+          -0.1635501,
+          0.0
+        ],
+        [
+          0.2270785,
+          0.1684499,
+          0.676
+        ]
+      ],
+      "collision": [],
+      "dimensions_m": [
+        0.44,
+        0.332,
+        0.676
+      ],
+      "errors": [],
+      "file": "LOD1/SM_RV_GrainSack_LOD1.fbx",
+      "id": "GrainSack",
+      "lod": 1,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_GrainSack",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "49eac90ed3cc3bee3803035fe8bc37ac68d08095a8dc746117b9927ff8d38f37",
+      "shells": 1,
+      "triangles": 80,
+      "uv0": {
+        "cells_used": 1,
+        "collapsed_triangles": 0,
+        "corners": 240,
+        "min_padding_px": 25.9256
+      },
+      "vertices": 42
+    },
+    {
+      "bounds_m": [
+        [
+          -0.09975,
+          -0.09975,
+          -0.2
+        ],
+        [
+          2.9549999,
+          0.09975,
+          1.302
+        ]
+      ],
+      "collision": [
+        {
+          "bounds_m": [
+            [
+              -0.0799999,
+              -0.1025,
+              -0.01
+            ],
+            [
+              3.0,
+              0.1025003,
+              1.16
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SplitRail_00"
+        }
+      ],
+      "dimensions_m": [
+        3.0547499,
+        0.1995,
+        1.502
+      ],
+      "errors": [],
+      "file": "FBX/SM_RV_SplitRail.fbx",
+      "id": "SplitRail",
+      "lod": 0,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_SplitRail",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "2c7f7722a6dc57a6a281ca95933d78c05db426eeb31338582697a23c1dfcbdf4",
+      "shells": 4,
+      "triangles": 264,
+      "uv0": {
+        "cells_used": 3,
+        "collapsed_triangles": 0,
+        "corners": 792,
+        "min_padding_px": 24.1082
+      },
+      "vertices": 140
+    },
+    {
+      "bounds_m": [
+        [
+          -0.095,
+          -0.095,
+          -0.2
+        ],
+        [
+          2.9549999,
+          0.095,
+          1.27
+        ]
+      ],
+      "collision": [],
+      "dimensions_m": [
+        3.0499999,
+        0.19,
+        1.47
+      ],
+      "errors": [],
+      "file": "LOD1/SM_RV_SplitRail_LOD1.fbx",
+      "id": "SplitRail",
+      "lod": 1,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_SplitRail",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "2b1b02d84c24faebe6852b7aab9a5d9c96b81c2553c83b3d71d633f7748a7472",
+      "shells": 4,
+      "triangles": 48,
+      "uv0": {
+        "cells_used": 3,
+        "collapsed_triangles": 0,
+        "corners": 144,
+        "min_padding_px": 23.8933
+      },
+      "vertices": 32
+    },
+    {
+      "bounds_m": [
+        [
+          -1.012,
+          -3.7002952,
+          0.0
+        ],
+        [
+          1.012,
+          1.5200001,
+          1.83
+        ]
+      ],
+      "collision": [
+        {
+          "bounds_m": [
+            [
+              -0.0679999,
+              -3.6726165,
+              0.4881568
+            ],
+            [
+              0.0680003,
+              -1.3693834,
+              0.8738432
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagon_00"
+        },
+        {
+          "bounds_m": [
+            [
+              -0.6969999,
+              -1.6190001,
+              0.6
+            ],
+            [
+              -0.0749999,
+              -1.521,
+              0.7
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagon_01"
+        },
+        {
+          "bounds_m": [
+            [
+              0.0750002,
+              -1.6190001,
+              0.6
+            ],
+            [
+              0.6970002,
+              -1.521,
+              0.7
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagon_02"
+        },
+        {
+          "bounds_m": [
+            [
+              -0.7250001,
+              -1.3620001,
+              0.636
+            ],
+            [
+              0.7250001,
+              1.3620001,
+              1.436
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagon_03"
+        },
+        {
+          "bounds_m": [
+            [
+              -0.9089999,
+              -1.3094002,
+              0.0
+            ],
+            [
+              -0.7689999,
+              -0.4206001,
+              1.01
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagon_04"
+        },
+        {
+          "bounds_m": [
+            [
+              -0.9090001,
+              0.2885999,
+              0.0
+            ],
+            [
+              -0.769,
+              1.4414,
+              1.3099999
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagon_05"
+        },
+        {
+          "bounds_m": [
+            [
+              0.769,
+              -1.3094,
+              0.0
+            ],
+            [
+              0.9090001,
+              -0.4205999,
+              1.01
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagon_06"
+        },
+        {
+          "bounds_m": [
+            [
+              0.7689999,
+              0.2886001,
+              0.0
+            ],
+            [
+              0.909,
+              1.4414001,
+              1.3099999
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagon_07"
+        },
+        {
+          "bounds_m": [
+            [
+              -0.5800001,
+              -1.2150001,
+              1.4460001
+            ],
+            [
+              0.5800001,
+              1.2150001,
+              1.786
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagon_08"
+        }
+      ],
+      "dimensions_m": [
+        2.0240001,
+        5.2202953,
+        1.83
+      ],
+      "errors": [],
+      "file": "FBX/SM_RV_SupplyWagon.fbx",
+      "id": "SupplyWagon",
+      "lod": 0,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_SupplyWagon",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "68c70d5679e5ff21fc987c21c8ddd80959d87f883571a8f0a1534174cfc3d569",
+      "shells": 280,
+      "triangles": 11500,
+      "uv0": {
+        "cells_used": 8,
+        "collapsed_triangles": 0,
+        "corners": 34500,
+        "min_padding_px": 23.8932
+      },
+      "vertices": 6276
+    },
+    {
+      "bounds_m": [
+        [
+          -0.9960001,
+          -3.7019999,
+          0.0
+        ],
+        [
+          0.9960001,
+          1.5200001,
+          1.83
+        ]
+      ],
+      "collision": [],
+      "dimensions_m": [
+        1.9920002,
+        5.222,
+        1.83
+      ],
+      "errors": [],
+      "file": "LOD1/SM_RV_SupplyWagon_LOD1.fbx",
+      "id": "SupplyWagon",
+      "lod": 1,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_SupplyWagon",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "e44bf4b000ce077aec35cb8177b9034d3abe7e45ed5257e326704474aa33dec3",
+      "shells": 106,
+      "triangles": 2396,
+      "uv0": {
+        "cells_used": 7,
+        "collapsed_triangles": 0,
+        "corners": 7188,
+        "min_padding_px": 23.8932
+      },
+      "vertices": 1392
+    },
+    {
+      "bounds_m": [
+        [
+          -1.012,
+          -3.7002952,
+          0.0
+        ],
+        [
+          1.012,
+          1.5200001,
+          1.4719976
+        ]
+      ],
+      "collision": [
+        {
+          "bounds_m": [
+            [
+              -0.0679999,
+              -3.6726165,
+              0.4881568
+            ],
+            [
+              0.0680003,
+              -1.3693834,
+              0.8738432
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagonEmpty_00"
+        },
+        {
+          "bounds_m": [
+            [
+              -0.6969999,
+              -1.6190001,
+              0.6
+            ],
+            [
+              -0.0749999,
+              -1.521,
+              0.7
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagonEmpty_01"
+        },
+        {
+          "bounds_m": [
+            [
+              0.0750002,
+              -1.6190001,
+              0.6
+            ],
+            [
+              0.6970002,
+              -1.521,
+              0.7
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagonEmpty_02"
+        },
+        {
+          "bounds_m": [
+            [
+              -0.7250001,
+              -1.3620001,
+              0.636
+            ],
+            [
+              0.7250001,
+              1.3620001,
+              1.436
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagonEmpty_03"
+        },
+        {
+          "bounds_m": [
+            [
+              -0.9089999,
+              -1.3094002,
+              0.0
+            ],
+            [
+              -0.7689999,
+              -0.4206001,
+              1.01
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagonEmpty_04"
+        },
+        {
+          "bounds_m": [
+            [
+              -0.9090001,
+              0.2885999,
+              0.0
+            ],
+            [
+              -0.769,
+              1.4414,
+              1.3099999
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagonEmpty_05"
+        },
+        {
+          "bounds_m": [
+            [
+              0.769,
+              -1.3094,
+              0.0
+            ],
+            [
+              0.9090001,
+              -0.4205999,
+              1.01
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagonEmpty_06"
+        },
+        {
+          "bounds_m": [
+            [
+              0.7689999,
+              0.2886001,
+              0.0
+            ],
+            [
+              0.909,
+              1.4414001,
+              1.3099999
+            ]
+          ],
+          "mesh": "UCX_SM_RV_SupplyWagonEmpty_07"
+        }
+      ],
+      "dimensions_m": [
+        2.0240001,
+        5.2202953,
+        1.4719976
+      ],
+      "errors": [],
+      "file": "FBX/SM_RV_SupplyWagonEmpty.fbx",
+      "id": "SupplyWagonEmpty",
+      "lod": 0,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_SupplyWagonEmpty",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "af3a5cb286d5ee6ab0e871f38161d6142a2faca4457aea879e8dbc73b8d79461",
+      "shells": 211,
+      "triangles": 8240,
+      "uv0": {
+        "cells_used": 6,
+        "collapsed_triangles": 0,
+        "corners": 24720,
+        "min_padding_px": 23.8932
+      },
+      "vertices": 4528
+    },
+    {
+      "bounds_m": [
+        [
+          -0.9960001,
+          -3.7019999,
+          0.0
+        ],
+        [
+          0.9960001,
+          1.5200001,
+          1.4726536
+        ]
+      ],
+      "collision": [],
+      "dimensions_m": [
+        1.9920002,
+        5.222,
+        1.4726536
+      ],
+      "errors": [],
+      "file": "LOD1/SM_RV_SupplyWagonEmpty_LOD1.fbx",
+      "id": "SupplyWagonEmpty",
+      "lod": 1,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_SupplyWagonEmpty",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "fe4af9667e31e307c51698bb0baaf43da09749cfe0f2ec00db6ebc19d7c1854b",
+      "shells": 93,
+      "triangles": 1696,
+      "uv0": {
+        "cells_used": 5,
+        "collapsed_triangles": 0,
+        "corners": 5088,
+        "min_padding_px": 23.8932
+      },
+      "vertices": 1024
+    },
+    {
+      "bounds_m": [
+        [
+          -1.901482,
+          -5.0000002,
+          -2.2076397
+        ],
+        [
+          1.9033324,
+          5.0000002,
+          1.1249151
+        ]
+      ],
+      "collision": [
+        {
+          "bounds_m": [
+            [
+              -1.8800004,
+              -5.0000002,
+              -0.386
+            ],
+            [
+              1.8800004,
+              5.0000002,
+              0.0
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberBridge_00"
+        },
+        {
+          "bounds_m": [
+            [
+              -1.8549997,
+              -4.9225003,
+              -1.5575
+            ],
+            [
+              1.8550004,
+              -4.1674999,
+              -0.3825001
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberBridge_01"
+        },
+        {
+          "bounds_m": [
+            [
+              -1.6910858,
+              -1.7950001,
+              -2.2
+            ],
+            [
+              -1.3410859,
+              -1.4550002,
+              -0.58
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberBridge_02"
+        },
+        {
+          "bounds_m": [
+            [
+              -0.1749999,
+              -1.795,
+              -2.2
+            ],
+            [
+              0.1750002,
+              -1.455,
+              -0.58
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberBridge_03"
+        },
+        {
+          "bounds_m": [
+            [
+              1.3410862,
+              -1.7949998,
+              -2.2
+            ],
+            [
+              1.6910861,
+              -1.4549999,
+              -0.58
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberBridge_04"
+        },
+        {
+          "bounds_m": [
+            [
+              -1.8240004,
+              -4.9850003,
+              0.0
+            ],
+            [
+              -1.5019995,
+              4.985,
+              0.98
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberBridge_05"
+        },
+        {
+          "bounds_m": [
+            [
+              -1.8550004,
+              4.1674999,
+              -1.5575
+            ],
+            [
+              1.8549997,
+              4.9225003,
+              -0.3825001
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberBridge_06"
+        },
+        {
+          "bounds_m": [
+            [
+              -1.6910861,
+              1.4549999,
+              -2.2
+            ],
+            [
+              -1.3410862,
+              1.7949998,
+              -0.58
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberBridge_07"
+        },
+        {
+          "bounds_m": [
+            [
+              -0.1750002,
+              1.455,
+              -2.2
+            ],
+            [
+              0.1749999,
+              1.795,
+              -0.58
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberBridge_08"
+        },
+        {
+          "bounds_m": [
+            [
+              1.3410859,
+              1.4550002,
+              -2.2
+            ],
+            [
+              1.6910858,
+              1.7950001,
+              -0.58
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberBridge_09"
+        },
+        {
+          "bounds_m": [
+            [
+              1.5019995,
+              -4.985,
+              0.0
+            ],
+            [
+              1.8240004,
+              4.9850003,
+              0.98
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberBridge_10"
+        }
+      ],
+      "dimensions_m": [
+        3.8048144,
+        10.0000003,
+        3.3325548
+      ],
+      "errors": [],
+      "file": "FBX/SM_RV_TimberBridge.fbx",
+      "id": "TimberBridge",
+      "lod": 0,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_TimberBridge",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "c068adc0445c586715a4ee853007e561976ca9d84905924b51d5c82dce2b91c8",
+      "shells": 178,
+      "triangles": 7752,
+      "uv0": {
+        "cells_used": 5,
+        "collapsed_triangles": 0,
+        "corners": 23256,
+        "min_padding_px": 23.8932
+      },
+      "vertices": 4232
+    },
+    {
+      "bounds_m": [
+        [
+          -1.8999996,
+          -5.0000002,
+          -2.2069566
+        ],
+        [
+          1.9011283,
+          5.0000002,
+          1.072
+        ]
+      ],
+      "collision": [],
+      "dimensions_m": [
+        3.8011279,
+        10.0000003,
+        3.2789567
+      ],
+      "errors": [],
+      "file": "LOD1/SM_RV_TimberBridge_LOD1.fbx",
+      "id": "TimberBridge",
+      "lod": 1,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_TimberBridge",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "2eaa74c93e7ba548f5108e92edeceb6fde5b339197215dad716195b9f65b2597",
+      "shells": 57,
+      "triangles": 732,
+      "uv0": {
+        "cells_used": 5,
+        "collapsed_triangles": 0,
+        "corners": 2196,
+        "min_padding_px": 23.8932
+      },
+      "vertices": 480
+    },
+    {
+      "bounds_m": [
+        [
+          -4.2269999,
+          -3.7930001,
+          -0.1013277
+        ],
+        [
+          4.2269999,
+          3.2213115,
+          6.8975
+        ]
+      ],
+      "collision": [
+        {
+          "bounds_m": [
+            [
+              -3.9250002,
+              -2.8300003,
+              -0.095
+            ],
+            [
+              3.9250002,
+              2.8300003,
+              3.135
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberDwelling_00"
+        },
+        {
+          "bounds_m": [
+            [
+              -0.8799998,
+              -3.7230001,
+              0.0
+            ],
+            [
+              0.8800003,
+              -2.8029999,
+              0.308
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberDwelling_01"
+        },
+        {
+          "bounds_m": [
+            [
+              -4.1199999,
+              -3.1633765,
+              2.8930774
+            ],
+            [
+              4.1200002,
+              0.0433766,
+              5.6109223
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberDwelling_02"
+        },
+        {
+          "bounds_m": [
+            [
+              -4.1200002,
+              -0.0433766,
+              2.8930774
+            ],
+            [
+              4.1199999,
+              3.1633765,
+              5.6109223
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberDwelling_03"
+        },
+        {
+          "bounds_m": [
+            [
+              -1.1510001,
+              -0.3285001,
+              5.2765002
+            ],
+            [
+              0.091,
+              0.5565,
+              6.8934999
+            ]
+          ],
+          "mesh": "UCX_SM_RV_TimberDwelling_04"
+        }
+      ],
+      "dimensions_m": [
+        8.4539998,
+        7.0143115,
+        6.9988277
+      ],
+      "errors": [],
+      "file": "FBX/SM_RV_TimberDwelling.fbx",
+      "id": "TimberDwelling",
+      "lod": 0,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_TimberDwelling",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "ff14abba9e3c41bd111f7b1d92d1e9818dbfac6644e8e7ce7e7d8b3aadc6042f",
+      "shells": 2114,
+      "triangles": 28788,
+      "uv0": {
+        "cells_used": 24,
+        "collapsed_triangles": 0,
+        "corners": 86364,
+        "min_padding_px": 23.8932
+      },
+      "vertices": 18622
+    },
+    {
+      "bounds_m": [
+        [
+          -4.2269999,
+          -3.7930001,
+          -0.075
+        ],
+        [
+          4.2269999,
+          3.2257971,
+          6.8975
+        ]
+      ],
+      "collision": [],
+      "dimensions_m": [
+        8.4539998,
+        7.0187971,
+        6.9725
+      ],
+      "errors": [],
+      "file": "LOD1/SM_RV_TimberDwelling_LOD1.fbx",
+      "id": "TimberDwelling",
+      "lod": 1,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_TimberDwelling",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "3b5b7b2ddc8871310f8b7a6b42a958b17284a763ea5166d2614746ac0b646ae5",
+      "shells": 162,
+      "triangles": 1972,
+      "uv0": {
+        "cells_used": 19,
+        "collapsed_triangles": 0,
+        "corners": 5916,
+        "min_padding_px": 23.8932
+      },
+      "vertices": 1310
+    },
+    {
+      "bounds_m": [
+        [
+          -4.6939772,
+          -3.2200004,
+          -0.05
+        ],
+        [
+          4.6853921,
+          2.9099999,
+          5.5415001
+        ]
+      ],
+      "collision": [
+        {
+          "bounds_m": [
+            [
+              -4.325,
+              -2.5250005,
+              -0.04
+            ],
+            [
+              -0.0749998,
+              2.5250001,
+              3.0799999
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_00"
+        },
+        {
+          "bounds_m": [
+            [
+              -3.2500002,
+              -2.5250004,
+              3.0799999
+            ],
+            [
+              -1.1499999,
+              2.525,
+              4.0999999
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_01"
+        },
+        {
+          "bounds_m": [
+            [
+              -4.6849616,
+              -2.8350004,
+              2.8309565
+            ],
+            [
+              -2.1250386,
+              2.8349999,
+              5.1390433
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_02"
+        },
+        {
+          "bounds_m": [
+            [
+              -2.2749612,
+              -2.8350002,
+              2.8309565
+            ],
+            [
+              0.2849614,
+              2.8350001,
+              5.1390433
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_03"
+        },
+        {
+          "bounds_m": [
+            [
+              0.0162742,
+              -2.7625,
+              2.1973817
+            ],
+            [
+              4.6117256,
+              2.7625005,
+              2.9886181
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_04"
+        },
+        {
+          "bounds_m": [
+            [
+              4.0870001,
+              -2.4879998,
+              -0.0215
+            ],
+            [
+              4.3129999,
+              -2.2599996,
+              2.1915002
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_05"
+        },
+        {
+          "bounds_m": [
+            [
+              4.0869999,
+              -0.1139996,
+              -0.0215
+            ],
+            [
+              4.3129997,
+              0.1140004,
+              2.1915002
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_06"
+        },
+        {
+          "bounds_m": [
+            [
+              4.0869997,
+              2.2600003,
+              -0.0215
+            ],
+            [
+              4.3129995,
+              2.4880005,
+              2.1915002
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_07"
+        },
+        {
+          "bounds_m": [
+            [
+              0.07,
+              2.3665001,
+              -0.0029999
+            ],
+            [
+              4.2699998,
+              2.4935004,
+              2.0970001
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_08"
+        },
+        {
+          "bounds_m": [
+            [
+              0.3899999,
+              -1.0015,
+              -0.0285
+            ],
+            [
+              2.1900001,
+              0.7275002,
+              0.8925
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_09"
+        },
+        {
+          "bounds_m": [
+            [
+              0.5349999,
+              -0.0729999,
+              0.8745
+            ],
+            [
+              2.0450001,
+              0.6930001,
+              1.8055
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_10"
+        },
+        {
+          "bounds_m": [
+            [
+              0.4754999,
+              -0.833,
+              1.618
+            ],
+            [
+              2.1044999,
+              0.6210002,
+              2.5580001
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_11"
+        },
+        {
+          "bounds_m": [
+            [
+              0.8319999,
+              -0.3594999,
+              2.5849998
+            ],
+            [
+              1.7479999,
+              0.4555002,
+              5.5129995
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_12"
+        },
+        {
+          "bounds_m": [
+            [
+              2.0885002,
+              -2.0979999,
+              -0.025
+            ],
+            [
+              2.6355001,
+              -1.6199998,
+              0.845
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_13"
+        },
+        {
+          "bounds_m": [
+            [
+              2.0714998,
+              0.0340002,
+              -0.037
+            ],
+            [
+              3.5025001,
+              0.7320003,
+              1.619
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_14"
+        },
+        {
+          "bounds_m": [
+            [
+              3.4004999,
+              -1.7554997,
+              -0.0085
+            ],
+            [
+              4.1075002,
+              -1.0484996,
+              0.6525
+            ]
+          ],
+          "mesh": "UCX_SM_RV_VillageSmithy_15"
+        }
+      ],
+      "dimensions_m": [
+        9.3793693,
+        6.1300003,
+        5.5915001
+      ],
+      "errors": [],
+      "file": "FBX/SM_RV_VillageSmithy.fbx",
+      "id": "VillageSmithy",
+      "lod": 0,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_VillageSmithy",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "89688a796679c1650db7a371379f262dd04b780f6ada53d11f6a5d9ae182c7ac",
+      "shells": 1877,
+      "triangles": 18528,
+      "uv0": {
+        "cells_used": 21,
+        "collapsed_triangles": 0,
+        "corners": 55584,
+        "min_padding_px": 23.8932
+      },
+      "vertices": 13018
+    },
+    {
+      "bounds_m": [
+        [
+          -4.6889022,
+          -3.2200004,
+          -0.05
+        ],
+        [
+          4.6847346,
+          2.9099999,
+          5.5415001
+        ]
+      ],
+      "collision": [],
+      "dimensions_m": [
+        9.3736367,
+        6.1300003,
+        5.5915001
+      ],
+      "errors": [],
+      "file": "LOD1/SM_RV_VillageSmithy_LOD1.fbx",
+      "id": "VillageSmithy",
+      "lod": 1,
+      "materials": [
+        "M_RV_AlderBrook"
+      ],
+      "mesh": "SM_RV_VillageSmithy",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "sha256": "ecdb423676d01116923b0dda4d09a9c8a4927e00559d1165aa67d9d91e28408d",
+      "shells": 172,
+      "triangles": 2376,
+      "uv0": {
+        "cells_used": 19,
+        "collapsed_triangles": 0,
+        "corners": 7128,
+        "min_padding_px": 23.8932
+      },
+      "vertices": 1532
+    }
+  ],
+  "files_passed": 26,
+  "passed": true,
+  "tolerance_m": 0.001
+}

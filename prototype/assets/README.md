@@ -1,6 +1,6 @@
-# Alder Brook village art for Revolutionary 0.3
+# Alder Brook village art for Revolutionary 0.4
 
-The Revolutionary Blender art team created the original meshes, UV trim sheet and procedural materials in Blender 4.5.17 LTS. The source library is AlderBrook_Library.blend and the generation scripts ship with the separate Alder Brook source kit. The reference build uses the eleven visual meshes recorded in source_hashes.json. Each hash identifies the exact FBX or texture used for this release. No third-party mesh or photo data is included in these surfaces.
+The Revolutionary Blender art team created the original meshes, UV trim sheet and procedural materials in Blender 4.5.17 LTS. The source library is AlderBrook_Library.blend and the generation scripts ship with the separate Alder Brook source kit. The reference build uses the twelve visual meshes, including the bridge, recorded in source_hashes.json. Each hash identifies the exact FBX or texture used for this release. No third-party mesh or photo data is included in these surfaces.
 
 ## Import workflow
 
@@ -21,3 +21,11 @@ Get-ChildItem prototype/assets/generated/*.png.import | ForEach-Object {
 The converter checks SHA-256 and triangle counts against the kit manifest, removes separate Unreal collision meshes and exports a visual GLB in metres with Godot Y up and +Z front. The texture files are copied unchanged. Godot builds 2048 px mipmapped textures from the 4096 px originals. One ORMMaterial3D binds base color, OpenGL normals, and packed red occlusion, green roughness, blue metallic. Scene tests verify dimensions, pivots and wagon cargo state. The game loads procedural substitutes when an optional generated art directory is absent.
 
 Buildings and props use the art kit. Trees, crops, terrain, people, and other unconverted objects remain procedural. Visuals do not add physics, road finding, collision or a horse and driver. The supply wagon follows the existing route and changes its visible load when actual cargo changes. The timed village, house, farm, smithy and wagon capture modes use the running game with its HUD hidden and a closer camera.
+
+## The Return Fare
+
+The optional opening chapter uses original game fiction in prototype/data/campaign.json. Alder Brook, the founding family, the local disputes, and the results of the encounter are fictional. The scaled landscape and visual brook are illustrative. The bridge presents the defense objective with a 25 m control radius and a 75 second time limit. There is no water collision, pathfinding, or detailed damage simulation here.
+
+The menu illustration alder_brook.jpg uses the original Blender village as its reference. The two 1152 by 864 portrait sheets, company_portraits_sheet.jpg and company_13_24.jpg, use the original cast descriptions. The production team generated these illustrations through Antigravity with Gemini Neon and Nano Banana. Their original bytes are preserved in prototype/data. The two cast JSON files map portrait cells to persistent member IDs, and the UI displays regions of those sheets at runtime. These illustrations are distinct from in-game 3D scenes.
+
+The campaign story and seven sandbox starts share a single 0.4 save file, revolutionary_04.json, separate from the 0.2 and 0.3 save slot.
