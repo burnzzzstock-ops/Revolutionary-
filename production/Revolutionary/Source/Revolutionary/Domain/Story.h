@@ -36,6 +36,7 @@ struct Story : Village {
         }
         return -1;
     }
+#include "StoryShift.inl"
     bool fareDelivered() const {
         return trips>1 || (trips==1 && (wagon==0 || wagon>=haul::Leg));
     }
@@ -44,8 +45,9 @@ struct Story : Village {
         const int lot=jonasLot();
         if(lot<0)return {};
         const auto work=buildings[lot].kind;
-        if(fare()==1 && work==Kind::Farm)return {lot,50,0};
-        if(fare()==2 && work==Kind::Lumber)return {lot,0,40};
+        const bool late=shift.duty==Duty::Late && defense==Defense::Approaching;
+        if(work==Kind::Farm && (fare()==1 || late))return {lot,(fare()==1?50:0)+(late?120:0),0};
+        if(work==Kind::Lumber && (fare()==2 || late))return {lot,0,(fare()==2?40:0)+(late?80:0)};
         return {};
     }
     economy::CartHelp nextWorkHelp() const {
@@ -105,7 +107,13 @@ struct Story : Village {
             if(defense==Defense::Lost) return blocked?
                 "Reopen the road [X]. Collect supplies at camp, then rally [C] and retry [B].":
                 "Collect supplies at camp, then rally [C] and retake the crossing [B].";
-            if(defense==Defense::Approaching) return "Hold the crossing until the detachment withdraws.";
+            if(defense==Defense::Approaching) {
+                if(canPlanShift())return "K   Decide Jonas's shift before the column arrives.";
+                if(shift.duty==Duty::Late && raid<25*Hz && lateSite())return "Protect Jonas. Reach 25 progress by 20s remaining.";
+                if(shift.duty==Duty::Hurt)return "Jonas is hurt. K   Find a relief hand.";
+                return "Keep your company together at the crossing.";
+            }
+            if(defense==Defense::Quiet && canPlanShift())return "K   Jonas's shift    /    C   Rally    /    B   Defend";
             if(defense!=Defense::Won) return "Rally the company [C]. Start the defense [B] when ready.";
         }
         return {};
@@ -131,13 +139,15 @@ struct Story : Village {
         if(paused) return;
         while(n-->0 && ticks<2000000000) {
             if(recovery.active() && (recovery.phase!=recovery::Phase::Complete || recovery.repairHold)) {
-                tickRecovery();continue;
+                const auto oldDefense=defense;
+                tickRecovery();shiftAfterTick(oldDefense);continue;
             }
             const bool pausedByPlayer=blocked;
             const auto previous=defense;
             blocked=blocked||closed();
             const int signer=reply?roadLeader():0;
             Village::step(1,ticks%Hz==Hz-1?householdWork():economy::CartHelp{});
+            shiftAfterTick(previous);
             if(reply && roadLeader()!=signer)recallText();
             if(hold) --hold;
             blocked=pausedByPlayer || (previous!=Defense::Lost && defense==Defense::Lost) ||
@@ -276,7 +286,16 @@ struct Story : Village {
         if((temp.page>=1 || temp.buildings.size()==16)&&!temp.hasFarm())return false;
         if(temp.page>=2&&temp.people.size()<=24)return false;
         if(temp.page<3&&(temp.wagon||temp.trips))return false;
-        if(temp.page<4&&temp.defense!=Defense::Quiet)return false;
+        if(temp.page<4 && (temp.defense!=Defense::Quiet || temp.shift.duty!=Duty::Normal))return false;
+        if(temp.page>=5 && (temp.shift.duty==Duty::Shelter || temp.shift.duty==Duty::Late))return false;
+        // A legacy chapter without the recovery ledger can retry page four
+        // after a full loss. Keep the original injury across that second alarm.
+        if(temp.page==4 && temp.shift.duty==Duty::Hurt && temp.defense==Defense::Approaching &&
+           temp.raid<25*Hz && temp.ticks-temp.raid<haul::Leg+45*Hz)return false;
+        if(temp.shift.duty==Duty::Late && temp.defense==Defense::Lost)return false;
+        if(temp.shift.duty==Duty::Shelter && temp.defense==Defense::Won)return false;
+        if((temp.shift.duty==Duty::Returned || temp.shift.duty==Duty::Healed ||
+            temp.shift.duty==Duty::Finished) && temp.defense==Defense::Quiet)return false;
         if(temp.page>=4&&(!temp.trips || (temp.trips==1 && temp.wagon>0 && temp.wagon<haul::Leg)))return false;
         if(temp.hold&&(temp.page!=4 || temp.trail.back()!='A'||temp.wagon<haul::Leg||temp.defense!=Defense::Quiet))return false;
         if(temp.page==4&&temp.closed()&&!temp.hold&&!temp.blocked)return false;

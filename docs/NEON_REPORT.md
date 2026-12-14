@@ -1,6 +1,6 @@
-# Neon work report · Revolutionary 0.9
+# Neon work report · Revolutionary 0.10
 
-Fifteen bounded jobs ran through the local Antigravity client using the existing Google allowance. The two portrait sheets, 24 civilian lines, the village painting and the refuge painting are in the Godot reference game. The image tool reported Nano Banana without a more specific image model ID.
+Sixteen bounded jobs ran through the local Antigravity client using the existing Google allowance. The two portrait sheets, 24 civilian lines, the village painting and the refuge painting are in the Godot reference game. The image tool reported Nano Banana without a more specific image model ID.
 
 | Job | Review and integration |
 | --- | --- |
@@ -31,10 +31,12 @@ The seventh job compared the three 0.5 images with the journal code and flagged 
 
 15. Gemini 4 Neon High inspected the packaged driver, unloading, turn, home and agreement frames. It read Daniel's independent stores as 28 food against a requirement of 7 and saw five seconds left of 25. The driver stands out against the cargo and the house roof is clear of the team. On closer inspection the reins form a conspicuous angle above the far horse and the turn reaches the grass. The review also questioned the low crossbar. A still image cannot settle clearances throughout the stride. Check the moving harness with a side camera before changing it.
 
+16. Gemini 4 Neon High reviewed five native 3840 × 2160 frames from the packaged 0.10 game. It read the two late-shift rates, the six loyalty points gained by sending Jonas home, the choice of 45 seconds or 4 food for recovery, and the change in morale from 88 to 66. The reviewer could not tell whether calling Amos costs loyalty. The six-point loss happens when Jonas is hurt. Calling Amos is free. The book does not show the current food reserve beside the care button. The opposing group is partly hidden behind the command panel. These are interface issues to address. The four live checkpoints and movement tests give separate evidence of the moving encounter. No new generated images were required for the chapter.
+
 ## Antigravity branch
 
 The external mailbox patch reproduced commit f97f0ac locally. GitHub assigned [21ffe54](https://github.com/burnzzzstock-ops/Revolutionary-/commit/21ffe549dcead8e15c0c9e7e24f05a38aa2c28cb) to the same tree and parent on [feat/locked-decisions-v06](https://github.com/burnzzzstock-ops/Revolutionary-/tree/feat/locked-decisions-v06). All eleven portable C++ programs passed, including 68 checks for the proposed rules. Three Windows release tests errored on that snapshot. It lacks the runtime notices, and one new preflight fixture uses a folder before creating it. A private combination with the notices, a created test folder and both test lists passed thirteen portable programs and twenty-one packaging tests. The feature branch remains an exact content reference. Reconcile the overlapping family and time rules before integration. Keep 5.8 in a separate copy.
 
 ## Next assignment
 
-Follow the same person through an interrupted delivery and a return to work. Compare what the book says with the character, stores and pay shown on screen. Check that the player's own crew remains distinct from the independent command. No job is scheduled by this report.
+Check the same offer and care frames again after the controls move. Compare the visible field at the crossing from overhead and at eye level. Then look at the next homestead under construction. Verify worker identity, the entrance, cost and remaining stocks. No job is scheduled by this report.

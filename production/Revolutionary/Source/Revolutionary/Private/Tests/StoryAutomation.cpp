@@ -6,6 +6,33 @@
 #include "StorySmoke.h"
 #include "ShiftSmoke.h"
 #include "FareSmoke.h"
+#include "BrookSmoke.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRevolutionaryBrookTest,"Revolutionary.Campaign.BrookWatch",
+                                 EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FRevolutionaryBrookTest::RunTest(const FString &)
+{
+    using namespace rev::disk;
+    for(int Path=0;Path<2;++Path) {
+        rev::Story Live,Restored;
+        rev::desk::StoryDesk Book;
+        UnrealStorySlots Bank(FString(TEXT("RevWatch_"))+FGuid::NewGuid().ToString(EGuidFormats::Digits)+TEXT("_"));
+        if(Bank.read(0).status!=Status::Missing || Bank.read(1).status!=Status::Missing)return false;
+        StoryJournal<UnrealStorySlots> Ledger(Bank);
+        for(int Step=0;Step<(Path?5:4);++Step) {
+            const bool Valid=rev::desk::shiftScene(Live,Book,Path!=0,Step,true) &&
+                Ledger.save(Live)==Result::Saved && Ledger.restore(Restored)==Result::Loaded &&
+                Live.save()==Restored.save();
+            if(!TestTrue(FString::Printf(TEXT("Household %d stage %d save"),Path,Step),Valid))break;
+            Live=Restored;
+        }
+        for(int Index=0;Index<2;++Index)
+            if(UGameplayStatics::DoesSaveGameExist(Bank.slot(Index),0))
+                TestTrue(TEXT("Remove temporary watch slot"),UGameplayStatics::DeleteGameInSlot(Bank.slot(Index),0));
+    }
+    return !HasAnyErrors();
+}
+
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRevolutionaryFamilyBookTest, "Revolutionary.Campaign.SawyerHousehold",
                                  EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

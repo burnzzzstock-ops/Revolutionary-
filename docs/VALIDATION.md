@@ -1,5 +1,34 @@
 # Game validation
 
+## Unreal 0.10 · Who comes home?
+
+**Verified Windows build.** The 5.9 editor compiled. Data validation, all six Unreal automation tests, cooking, packaging, launch checks and file verification passed. We compared all 224 input hashes with the game and its isolated project. The input manifest SHA-256 is 36c9be3578ffd1984beec272194bbf6093123c9757846150afd73bddefbed49c. The editable project includes 40 imported Unreal assets and omits the test injected during packaging. An isolated 5.8 editor compiled with the same 61 C++ project source files. Runtime testing covers 5.9.
+
+An earlier editor validation failed when the local Zen service shut down during startup. The 5.9 release script now supports an optional second writable file cache. A fresh build used both stores on the build drive. See the [release instructions](../production/Revolutionary/README.md).
+
+We checked the 44 original game files and compared each of the 47 Windows ZIP entries with its source, including the [player guide](../production/Revolutionary/PLAY-WINDOWS.md) and both launchers. The Development ZIP contains 395,467,648 bytes and its SHA-256 is 998fe44032dc6abc486850dbf5642db56ccb80f5e77ffe29f1b9ab039a5c83a1. The game, editor, captures and editable art are local handoffs. The repository carries source and reproduction instructions.
+
+**The household.** BrookWatch joined VillageRoundTrip, IndependentGeneral, ReturnFare, Workforce and SawyerHousehold. It uses temporary Unreal slots for shelter and injury, including relief, retreat, return and care. In the shelter sequence Jonas leaves plot 1 and Amos Winthrop takes place 3. Jonas returns after victory. On the other path his leg injury removes him from production and the family can spend four food after retaking the crossing. The final care capture shows that offer. In the ordinary chapter Daniel can only receive a commission after the first crossing.
+
+**A one-second difference.** The [standalone scenario check](../tools/CrossingScenarios.cpp) ran 169 complete defenses with exact save round trips. One additional farm, a local recruit, the first four petition choices on option 1, a completed wagon hold and a late shift give these outcomes. B starts the timer and the C order is issued after the indicated number of simulation seconds.
+
+| Time before order | Progress at 25 seconds | Final result |
+| --- | --- | --- |
+| 13 seconds | 26 | Held, Jonas finished his shift |
+| 14 seconds | 22 | Held, Jonas hurt |
+| 25 seconds | 0 | Held at 64 |
+| 26 seconds | 0 | Lost at 59 |
+
+Nathaniel’s three control modes gave the same outcomes because Isaac was also present. A later run compared Daniel’s commission with a common meal, using the same repair, camp visit and return. An order at 24 seconds ended at 69 with the independent group and 55 without it. The letter alone did not change tested outcomes. The guard reacts to danger on its own.
+
+**Continuity.** Four packaged launches passed the chapter, cast, workforce save and restore checks. We restored copies of two test slots from each of 0.9, 0.8 and 0.7 and verified the original and copied bytes. The village record supports version 5 for shift and withdrawal state. ALDER1 and ALDER2 journals remain readable. The standalone inspector passed 96 checks and both committed fixtures. The repeated-defense checks include an injury that predates a second encounter.
+
+**Other checks.** All 28 portable C++ programs passed, including 21,622 relief checks, 19,038 interface checks, 273,612 encounter checks and 18,480 draft poses. We verified the 18 opponents walking, waiting and turning. Campaign data passed 384 budget checks and 20 invalid changes. All 28 offline release tests passed with the art kit enabled. The revised pasture material widens the turn. The horses and harness use procedural motion with curved reins. The seated driver is a static Blender asset. The separate [construction study](../art/construction/README.md) has no effect on this game.
+
+**Rendering.** The [measured results](PERFORMANCE.md) cover 18 packaged D3D12 runs, 72 timing windows and 36 distinct 4K images. The live crossing windows averaged 128.8 FPS at 2160p and 247.1 FPS at 1440p. The benchmark is scripted and uses offscreen rendering. Input latency and sustained interactive 60 FPS remain unverified. At the crossing, command panels obscure parts of both groups. A dispatch can still say the column is approaching after the objective changes. The [image review](NEON_REPORT.md) also flags the care offer and the cost of calling Amos.
+
+One fixed-plot village, a scripted chapter and a small encounter are playable. Individual combat, free construction, active family succession, a complete continuous historical world and large battles remain in development.
+
 ## Unreal 0.9 · The Return Fare
 
 **Windows build.** The Unreal 5.9 Development package passed project and kit checks, data validation, all five Unreal tests, cook, staging and receipt verification. IndependentGeneral, ReturnFare, SawyerHousehold, Workforce and VillageRoundTrip all passed. An earlier candidate failed during the handoff between the Zen cook store and UnrealPak. The release command now cooks to files in the isolated build directory and keeps the final IoStore containers. A new build completed from the start. The SHA-256 of the 217-file input manifest is 90e67e68d0592af180799601785aa4c113ae6346de62cd100afb6faa3fae73b0. We compared all input hashes with the project and the build copy. An isolated Unreal 5.8 editor module compiled from matching C++ sources. Runtime verification covers 5.9 only.

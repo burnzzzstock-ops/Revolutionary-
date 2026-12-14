@@ -40,7 +40,7 @@ struct Forecast {
 // A read-only forecast of the same next economy second, in the same lot order.
 // Keep fractional stores and the workshop payment order from economy::second.
 // Hauling, council spending and company consumption are deliberately separate.
-inline Forecast forecast(const Story& s) {
+inline Forecast currentForecast(const Story& s) {
     Forecast out;
     const auto help=s.nextWorkHelp();
     long long timber = s.town.timber * 1000LL + s.carry.timber;
@@ -69,10 +69,23 @@ inline Forecast forecast(const Story& s) {
         out.funds += lot.funds;
         out.lots.push_back(lot);
     }
-    out.food -= 3LL * s.workers();
+    out.food -= 3LL * (s.workers()+int(s.shift.away()));
     if (!s.occupied()) out.funds += 4LL * s.workers();
     return out;
 }
+inline Forecast forecast(const Story& s) {
+    // An accident, a return from shelter, or the end of rest can change both
+    // staffing and the household cart before the next production boundary.
+    const int left=Hz-s.ticks%Hz-1;
+    if(left && (s.shift.away() || s.shift.duty==Duty::Late)) {
+        Story copy=s;
+        copy.paused=false;
+        copy.step(left);
+        return currentForecast(copy);
+    }
+    return currentForecast(s);
+}
+
 inline std::string refusal(const Story& s, int index, bool fill) {
     if (s.occupied()) return "Village occupied. Work sites are closed.";
     if (index < 0 || index >= int(s.buildings.size())) return "Choose a work site.";
@@ -153,7 +166,14 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
             hands?"The current crew has the inputs for the next work second.":
             "No workshop crew assigned. Releasing a worker leaves more inputs in village stores.";
     }
-    if(s.nextWorkHelp().lot==index)detail=s.fare()==1?
+    if(s.shift.away() && s.shift.lot==index && !s.occupied()) {
+        bool covered=false;
+        for(int seat=0;seat<hands;++seat)if(s.workerAt(index,seat)==s.shift.cover)covered=true;
+        detail=s.shift.duty==Duty::Hurt?"Jonas Fiske is injured. ":"Jonas Fiske is at home. ";
+        detail+=covered?s.civilianName(s.shift.cover)+" is covering the shift.":"K   Check the Sawyer household for relief.";
+    } else if(s.nextWorkHelp().lot==index && s.shift.duty==Duty::Late && s.defense==Defense::Approaching) {
+        detail="Includes "+amount(s.fareBonus(index))+" extra from the late shift and any family cart.";
+    } else if(s.nextWorkHelp().lot==index)detail=s.fare()==1?
         "Includes 0.05 food from the Sawyer harvest cart. Jonas Fiske must keep working this field.":
         "Includes 0.04 timber from the Sawyer team. Jonas Fiske must keep working this yard.";
     a.line(540,419,545,output,20,bookInk,true);
@@ -170,7 +190,7 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
         const int id=s.workerAt(index,seat);
         a.f.buttons.push_back({r,{},Act::JobSeat,seat,{}});
         if (seat==focusedSeat) a.block(r,0xd9c59f);
-        a.line(1134,r.y+5,300,id?s.civilianName(id):"Unfilled place",18,bookInk,id!=0);
+        a.line(1134,r.y+3,300,id?s.civilianName(id):"Unfilled place",18,bookInk,id!=0);
         a.line(1134,r.y+28,300,id?"Civilian "+number(id)+"    /    place "+number(seat+1):
             "Available for assignment",13,0x755432);
     }

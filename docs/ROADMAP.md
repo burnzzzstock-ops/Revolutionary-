@@ -1,18 +1,18 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.9 for Windows
+## Current milestone · Unreal 0.10 for Windows
 
-The Return Fare links one family to civilian work, the wagon and an independent command. The third petition changes Daniel Sawyer's loyalty. After the first delivery, Jonas Fiske can help a farm or timber crew according to the promise. The family book opens his assigned shift and Daniel's service record. A later commission gives Daniel six volunteers. He may accept or decline a request to watch the bridge. The player can follow the group without controlling it.
+In Who comes home? a decision at the Sawyer household changes the working village. Bring Jonas Fiske home, find someone to cover the vacant place or leave him working late. A late shift earns extra output and can leave Jonas injured. Watch the same crossing from above and from Nathaniel’s position. Nearby fit people, leadership, supplies and morale change the result. A later independent patrol can help if it is in place. The first defense takes place before Daniel can receive a commission.
 
 [Play the chapter](../production/Revolutionary/PLAY-WINDOWS.md) · [Validation](VALIDATION.md) · [Performance](PERFORMANCE.md)
 
 ## Next priorities
 
-1. **Who comes home?** Give the player a choice to recall a named worker before danger. Make absence, a replacement, an injury and a return visible at the workplace and in the book. Preserve them through retreat, reload and recapture.
-2. **At the crossing.** Replace the timer-led defense with a moving encounter and a visible retreat. Let an independent command's actual presence change the village outcome. Keep its separate food and objectives.
-3. **A longer journey.** Soften the angular reins over the far horse, widen the clay turnout and check the crossbar at a walk. Distinguish Daniel’s group from the company when they share the bridge. Check wheel contact, camera obstruction and long-frame stalls during an extended interactive session. Keep the existing 4K and 1440p views comparable.
+1. **Place a house.** Preview a footprint, verify access and show its cost. Use the village crew, a real delivery and visible construction stages. Save a half-built house. Count its occupants only when it is ready.
+2. **See who came home.** Follow a named replacement from a doorway to the workplace and back. Make an absence and a return as legible in the scene as they are in the book. Improve close-up faces and clothing, especially where allies mix with the company.
+3. **Make a second defense matter.** Show when a distant request can arrive in time and when an independent command has competing needs. Expand individual movement and the consequences of abandoning a position. Profile longer sessions with the village running.
 
-Then integrate the tested clock and family candidates into a versioned live campaign. Exercise succession and interrupted saves. Connect two settlements with a continuous road and measured travel costs before extending the colonial world.
+Then bring the tested clock and family rules into the live save. Exercise succession and interrupted orders. Connect two settlements by a continuous road with measured travel costs before extending the colonial world.
 
 ## Playable references and current limits
 

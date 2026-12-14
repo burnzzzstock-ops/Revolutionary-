@@ -1,4 +1,5 @@
 #include "Village.h"
+#include "CrossingDefense.h"
 #include "MorrowCrossing.h"
 #include "Company.h"
 #include "Haul.h"
@@ -42,7 +43,7 @@ Village::Village() {
 int Village::workers() const {
     int labor=88;
     for(const auto& b:buildings) if(b.kind==Kind::House) labor+=4;
-    return labor-company::unavailableLocals(*this);
+    return labor-company::unavailableLocals(*this)-int(shift.away());
 }
 int Village::staffingTarget(int index) const {
     if(index<0 || index>=int(buildings.size())) return 0;
@@ -253,12 +254,94 @@ bool validStock(Stock s) {
     return true;
 }
 }
+// Preserve the position of every other working civilian. Moving the reserved
+// name with the enlistment boundary keeps housing and hiring from duplicating it.
+bool Village::reserveHand(int lot,Duty reason) {
+    if((reason==Duty::Shelter && shift.duty!=Duty::Normal) ||
+       (reason==Duty::Hurt && shift.duty!=Duty::Late) ||
+       (reason!=Duty::Shelter && reason!=Duty::Hurt)) return false;
+    if(lot<0 || lot>=int(buildings.size()))return false;
+    const int seats=staffingTarget(lot),countHere=handsAt(lot);
+    const int end=int(laborOrder.size())-(company::unavailableLocals(*this)-24);
+    if(end<workers() || end>int(laborOrder.size()) || countHere<1)return false;
+    const int start=jobsBefore(*this,lot);
+    auto a=laborOrder.begin();
+    auto id=std::find(a+start,a+start+countHere,3);
+    if(id==a+start+countHere)return false;
+    std::rotate(id,id+1,a+end);
+    buildings[lot].target=seats-1;
+    shift={reason,lot,seats,0,reason==Duty::Hurt?45*Hz:0};
+    return true;
+}
+bool Village::coverHand() {
+    const int lot=shift.lot;
+    if(!shift.away() || shift.cover || idleWorkers()<1 ||
+        staffingTarget(lot)!=shift.seats-1 || shift.seats<=0)return false;
+    if(!setStaffing(lot,shift.seats))return false;
+    shift.cover=workerAt(lot,shift.seats-1);
+    return true;
+}
+bool Village::releaseHand() {
+    if(!shift.away() || shift.lot<0 || shift.lot>=int(buildings.size()))return false;
+    auto first=laborOrder.begin();
+    const int last=int(laborOrder.size())-(company::unavailableLocals(*this)-24)-1;
+    const int slotBefore=workers()-idleWorkers();
+    if(last<workers() || last>=int(laborOrder.size()) || laborOrder[last]!=3)return false;
+    const int lot=shift.lot;
+    int pos=-1;
+    // Replace an explicitly designated relief hand only if still at this site.
+    if(shift.cover)for(int n=0;n<handsAt(lot);++n)
+        if(workerAt(lot,n)==shift.cover)pos=jobsBefore(*this,lot)+n;
+    if(pos>=0)std::swap(laborOrder[pos],laborOrder[last]);
+    std::rotate(first+slotBefore,first+last,first+last+1);
+    shift.duty=shift.duty==Duty::Shelter?Duty::Returned:Duty::Healed;
+    shift.rest=0;
+    // On a shortage, the returning hand fills the next work opening in
+    // ordinary plot order. Never evict a person assigned manually.
+    if(pos<0 && staffingTarget(lot)==shift.seats-1) {
+        if(idleWorkers()>0)setStaffing(lot,shift.seats);
+        else {
+            const int start=jobsBefore(*this,lot);
+            const int place=start+std::min(shift.seats-1,handsAt(lot));
+            if(place<=slotBefore)std::rotate(first+place,first+slotBefore,first+slotBefore+1);
+            buildings[lot].target=shift.seats==economy::plan(buildings[lot].kind).jobs?-1:shift.seats;
+        }
+    }
+    return true;
+}
+bool Village::validShift() const {
+    if(heldAt<0 || heldAt>ticks || (heldAt && (defense!=Defense::Won || heldAt<45*Hz)))return false;
+    const auto& h=shift;
+    if(h.duty==Duty::Normal)return h.lot==-1 && !h.seats && !h.cover && !h.rest;
+    if(h.lot<0 || h.lot>=int(buildings.size()) || h.seats<1 ||
+        h.seats>economy::plan(buildings[h.lot].kind).jobs ||
+        h.cover<0 || h.cover>int(laborOrder.size()) || h.cover==3)return false;
+    if(h.duty==Duty::Hurt) {
+        if(h.rest<1 || h.rest>45*Hz || defense==Defense::Quiet)return false;
+    } else if(h.rest!=0)return false;
+    if(h.duty==Duty::Late || h.duty==Duty::Finished) {
+        if(h.cover || (buildings[h.lot].kind!=Kind::Lumber && buildings[h.lot].kind!=Kind::Farm))return false;
+    }
+    if(h.away()) {
+        const int stop=int(laborOrder.size())-(company::unavailableLocals(*this)-24)-1;
+        if(stop<0 || stop>=int(laborOrder.size()) || stop<workers() || laborOrder[stop]!=3)return false;
+    }
+    return true;
+}
 bool Village::defend() {
     if(defense==Defense::Approaching) {message="Defense already underway."; return false;}
-    defense=Defense::Approaching; raid=pressure=0;
+    defense=Defense::Approaching; raid=pressure=heldAt=0;
     message="British column approaching. Hold the bridge for 60 points."; return true;
 }
-double Village::enemyX() const { return 79.-36.*std::min(1.,raid/(30.*Hz)); }
+int Village::alliedReady() const {
+    int ready=0;
+    for(const auto& f:forces)if(f.strategy.metres==generals::RoadLength &&
+        f.strategy.mission==generals::Mission::GuardRoute) {
+        for(const auto& p:people)if(p.force==f.leader && p.health>=generals::MinHealth)++ready;
+    }
+    return ready;
+}
+double Village::enemyX() const { return crossing::front(*this); }
 Point Village::wagonPosition() const {return haul::position(wagon);}
 void Village::step(int n,economy::CartHelp help) {
     advanceTicks(n,false,false,help);
@@ -275,16 +358,16 @@ void Village::advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp
         if(cooldown) --cooldown;
         if(delay && !--delay) destination=pending;
         approach(band,destination,3.5/Hz);
-        int personal=0, fit=0;
+        int personal=0;
         const Member* controlled=find(officer);
         for(auto& m:people) if(company::personal(m)) {
             const int index=personal++;
             Point goal=slot(band,index);
             if(m.id!=officer) follow(m.pos,goal,controlled);
-            if(m.health>=40) ++fit;
         }
         if(ticks%Hz==0 && !occupied) {
             economy::Report report;
+            help.dependents=int(shift.away());
             economy::second(town,pack,carry,{workers(),0},personal,buildings,false,report,help);
             if(report.townHungry) message="Stores empty. Build a farm or retain more food.";
         }
@@ -294,7 +377,6 @@ void Village::advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp
         if(!occupied) inventory::issueNearby(*this);
         if(event==haul::Event::Delivered && defense==Defense::Approaching && distance(band,Crossing)<9)
             pressure=std::min(100,pressure+5);
-        int guarding=0;
         for(auto& f:forces) {
             auto& s=f.strategy;
             if(ticks-s.lastTick==Hz) {
@@ -306,24 +388,22 @@ void Village::advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp
                 const auto result=generals::advance(*this,f,s,{},candidate.id?&candidate:nullptr);
                 if(result.successor) message=find(result.successor)->name+" leads the independent command.";
             }
-            if(s.metres==generals::RoadLength && s.mission==generals::Mission::GuardRoute &&
-               std::any_of(people.begin(),people.end(),[&](const Member& p){
-                   return p.force==f.leader && p.health>=generals::MinHealth;
-               })) ++guarding;
         }
         if(defense==Defense::Approaching) {
             ++raid;
-            if(raid>=15*Hz && raid%Hz==0 && fit && distance(band,Crossing)<=9) {
-                const bool supplied=inventory::spend(*this,{1,3});
-                const int gain=(supplied?(fit>=16?3:2):1)+(guarding?1:0);
-                pressure=std::min(100,pressure+gain);
-            }
-            if(raid==45*Hz) {
-                const bool won=pressure>=60;
+            if(raid%Hz!=0)continue;
+            const int guarding=alliedReady();
+            const auto state=crossing::inspect(*this,guarding);
+            const bool supplied=crossing::needsSupplies(state) && inventory::spend(*this,{1,3});
+            const auto outcome=crossing::second(*this,supplied,guarding);
+            pressure=outcome.pressure;
+            if(outcome.finished) {
+                const bool won=outcome.won;
+                if(won)heldAt=ticks;
                 defense=won?Defense::Won:Defense::Lost;
                 support=std::clamp(support+(won?3:-8),0,100);
                 if(!won) blocked=true;
-                int wounded=won?1:4;
+                int wounded=outcome.wounds;
                 for(auto it=people.rbegin(); it!=people.rend() && wounded>0; ++it) if(company::personal(*it)) {
                     company::setHealth(*this,it->id,std::max(1,it->health-(won?10:25)));
                     --wounded;
@@ -365,7 +445,7 @@ bool validState(Village& v) {
         v.raid<0 || v.raid>45*Hz || v.pressure<0 || v.pressure>100 ||
         !passable(v.pending) || !passable(v.destination) || !passable(v.band) ||
         !v.carry.valid() || !validStock(v.army) || !validStock(v.town) ||
-        !validStock(v.cargo) || v.workers()<0 || !company::validRoster(v) || !validLabor(v)) return false;
+        !validStock(v.cargo) || v.workers()<0 || !company::validRoster(v) || !validLabor(v) || !v.validShift()) return false;
     if(v.defense==Defense::Quiet && (v.raid || v.pressure)) return false;
     if(v.defense==Defense::Approaching && v.raid>=45*Hz) return false;
     if(v.defense==Defense::Lost && (v.raid!=45*Hz || v.pressure>=60)) return false;
@@ -411,11 +491,14 @@ bool safeText(const std::string& value) {
 std::string Village::save() const { return saveLayout(false); }
 std::string Village::saveLayout(bool legacy) const {
     std::ostringstream o; o.imbue(std::locale::classic()); o<<std::setprecision(17);
-    const bool managed=!legacy && managedLabor(*this);
-    o<<"RV-VILLAGE "<<(legacy?1:managed?4:3)<<" massachusetts founder "<<std::quoted("Elias Mercer")<<'\n';
+    const bool expanded=!legacy && (heldAt || shift.duty!=Duty::Normal);
+    const bool managed=!legacy && (expanded || managedLabor(*this));
+    o<<"RV-VILLAGE "<<(legacy?1:expanded?5:managed?4:3)<<" massachusetts founder "<<std::quoted("Elias Mercer")<<'\n';
     auto stock=[&](const Stock& s) {o<<s.food<<' '<<s.timber<<' '<<s.funds<<' '<<s.arms<<' '<<s.ammunition<<'\n';};
     o<<ticks<<' '<<paused<<' '<<slow<<' '<<officer<<' '<<support<<' '<<cooldown<<' '
      <<int(defense)<<' '<<raid<<' '<<pressure<<'\n';
+    if(expanded)o<<"WATCH "<<heldAt<<' '<<int(shift.duty)<<' '<<shift.lot<<' '<<shift.seats<<' '
+                 <<shift.cover<<' '<<shift.rest<<'\n';
     for(Point p:{band,destination,pending}) o<<p.x<<' '<<p.y<<' ';
     o<<delay<<'\n'<<wagon<<' '<<blocked<<' '<<trips<<' '<<priority<<'\n';
     stock(town); stock(army); stock(cargo);
@@ -457,7 +540,8 @@ bool Village::load(const std::string& data) {
     std::istringstream in(record.body); in.imbue(std::locale::classic());
     std::string header; std::getline(in,header);
     const bool legacy=header=="RV-VILLAGE 1 massachusetts founder \"Elias Mercer\"";
-    const bool managed=header=="RV-VILLAGE 4 massachusetts founder \"Elias Mercer\"";
+    const bool expanded=header=="RV-VILLAGE 5 massachusetts founder \"Elias Mercer\"";
+    const bool managed=expanded || header=="RV-VILLAGE 4 massachusetts founder \"Elias Mercer\"";
     if(!legacy && !managed && header!="RV-VILLAGE 3 massachusetts founder \"Elias Mercer\"") return false;
     Village v; v.people.clear(); v.buildings.clear();
     v.pack={}; // Old records have only stored goods. Never invent issued balances.
@@ -465,6 +549,13 @@ bool Village::load(const std::string& data) {
     int d=0;
     if(!(in>>v.ticks>>v.paused>>v.slow>>v.officer>>v.support>>v.cooldown>>d>>v.raid>>v.pressure) || d<0 || d>3) return false;
     v.defense=static_cast<Defense>(d);
+    if(expanded) {
+        std::string label;
+        int duty;
+        if(!(in>>label>>v.heldAt>>duty>>v.shift.lot>>v.shift.seats>>v.shift.cover>>v.shift.rest) ||
+            label!="WATCH" || duty<0 || duty>int(Duty::Finished))return false;
+        v.shift.duty=static_cast<Duty>(duty);
+    }
     in>>v.band.x>>v.band.y>>v.destination.x>>v.destination.y>>v.pending.x>>v.pending.y>>v.delay;
     in>>v.wagon>>v.blocked>>v.trips>>v.priority;
     stock(v.town); stock(v.army); stock(v.cargo);

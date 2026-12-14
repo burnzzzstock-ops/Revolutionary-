@@ -2,6 +2,7 @@
 #include "FieldDesk.h"
 #include "FieldStatus.h"
 #include "Domain/Story.h"
+#include "Domain/CrossingDefense.h"
 #include <algorithm>
 
 namespace rev::desk::watch {
@@ -50,6 +51,20 @@ inline Status read(const Story& s) {
 inline void paint(Frame& frame,const Story& s) {
     const auto status=read(s);
     if(!status.visible)return;
+    if(s.defense==Defense::Approaching) {
+        const int allies=s.alliedReady();
+        const auto live=crossing::inspect(s,allies);
+        const Bounds pulse{548,511,675,75};
+        frame.panels.push_back(pulse);
+        frame.items.push_back({pulse,0x213e39,{},0,false});
+        frame.items.push_back({{568,519,480,25},0xf3c379,live.phaseName,18,true});
+        const auto ranks="Fit "+number(live.fit)+"    /    Morale "+number(live.morale)+
+            (live.led?"    /    Officer present":"    /    No officer")+
+            (allies?"    /    Allies "+number(allies):"");
+        frame.items.push_back({{568,546,486,23},0xfff8e9,ranks,15,true});
+        frame.items.push_back({{568,575,459,4},0x0e2020,{},0,false});
+        if(s.pressure>0)frame.items.push_back({{568,575,459.f*std::min(s.pressure,60)/60.f,4},0xf3c379,{},0,false});
+    }
     const Bounds panel{548,586,675,162};
     frame.panels.push_back(panel);
     frame.items.push_back({panel,0x142c2c,{},0,false});

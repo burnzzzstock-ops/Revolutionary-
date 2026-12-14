@@ -64,6 +64,13 @@ def commands(o):
     project = o.run / GAME / o.project.name
     headless = [str(editor), str(project), "-unattended", "-nop4", "-nosplash", "-NullRHI", "-NoSaveConfig",
                 "-nosound", "-stdout", "-FullStdOutLogOutput"]
+    # A Zen instance can exit between the service handshake and editor startup.
+    # Opt in to a second writable store only when the caller supplies a local path.
+    ddc = "-DDC=(InstalledEnginePak,ZenLocal,Local(DeprecationWarning=false))"
+    cooker = "-AdditionalCookerOptions=-SkipZenStore"
+    if os.environ.get("UE-LocalDataCachePath", "").strip().lower() not in ("", "none"):
+        headless.append(ddc)
+        cooker += " " + ddc
     return {
         "build-editor": [str(batch / "Build.bat"), GAME + "Editor", "Win64", "Development",
                          f"-Project={project}", "-WaitMutex", "-NoHotReloadFromIDE"],
@@ -75,7 +82,7 @@ def commands(o):
                     f"-clientconfig={o.config}", "-build", "-cook", "-stage", "-pak",
                     # Keep the cooked payload beside this snapshot. A separate UnrealPak
                     # process can attach to a different local Zen instance during handoff.
-                    "-AdditionalCookerOptions=-SkipZenStore",
+                    cooker,
                     "-iostore", "-package", "-prereqs", "-archive", "-nodebuginfo",
                     f"-archivedirectory={o.run / 'archive'}"],
     }

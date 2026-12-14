@@ -58,6 +58,9 @@ private:
     void FollowPatrol();
     bool bPatrolCamera = false;
     bool bWatchFrames = false;
+    bool bShiftFrames=false, bCareFrames=false, bStandFrames=false;
+    void CenterCrossing();
+    bool SetWatchScene(int32 Index);
     bool SetupWatch(int32 Index);
     bool bPointerMode = false, bCleanView = false;
     double Orbit = 0, Obliquity = .65;

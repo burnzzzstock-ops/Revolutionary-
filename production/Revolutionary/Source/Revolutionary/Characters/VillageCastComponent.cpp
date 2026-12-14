@@ -71,17 +71,19 @@ void UVillageCastComponent::Prepare() {
         UE_LOG(LogTemp, Warning, TEXT("Alder Brook cast incomplete or incompatible. Using colored stand-ins."));
         return;
     }
-    // Only the coat tile changes. Share these four instances across the entire field.
-    for (Look Outfit : {Look::Militia, Look::Officer, Look::British, Look::Civilian}) {
+    // Same wardrobe order as Figure::wardrobe(). Ochre identifies released
+    // companies. The two coat tiles have different underlying weave colors.
+    const FLinearColor Tints[] = {
+        FLinearColor::White, FLinearColor::White, FLinearColor(11.f, .38f, .23f),
+        FLinearColor(.46f, 1.6f, 1.65f), FLinearColor(2.87f, 2.75f, .68f),
+        FLinearColor(9.4f, 3.5f, .46f)};
+    for (const auto &Tint : Tints) {
         auto *Dye = UMaterialInstanceDynamic::Create(Cloth, this);
         if (!Dye)
             return;
-        const bool LongCoat = Outfit == Look::Officer || Outfit == Look::British;
+        const bool LongCoat = Coats.Num() == 1 || Coats.Num() == 2 || Coats.Num() == 5;
         Dye->SetVectorParameterValue(TEXT("CoatTile"), FLinearColor(LongCoat ? 0.f : 1.f, 3.f, 0.f));
-        Dye->SetVectorParameterValue(TEXT("CoatDye"), Outfit == Look::British ? FLinearColor(11.f, .38f, .23f)
-                                                      : Outfit == Look::Civilian
-                                                          ? FLinearColor(.46f, 1.6f, 1.65f)
-                                                          : FLinearColor::White);
+        Dye->SetVectorParameterValue(TEXT("CoatDye"), Tint);
         Coats.Add(Dye);
     }
     bReady = true;
@@ -98,9 +100,10 @@ void UVillageCastComponent::Release(FRVStageFigure &Row) {
     Row = FRVStageFigure{};
 }
 
-void UVillageCastComponent::Bind(FRVStageFigure &Row, Look Appearance) {
+void UVillageCastComponent::Bind(FRVStageFigure &Row, const rev::cast::Figure &Person) {
     Release(Row);
-    Row.LookId = static_cast<int32>(Appearance);
+    Row.LookId = Person.wardrobe();
+    const Look Appearance = Person.look;
     if (bReady) {
         auto *Skin = NewPart<USkeletalMeshComponent>(GetOwner());
         Skin->SetSkeletalMeshAsset(Appearance == Look::Officer || Appearance == Look::British ? Officer.Get()
@@ -121,7 +124,7 @@ void UVillageCastComponent::Bind(FRVStageFigure &Row, Look Appearance) {
         return Piece;
     };
     const FColor Colors[] = {FColor(110, 72, 52), FColor(41, 82, 120), FColor(177, 48, 40),
-                             FColor(87, 118, 87)};
+                             FColor(87, 118, 87), FColor(178, 126, 52), FColor(192, 142, 60)};
     Row.Body = MakeShape(BodyShape.Get(), FVector(.52, .49, 1.42), Colors[Row.LookId]);
     Row.Head = MakeShape(HeadShape.Get(), FVector(.34, .34, .35), FColor(194, 138, 105));
 }
@@ -138,8 +141,8 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied) {
         Pair.Value.bVisibleThisFrame = false;
     for (const auto &Person : Frame) {
         auto &Row = Figures.FindOrAdd(Person.key);
-        if (Row.LookId != static_cast<int32>(Person.look))
-            Bind(Row, Person.look);
+        if (Row.LookId != Person.wardrobe())
+            Bind(Row, Person);
         Row.bVisibleThisFrame = true;
         auto &M = Row.Motion;
         const int32 OldTick = M.tick;

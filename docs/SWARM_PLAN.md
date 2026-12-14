@@ -4,19 +4,19 @@
 
 Use [the current decisions](SLICE_DECISIONS.md) and [test results](VALIDATION.md) before interpreting the historic staging paths below. The production project is tracked under production/Revolutionary. The working reference is Godot 0.6. A staged file is eligible for review only after its private checks pass. Only the coordinator merges into shared sources. These lanes describe responsibilities, independent of how many can run concurrently.
 
-## Unreal 0.9 handoff
+## Unreal 0.10 handoff
 
-The coordinator and up to three specialists shared the work. One person owned each change at a time. Packaged GPU tests ran in sequence. Gemini 4 Neon High provided two separate image reviews for this milestone.
+A coordinator and up to three specialists worked concurrently. New assignments used available slots as work finished. The campaign, character art and independent checks had separate owners. One build process held the shared GPU lock at a time.
 
-| Owner | Integrated work | Evidence |
+| Responsibility | Integrated work | Evidence |
 | --- | --- | --- |
-| Unreal integration | Household choices, village output, camera controls, image loading, materials, Windows packaging | Five editor tests and [packaged checks](VALIDATION.md) |
-| Independent commands | Living members on the road, commander changes, patrol poses and the release input audit | AlliedPatrolTests and the full kit preflight |
-| Household and testing | Family book controls, paired fare scenarios and player instructions | FamilyBook, HouseholdTests and [play guide](../production/Revolutionary/PLAY-WINDOWS.md) |
-| Blender and motion | Seated driver, color transfer and editable art handoff | FBX round trip, [Unreal import](../production/Revolutionary/ArtPipeline/Teamster/README.md) and the four wagon views |
-| Neon review | Read the fare and crew values, examine the driver on the road | [Jobs 14 and 15](NEON_REPORT.md) |
+| Village and household | Real worker absence, named relief, production, recovery, repeated defense | ShiftReliefTests, ShiftInterfaceTests, BrookWatch |
+| Encounter | Timed movement, local leadership, morale, progress and withdrawal | CrossingDefenseTests, CrossingCastTests, [measurements](PERFORMANCE.md) |
+| Motion and art | Curved reins, a wider clay turn and recognizable independent patrols | DraftTeamTests, CartPathTests and Blender export checks |
+| Persistence | Versioned duty and victory records with earlier formats retained | Schema validator, repeated-defense fixtures and [validation](VALIDATION.md) |
+| Production | Unreal package, controls, gallery, reference cameras and review | [Player guide](../production/Revolutionary/PLAY-WINDOWS.md) and [review notes](NEON_REPORT.md) |
 
-For the next iteration, assign the named absence and return to one simulation owner. A second owner stages a clearer way to identify the independent group among villagers. A third checks reins, turnout and wheel contact on the existing route. The coordinator joins the changes, runs both household paths and compares the [camera measurements](PERFORMANCE.md). Preserve the last working build.
+For the next house, divide work among footprint and road validation, materials and crew accounting, and an editable Blender construction kit. One coordinator owns input, visible placement feedback, migration and the packaged test. Rotate independent review in as soon as a first version can be exercised. Preserve the previous build.
 
 ## Historical staging assignments
 

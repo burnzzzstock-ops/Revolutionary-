@@ -92,7 +92,7 @@ inline bool validVillage(const Village& v) {
 
 struct VillageCodec {
     std::string encode(const Village& v) const {
-        if (!validVillage(v)) return {};
+        if (!v.validShift() || !validVillage(v)) return {};
         // Village emits a complete record with generation 1. Only the
         // journal owns the on-disk generation. Never nest RVSL headers.
         auto r = unpack(v.save());
@@ -104,7 +104,8 @@ struct VillageCodec {
         if (bytes.compare(0,11,"RV-VILLAGE ") == 0 &&
             bytes.compare(0,13,"RV-VILLAGE 1 ") != 0 &&
             bytes.compare(0,13,"RV-VILLAGE 3 ") != 0 &&
-            bytes.compare(0,13,"RV-VILLAGE 4 ") != 0) return Status::Unsupported;
+            bytes.compare(0,13,"RV-VILLAGE 4 ") != 0 &&
+            bytes.compare(0,13,"RV-VILLAGE 5 ") != 0) return Status::Unsupported;
         Village next;
         if (!next.load(pack(1,bytes)) || !validVillage(next)) return Status::Invalid;
         scratch=std::move(next);

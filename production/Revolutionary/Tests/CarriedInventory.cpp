@@ -74,8 +74,10 @@ int main(int argc,char** argv) {
     Village quiet=held;
     CHECK(held.defend()); held.step(18*Hz); quiet.step(18*Hz);
     CHECK(held.army.food==100 && held.army.ammunition==400);
-    CHECK(quiet.pack.ammunition-held.pack.ammunition==12 && issued(quiet)-issued(held)==12);
-    CHECK(quiet.pack.food-held.pack.food==4 && total(quiet,&Stock::ammunition)-total(held,&Stock::ammunition)==12);
+    // The moving column contests the crossing at 12 s. Through 18 s that is
+    // seven inclusive charges, with no debit to the distant camp.
+    CHECK(quiet.pack.ammunition-held.pack.ammunition==21 && issued(quiet)-issued(held)==21);
+    CHECK(quiet.pack.food-held.pack.food==7 && total(quiet,&Stock::ammunition)-total(held,&Stock::ammunition)==21);
 
     // Wagon cargo, camp stock and pack are distinct and conserved through pickup.
     Village travel;

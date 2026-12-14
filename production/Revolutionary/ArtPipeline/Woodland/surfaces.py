@@ -41,7 +41,9 @@ float w = across + .62*(tufts-.5) + .31*(grain-.5);
 // into the wheel strip and let the existing field noise break up each curve.
 float2 apronXY = p.x < 28. ? p-float2(2.2,2.1) : p-float2(53.8,-2.1);
 float apron = length(apronXY*float2(.79,1.)) + .56*(tufts-.5) + .38*(grain-.5);
-float road = max(1.-smoothstep(2.08,2.96,w),1.-smoothstep(3.40,4.72,apron));
+// Full-lap start/stop hoof envelope reaches apron radius 4.233 m. Include the hoof edge
+// and worst positive grain/tuft offset (.47 m) inside the solid clay portion.
+float road = max(1.-smoothstep(2.08,2.96,w),1.-smoothstep(4.85,5.85,apron));
 float rut = 1.-smoothstep(.058,.168,abs(across-.812+.064*(grain-.5)));
 float verge = smoothstep(1.82,2.66,w);
 float scuff = 1.-smoothstep(.044,.195,min(abs(apron-2.16),abs(apron-2.97)));

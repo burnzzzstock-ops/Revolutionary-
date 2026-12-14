@@ -67,7 +67,7 @@ void URevolutionaryDeskWidget::UpdateDesk(APlayerController &PC, rev::Story &Vil
         };
         static const FBinding Bindings[] = {{EKeys::Escape, "Esc"},  {EKeys::P, "P"},
                                             {EKeys::N, "N"},         {EKeys::Y, "Y"},
-                                            {EKeys::E, "E"},         {EKeys::J, "J"},         {EKeys::K, "K"},
+                                            {EKeys::E, "E"},         {EKeys::J, "J"},         {EKeys::K, "K"}, {EKeys::O, "O"},
                                             {EKeys::Hyphen, "Minus"}, {EKeys::Equals, "Equals"},
                                             {EKeys::Subtract, "Minus"}, {EKeys::Add, "Equals"},
                                             {EKeys::Tab, "Tab"},     {EKeys::One, "1"},

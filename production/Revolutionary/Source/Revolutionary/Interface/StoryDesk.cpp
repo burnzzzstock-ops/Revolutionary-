@@ -268,6 +268,8 @@ void titlePage(PageArt &a) {
 }
 
 Text workPlace(const Story& s) {
+    if(s.shift.duty==Duty::Shelter)return "At home    /    Away from plot "+number(s.shift.lot+1);
+    if(s.shift.duty==Duty::Hurt)return "Injured    /    Resting at home";
     const int lot=s.jonasLot();
     if(lot>=0)return jobs::kindName(s.buildings[lot].kind)+"   /   Plot "+number(lot+1);
     if(std::find(s.laborOrder.begin(),s.laborOrder.begin()+s.workers(),Story::Jonas)!=s.laborOrder.begin()+s.workers())
@@ -278,6 +280,17 @@ Text fareStatus(const Story& s) {
     if(!s.fare())return "The fare is still before the council.";
     if(s.occupied())return "The village is occupied. Work has stopped.";
     if(!s.fareDelivered())return "The first load must reach the far bank.";
+    if(s.shift.away()) {
+        if(s.shift.cover) {
+            for(int n=0;n<s.handsAt(s.shift.lot);++n)if(s.workerAt(s.shift.lot,n)==s.shift.cover)
+                return s.civilianName(s.shift.cover)+" is covering the shift. The family cart stays home.";
+            return s.civilianName(s.shift.cover)+" has left the relief shift. Check the Work Book.";
+        }
+        return "Plot "+number(s.shift.lot+1)+" has "+number(s.handsAt(s.shift.lot))+" hands. The family cart stays home.";
+    }
+    if(s.shift.duty==Duty::Late && s.defense==Defense::Approaching && s.lateSite())
+        return "Total extra output    /    "+jobs::amount(s.fareBonus(s.jonasLot()))+
+            (s.buildings[s.jonasLot()].kind==Kind::Farm?" food per second":" timber per second");
     if(s.fareBonus(s.jonasLot()))return s.fare()==1?"The harvest cart adds 0.05 food per second.":"The timber team adds 0.04 timber per second.";
     return s.fare()==1?"The extra harvest needs Jonas on a farm.":"The extra haul needs Jonas in a timber yard.";
 }
@@ -309,15 +322,55 @@ void familyPage(PageArt &a,const Story& s) {
            "Out of service",18,gold,true);
     a.prose(166,633,334,familyTrust(s),18,white);
     a.line(166,789,364,"Clock held    /    Esc to close",16,muted);
-    a.line(612,182,816,"The price of a promise",33,ink,true);
-    a.prose(614,250,790,"Daniel keeps the hire book. His brother Eli drives the team. At dusk Daniel's daughter cuts one notch for every trip. Her husband, Jonas Fiske, has a place in the village register.",19,leaf);
-    a.block({614,361,830,1},rule);
-    a.line(614,393,836,"THE RETURN FARE",16,sepia,true);
-    a.line(614,430,834,s.fare()==1?"16 funds paid    /    The signed slip is public":
-        s.fare()==2?"16 food issued    /    Grain in place of wages":"No terms signed yet",22,ink,true);
-    a.prose(614,481,796,!s.fare()?"Pay both fares for harvest work, or supply feed for help hauling timber.":
-        s.fare()==1?"The Sawyers lend Jonas their small harvest cart. Daniel remembers who kept Nathaniel's word.":
-        "The Sawyers put the extra feed toward timber work. Daniel's daughter keeps the signed slip.",18,leaf);
+    const bool deciding=s.canPlanShift(), away=s.shift.away();
+    if(deciding || s.shift.duty!=Duty::Normal) {
+        const Text headline=deciding?"Who comes home?":s.shift.duty==Duty::Shelter?"A place at the table":
+            s.shift.duty==Duty::Late?"The late shift":s.shift.duty==Duty::Hurt?"A cart left by the road":"The watch is over";
+        a.line(612,174,816,headline,32,ink,true);
+        const Text terms=s.fare()==1?"16 funds paid for both fares":"16 food issued in place of fares";
+        a.line(614,235,812,terms,17,sepia,true);
+        Text story;
+        if(deciding) {
+            story="Daniel's daughter waits at the door. Bring Jonas home and Daniel gains 6 loyalty. A relief hand can take the empty place.";
+            a.prose(614,361,810,s.lateSite()?
+                "Working late adds 0.12 food/s on a farm or 0.08 timber/s at a yard. Below 25 progress with 20s left, or on retreat, he risks injury. Close for a regular shift.":
+                "Late work needs a farm or timber yard. You can leave Jonas on his regular shift by closing the book.",18,leaf);
+            a.button({614,487,393,55},"H","Send Jonas home");
+            if(s.lateSite())a.button({1022,487,422,55},"U","Ask him to work late");
+        } else if(away) {
+            story=s.shift.duty==Duty::Shelter?
+                "The family have barred the door. Jonas can return when the crossing is safe. His relief hand will go back to the available workers.":
+                "Jonas hurt his leg on the way home. Daniel lost 6 loyalty. He can recover after the village holds the crossing.";
+            if(s.occupied())a.line(614,398,810,"The village is occupied. Work and care must wait.",18,rust,true);
+            else if(s.canTend()) {
+                a.line(614,388,810,"Recovery in "+number((s.shift.rest+Hz-1)/Hz)+"s. Spend 4 food for immediate care.",18,leaf,true);
+                a.button({1022,487,422,55},"H","Care for Jonas     /     4 food",s.town.food>=4?"":"Need 4 food");
+            }
+            if(s.canCover())a.button({614,487,393,55},"Y","Call "+s.civilianName(s.nextVolunteer()));
+            else if(!s.occupied() && !s.shift.cover)
+                a.line(614,434,820,"Check the crew size and available hands in the Work Book.",16,leaf);
+        } else if(s.shift.duty==Duty::Late) {
+            story=s.lateSite()?"Keep 25 progress when the defense clock reaches 20s. If the road gives way or the company retreats, Jonas may be hurt. A safe finish earns 2 loyalty.":
+                "Jonas has left the farm or timber crew. The extra shift needs him working at one of those sites.";
+            a.line(614,437,806,s.defense==Defense::Quiet?"Extra work begins with the defense.":"The crossing is contested.",20,leaf,true);
+        } else {
+            story=s.shift.duty==Duty::Returned?"Jonas came home before the alarm. The family remember it. He is available for work again.":
+                  s.shift.duty==Duty::Healed?"Jonas can put weight on his leg again. Check the village register to see where he is needed.":
+                  "The late shift is over. Ordinary work resumes as the village opens.";
+            if(s.shift.cover)a.line(614,432,814,s.civilianName(s.shift.cover)+" stood in for Jonas.",19,leaf,true);
+        }
+        a.prose(614,282,807,story,18,leaf);
+    } else {
+        a.line(612,182,816,"The price of a promise",33,ink,true);
+        a.prose(614,250,790,"Daniel keeps the hire book. His brother Eli drives the team. At dusk Daniel's daughter cuts one notch for every trip. Her husband, Jonas Fiske, has a place in the village register.",19,leaf);
+        a.block({614,361,830,1},rule);
+        a.line(614,393,836,"THE RETURN FARE",16,sepia,true);
+        a.line(614,430,834,s.fare()==1?"16 funds paid    /    The signed slip is public":
+            s.fare()==2?"16 food issued    /    Grain in place of wages":"No terms signed yet",22,ink,true);
+        a.prose(614,481,796,!s.fare()?"Pay both fares for harvest work, or supply feed for help hauling timber.":
+            s.fare()==1?"The Sawyers lend Jonas their small harvest cart. Daniel remembers who kept Nathaniel's word.":
+            "The Sawyers put the extra feed toward timber work. Daniel's daughter keeps the signed slip.",18,leaf);
+    }
     a.block({614,576,830,116},0xe9d9b9);
     a.block({614,576,5,116},s.fareBonus(lot)?leaf:0xac7643);
     a.line(639,598,782,"Jonas Fiske     /     "+workPlace(s),20,ink,true);
@@ -529,6 +582,8 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
             a.f = field.paint(s, mx, my, s.page < 6, s.closed() || current, true);
         if (!field.holdsClock()) {
             watch::paint(a.f, s);
+            if(!s.officer && s.defense==Defense::Approaching)
+                a.button({1056,532,147,42},"O","Crossing");
             const float y = s.officer && !s.occupied() ? 21.f : 125.f;
             const bool history = s.recovery.active() && !current;
             // Keep the existing right-hand controls in the friendly village.
@@ -686,10 +741,22 @@ bool StoryDesk::key(Story &s, const Text &k) {
     }
     if (panel==Page::Household) {
         if(k=="Esc")open(s,Page::Village);
+        else if(k=="H" || k=="U" || k=="Y") {
+            bool done=false;
+            if(k=="Y")done=s.relief();
+            else if(k=="H" && s.canTend())done=s.tend();
+            else done=s.planShift(k=="H");
+            if(done)notice=s.message;
+            else if(s.canTend() && k=="H")notice="Care needs four food from the village.";
+        }
         else if(k=="J") {
             focusLot=-1;
             const auto lot=s.jonasLot();
-            if(lot>=0) {
+            if(s.shift.away()) {
+                workLot=s.shift.lot;
+                workSeat=std::max(0,s.handsAt(workLot)-1);
+                for(int n=0;n<s.handsAt(workLot);++n)if(s.workerAt(workLot,n)==s.shift.cover)workSeat=n;
+            } else if(lot>=0) {
                 workLot=lot;
                 for(int n=0;n<s.handsAt(lot);++n)if(s.workerAt(lot,n)==Story::Jonas)workSeat=n;
             }
@@ -757,6 +824,10 @@ bool StoryDesk::key(Story &s, const Text &k) {
                     notice = "The petition could not be settled.";
             }
         }
+        return true;
+    }
+    if (k=="O" && !s.officer && s.defense==Defense::Approaching) {
+        crossingView=true;
         return true;
     }
     if (k == "Y" && s.recovery.active()) {

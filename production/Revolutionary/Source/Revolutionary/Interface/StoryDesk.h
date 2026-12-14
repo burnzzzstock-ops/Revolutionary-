@@ -13,6 +13,7 @@ class StoryDesk {
     int selectedId() const { return selected; }
     int selectedLot() const { return workLot; }
     int selectedWorker(const Story& s) const { return s.workerAt(workLot, workSeat); }
+    bool takeCrossingView() { const bool request=crossingView; crossingView=false; return request; }
     bool takeRoadView() { const bool request=roadView; roadView=false; return request; }
     int takeFocusLot() { const int result = focusLot; focusLot = -1; return result; }
     void reset() {
@@ -31,7 +32,7 @@ class StoryDesk {
     int expectedEvent = -1; // Bound when the ledger opens, before any decision.
     int workLot = 0, workSeat = 0;
     int focusLot = -1;
-    bool roadView = false;
+    bool roadView = false, crossingView = false;
     bool ledgerKey(Story &state, const std::string &token);
     bool jobsKey(Story &state, const std::string &token);
     std::string notice;

@@ -13,6 +13,20 @@ struct V {
     V operator-(V b) const { return {x-b.x,y-b.y,z-b.z}; }
     V operator*(double s) const { return {x*s,y*s,z*s}; }
 };
+constexpr int ReinSegments=20;
+inline V hand(int horse,double deckHeight) { return {1.84,horse?.16:-.16,deckHeight+1.98}; }
+// One continuous curve through bit, shoulder guide and rear guide. Endpoints
+// are exact so a stopped/reloaded wagon never detaches the reins from the grip.
+inline V reinPoint(const std::array<V,4>& controls,double u,double flutter=0.) {
+    if(u<=0.) return controls.front();
+    if(u>=3.) return controls.back();
+    const int k=std::min(2,int(u));
+    const double t=u-k;
+    const V a=controls[std::max(0,k-1)],b=controls[k],c=controls[k+1],d=controls[std::min(3,k+2)];
+    V p=(b*2.+(c-a)*t+(a*2.-b*5.+c*4.-d)*(t*t)+(a*-1.+b*3.-c*3.+d)*(t*t*t))*.5;
+    p.z-=(.022+flutter)*std::sin(u*3.141592653589793/3.);
+    return p;
+}
 // Find the world-space centre of a stance. Each hoof remains at its own
 // contact point until liftoff, even while the pole swings around a bend.
 inline Point anchor(int n,double cycle,double fore,double lateral) {
@@ -72,15 +86,15 @@ void build(int ticks,int wagon,double blend,Emit emit) {
         const unsigned coat=n ? 0x995234 : 0x64311f;
         const double time=double(ticks)/Hz, phase=horseCycles(wagon,n);
         const double cycle=phase*6.283185307179586, breath=std::sin(time*1.86+n*2.7);
-        const double bob=blend*.019*std::cos(2*cycle)+(1.-blend)*.005*breath;
-        const double nod=blend*.042*std::sin(2*cycle)+(1.-blend)*.022*std::sin(time*1.12+n*3.);
+        const double bob=blend*(.016*std::cos(2*cycle)+.003*std::sin(cycle+n))+(1.-blend)*.005*breath;
+        const double nod=blend*(.035*std::sin(2*cycle-.28)+.006*std::sin(cycle))+(1.-blend)*.022*std::sin(time*1.12+n*3.);
         const double sway=blend*.019*std::sin(cycle)+(1.-blend)*.009*breath;
         const auto groundPoint=cart.world(Lead,y);
         const double ground=deck(groundPoint.x,groundPoint.y);
         const V base{Lead,y+sway,ground+bob};
         auto p=[&](double a,double b,double h){return base+V{cs*a-sn*b,sn*a+cs*b,h};};
         auto head=[&](double a,double b,double h){return p(a-.3*nod,b+turn*.28,h+nod);};
-        oval(p(-.92,0,1.25),p(.88,0,1.26),.79,.81,coat);
+        oval(p(-.92,0,1.25),p(.88,0,1.26),.79*(1.+.006*breath),.81,coat);
         oval(p(-.98,0,1.33),p(-.05,0,1.36),.78,.73,coat);
         oval(p(.01,0,1.30),p(.94,0,1.23),.76,.79,coat);
         oval(p(.28,0,1.17),head(.98,0,1.97),.525,.606,coat);
@@ -106,7 +120,8 @@ void build(int ticks,int wagon,double blend,Emit emit) {
         bar({1.606,y-.34,z+.664},{1.606,y+.34,z+.664},.047,0x83502c);
         for(double side:{-1.,1.}) {
             const V ear=head(.889,.098*side,1.94);
-            emit(Part{Shape::Pointed,coat,ear,ear+V{.039+.023*breath,.042*side,.225},.096,.105});
+            const double listen=.012*std::sin(time*1.37+n*2.1+side*.8);
+            emit(Part{Shape::Pointed,coat,ear,ear+V{.039+.018*breath+listen,.042*side+listen,.225},.096,.105});
             bead(head(1.084,.158*side,1.841),.063,0x140f0c);
             bead(head(1.095,.184*side,1.851),.012,flax);
             bead(head(1.365,.115*side,1.527),.043,0x140f0c);
@@ -136,10 +151,14 @@ void build(int ticks,int wagon,double blend,Emit emit) {
             bar(tug,ring,.034,tack);
             bar(ring,{1.606,y+.319*side,z+.664},.032,tack);
             const V rein=p(.434,.345*side,1.551);
-            bar(bit,rein,.017,tack);
             const V guide=p(-.37,.246*side,1.76);
-            bar(rein,guide,.018,tack);
-            bar(guide,{1.84,n?.16:-.16,z+1.98},.017,tack);
+            const std::array<V,4> controls={bit,rein,guide,hand(n,z)};
+            V previous=controls.front();
+            for(int piece=1;piece<=ReinSegments;++piece) {
+                const V next=reinPoint(controls,3.*piece/ReinSegments,.0025*std::sin(time*1.9+n+side));
+                bar(previous,next,.017,tack);
+                previous=next;
+            }
             for(int front=0;front<2;++front) {
                 const double lateral=.211*side;
                 const V foot=hoof(wagon,n,front,side,blend);

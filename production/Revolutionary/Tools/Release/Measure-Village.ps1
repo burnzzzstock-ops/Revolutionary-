@@ -6,7 +6,7 @@ param(
     [Parameter(Mandatory)][string]$LockPath,
     [ValidateSet('2160','1440')][string]$Height='2160',
     [switch]$WorkFrames,
-    [ValidateSet('Fare','Feed','Haul','Watch')][string]$Journey
+    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand')][string]$Journey
 )
 # Measure a freshly started chapter in the cooked Development build.
 $ErrorActionPreference = 'Stop'
@@ -34,6 +34,9 @@ if ($Journey) {
         'Feed' {@('record','shift','household','decline')}
         'Haul' {@('driver','unloading','turn','home')}
         'Watch' {@('bridge-watch','general','patrol','companion')}
+        'Shelter' {@('who-comes-home','shelter','relief','returned')}
+        'Care' {@('late-shift','injury','refuge','care')}
+        'Stand' {@('approach','lieutenant','hold','withdrawal')}
     }
 }
 $options = @($mode,'-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY=$Height",
@@ -63,15 +66,31 @@ $options = @($mode,'-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY
     }
     if ($launch.ExitCode -ne 0) {throw "Game returned $($launch.ExitCode). See $log"}
     $lines = Get-Content -LiteralPath $log
+    $brook = $Journey -in @('Shelter','Care','Stand')
+    if ($brook) {
+        $states = @($lines -match 'RV_BROOK view=')
+        if ($states.Count -ne 4) {throw 'Missing household evidence.'}
+        $duties = switch($Journey) {
+            'Shelter' { 0,1,1,4 }
+            'Care' { 2,3,3,3 }
+            'Stand' { 2,2,2,6 }
+        }
+        for($i=0;$i -lt 4;$i++) {
+            if($states[$i] -notmatch "view=$i tick=\d+ duty=$($duties[$i]) ") {throw "Incorrect worker state for $Journey/$i"}
+        }
+        if($Journey -eq 'Stand' -and ($states[1] -notmatch 'officer=1 ' -or $states[3] -notmatch 'held=[1-9]\d* officer=0 ')) {
+            throw 'Missing officer view or victory.'
+        }
+    }
     if (!($lines -match 'RV_SURFACES_READY count=3') -or !($lines -match 'RV_WOODLAND_READY instances=') -or
         @($lines -match 'RV_PLANTED kind=').Count -ne 7 -or
         !($lines -match 'RV_CAMPAIGN_IMAGES count=4') -or !($lines -match 'RV_TEAMSTER_READY seats=1') -or
-        ($Journey -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
+        ($Journey -and !$brook -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
         ($Journey -eq 'Watch' -and @($lines -match 'RV_PATROL members=7 commander=8 ').Count -ne 2) -or
         ($Journey -eq 'Fare' -and !($lines -match 'RV_JOURNEY view=3 fare=1 jonas=0 bonus=50 .*leader=8 reply=2')) -or
         ($Journey -eq 'Feed' -and !($lines -match 'RV_JOURNEY view=3 fare=2 jonas=2 bonus=40 .*leader=8 reply=3')) -or
         ($WorkFrames -and (!($lines -match 'RV_WORKER_MARKER id=3 plot=3') -or !($lines -match 'RV_WORKER_CAPTURE id=3 plot=3')))) {
-        throw "Missing 0.9 art, household decision or worker marker. See $log"
+        throw "Missing 0.10 art, household decision or worker marker. See $log"
     }
     if (!($lines -match 'REVOLUTIONARY_FRAME_PASS count=4 ') -or
         !($lines -match 'r.ScreenPercentage = "100"') -or !($lines -match 'r.DynamicRes.OperationMode = "0"')) {

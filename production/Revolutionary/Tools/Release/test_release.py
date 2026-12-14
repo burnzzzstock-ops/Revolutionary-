@@ -67,6 +67,17 @@ class Offline(unittest.TestCase):
         quiet.__enter__()
         self.addCleanup(quiet.__exit__, None, None, None)
 
+    def test_secondary_local_store_is_opt_in(self):
+        for value, enabled in (("", False), ("None", False), (str(self.root / "cache"), True)):
+            with self.subTest(path=value), patch.dict(os.environ, {"UE-LocalDataCachePath": value}):
+                steps = r.commands(self.opts)
+                for name in ("validate", "tests", "package"):
+                    args = " ".join(steps[name])
+                    self.assertEqual("-DDC=(InstalledEnginePak,ZenLocal,Local(" in args, enabled)
+                self.assertIn("-SkipZenStore", " ".join(steps["package"]))
+                self.assertTrue(steps["tests"][-2].startswith("-ExecCmds="))
+                self.assertTrue(steps["tests"][-1].startswith("-ReportExportPath="))
+
     def test_inventory_and_exclusions(self):
         dest = self.root / "source.json"
         put(self.data / "Saved/SaveGames/do-not-copy.sav")

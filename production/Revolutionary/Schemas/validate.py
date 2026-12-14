@@ -1,4 +1,4 @@
-"""Read-only RVSL inspector: Village 1/3/4 and ALDER1; ALDER2 needs native validation."""
+"""Read-only RVSL inspector: Village 1/3/4/5 and ALDER1. ALDER2 needs native validation."""
 from collections import Counter
 from pathlib import Path
 import re
@@ -15,6 +15,7 @@ LAST = ("Hale Brooks Reed Carter Bennett Parker Hayes Turner Collins Foster Webb
         "Mason Cooper Baker Morris Ellis Porter Cook Fletcher Warren Bishop Price Sawyer").split()
 TOKEN = re.compile(r'"(?:[^"\\]|\\["\\])*"|[^ "\\]+')
 CAPACITY = (3, 4, 4, 0)
+NORMAL, SHELTER, LATE, HURT, RETURNED, HEALED, FINISHED = range(7)
 CIVILIAN_FIRST = "Ezra Amos Jonas Isaiah Enoch Caleb Reuben Solomon Elijah Asa Nathan Abel Joseph Jesse Gideon Daniel John".split()
 CIVILIAN_LAST = "Pike Holt Wheeler Munroe Winthrop Avery Fiske Whiting".split()
 
@@ -83,8 +84,8 @@ def inspect(raw):
     require(body.endswith("\n") and not re.search(r'[^\x20-\x7e\n]',body), "invalid text")
     lines = iter(body[:-1].split("\n"))
     header = next(lines,None)
-    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3,4)}
-    require(header in schemas, "unsupported village schema (reads 1, 3 and 4)")
+    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3,4,5)}
+    require(header in schemas, "unsupported village schema (reads 1, 3, 4 and 5)")
     schema = schemas[header]
     migrated = 0
 
@@ -104,6 +105,25 @@ def inspect(raw):
         1999999999,1,1,5000,100,600,3,900,100)
     require(((not raid and not pressure), raid<900, raid==900 and pressure>=60,
              raid==900 and pressure<60)[defense], "defense state")
+    held = duty = seats = cover = rest = 0
+    lot = -1
+    if schema==5:
+        watch = row(7)
+        require(watch[0]=="WATCH", "watch header")
+        held = integer(watch[1],0,ticks)
+        duty = integer(watch[2],NORMAL,FINISHED)
+        require(held or duty, "redundant village version 5")
+        require(not held or (defense==2 and held>=900), "invalid crossing victory tick")
+        lot = -1 if watch[3]=="-1" else integer(watch[3],0,15)
+        seats, cover, rest = (integer(token,0,limit) for token,limit in zip(watch[4:],(4,136,900)))
+        if duty==NORMAL:
+            require((lot,seats,cover,rest)==(-1,0,0,0), "normal shift fields")
+        else:
+            require(lot>=0 and seats and cover!=3, "shift assignment")
+        if duty==HURT:
+            require(rest and defense, "invalid injury timer")
+        else:
+            require(not rest, "unexpected injury timer")
     movement = row(7)
     position(movement[:2])
     position(movement[2:4])
@@ -119,27 +139,33 @@ def inspect(raw):
     pack = ints(600,0,0,0,1800) if schema!=1 else [0]*5
     ints(*([999]*6))
     homes = farms = 0
-    targets = []
+    targets, kinds = [], []
     labor_order = list(range(1,137))
     buildings = integer(row(1)[0],6,16)
     for i in range(buildings):
-        fields = row(4 if schema==4 else 3)
+        fields = row(4 if schema>=4 else 3)
         kind, x, y = fields[:3]
         k = integer(kind,0,3)
+        kinds.append(k)
         require((i>=6 or k==(0,0,1,2,3,3)[i]) and point([x,y])==LOTS[i], "building lot")
         target = -1
-        if schema==4 and fields[3]!="-1":
+        if schema>=4 and fields[3]!="-1":
             target = integer(fields[3],0,CAPACITY[k]-1)
         targets.append(target)
         homes += k==3
         farms += k==0
-    if schema==4:
+    if duty:
+        require(lot<buildings and seats<=CAPACITY[kinds[lot]], "shift site or original seats")
+        if duty in (LATE,FINISHED):
+            require(not cover and kinds[lot] in (0,1), "late shift worksite or relief")
+    if schema>=4:
         labor = row(138)
         require(labor[0]=="LABOR" and integer(labor[1],136,136)==136, "labor register header")
         labor_order = [integer(value,1,136) for value in labor[2:]]
         require(len(set(labor_order))==136, "labor register must be a complete permutation")
-        require(any(value!=-1 for value in targets) or labor_order!=list(range(1,137)),
-                "default workforce must use canonical village version 3")
+        if schema==4:
+            require(any(value!=-1 for value in targets) or labor_order!=list(range(1,137)),
+                    "default workforce must use canonical village version 3")
     people = integer(row(1)[0],24,5000)
     owners, offices, founders = Counter(), {}, set()
     living, membership, health = Counter(), {}, {}
@@ -186,7 +212,12 @@ def inspect(raw):
             owners[0] += 1
     require(not officer or officer in offices.values(), "ineligible control")
     require(allocated<=pack[4], "issued balances exceed carried ammunition")
-    require(living[0]<=100 and locals_count<=88+4*homes, "company or labor cap")
+    away = duty in (SHELTER,HURT)
+    workers = 88+4*homes-locals_count-int(away)
+    require(living[0]<=100 and workers>=0, "company or labor cap")
+    if away:
+        stop = 135-local_recruits
+        require(workers<=stop and labor_order[stop]==3, "missing reserved civilian before local service tail")
     owners.pop(0,0)
     personal = living[0]
     forces = integer(row(1)[0],0,people//7)
@@ -214,7 +245,10 @@ def inspect(raw):
                 geometry_migrations=migrated,paused=paused,blocked=blocked,
                 staffing_overrides=sum(value!=-1 for value in targets),
                 worker_priority_changed=labor_order!=list(range(1,137)),civilian_register=136)
-    return report, dict(buildings=buildings,farms=farms,founders=founders,trips=trips,defense=defense)
+    if schema==5:
+        report.update(held_at=held,duty=duty,shift_lot=lot,shift_seats=seats,shift_cover=cover,shift_rest=rest)
+    return report, dict(buildings=buildings,farms=farms,founders=founders,trips=trips,
+                        defense=defense,duty=duty,raid=raid)
 
 def inspect_story(body, generation):
     eol = body.find(b"\n")
@@ -226,19 +260,29 @@ def inspect_story(body, generation):
     hold, leader, reply = integer(h[2],0,240), integer(h[3],0,5000), integer(h[4],0,3)
     inner = body[eol+1:]
     require(any(inner[24:].startswith(f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"\n'.encode())
-                for v in (3,4)), "story requires one v3 or v4 village record")
+                for v in (3,4,5)), "story requires one v3, v4 or v5 village record")
     report, context = inspect(inner)
     # Story::load reserializes its whole payload, so a legacy inner Village
     # cannot round-trip through this story reader. Standalone v1 is supported.
-    require(report.get("story_page") is None and report["generation"]==1 and report["schema"] in (3,4),
-            "story requires one generation-1 v3 or v4 village record")
+    require(report.get("story_page") is None and report["generation"]==1 and report["schema"] in (3,4,5),
+            "story requires one generation-1 v3, v4 or v5 village record")
     require(not reply or leader, "story reply without leader")
     require((page==6 and trail[-1:]=="A")==bool(leader), "story commission outcome")
     require(not leader or leader in context["founders"], "story general identity")
     require(not (page>=1 or context["buildings"]==16) or context["farms"]>=3, "story farm prerequisite")
     require(page<2 or report["people"]>24, "story recruit prerequisite")
     require(page>=3 or not (report["wagon"] or context["trips"]), "premature story wagon")
-    require(page>=4 or context["defense"]==0, "premature story defense")
+    duty, defense = context["duty"], context["defense"]
+    require(page>=4 or (defense==0 and duty==NORMAL), "premature story defense or duty")
+    require(page<5 or duty not in (SHELTER,LATE), "unresolved duty after crossing")
+    require(not (duty==LATE and defense==3) and not (duty==SHELTER and defense==2),
+            "unsettled duty after defense")
+    require(defense or duty not in (RETURNED,HEALED,FINISHED), "premature return")
+    if page==4 and defense==1 and duty==HURT:
+        # ALDER1 can retry after a loss without leaving page 4. The earliest
+        # prior defeat needs one delivery and a complete 45-second defense.
+        raid = context["raid"]
+        require(raid>=500 or report["ticks"]-raid>=440+45*20, "injury before opening defense checkpoint")
     require(page<4 or (context["trips"] and not (context["trips"]==1 and 0<report["wagon"]<440)),
             "story delivery prerequisite")
     require(not hold or (page==4 and trail[-1:]=="A" and report["wagon"]>=440 and context["defense"]==0),

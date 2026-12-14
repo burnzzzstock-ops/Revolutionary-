@@ -1,6 +1,10 @@
 # Revolutionary
 
-**Unreal 0.9 · A promise to the Sawyers** is the current Windows development version. Manage a Patriot village, take charge of a company drawn from its households and see how a paid promise changes a working family's help and an independent general's reply.
+**Unreal 0.10 · Who comes home?** is the current Windows development version. Bring Jonas Fiske home before danger or ask him to keep working. Then lead his neighbours through a moving, staged crossing encounter where nearby officers, morale and supplies affect the outcome.
+
+After the fourth petition, open **K**. **H** sends Jonas home, **U** asks for a late shift, and **Y** calls an available relief hand while he is away. Late work adds food or timber but risks injury if the crossing falters. Once the village is safe, an injured Jonas recovers over 45 simulation seconds, or **K**, then **H** spends 4 food on immediate care. The Work Book keeps the absence, replacement and return attached to the same people.
+
+Use **C**, then **B** to rally and begin. **O** frames the crossing from overhead, and **Tab** enters the lieutenant's view. The encounter gathers for 12 simulation seconds, contests the crossing through 28 seconds, enters strain through 38 seconds and resolves at 45 seconds. Reach 60 progress to secure it. A late shift becomes dangerous below 25 progress at the 25-second mark. The watch shows fit people, morale and actual officer presence in both views.
 
 Press **Enter** to begin and **K** for the Sawyer family book. Paying 16 funds gives Jonas Fiske a harvest cart, adding 0.05 food per simulation second while he works on a farm. Paying 16 food instead helps his timber work by 0.04 per second. Both need the first wagon delivery and his actual employment. **K**, then **J** selects his place in the Work Book. Moving or recruiting him changes the result.
 
@@ -10,7 +14,7 @@ After the repairs, **K**, **N**, then **1** reviews Daniel Sawyer for an indepen
 
 [Play the chapter](production/Revolutionary/PLAY-WINDOWS.md) · [Build and test Unreal](production/Revolutionary/README.md) · [Blender teamster](production/Revolutionary/ArtPipeline/Teamster/README.md) · [Test coverage](docs/VALIDATION.md) · [Performance evidence](docs/PERFORMANCE.md)
 
-The portable runner now contains **24 test suites**, including household consequences, family-book input, wagon turns and allied patrols. All **five Unreal 5.9 automation tests** passed in the current verification run. The [performance report](docs/PERFORMANCE.md) covers 24 packaged views at both native 4K and 1440p.
+All **28 portable suites and six Unreal automation tests** passed for 0.10. [Validation](docs/VALIDATION.md) records completed checks, and [performance](docs/PERFORMANCE.md) keeps earlier measurements separate from new evidence. The new `Stand` capture follows a live defense. `Shelter` and `Care` inspect household screens after scripted gameplay steps. Older posed wagon and patrol studies do not establish live encounter performance.
 
 Launch `Revolutionary.exe` in the extracted Windows game folder. The optional `Play 1440p.cmd` and `Play 4K.cmd` launchers request fixed resolutions with the same quality settings. All three use the same saves. The 0.7 and 0.8 workforce test saves both loaded in 0.9.
 
@@ -24,9 +28,9 @@ At the defense journal, **Evacuate to ridge camp** opens *After the Crossing*. A
 
 The Godot reference includes 24 illustrated founding companions, six decisions, an independent command and a reply that can go against your wishes. Its packaged Windows build uses twelve original Blender meshes. The [source kit](art/README.md) and [art importer](prototype/assets/README.md) reproduce the village. A fresh checkout uses procedural buildings until you generate the kit. The [Unreal project](production/Revolutionary/README.md) contains the C++ chapter, village simulation and controller integration. The separate [Windows OpenGL preview](production/Revolutionary/Preview/README.md) shares the simulation and retains its own controls and saves. Its **J** key invokes relief. The Work Book is available in the Unreal interface.
 
-Manor Lords-like village and economic management is the main game. Battles take their personal stakes and posse atmosphere from The Patriot, with a Bannerlord-like band of at most **100 members** and a maximum major-battle target of **5,000 soldiers total across all factions**. Named companies, appointments, council policies and independent commissions are implemented. Generals recruit and report through campaign records, with a small local patrol visible in Unreal 0.9. Larger autonomous armies, richer relationships, negotiation and live family succession remain development targets.
+Manor Lords-like village and economic management is the main game. Battles take their personal stakes and posse atmosphere from The Patriot, with a Bannerlord-like band of at most **100 members** and a maximum major-battle target of **5,000 soldiers total across all factions**. Named companies, appointments, council policies and independent commissions are implemented. Generals recruit and report through campaign records, with small local patrols visible in Unreal. Fit and supplied guards can help when they actually reach the crossing. Larger autonomous armies, richer relationships, negotiation and live family succession remain development targets.
 
-The continuous Skyrim-like thirteen-colony world and seven starts remain the world direction. Godot supplies seven starts on a compressed continuous scaffold. Unreal 0.9 contains one village and its crossing, with fixed construction plots and a timed abstract defense. First-person play there provides officer movement and command. The household feature covers one authored family. The larger world, individual battle simulation and full family campaign remain unfinished.
+The continuous Skyrim-like thirteen-colony world and seven starts remain the world direction. Godot supplies seven starts on a compressed continuous scaffold. Unreal 0.10 contains one village and its crossing, with fixed construction plots and a staged abstract defense. First-person play provides officer movement and command. The household feature covers one authored family. The larger world, individual battle simulation and full family campaign remain unfinished.
 
 The separate [Spawn development project](https://www.spawn.co/@burnzzz0/game-2@dev) uses Spawn 7 and is live in the dev room at commit `138c6776d9dc758ac309df801c2349f639ca0b96`. Its clean compile, 20 actual gameplay checks and pure-rule conservation checks passed. It includes the basic village, named band, officer control, supplies, council choices, independent commissions and a 16-raider encounter. Public publication has not occurred. [Controls and exact boundaries](docs/SPAWN_STATUS.md).
 
@@ -80,9 +84,9 @@ Extract the Windows ZIP completely and open Revolutionary.exe. The story and san
 
 ## Next priorities
 
-1. Extend the Sawyer consequence into richer household relationships and requests for support.
+1. Extend Jonas's absence, relief and return into richer household relationships and requests for support.
 2. Improve the draft team's weight, gait and ground contact with the new driver in place.
-3. Replace the abstract defense with coordinated movement, readable withdrawals and persistent consequences. Keep measuring the full scene at 1440p and 4K.
+3. Deepen the staged crossing encounter into broader battles. Keep measuring live movement, withdrawals and village activity together at 1440p and 4K.
 
 The [roadmap](docs/ROADMAP.md) keeps clock and family integration, adjoining settlements, streaming and the wider historical campaign behind this playable village work. Occupation and recapture already exist in the chapter. Broader resistance campaigns, large independent armies, advanced tactics and finished art remain future work. Spawn has its own verification status.
 

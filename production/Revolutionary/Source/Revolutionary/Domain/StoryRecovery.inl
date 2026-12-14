@@ -21,6 +21,7 @@
     bool beginRecovery(bool occupation) {
         if(!recovery.enabled || recovery.active() || page!=4 || hold || defense!=Defense::Lost)return false;
         Story next=*this;auto& r=next.recovery;
+        next.shiftAccident();
         r.outcome=occupation?recovery::Outcome::Occupied:recovery::Outcome::Withdrawn;
         r.entered=ticks;
         if(occupation) {

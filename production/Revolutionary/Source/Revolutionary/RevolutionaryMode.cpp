@@ -1,6 +1,7 @@
 #include "RevolutionaryMode.h"
 #include "Characters/CartPath.h"
 #include "Private/Tests/FareSmoke.h"
+#include "Private/Tests/BrookSmoke.h"
 #include "VillageScenery.h"
 #include "WoodlandStage.h"
 #include "CrossingScenery.h"
@@ -64,7 +65,10 @@ void ARevolutionaryController::BeginPlay()
     bFeedFrames=FParse::Param(FCommandLine::Get(),TEXT("FeedFrames"));
     bFareFrames=bFeedFrames || FParse::Param(FCommandLine::Get(),TEXT("FareFrames"));
     bHaulFrames=FParse::Param(FCommandLine::Get(),TEXT("HaulFrames"));
-    bVillageFrame=bWatchFrames || bFareFrames || bHaulFrames || bWorkFrames || FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
+    bCareFrames=FParse::Param(FCommandLine::Get(),TEXT("CareFrames"));
+    bShiftFrames=bCareFrames || FParse::Param(FCommandLine::Get(),TEXT("ShelterFrames"));
+    bStandFrames=FParse::Param(FCommandLine::Get(),TEXT("StandFrames"));
+    bVillageFrame=bShiftFrames || bStandFrames || bWatchFrames || bFareFrames || bHaulFrames || bWorkFrames || FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
     if (bVillageFrame)
     {
         VillageFrameStarted=VillageFramePhaseStarted=FPlatformTime::Seconds();
@@ -147,7 +151,11 @@ void ARevolutionaryController::BeginPlay()
     if (bVillageFrame)
     {
         // Enter the fresh in-memory chapter through the real HUD; never read a save.
-        if (bWatchFrames)
+        if(bShiftFrames || bStandFrames)
+        {
+            if(!SetWatchScene(0)){ FinishVillageFrame(31,TEXT("Opening shift missing.")); return; }
+        }
+        else if (bWatchFrames)
         {
             if (!SetupWatch(0)) { FinishVillageFrame(28,TEXT("Commissioned company missing.")); return; }
         }
@@ -575,6 +583,10 @@ void ARevolutionaryController::ReadActions()
         Desk->UpdateDesk(*this,State,false);
         return;
     }
+    if(Desk->SmokeDesk().takeCrossingView()) {
+        CenterCrossing();
+        return;
+    }
     if(Desk->SmokeDesk().takeRoadView()) { FollowPatrol(); return; }
     const int FocusLot=Desk->SmokeDesk().takeFocusLot();
     if (FocusLot>=0) { ShowWorkSite(FocusLot); return; }
@@ -590,6 +602,42 @@ void ARevolutionaryController::ReadActions()
         }
     }
 
+}
+
+void ARevolutionaryController::CenterCrossing()
+{
+    FollowTeam(false); bPatrolCamera=false; WatchedCivilian=0; bFollowWorker=false;
+    Focus={44.,0.}; Orbit=5; Height=19; Obliquity=.82;
+}
+
+bool ARevolutionaryController::SetWatchScene(int32 Index)
+{
+    auto& Model=Desk->SmokeDesk();
+    if(bShiftFrames)
+    {
+        if(!rev::desk::shiftScene(State,Model,bCareFrames,Index))return false;
+    }
+    else if(Index==0)
+    {
+        if(!rev::desk::startLiveWatch(State,Model))return false;
+        CenterCrossing();
+    }
+    else if(Index==1)
+    {
+        if(!Model.key(State,"Tab") || State.officer!=1)return false;
+    }
+    else if(Index==2)
+    {
+        if(!Model.key(State,"Tab") || State.officer)return false;
+        CenterCrossing();
+        Focus={41.,0.}; Orbit=-21; Height=12; Obliquity=1.25;
+    }
+    else
+    {
+        Focus={51.,0.}; Orbit=-47; Height=20; Obliquity=1.22;
+    }
+    Desk->UpdateDesk(*this,State,false);
+    return true;
 }
 
 void ARevolutionaryController::SetView(float Seconds)
@@ -834,7 +882,11 @@ void ARevolutionaryController::TickVillageFrame()
         ++VillageFrameIndex;
         VillageFrameWarmup=0;VillageFramePhaseStarted=Now;
         FrameSamples.Reset();PreviousFrameTime=0;
-        if (bWatchFrames)
+        if(bShiftFrames || bStandFrames)
+        {
+            if(!SetWatchScene(VillageFrameIndex)) {FinishVillageFrame(32,TEXT("Shift or live watch failed."));return;}
+        }
+        else if (bWatchFrames)
         {
             if(!SetupWatch(VillageFrameIndex)) { FinishVillageFrame(29,TEXT("Allied patrol or service record missing.")); return; }
         }
@@ -930,7 +982,8 @@ void ARevolutionaryController::TickVillageFrame()
     if (PreviousFrameTime>0.) FrameSamples.Add((Now-PreviousFrameTime)*1000.);
     else SampleStarted=Now;
     PreviousFrameTime=Now;
-    if (FrameSamples.Num()<96 || Now-SampleStarted<5.) return;
+    if (FrameSamples.Num()<96 || Now-SampleStarted<(bStandFrames?12.:5.)) return;
+    if(bStandFrames && VillageFrameIndex==3 && State.defense==rev::Defense::Approaching)return;
     if (bWorkFrames && VillageFrameIndex==1)
     {
         if (!bWorkerVisible || WatchedCivilian!=3 || State.workerAt(2,3)!=3)
@@ -958,7 +1011,21 @@ void ARevolutionaryController::TickVillageFrame()
         FinishVillageFrame(30,TEXT("Independent commander tag outside view."));
         return;
     }
-    const auto* Views=bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
+    const TCHAR* Shelter[]={TEXT("who-comes-home.png"),TEXT("shelter.png"),TEXT("relief.png"),TEXT("returned.png")};
+    const TCHAR* Injury[]={TEXT("late-shift.png"),TEXT("injury.png"),TEXT("refuge.png"),TEXT("care.png")};
+    const TCHAR* Stand[]={TEXT("approach.png"),TEXT("lieutenant.png"),TEXT("hold.png"),TEXT("withdrawal.png")};
+    if(bShiftFrames || bStandFrames)
+    {
+        if(bStandFrames && ((VillageFrameIndex==1 && State.officer!=1) ||
+           (VillageFrameIndex==3 && (State.defense!=rev::Defense::Won || !State.heldAt ||
+                                     State.shift.duty!=rev::Duty::Finished))))
+        { FinishVillageFrame(33,TEXT("Missing officer or moving defense result."));return; }
+        const auto Live=rev::crossing::inspect(State,State.alliedReady());
+        UE_LOG(LogTemp,Display,TEXT("RV_BROOK view=%d tick=%d duty=%d cover=%d jonas=%d held=%d officer=%d progress=%d fit=%d morale=%d"),
+               VillageFrameIndex,State.ticks,int32(State.shift.duty),State.shift.cover,State.jonasLot(),
+               State.heldAt,State.officer,State.pressure,Live.fit,Live.morale);
+    }
+    const auto* Views=bStandFrames?Stand:bShiftFrames?(bCareFrames?Injury:Shelter):bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
     if (bFareFrames || bHaulFrames || bWatchFrames)
         UE_LOG(LogTemp,Display,TEXT("RV_JOURNEY view=%d fare=%d jonas=%d bonus=%d wagon=%d leader=%d reply=%d"),
             VillageFrameIndex,State.fare(),State.jonasLot(),State.fareBonus(State.jonasLot()),State.wagon,State.leader,State.reply);

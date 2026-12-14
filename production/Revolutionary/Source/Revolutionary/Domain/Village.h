@@ -14,6 +14,14 @@ enum class Role { Companion, Lieutenant, Sergeant, General };
 enum class Kind { Farm, Lumber, Workshop, House };
 enum class Policy { Harvest, Levy, Relief };
 enum class Defense { Quiet, Approaching, Won, Lost };
+// Civilian 3 is in exactly one place. A missing hand is reserved immediately
+// before enlisted names at the end of the permanent labor register.
+enum class Duty { Normal, Shelter, Late, Hurt, Returned, Healed, Finished };
+struct Shift {
+    Duty duty=Duty::Normal;
+    int lot=-1, seats=0, cover=0, rest=0;
+    bool away() const {return duty==Duty::Shelter || duty==Duty::Hurt;}
+};
 // A target of -1 means every available position. All overrides are below capacity.
 struct Building { Kind kind; Point pos; int target=-1; };
 struct Member {
@@ -40,7 +48,12 @@ struct Village {
     int trips=0, priority=0;
     int wagon=0; // ticks since dispatch, 0..879, 22 s each way
     Defense defense=Defense::Quiet;
-    int raid=0, pressure=0;
+    int raid=0, pressure=0, heldAt=0;
+    Shift shift{};
+    bool reserveHand(int lot,Duty reason);
+    bool coverHand();
+    bool releaseHand();
+    bool validShift() const;
     std::string message;
     int count() const; int workers() const;
     int staffingTarget(int index) const;
@@ -65,6 +78,7 @@ struct Village {
     void step(int n=1, economy::CartHelp help={}); // simulation ticks, pause respected. caller clocks slow motion
     void stepRecovery(int n,bool occupied, economy::CartHelp help={}); // Same movement/general clocks; no remote pickup.
     Point wagonPosition() const;
+    int alliedReady() const;
     double enemyX() const;
     std::string save() const;
     bool load(const std::string& data); // validate before commit

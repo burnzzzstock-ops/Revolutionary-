@@ -17,6 +17,12 @@ struct Figure {
     double initialYaw;
     bool working = true;
     int lot = -1; // Stable worker ID lives in key. The job site can change.
+    bool independent = false; // A coat change never creates a second person.
+    int wardrobe() const {
+        if (independent && look == Look::Militia) return 4;
+        if (independent && look == Look::Officer) return 5;
+        return int(look);
+    }
 };
 struct Motion {
     int tick = -1;
@@ -32,12 +38,14 @@ struct Motion {
             yaw = person.initialYaw;
             stridePhase = seed;
         } else if (tick != now) {
-            walk = person.working && travel > .001;
+            walk = person.working && travel > (person.look == Look::British ? .004 : .001);
             if (walk) {
                 yaw = std::atan2(dy, dx) * 57.29577951308232;
                 stridePhase = std::fmod(stridePhase + travel / Stride, 1.);
             }
         }
+        // A rank can shift backwards a half-step without an about-face.
+        if (person.look == Look::British) yaw = person.initialYaw;
         at = person.at;
         tick = now;
         seconds = walk ? stridePhase : std::fmod(now / double(Hz) + seed * 3., 3.);
@@ -61,6 +69,47 @@ inline int paidThrough(const Village &v, size_t n) {
         return 0;
     return production.workshopSeconds;
 }
+namespace column {
+constexpr int Count = 18;
+inline double ease(double t) {
+    t = std::clamp(t, 0., 1.);
+    return t*t*(3.-2.*t);
+}
+// Walk the clear verge around the entire wagon sweep. The north side
+// narrows to less than one body width between the team and smithy crates.
+inline double verge(double x) {
+    return 1.82 + 5.60 * ease((x-44.)/10.) * (1.-ease((x-55.75)/10.75));
+}
+inline void append(const Village &v, std::vector<Figure> &out) {
+    const bool held = v.defense == Defense::Won && v.heldAt > 0 && v.ticks >= v.heldAt;
+    if (!held && v.defense != Defense::Approaching) return;
+    const double away = held ? (v.ticks-v.heldAt)/double(Hz) : 0.;
+    if (away > 28.) return;
+    const double time = v.raid/double(Hz);
+    const double front = v.enemyX();
+    const double check = ease((time-24.)/6.);
+    for (int j=0; j<Count; ++j) {
+        const int rank=j/3, file=j%3;
+        const double seed=((j*37+11)%53)/53.;
+        // Each marcher has a longer pause at the lip. Freeze that last
+        // position into the retreat, including on the first frame of a load.
+        const double beat = std::sin(time*(1.57+.62*seed)+seed*6.28);
+        const double shift = std::clamp(beat*1.45, -1., 1.);
+        const double lag = (5-rank)*.165 + seed*.21;
+        const double turn = ease((away-lag)/.68);
+        const double run = std::max(0., away-lag-.49);
+        const double travel = (1.69+.029*rank) * (run-.28*(1.-std::exp(-run/.28)));
+        const double x = front+.22+rank*1.27 + (.085+.06*check)*shift + travel;
+        if (x > 86.) continue;
+        const double width = 1.18 + .09*ease((50.-x)/5.);
+        const double y = -verge(x)-file*width-.075*std::sin(time*1.31+seed*11.);
+        const double tangent = std::atan2(verge(x-.1)-verge(x+.1),.2)*57.29577951308232;
+        const double face = tangent + 180.*(1.-turn) + (seed-.5)*(6.+check*15.)*(1.-turn);
+        out.push_back({BritishBase+j,Look::British,{x,y},face});
+    }
+}
+} // namespace column
+
 inline void project(const Village &v, std::vector<Figure> &out, bool occupied=false) {
     out.clear();
     for (const auto &p : v.people) {
@@ -69,13 +118,7 @@ inline void project(const Village &v, std::vector<Figure> &out, bool occupied=fa
         const bool officer = p.role == Role::Lieutenant || p.role == Role::Sergeant;
         out.push_back({p.id, officer ? Look::Officer : Look::Militia, p.pos, 0});
     }
-    if (v.defense == Defense::Approaching) {
-        for (int j = 0; j < 18; ++j)
-            out.push_back({BritishBase + j,
-                           Look::British,
-                           {v.enemyX() + .45 + (j / 6) * 1.30, (j % 6 - 2.5) * 1.35},
-                           180});
-    }
+    column::append(v, out);
     if(occupied)return; // Closed village worksites do not produce civilian work animations.
     economy::Staffing crew{};
     crew.idle = v.workers();

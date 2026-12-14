@@ -1,10 +1,10 @@
-# Revolutionary 0.9 development | The Return Fare
+# Revolutionary 0.10 development | The Return Fare
 
-**A promise to the Sawyers.** The new **K** family book connects Daniel Sawyer's fare to his son-in-law Jonas Fiske's actual work. Cash payment adds 0.05 food per simulation second at Jonas's farm. Feed in place of wages adds 0.04 timber at his timber yard. Both begin after the first successful delivery and depend on his current employment and village access. The choice also changes the trust Daniel needs before accepting a later bridge-watch request.
+**Who comes home?** The **K** family book now lets you call Jonas home or ask him to work through the crossing alarm. His actual workplace loses a hand when he is sheltered or hurt. You can appoint a relief worker and see who returns after the village is safe. The earlier fare still adds 0.05 food per simulation second at his farm after cash payment, or 0.04 timber at his yard after feed payment. Both require the first delivery and his actual employment.
 
-The **J** Work Book transfers named workers and forecasts real output. The **F** camera follows the supply wagon, now carrying an original seated Blender driver through curved turns. After the commission and letter, **G** on the chronicle follows the small independent command. Its people use their own stores and strategy. The defense shares its timer, progress, orders and separate inventories between overhead and officer views.
+The **J** Work Book transfers named workers and forecasts real output. The **F** camera follows the supply wagon and seated driver through curved turns. After the commission and letter, **G** on the chronicle follows the small independent command. Its people use their own stores and strategy. **O** frames the active crossing from overhead. Both overhead and officer views show the encounter phase, fit people, morale, officer presence, progress and separate inventories.
 
-The scenario uses one village, six petitions, a 100-person company limit and a timed abstract defense. The household link covers one authored family. The full family campaign, large battles and intercolonial travel remain development targets. [Validation](../../docs/VALIDATION.md) records test evidence. The [performance report](../../docs/PERFORMANCE.md) records both resolutions and separates the main camera views from the household studies.
+The scenario uses one village, six petitions, a 100-person company limit and a staged abstract defense. The household link covers one authored family. The full family campaign, large battles and intercolonial travel remain development targets. [Validation](../../docs/VALIDATION.md) and [performance](../../docs/PERFORMANCE.md) distinguish completed evidence, older results and the workloads behind each capture.
 
 The [Windows play guide](PLAY-WINDOWS.md) covers the current Unreal controls and chapter. The [OpenGL preview](Preview/README.md) is a separate host with different controls and save files.
 
@@ -16,13 +16,30 @@ Open **J** to pause and inspect the Work Book. Release one hand from plot 3, rel
 
 Open **K**, then **J** to select Jonas's exact place. After the defense and repairs, **K**, **N**, then **1** reviews Daniel for a commission with six volunteers. The grant still costs real stores and requires 60 loyalty. The chronicle's **Y** requests a bridge watch. Daniel needs 60 loyalty after the cash fare or 85 after the feed agreement, plus fit people and provisions. **G** follows his command after the reply. **K**, then **I** retains his portrait and service history after departure or incapacity. Reopening the book or restoring a save cannot repeat the payment or request.
 
+After the fourth petition, open **K** before the defense or during its first 12 seconds. **H** sends Jonas home. **U** leaves him on a late farm or timber shift, adding 0.12 food or 0.08 timber per simulation second during the encounter. Leave the choice unanswered to keep his regular shift. A late worker risks injury if progress is below 25 at the 25-second mark, or if the company retreats or loses. While he is away, **Y** in the family book fills his unchanged opening with an available civilian. Once the village is safe, an injured Jonas recovers over 45 simulation seconds, or **H** spends 4 village food on immediate care. Pause, open books and occupation hold recovery.
+
+Use **C**, **B**, then **O** from overhead for the crossing. All stage times are simulation time from the start of the defense.
+
+| Elapsed time | Encounter stage |
+| --- | --- |
+| 0 to 12 seconds | Gather at the crossing as the opposing column approaches |
+| 12 to 28 seconds | Contest the crossing with nearby fit people and supplies |
+| 28 to 38 seconds | Strain tests morale and local leadership |
+| 38 to 45 seconds | Final stand or yielding opposition, with the result at 45 seconds |
+
+Before 60 progress, shortages or scattered people can lose ground. Reaching 60 secures success for the remaining encounter. Officer presence is physical, so a camera change alone gives no advantage. Fit, supplied independent guards help only when they reach the crossing. The visible column withdraws after a successful defense. These remain abstract encounter rules rather than individual combat simulation.
+
 | Control | Unreal action |
 | --- | --- |
 | F | Follow the wagon from command view or restore the previous camera |
 | J | Open the Work Book, or show its selected workplace |
 | K | Open or close the Sawyer family book |
 | J / N / I in the family book | Jonas's shift / petition / Daniel's service record |
+| H / U in the family book before danger | Bring Jonas home / ask him to work late |
+| Y in the family book while Jonas is away | Assign an available relief hand |
+| H in the family book when recovery is available | Spend 4 food on immediate care |
 | Y / G on the completed chronicle | Request a reply / follow the independent command after its reply |
+| O from overhead during defense | Frame the crossing |
 | Arrows in the Work Book | Browse plots and named crew positions |
 | Minus / equals in the Work Book | Release / assign one worker |
 | WASD, left Shift, wheel | Move faster with Shift and zoom in command view |
@@ -37,7 +54,7 @@ Open **K**, then **J** to select Jonas's exact place. After the defense and repa
 | F5 / F9 / Shift + F9 | Save / latest / previous generation |
 | F10 | Clean view with camera controls available and desk actions disabled |
 
-Book-specific bindings take precedence. Close a book before field commands. Restore the HUD with F10 before saving, issuing orders or changing time controls. First-person play currently provides officer movement, presence and command. Defense uses a timed holding-and-supply calculation.
+Book-specific bindings take precedence. Close a book before field commands. Restore the HUD with F10 before saving, issuing orders or changing time controls. First-person play provides officer movement, presence and command. The phase display reports the same morale and progress in both views.
 
 ## Portable tests and save inspection
 
@@ -50,19 +67,21 @@ python -B ./Schemas/validate.py ./Schemas/interrupted.sav ./Schemas/succession.s
 ./Tests/build/InspectSave.exe $SaveFile
 ```
 
-`Test-Portable.ps1` rebuilds and runs **24 suites**. They cover household economics, family-book keyboard and mouse actions, allied patrols, wagon turns, woodland placement, the defense display, workforce allocation, staffing serialization, work paths, journals, generals, inventories and recovery. It also builds `InspectSave.exe` and checks the two committed legacy fixtures. The separate clock and family candidate suites do not establish a completed family campaign in the playable host.
+`Test-Portable.ps1` rebuilds and runs **28 suites**. The new suites cover shift relief, household input, crossing rules and crossing cast movement. Existing suites cover household economics, family-book actions, allied patrols, wagon turns, woodland, workforce, journals, inventories and recovery. It also builds `InspectSave.exe` and checks the two committed legacy fixtures. The separate clock and family candidate suites do not establish a completed family campaign in the playable host. All 28 programs passed on Windows.
 
-The five Unreal 5.9 automation tests passed in the current verification run. They cover VillageRoundTrip, IndependentGeneral, ReturnFare, Workforce and SawyerHousehold. Their results belong with [validation](../../docs/VALIDATION.md). Automation does not replace packaged play, image inspection or frame measurements.
+The **six Unreal automation tests** cover VillageRoundTrip, IndependentGeneral, ReturnFare, Workforce, SawyerHousehold and BrookWatch. All six passed on Unreal 5.9. See [validation](../../docs/VALIDATION.md). Automation does not replace packaged play, image inspection or frame measurements.
 
-Set `$SaveFile` to the save you want to inspect. **InspectSave is read-only** and uses the live native codecs for village 1/3/4 and ALDER1/ALDER2, including nested workforce and recovery constraints. Exit 0 means valid, 1 means rejected or unreadable, 2 means unsupported and protected, and 3 means no filename was supplied. It accepts multiple files and reports counts without printing character names or history text.
+Set `$SaveFile` to the save you want to inspect. **InspectSave is read-only** and uses the live native codecs for village 1/3/4/5 and ALDER1/ALDER2, including nested workforce and recovery constraints. Exit 0 means valid, 1 means rejected or unreadable, 2 means unsupported and protected, and 3 means no filename was supplied. It accepts multiple files and reports counts without printing character names or history text.
 
-The Python inspector independently checks village 1/3/4 and ALDER1. For ALDER2 it checks the outer framing, reports `NATIVE VALIDATION REQUIRED`, and exits 2 without a save-validity verdict. Use InspectSave for the full recovery check. See [the schema](Schemas/SCHEMA.md) for exact layouts and compatibility rules.
+The Python inspector independently checks village 1/3/4/5 and ALDER1. For ALDER2 it checks the outer framing, reports `NATIVE VALIDATION REQUIRED`, and exits 2 without a save-validity verdict. Use InspectSave for the full recovery check. See [the schema](Schemas/SCHEMA.md) for exact layouts and compatibility rules.
 
 ## Build the Unreal candidate
 
-Use Unreal **5.9** for the production project, imports, packaging and visual checks. Use [the isolated-engine procedure](Tools/DUAL-UE.md) only for the separate **5.8 compilation check**. That clone is not the art import or packaged-play project. The earlier 0.8 editor target compiled in 5.8, which does not establish 0.9 packaging or rendering compatibility there.
+Use Unreal **5.9** for the production project, imports, packaging and visual checks. Use [the isolated-engine procedure](Tools/DUAL-UE.md) only for the separate **5.8 compilation check**. That clone is not the art import or packaged-play project. The earlier 0.8 editor target compiled in 5.8, which does not establish 0.10 packaging or rendering compatibility there.
 
 Set `$EngineRoot` to the installed folder containing `Engine`, `$CacheRoot` to writable cache storage, and `$Lease` to the absolute shared `gpu-production.lock` path in an existing directory. The Windows toolchain uses Visual Studio 2022 Build Tools, MSVC, a Windows SDK and the .NET Framework SDK.
+
+For an optional second writable data cache during 5.9 packaging, set the process environment variable `UE-LocalDataCachePath` to an existing local directory before running the release tool. The 0.10 package used this after Zen exited during an earlier validation. The tool keeps the installed engine cache and Zen in the graph and adds the file store for validation, tests and cooking. An unset, empty or `None` path leaves the default graph in place. For example, in a fresh PowerShell process use `[Environment]::SetEnvironmentVariable("UE-LocalDataCachePath", $CacheRoot, "Process")`. This setting expires when the process exits.
 
 ```powershell
 $UE = @{
@@ -122,14 +141,19 @@ Run these **after a successful package and archive verification**. Every output 
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/village-1440" -LockPath $Lease -Height 1440
 ```
 
-The 0.9 journey modes exercise the fare agreement, feed agreement, moving wagon and independent command. Each writes four views with its gameplay markers. Run them separately from `-WorkFrames`.
+Journey captures write four views with gameplay markers. The 0.10 modes cover Jonas's shelter and return, his injury and care offer, and a live crossing encounter. Run each separately from `-WorkFrames`.
 
 ```powershell
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/fare-1440" -LockPath $Lease -Height 1440 -Journey Fare
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/feed-1440" -LockPath $Lease -Height 1440 -Journey Feed
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/haul-1440" -LockPath $Lease -Height 1440 -Journey Haul
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/watch-1440" -LockPath $Lease -Height 1440 -Journey Watch
+./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/shelter-1440" -LockPath $Lease -Height 1440 -Journey Shelter
+./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/care-1440" -LockPath $Lease -Height 1440 -Journey Care
+./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/stand-1440" -LockPath $Lease -Height 1440 -Journey Stand
 ```
+
+`Stand` continues one live defense through approach, lieutenant view, overhead hold and the opposing withdrawal. It samples at least 12 seconds per view and waits for victory before the final capture. `Shelter` and `Care` advance ordinary gameplay through scripted checkpoints, then inspect paused household or work screens. The last `Care` image shows the care offer after recapture. The automation separately exercises paying for care. The older `Haul` and `Watch` modes hold simulation at posed visual checkpoints. Their frame timings describe those views and do not establish live wagon or battle performance.
 
 Repeat with `-Height 2160` and fresh output folders for 4K. Visual sign-off requires **Measure-Village.ps1** on the cooked package at both resolutions, inspection of the resulting journey images, and matching gameplay and import markers. Keep the source revision, receipts and timings together. The new results will be added to [docs/PERFORMANCE.md](../../docs/PERFORMANCE.md) after verification.
 
@@ -145,7 +169,9 @@ To verify compatibility, point `$PriorRun` at the 0.7 `Test-Workforce.ps1` resul
 
 ## Save continuity and the preview
 
-Unchanged workforce defaults keep the original village-3 bytes. Managed targets or a changed civilian priority register use village 4 inside the existing ALDER1/ALDER2 story envelopes. Civilian IDs form their own persistent register. Companion casualties do not erase civilians with the same numeric ID. Original local-recruit names remain readable alongside retained civilian names. The household agreement derives from the saved fare choice. Loading it neither charges the fare again nor resends an answered letter.
+Unchanged workforce defaults keep the original village-3 bytes. Managed targets or a changed civilian priority register use village 4 inside the existing ALDER1/ALDER2 story envelopes. A recorded crossing victory or household shift uses village 5 to retain the victory time, absence, relief worker and remaining recovery time. Existing supported saves remain readable. Earlier builds cannot be assumed to read the new records.
+
+Civilian IDs form their own persistent register. Companion casualties do not erase civilians with the same numeric ID. Original local-recruit names remain readable alongside retained civilian names. The household agreement derives from the saved fare choice. Loading it neither charges the fare again nor resends an answered letter.
 
 Unreal writes `Revolutionary_Workforce_v1_A/B`. It reads the old `Revolutionary_ReturnFare_v1_A/B` only when both new slots are absent, and never writes those older slots. A previous-generation restore changes memory. The next save rotates the journal normally. Unsupported future records and unreadable slots block writes. Keep both slots when backing up a campaign.
 

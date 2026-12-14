@@ -59,6 +59,6 @@ class UVillageCastComponent final : public UActorComponent {
     std::vector<rev::cast::Figure> Frame;
     double FrontYaw = 0;
     bool bReady = false;
-    void Bind(FRVStageFigure &Row, rev::cast::Look Appearance);
+    void Bind(FRVStageFigure &Row, const rev::cast::Figure &Person);
     void Release(FRVStageFigure &Row);
 };

@@ -75,7 +75,7 @@ inline void appendPatrols(const Village& v,std::vector<Figure>& out) {
                person.id==v.officer || person.health<=0 || seen[person.id]) return;
             seen[person.id]=true;
             out.push_back({person.id,person.id==s.leader?Look::Officer:Look::Militia,
-                           patrol::place(metres,column,seat++),yaw});
+                           patrol::place(metres,column,seat++),yaw,true,-1,true});
         };
         // Preserve the actual acting leader even after a succession or a
         // long recruiting campaign. A pending election invents no replacement.

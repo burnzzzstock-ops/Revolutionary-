@@ -1,10 +1,26 @@
-# Revolutionary 0.9 · The Return Fare
+# Revolutionary 0.10 · The Return Fare
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
 Extract the whole game folder and open `Revolutionary.exe`. Keep its neighboring folders together. Press **Enter** to begin, or **F9** to continue your saved chapter.
 
 Press **K** to meet the Sawyer household. The family book connects your promise to Daniel Sawyer, the wagon crew and Jonas Fiske's work in the village. It holds the clock while you read.
+
+## Try the crossing first
+
+1. Begin with **Enter**, build a farm with **1**, then open **N** and settle the flour petition. Recruit an outsider with **T**. Settle the wage petition and the return fare through **N**. Choosing **1** for these petitions keeps this first route simple.
+2. Let the first wagon reach the far bank. Open **N** for the fourth petition and choose **2** to share food with the waiting families. Open **K** before beginning the defense.
+3. Choose **H** to bring Jonas home, then **Y** to call an available relief hand. Or choose **U** to leave him working late and take the risk. Close the book with **K** or **Esc**.
+4. Press **C**, then **B**. In overhead view, press **O** to frame the crossing. Watch fit people, morale and progress as the column approaches. **Tab** enters the lieutenant's view. Keep him near his company and return overhead with **Tab**.
+5. After the outcome, open **K** to check Jonas and his replacement. Save with **F5** and reload with **F9** to check that the same people and consequences remain.
+
+## Win twice and bring home a different story
+
+Try this after the first playthrough. On a fresh chapter, build one farm, use **R** for a local after the first petition and choose **1** on all four petitions. Let the cart finish its hold. Ask Jonas to work late with **K**, **U**, then close the book. Leave the company at its starting point. Use **F5** before starting the encounter if you want to replay the choice.
+
+1. Press **B** first this time. Use **Z** for slow motion. Order the company forward with **C** just as the countdown reaches **32 seconds**.
+2. After the defense, read Jonas’s entry with **K**. Close the book, use **F9** to restore the earlier position and try again, waiting for **31 seconds** before pressing **C**.
+3. Compare progress with 20 seconds left. In the timed simulation, the first run reached 26 and the second reached 22. Both won the crossing. Only the second left Jonas injured. A fraction of a second, an earlier order or a different crew can move the boundary.
 
 ## Give Jonas a new job
 
@@ -31,6 +47,12 @@ The third petition settles the return fare. Daniel's brother Eli drives the team
 
 The extra output begins after the first successful wagon delivery. It appears in the Work Book forecast and follows Jonas to whichever suitable plot employs him. It stops when he has no job, works at another kind of site, joins the company or loses access to the occupied village. Pausing or opening a book stops production. Returning home after occupation restores the benefit when he can work again.
 
+After the fourth petition, **K** offers a choice about his shift. **H** sends Jonas home and opens a place at his workplace. **U** asks him to work late, adding another **0.12 food per simulation second on a farm** or **0.08 timber at a yard** during the defense. Closing the book leaves his regular shift unchanged. Make this choice before the defense or during its first 12 simulation seconds.
+
+Late work puts Jonas at risk. If progress is below **25 when 20 seconds remain**, or the company retreats or loses the crossing, he can hurt his leg and leave work. A safe finish ends the extra shift. While he is sheltered or injured, **K**, then **Y** assigns an available civilian to the open place. This needs an idle hand and the unchanged opening at that site. **J** from the family book lets you inspect the replacement in the Work Book.
+
+A sheltered Jonas returns when the village holds the crossing. If injured, he needs **45 simulation seconds of recovery after the village is safe**, or **K**, then **H** spends **4 village food** on immediate care. Care and village work wait during occupation. Books and pause also stop the recovery clock. His designated relief hand returns to the available workers when Jonas resumes his place, provided that hand still occupies it.
+
 For the feed choice, move Jonas from plot 1 to plot 3 using the steps above. Open **K**, then **J** or **Jonas's shift** to select his exact place in the Work Book. If he has enlisted, this opens the Work Book without assigning him a civilian job. **J** from the Work Book shows the selected site and person.
 
 After the defense and repairs, open **K**, then **N** to review Daniel for the independent commission. Choose **1** to send him with six volunteers, paying the grant shown on the petition. He needs at least 60 loyalty to accept the commission. His people leave your direct company and keep their identities and wounds.
@@ -51,12 +73,16 @@ The wagon now carries a seated driver. Watch the team steer through the turns at
 2. **Meet your company.** Press **I** to read the companions’ records. Use **Q/E** to browse and **Esc** to return. Recruit one person with **R** for a local or **T** for an outside volunteer. A local recruit removes one civilian worker. An outsider costs more money.
 3. **Settle the unpaid promises.** Open **N** again for the wage dispute, make your choice, then return for the teamster's fare. Use **K** to see what the agreement means for Jonas's work and Daniel's trust. These decisions spend real village stores and leave a record with the people involved.
 4. **Follow the wagon.** Close the book and watch the wagon travel toward the far-bank camp. Watch **Camp**, **Wagon** and **Cargo** in **Field command** on the right. When the wagon says **Held for petition**, press **X** to open the blocking petition. Once the road is clear, **X** toggles the route instead. When the wagon reaches the camp, open **N** for the waiting families. A paid passage can briefly hold the road. Books and council screens hold time while you read.
-5. **Stand with your officers.** Follow the objective strip, use **C** to send the company to the crossing, and press **B** when ready to begin the defense. **Tab** enters Nathaniel Mercer’s view. Walk with **WASD**, look with the mouse, then press **Tab** again to return overhead. **Space** pauses and **Z** slows the action.
+5. **Stand with your officers.** After the fourth petition, use **K** to decide whether Jonas comes home or works late. Close the book, use **C** to send the company to the crossing, and press **B** when ready. **O** frames the encounter from overhead. **Tab** enters Nathaniel Mercer's view. Walk with **WASD**, look with the mouse, then press **Tab** again to return overhead. **Space** pauses and **Z** slows the action.
 6. **Keep the consequences.** Press **F5** to save. After the defense, the petitions lead into repairs and a decision about an independent command. **K**, **N**, then **1** reviews and commissions Daniel when he is eligible. Read his answer to **Y** on the chronicle. If the village falls, open **N** and follow the recovery ledger. Surviving people and carried stores still matter.
 
 During the opening defense **N** changes from **Petitions** to **Retreat**. It opens the ledger for review. **Esc** closes it and continues the defense. **Y** commits to a withdrawal while the village remains friendly. **U** abandons the village and regroups at the ridge, cutting off your access to its stores.
 
-The battle watch appears in command and officer views. The defense lasts **45 simulation seconds** and requires **60 progress** before it ends. The watch shows time remaining, progress, carried supplies, separate camp reserves and whether an order is travelling, moving or holding. Reaching 60 secures progress while the countdown continues to the result. Pause stops the countdown and slow mode runs it at quarter speed. Remaining seconds round upward.
+The battle watch appears in command and officer views. The encounter lasts **45 simulation seconds** and moves through gathering, contest, strain and the final stand or opposing withdrawal. Its phase display shows fit people at the crossing, morale and officer presence. Actual nearby people, their condition and loyalty, carried supplies and nearby officers affect progress. Switching cameras gives no bonus by itself. Before the crossing is secured, scattering or running short can lose ground.
+
+Reach **60 progress** to secure the crossing. That success remains secured while the encounter finishes. The watch also shows time remaining, carried supplies, separate camp reserves and whether an order is travelling, moving or holding. Fit, supplied independent guards can help when they actually reach the crossing. Their people and stores remain their own. Pause stops the encounter and slow mode runs at quarter speed. Remaining seconds round upward.
+
+Use coat colours to read the scene. Your company wears brown, its officers indigo, British figures red and civilian workers green. Independent companies wear ochre. These colours identify roles in this fictional scene. They do not change who you can control. After a successful defense, the opposing column visibly withdraws.
 
 During recovery, settle the camp accounts and press **B** when the return becomes available. Bring a living company member to the crossing and hold it for **12 continuous simulation seconds**. The watch counts down the remaining hold. If every survivor leaves the crossing area, the hold resets to 12 seconds. **B** during the attempt orders a fallback. Opening a book holds time while you read.
 
@@ -77,13 +103,18 @@ The keys shown on a book or button apply to that screen. Number keys choose prop
 | J | Open the Work Book or show its selected site and person in command view |
 | K | Open or close the Sawyer family book |
 | J / N / I in the family book | Inspect Jonas's shift / open the petition with Daniel selected when eligible / read Daniel's service record |
+| H / U in the family book before danger | Send Jonas home / ask him to work late |
+| Y in the family book while Jonas is away | Assign an available relief hand |
+| H in the family book after a safe outcome | Spend 4 food to care for an injured Jonas |
 | Left / right in the book | Browse plots |
 | Up / down in the book | Inspect the named places on a shift |
 | Minus / equals in the book | Release / assign one hand |
 | F | Follow the wagon and draft team, or return to the earlier camera view |
+| O during defense from overhead | Frame the crossing encounter |
 | N | Open petitions, the retreat decision during defense, or the recovery ledger |
 | I / P | Open service records / company and council |
 | Y on the completed chronicle | Request a reply from the commissioned general |
+| G on the answered chronicle | Follow the independent command |
 | Esc | Close a book, return from officer view, or clear follow and worker selection in command |
 | C / H | Order the company to the crossing / depot |
 | V | Cycle the supply priority |
@@ -100,9 +131,9 @@ On a 4K display, use **Play 4K.cmd** for the 3840 × 2160 ultra preset. **Play 1
 
 ## Saves
 
-Version 0.9 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered.
+Version 0.10 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain Jonas's absence, relief hand and remaining recovery time.
 
-This build contains one village chapter, six petitions and a recovery branch. Construction uses fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play currently provides officer movement and command. Defense resolves through a timed holding-and-supply calculation that can wound companions. The larger colonial world, large battles and full family campaign remain in development. Unreal saves belong to this build’s save system and are separate from the Godot and OpenGL versions.
+This build contains one village chapter, six petitions and a recovery branch. Construction uses fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
 
 ## Follow an independent command
 
