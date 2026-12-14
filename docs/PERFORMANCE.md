@@ -1,5 +1,16 @@
 # Measured prototype performance
 
+## The Return Fare · 0.4 · 2560 × 1440
+
+Two uncapped, offscreen Windows runs of commit `67c4d5c` recorded 15,844 post-draw intervals over about 50 seconds. Godot 4.7.2 used its OpenGL compatibility renderer, a GeForce RTX 5090 and a Ryzen 9 9950X3D2. The longer run used the following 15-second windows.
+
+| View | Frames | Median | 95th percentile | 99th percentile | Peak working set |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Village, loaded wagon | 4,304 | 3.54 ms | 4.84 ms | 5.72 ms | 308 MiB |
+| Lieutenant at the crossing | 5,200 | 2.93 ms | 4.18 ms | 4.89 ms | 308 MiB |
+
+The village had eight buildings, 71 civilian workers in the economy and 25 Patriots. The officer measurement began with 25 Patriots and 18 British. The wagon moved during the village window and waited during the defense. One interval across both runs exceeded 16.67 ms, reaching 23.76 ms. The offscreen test cannot establish display pacing, input latency, 0.5 recovery performance, Unreal performance or capacity for a 5,000-person battle. See [source hashes](benchmarks/return-fare-04/manifest.json) and [the second result](benchmarks/return-fare-04/take02.json).
+
 The current product scope is a **personal band of at most 100**, with larger battles capped at **5,000 combatants across all participating forces combined**. Companions can become independent generals whose armies are outside direct player control. The earlier 15,000-soldier runs below are retained only as historical technical-headroom experiments; 15,000 is no longer a product target.
 
 These measurements were collected on the development PC on December 13, 2026, before that scope revision. They establish early simulation and instancing throughput. They do **not** establish the performance of a finished game, full historical ballistics, production characters, or a populated thirteen-colony world. No additional benchmark run was made for the new scope.

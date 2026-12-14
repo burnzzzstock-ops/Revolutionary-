@@ -125,7 +125,7 @@ func choose(event_id: String, choice_id: String, context: Dictionary, commander_
 		var vacated: Array[String] = []
 		for office in offices_before:
 			if str(office.get("member_id", "")) in force["member_ids"]: vacated.append(str(office["id"]))
-		handoff = {"id": "seven_places:" + force_id, "force_id": force_id, "member_ids": force["member_ids"].duplicate(), "vacated_offices": vacated, "acknowledged": false}
+		handoff = {"id": "seven_places:" + force_id, "force_id": force_id, "commander_id": commander_id, "member_ids": force["member_ids"].duplicate(), "vacated_offices": vacated, "acknowledged": false}
 		next_state["handoffs"].append(handoff)
 		next_state["commission_force_id"] = force_id
 	else:
@@ -164,9 +164,14 @@ func tick(delta: float) -> void:
 		var old_status: String = route["status"]
 		var old_cargo: Dictionary = route["cargo"].duplicate()
 		var old_food := float(_campaign.resources["food"])
+		var previous_tick: float = _campaign.elapsed_seconds
 		_campaign.step(part)
+		if _campaign.city_occupied and _campaign.elapsed_seconds > previous_tick and not _state.camp_manifest.is_empty():
+			var carried: Dictionary = _state.camp_manifest.goods
+			if carried.has("food"):
+				carried.food = maxf(0.0, float(carried.food) - _campaign.enlisted * 0.004)
 		_state["hold_remaining"] = maxf(0.0, float(_state["hold_remaining"]) - part)
-		if float(_campaign.resources["food"]) > old_food + 0.00001: _state["food_grew"] = true
+		if _staffed_count(_campaign, "farm", 3) > int(_state["initial_farms"]) and float(_campaign.resources["food"]) > old_food + 0.00001: _state["food_grew"] = true
 		if old_status == "outbound" and route["status"] == "returning" and float(old_cargo["food"]) + float(old_cargo["ammunition"]) > 0.0 and _state["first_delivery"].is_empty():
 			_state["first_delivery"] = {"cargo": old_cargo, "at_seconds": _campaign.elapsed_seconds}
 		if old_status == "returning" and route["status"] == "loading" and not _state["first_delivery"].is_empty(): _state["wagon_returned"] = true
@@ -234,7 +239,8 @@ func request_general(force_id: String, delivery_seconds: float = 5.0) -> Diction
 	if _state.is_empty() or force_id.is_empty() or force_id != _state["commission_force_id"] or not is_finite(delivery_seconds) or delivery_seconds < 0.0:
 		return _failure("No commissioned general is available for this letter.")
 	if _state["request_status"].has(force_id): return _failure("This letter already has a record.")
-	_state["request_status"][force_id] = {"request_id": "home_road", "status": "pending", "remaining": delivery_seconds, "answer": "", "reply": ""}
+	if not _general_available(_campaign, force_id): return _failure("The commissioned commander is no longer available.")
+	_state["request_status"][force_id] = {"request_id": "home_road", "recipient_id": _force(_campaign, force_id)["commander_id"], "status": "pending", "remaining": delivery_seconds, "answer": "", "reply": "", "reason": ""}
 	_tick_requests(0.0)
 	return {"ok": true, "request": _state["request_status"][force_id].duplicate(true)}
 
@@ -265,6 +271,12 @@ func restore(campaign, pack: Dictionary, payload: Dictionary) -> bool:
 	if not campaign.restore(candidate.snapshot()): return false
 	_bind(campaign, pack)
 	_state = payload["mission"].duplicate(true)
+	# 0.4 pending letters predate recipient tracking. That build has no independent
+	# combat deaths, so its current commander is still the intended recipient.
+	for force_id in _state["request_status"]:
+		var request: Dictionary = _state["request_status"][force_id]
+		if not request.has("recipient_id"): request["recipient_id"] = _force(_campaign, force_id)["commander_id"]
+		if not request.has("reason"): request["reason"] = ""
 	_set_gate(_campaign, _state)
 	return true
 
@@ -309,6 +321,10 @@ func _tick_requests(delta: float) -> void:
 		if request["status"] != "pending": continue
 		request["remaining"] = maxf(0.0, float(request["remaining"]) - delta)
 		if float(request["remaining"]) > 0.0: continue
+		if not _general_available(_campaign, force_id, str(request["recipient_id"])):
+			request["status"] = "undeliverable"
+			request["reason"] = "The commissioned commander is no longer available."
+			continue
 		var force := _force(_campaign, force_id)
 		var answer := "decline"
 		if not force.is_empty():
@@ -405,6 +421,15 @@ func _force(campaign, force_id: String) -> Dictionary:
 	return {}
 
 
+func _general_available(campaign, force_id: String, recipient_id: String = "") -> bool:
+	var force := _force(campaign, force_id)
+	if force.is_empty(): return false
+	var id: String = str(force["commander_id"]) if recipient_id.is_empty() else recipient_id
+	if str(force["commander_id"]) != id: return false
+	var commander: Dictionary = campaign.find_party_member(id)
+	return not commander.is_empty() and commander["status"] == "independent" and float(commander["health"]) > 0.0
+
+
 func _staffed_count(campaign, kind: String, workers: int) -> int:
 	var total := 0
 	for building in campaign.buildings:
@@ -424,21 +449,41 @@ func _two_field_officers(campaign) -> bool:
 
 func _valid_pack(pack: Dictionary) -> bool:
 	if pack.get("pack_id") != "alder_brook" or not pack.get("events") is Array or pack["events"].size() != 6 or not pack.get("companions") is Array or not pack.get("rules") is Dictionary or not pack.get("mission") is Dictionary: return false
+	if not pack.get("founder") is Dictionary or not pack["founder"].get("name") is String or pack["mission"].get("route_id") != "village_army": return false
+	var profile_ids: Dictionary = {}
+	for profile in pack["companions"]:
+		if not profile is Dictionary or not profile.get("id") is String or profile_ids.has(profile["id"]): return false
+		profile_ids[profile["id"]] = true
+		for key in ["name", "trade", "trait", "role", "background", "motive", "flaw", "tension", "voice"]:
+			if not profile.get(key) is String: return false
+		if not _nonnegative(profile.get("loyalty")) or float(profile["loyalty"]) > 100.0 or not _nonnegative(profile.get("age")) or not profile.get("relationships") is Array: return false
+	var commission = pack["rules"].get("commission")
+	if not commission is Dictionary or commission.get("min_loyalty") != 60.0 or commission.get("volunteers") != 6.0 or not commission.get("request") is Dictionary: return false
+	var request: Dictionary = commission["request"]
+	if request.get("id") != "home_road" or not request.get("answers") is Array or request["answers"].size() != 3: return false
+	var answer_ids: Dictionary = {}
+	for answer in request["answers"]:
+		if not answer is Dictionary or answer.get("id") not in ["accept", "defer", "decline"] or answer_ids.has(answer["id"]) or not answer.get("reply") is String: return false
+		answer_ids[answer["id"]] = true
 	var seen: Dictionary = {}
+	var event_stages := {"flour_book": "bread", "forge_book": "muster", "return_fare": "dispatch", "last_cart": "crossing", "span_account": "repairs", "seven_places": "departure"}
 	for event in pack["events"]:
-		if not event is Dictionary or event.get("id") not in EVENTS or seen.has(event["id"]) or event.get("stage") not in STAGES or not event.get("choices") is Array: return false
+		if not event is Dictionary or event.get("id") not in EVENTS or seen.has(event["id"]) or event.get("stage") != event_stages[event["id"]] or event.get("once") != true or not event.get("choices") is Array or event["choices"].size() != 2: return false
 		seen[event["id"]] = true
 		for key in ["title", "speaker", "line", "situation", "venue"]:
 			if not event.get(key) is String: return false
+		if not profile_ids.has(event["speaker"]) or event["venue"] != ("field" if event["id"] == "last_cart" else "council"): return false
 		var choices: Dictionary = {}
 		for choice in event["choices"]:
 			if not choice is Dictionary or not choice.get("id") is String or choices.has(choice["id"]) or not choice.get("cost") is Dictionary or not choice.get("loyalty") is Array: return false
 			choices[choice["id"]] = true
+			if not choice.get("label") is String or not choice.get("receipt") is String: return false
 			if choice.get("store") not in ["village", "army"] or choice.get("effect") not in ["spend", "hold_route", "repair_route", "commission"] or not _number(choice.get("support")) or not _nonnegative(choice.get("hold_seconds")): return false
 			for key in choice["cost"]:
 				if key not in ["food", "timber", "funds", "arms", "ammunition"] or not _nonnegative(choice["cost"][key]): return false
+				if choice["store"] == "army" and key not in ["food", "ammunition"]: return false
 			for reaction in choice["loyalty"]:
-				if not reaction is Dictionary or not reaction.get("target") is String or not _number(reaction.get("delta")): return false
+				if not reaction is Dictionary or not reaction.get("target") is String or not profile_ids.has(reaction["target"]) or not _number(reaction.get("delta")): return false
 	return pack["rules"].get("commission", {}).get("cost") == {"funds": 57.0, "food": 28.0, "ammunition": 42.0}
 
 
@@ -490,7 +535,12 @@ func _valid_mission(state: Dictionary, campaign, pack: Dictionary) -> bool:
 				if expected["target"] == reaction["member_id"] and is_equal_approx(clampf(float(reaction["before"]) + float(expected["delta"]), 0.0, 100.0), float(reaction["after"])): reaction_matches = true
 			if not reaction_matches: return false
 	for event_id in lookup:
+		if event_id == "span_account" and state.has("recovery_repair"): continue
 		if STAGES.find(str(lookup[event_id]["stage"])) < stages_before and not state["resolved_choices"].has(event_id): return false
+	if state.has("recovery_repair"):
+		if state["recovery_repair"] not in ["reopen_the_span","mend_roofs_first"] or state["stage_id"] not in ["departure","complete"]: return false
+		if state["resolved_choices"].has("span_account") or state["encounter_outcome"] not in ["withdrawn","occupied"] or state["inspection_required"]: return false
+		if state["bridge_owner"] != "patriots" or state["village_owner"] != "patriots": return false
 	if stages_before >= STAGES.find("repairs") and state["encounter_outcome"].is_empty(): return false
 	var commissioned: bool = state["resolved_choices"].get("seven_places", {}).get("choice_id", "") == "separate_roll"
 	if commissioned:
@@ -504,7 +554,8 @@ func _valid_mission(state: Dictionary, campaign, pack: Dictionary) -> bool:
 		if not handoff is Dictionary or not handoff.get("id") is String or handoff_ids.has(handoff["id"]) or not handoff.get("acknowledged") is bool or not handoff.get("member_ids") is Array or not handoff.get("vacated_offices") is Array or _force(campaign, str(handoff.get("force_id", ""))).is_empty(): return false
 		handoff_ids[handoff["id"]] = true
 		var force := _force(campaign, handoff["force_id"])
-		if handoff["id"] != "seven_places:" + str(state["commission_force_id"]) or handoff["force_id"] != state["commission_force_id"] or handoff["member_ids"].size() != 7 or force["commander_id"] not in handoff["member_ids"]: return false
+		if handoff["id"] != "seven_places:" + str(state["commission_force_id"]) or handoff["force_id"] != state["commission_force_id"] or handoff["member_ids"].size() != 7: return false
+		if handoff.has("commander_id") and (not handoff["commander_id"] is String or handoff["commander_id"] not in handoff["member_ids"]): return false
 		if state["stage_id"] == "complete" and not handoff["acknowledged"]: return false
 		var transferred: Dictionary = {}
 		for member_id in handoff["member_ids"]:
@@ -514,8 +565,11 @@ func _valid_mission(state: Dictionary, campaign, pack: Dictionary) -> bool:
 			if office_id not in ["lieutenant", "sergeant"]: return false
 	for force_id in state["request_status"]:
 		var request = state["request_status"][force_id]
-		if force_id != state["commission_force_id"] or not request is Dictionary or request.get("request_id") != "home_road" or request.get("status") not in ["pending", "answered"] or not _nonnegative(request.get("remaining")) or request.get("answer") not in ["", "accept", "defer", "decline"] or not request.get("reply") is String: return false
+		if force_id != state["commission_force_id"] or not request is Dictionary or request.get("request_id") != "home_road" or request.get("status") not in ["pending", "answered", "undeliverable"] or not _nonnegative(request.get("remaining")) or request.get("answer") not in ["", "accept", "defer", "decline"] or not request.get("reply") is String or not request.get("reason", "") is String: return false
+		if request.has("recipient_id") and (not request["recipient_id"] is String or request["recipient_id"] not in _force(campaign, force_id)["member_ids"]): return false
 		if request["status"] == "pending" and (float(request["remaining"]) <= 0.0 or not request["answer"].is_empty() or not request["reply"].is_empty()): return false
+		if request["status"] == "undeliverable" and (float(request["remaining"]) != 0.0 or not request["answer"].is_empty() or not request["reply"].is_empty() or request.get("reason") != "The commissioned commander is no longer available."): return false
+		if request["status"] != "undeliverable" and not request.get("reason", "").is_empty(): return false
 		if request["status"] == "answered":
 			if float(request["remaining"]) != 0.0 or request["answer"].is_empty(): return false
 			var reply_matches := false
@@ -547,3 +601,32 @@ static func _number(value: Variant) -> bool:
 
 static func _nonnegative(value: Variant) -> bool:
 	return _number(value) and float(value) >= 0.0
+
+# The relief committee uses the same accounts as the opening. Never debit the wagon here.
+func spend_carried(cost: Dictionary) -> bool:
+	if _state.get("stage_id") != "repairs" or _state.get("bridge_owner") != "british": return false
+	var pocket: Dictionary = _state.camp_manifest.goods if _campaign.city_occupied else _campaign.army_supplies
+	for key in cost:
+		if key not in ["food","ammunition"] or not _nonnegative(cost[key]) or pocket.get(key,0) < cost[key]: return false
+	for key in cost: pocket[key] = float(pocket.get(key,0)) - float(cost[key])
+	return true
+
+func retake_sites() -> bool:
+	if _state.get("stage_id") != "repairs" or _state.get("bridge_owner") != "british" or _campaign.enlisted < 1: return false
+	if _campaign.city_occupied:
+		var goods: Dictionary = _state.camp_manifest.goods
+		for key in goods:
+			_campaign.army_supplies[key] += goods[key]
+			goods[key] = 0.0
+	return update_world_control("patriots","patriots")
+
+func recovery_repair(choice_id: String, hold_seconds: float) -> bool:
+	if _state.get("stage_id") != "repairs" or _state.get("bridge_owner") != "patriots" or _campaign.city_occupied: return false
+	if _state.encounter_outcome not in ["withdrawn","occupied"] or not _state.inspection_required: return false
+	if choice_id not in ["reopen_the_span","mend_roofs_first"] or hold_seconds != (16.0 if choice_id == "mend_roofs_first" else 0.0): return false
+	_state.recovery_repair = choice_id
+	_state.inspection_required = false
+	_state.gates.repairs = true
+	_state.stage_id = "departure"
+	set_route_blocked(hold_seconds > 0)
+	return true

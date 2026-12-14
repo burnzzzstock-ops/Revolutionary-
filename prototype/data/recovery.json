@@ -1,0 +1,695 @@
+{
+  "schema_version": "1.0.0",
+  "pack_id": "alder_brook_recovery",
+  "extends_pack_id": "alder_brook",
+  "status": "proposal",
+  "setting": {
+    "village": "Alder Brook",
+    "region_id": "massachusetts",
+    "faction": "Patriots",
+    "title": "After the Crossing",
+    "fiction": "All Alder Brook characters, dialogue, recovery dilemmas, camp tallies and alternate outcomes are original fiction."
+  },
+  "baseline": {
+    "campaign_file": "campaign.json",
+    "campaign_schema_version": "1.0.0",
+    "revision": "811389b594d1ce858c50a478be6cae26c1eeca64",
+    "source": "prototype/scripts/campaign_state.gd",
+    "entry_outcomes": [
+      "withdrawn",
+      "occupied"
+    ],
+    "use": "Attach after losing the Alder Brook Bridge encounter. Keep village, army and stranded wagon inventories separate. Never append cast or merge stores."
+  },
+  "integration": {
+    "speaker_field": "speaker_id maps to campaign.json events[].speaker using named companion IDs patriot_00001..patriot_00012",
+    "missing_speaker_field": "situation_fallback renders when speaker_id is fallen, absent or independent under campaign.json unavailable_speaker=situation_only",
+    "loyalty_format": "Array of {target, delta} by member ID matching campaign.json; skip fallen, absent or independent members",
+    "fixed_types": {
+      "venues": [
+        "field",
+        "council"
+      ],
+      "stores": [
+        "village",
+        "army"
+      ],
+      "store_resources": {
+        "village": [
+          "food",
+          "timber",
+          "funds",
+          "arms",
+          "ammunition"
+        ],
+        "army": [
+          "food",
+          "ammunition"
+        ]
+      },
+      "effects": [
+        "spend",
+        "hold_route",
+        "repair_route",
+        "commission"
+      ]
+    }
+  },
+  "rules": {
+    "store_isolation": {
+      "global_storage": false,
+      "occupied_locks_village_store": true,
+      "interrupted_strands_wagon_cargo": true,
+      "camp_store": "army",
+      "camp_manifest_tracks_carried_goods": true
+    },
+    "allies": {
+      "allow_direct_orders": false,
+      "sets_orders": false,
+      "grants_resources": false
+    },
+    "settlement": {
+      "once_scope": "campaign",
+      "bounds": [
+        0,
+        100
+      ],
+      "unavailable_speaker": "situation_only",
+      "unavailable_reaction": "skip_fallen_or_absent",
+      "on_shortfall": "wait_without_effects_or_camp_fallback",
+      "reactions": "living_present_before_transfer",
+      "receipt_max_chars": 99
+    }
+  },
+  "phases": [
+    {
+      "id": "withdrawal",
+      "title": "Pulling back from the brook",
+      "entry_outcomes": [
+        "withdrawn",
+        "occupied"
+      ],
+      "requires": {
+        "bridge_owner": "enemy",
+        "route_status": "interrupted"
+      },
+      "spendable_stores": [
+        "army"
+      ],
+      "note": "Debits carried company stores only. Stranded wagon cargo remains on the interrupted route and village stocks stay separate.",
+      "dilemma_ids": [
+        "chalked_manifest",
+        "lanterns_at_the_fork"
+      ]
+    },
+    {
+      "id": "winter_camp",
+      "title": "The ridge camp",
+      "entry_outcomes": [
+        "occupied"
+      ],
+      "requires": {
+        "bridge_owner": "enemy",
+        "village_owner": "enemy",
+        "route_status": "interrupted"
+      },
+      "spendable_stores": [
+        "army"
+      ],
+      "exhaustion_fallback_id": "winter_fatigue_detail",
+      "note": "Debits carried camp goods recorded in camp_manifest only. Village store stays locked behind occupation and wagon cargo stays stranded.",
+      "dilemma_ids": [
+        "sailcloth_ledger",
+        "borrowed_kettle"
+      ]
+    },
+    {
+      "id": "return_home",
+      "title": "Unsealing the doors",
+      "entry_outcomes": [
+        "withdrawn",
+        "occupied"
+      ],
+      "requires": {
+        "bridge_owner": "friendly",
+        "village_owner": "friendly"
+      },
+      "spendable_stores": [
+        "village"
+      ],
+      "note": "Unlocks preserved village balances only after regaining both village and crossing. Army and stranded wagon inventories remain separate.",
+      "dilemma_ids": [
+        "mill_notches",
+        "quiet_shavings"
+      ]
+    }
+  ],
+  "dilemmas": [
+    {
+      "id": "chalked_manifest",
+      "phase": "withdrawal",
+      "pair_index": 1,
+      "venue": "field",
+      "title": "The seat tally",
+      "speaker_id": "patriot_00008",
+      "line": "The wagon stayed at the brook, not the debt. Feed the horses that pulled the wounded out.",
+      "situation": "The crossing is lost and the supply wagon sits stranded by the brook. Two draft horses hauled wounded neighbors clear of the lane, while rear pickets ask for carried stores to screen the turn.",
+      "situation_fallback": "The crossing is lost and the supply wagon remains stranded by the brook. Draft horses that pulled wounded neighbors clear need grain from carried packs, while rear pickets ask for stores to screen the bend.",
+      "once": true,
+      "requires": {
+        "bridge_owner": "enemy",
+        "route_status": "interrupted"
+      },
+      "choices": [
+        {
+          "id": "grain_for_the_team",
+          "label": "Issue carried food for the team and its drivers",
+          "store": "army",
+          "cost": {
+            "food": 6
+          },
+          "support": 2,
+          "loyalty": [
+            {
+              "target": "patriot_00008",
+              "delta": 5
+            },
+            {
+              "target": "patriot_00010",
+              "delta": 2
+            },
+            {
+              "target": "patriot_00002",
+              "delta": -2
+            },
+            {
+              "target": "patriot_00006",
+              "delta": -2
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "Oats go into canvas bags for the team. The rear watch draws closer to the column."
+        },
+        {
+          "id": "screen_the_bend",
+          "label": "Issue carried watch stores and keep grain for walkers",
+          "store": "army",
+          "cost": {
+            "food": 2,
+            "ammunition": 24
+          },
+          "support": -2,
+          "loyalty": [
+            {
+              "target": "patriot_00002",
+              "delta": 4
+            },
+            {
+              "target": "patriot_00006",
+              "delta": 2
+            },
+            {
+              "target": "patriot_00008",
+              "delta": -5
+            },
+            {
+              "target": "patriot_00010",
+              "delta": -2
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "Pickets take their packs to the bend. The draft horses crop dry roadside brush."
+        }
+      ]
+    },
+    {
+      "id": "lanterns_at_the_fork",
+      "phase": "withdrawal",
+      "pair_index": 2,
+      "venue": "field",
+      "title": "Two doors left open",
+      "speaker_id": "patriot_00010",
+      "line": "Two families missed the road in the mist. Send guides with rations, or name who we leave.",
+      "situation": "Two farm families from the upper lane missed the withdrawal column at the fork. Scouts can backtrack with carried rations to bring them in, or pickets can hold the lane until dawn and let them walk alone.",
+      "situation_fallback": "Two farm families from the upper lane missed the column at the fork. A carried ration pack can bring them in with guides, or pickets can spend reserve stores to hold the lane open until dawn.",
+      "once": true,
+      "requires": {
+        "bridge_owner": "enemy",
+        "route_status": "interrupted"
+      },
+      "choices": [
+        {
+          "id": "guide_the_stragglers",
+          "label": "Send guides back with carried food for the families",
+          "store": "army",
+          "cost": {
+            "food": 7,
+            "ammunition": 12
+          },
+          "support": 3,
+          "loyalty": [
+            {
+              "target": "patriot_00010",
+              "delta": 5
+            },
+            {
+              "target": "patriot_00011",
+              "delta": 4
+            },
+            {
+              "target": "patriot_00001",
+              "delta": -3
+            },
+            {
+              "target": "patriot_00004",
+              "delta": -2
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "Two guides carry wrapped loaves down the lane. Both families reach the woods before frost."
+        },
+        {
+          "id": "hold_the_fork_watch",
+          "label": "Post a picket at the fork and ration only the column",
+          "store": "army",
+          "cost": {
+            "food": 2,
+            "ammunition": 30
+          },
+          "support": -3,
+          "loyalty": [
+            {
+              "target": "patriot_00001",
+              "delta": 3
+            },
+            {
+              "target": "patriot_00004",
+              "delta": 2
+            },
+            {
+              "target": "patriot_00010",
+              "delta": -5
+            },
+            {
+              "target": "patriot_00011",
+              "delta": -3
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "Pickets stand at the fork till daybreak. One household reaches camp; the other turns west."
+        }
+      ]
+    },
+    {
+      "id": "sailcloth_ledger",
+      "phase": "winter_camp",
+      "pair_index": 1,
+      "venue": "council",
+      "title": "The frost measure",
+      "speaker_id": "patriot_00006",
+      "line": "Alder Brook is closed to us. Measure one equal ration, or feed the watch first.",
+      "situation": "Hard frost locks the ridge camp while Alder Brook stays occupied. Carried sacks are shrinking fast, and the company must choose between equal rations for every shelter or heavier issues for night pickets.",
+      "situation_fallback": "Hard frost locks the ridge camp while Alder Brook remains occupied. Carried stores are running low, forcing a choice between equal rations for every shelter or heavier issues for night pickets.",
+      "once": true,
+      "requires": {
+        "bridge_owner": "enemy",
+        "village_owner": "enemy",
+        "route_status": "interrupted"
+      },
+      "choices": [
+        {
+          "id": "equal_kettle",
+          "label": "Issue equal camp rations to every shelter",
+          "store": "army",
+          "cost": {
+            "food": 8
+          },
+          "support": 3,
+          "loyalty": [
+            {
+              "target": "patriot_00003",
+              "delta": 4
+            },
+            {
+              "target": "patriot_00005",
+              "delta": 3
+            },
+            {
+              "target": "patriot_00006",
+              "delta": -3
+            },
+            {
+              "target": "patriot_00002",
+              "delta": -2
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "Every shelter gets the same dipper from the kettle. Sentries stamp their boots through the watch."
+        },
+        {
+          "id": "watch_measure",
+          "label": "Cut shelter rations and supply the outer pickets",
+          "store": "army",
+          "cost": {
+            "food": 3,
+            "ammunition": 24
+          },
+          "support": -2,
+          "loyalty": [
+            {
+              "target": "patriot_00006",
+              "delta": 5
+            },
+            {
+              "target": "patriot_00002",
+              "delta": 3
+            },
+            {
+              "target": "patriot_00005",
+              "delta": -4
+            },
+            {
+              "target": "patriot_00003",
+              "delta": -3
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "Outer pickets draw full packs and warm broth. Two shelters boil parched corn alone."
+        }
+      ]
+    },
+    {
+      "id": "borrowed_kettle",
+      "phase": "winter_camp",
+      "pair_index": 2,
+      "venue": "field",
+      "title": "A kindness on credit",
+      "speaker_id": "patriot_00007",
+      "line": "They patched our camp kettles without asking coin. Spare them a sack before the drift closes.",
+      "situation": "A woodcutter family beyond the ridge patched camp kettles and sheltered two wounded scouts during the freeze. They ask for carried camp provisions before snow seals the trail, while unpaid hands count every remaining sack.",
+      "situation_fallback": "A woodcutter family beyond the ridge patched camp kettles and sheltered two wounded scouts in the freeze. They ask for carried camp provisions before snow seals the trail, while camp hands count the remaining sacks.",
+      "once": true,
+      "requires": {
+        "bridge_owner": "enemy",
+        "village_owner": "enemy",
+        "route_status": "interrupted"
+      },
+      "choices": [
+        {
+          "id": "share_the_sack",
+          "label": "Send carried food to the woodcutters before the snow",
+          "store": "army",
+          "cost": {
+            "food": 7
+          },
+          "support": 4,
+          "loyalty": [
+            {
+              "target": "patriot_00007",
+              "delta": 5
+            },
+            {
+              "target": "patriot_00010",
+              "delta": 3
+            },
+            {
+              "target": "patriot_00012",
+              "delta": -4
+            },
+            {
+              "target": "patriot_00008",
+              "delta": -2
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "A flour sack goes up the ridge path. Two hands mark the shortfall beside the camp roll."
+        },
+        {
+          "id": "escort_in_exchange",
+          "label": "Keep most rations and send an escort to haul their wood",
+          "store": "army",
+          "cost": {
+            "food": 3,
+            "ammunition": 22
+          },
+          "support": -1,
+          "loyalty": [
+            {
+              "target": "patriot_00012",
+              "delta": 5
+            },
+            {
+              "target": "patriot_00008",
+              "delta": 3
+            },
+            {
+              "target": "patriot_00007",
+              "delta": -4
+            },
+            {
+              "target": "patriot_00011",
+              "delta": -2
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "Camp guards haul cordwood down before dark. The woodcutter nods once and closes his gate."
+        }
+      ]
+    },
+    {
+      "id": "mill_notches",
+      "phase": "return_home",
+      "pair_index": 1,
+      "venue": "council",
+      "title": "Two rows under the counter",
+      "speaker_id": "patriot_00003",
+      "line": "The notches under my counter are still whole. Open the bin to all, or settle the old tally first.",
+      "situation": "Alder Brook is friendly again and the sealed village bin still holds its grain. Families who stayed under occupation stand beside returning camp households while old flour debts remain notched under the mill counter.",
+      "situation_fallback": "Alder Brook is friendly again and the sealed village store still holds its grain. Households who endured occupation wait beside returning camp families while clerks debate open relief against settling old mill tallies.",
+      "once": true,
+      "requires": {
+        "bridge_owner": "friendly",
+        "village_owner": "friendly"
+      },
+      "choices": [
+        {
+          "id": "open_the_bin",
+          "label": "Issue village grain to every household and close old notches",
+          "store": "village",
+          "cost": {
+            "food": 22
+          },
+          "support": 4,
+          "loyalty": [
+            {
+              "target": "patriot_00003",
+              "delta": 5
+            },
+            {
+              "target": "patriot_00005",
+              "delta": 4
+            },
+            {
+              "target": "patriot_00001",
+              "delta": -3
+            },
+            {
+              "target": "patriot_00012",
+              "delta": -2
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "The mill sweeps both rows of notches away with a plane. Every returning hearth draws flour."
+        },
+        {
+          "id": "audited_issue",
+          "label": "Issue smaller rations and pay clerks to settle each tally",
+          "store": "village",
+          "cost": {
+            "food": 12,
+            "funds": 10
+          },
+          "support": -2,
+          "loyalty": [
+            {
+              "target": "patriot_00001",
+              "delta": 4
+            },
+            {
+              "target": "patriot_00012",
+              "delta": 3
+            },
+            {
+              "target": "patriot_00003",
+              "delta": -4
+            },
+            {
+              "target": "patriot_00005",
+              "delta": -4
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "Clerks copy each notch onto paper beside a measure of meal. Two doors stay shut till evening."
+        }
+      ]
+    },
+    {
+      "id": "quiet_shavings",
+      "phase": "return_home",
+      "pair_index": 2,
+      "venue": "council",
+      "title": "Grass in the yard",
+      "speaker_id": "patriot_00009",
+      "line": "My yard has stood idle long enough. Set my joiners to the crossing and read both sums aloud.",
+      "situation": "Both village and crossing are friendly again, yet damaged approaches still halt the stranded wagon. The council can fund rapid timber repairs to reopen the span, or pay crews to mend roofs first while holding the road.",
+      "situation_fallback": "Both village and crossing are friendly again, yet damaged approaches keep the stranded wagon idle. The council can spend timber to reopen the span at once, or pay joiners to mend village roofs first while holding the road.",
+      "once": true,
+      "requires": {
+        "bridge_owner": "friendly",
+        "village_owner": "friendly"
+      },
+      "choices": [
+        {
+          "id": "reopen_the_span",
+          "label": "Fund timber and wages to inspect and reopen the crossing",
+          "store": "village",
+          "cost": {
+            "timber": 28,
+            "funds": 14
+          },
+          "support": -1,
+          "loyalty": [
+            {
+              "target": "patriot_00009",
+              "delta": 5
+            },
+            {
+              "target": "patriot_00008",
+              "delta": 4
+            },
+            {
+              "target": "patriot_00004",
+              "delta": -3
+            },
+            {
+              "target": "patriot_00002",
+              "delta": -2
+            }
+          ],
+          "effect": "repair_route",
+          "hold_seconds": 0,
+          "receipt": "Fresh planks bridge the broken approach. The stranded wagon rolls across before dusk."
+        },
+        {
+          "id": "mend_roofs_first",
+          "label": "Pay crews to patch roofs first and hold the road 16 seconds",
+          "store": "village",
+          "cost": {
+            "timber": 14,
+            "funds": 24
+          },
+          "support": 4,
+          "loyalty": [
+            {
+              "target": "patriot_00004",
+              "delta": 5
+            },
+            {
+              "target": "patriot_00002",
+              "delta": 3
+            },
+            {
+              "target": "patriot_00009",
+              "delta": -4
+            },
+            {
+              "target": "patriot_00008",
+              "delta": -3
+            }
+          ],
+          "effect": "hold_route",
+          "hold_seconds": 16,
+          "receipt": "Shingles close four wet roofs before sunset. The crossing stays posted shut for sixteen seconds."
+        }
+      ]
+    }
+  ],
+  "exhaustion_fallback": {
+    "id": "winter_fatigue_detail",
+    "phase": "winter_camp",
+    "venue": "field",
+    "title": "Deadfall and creek lines",
+    "trigger": "camp_goods_exhausted",
+    "preconditions": {
+      "bridge_owner": "enemy",
+      "village_owner": "enemy",
+      "route_status": "interrupted",
+      "store_checked": "army",
+      "requires_active_dilemma_unaffordable": true
+    },
+    "situation": "Carried camp sacks cannot meet either offer while Alder Brook stays sealed behind occupation. Surviving hands can take a full shift cutting deadfall, tending creek lines and mending camp kettles so the company endures by its own work without dropping a name from the roll.",
+    "label": "Assign three camp hands to a 90-second deadfall and creek-line shift",
+    "store": "army",
+    "effect": "spend",
+    "hold_seconds": 0,
+    "labor": {
+      "workers_required": 3,
+      "min_workers_if_short": 1,
+      "pool": "living_active_camp_members",
+      "occupies_workers_for_duration": true
+    },
+    "time": {
+      "duration_seconds": 90,
+      "respects_tactical_pause": true
+    },
+    "remaining_stock_rule": {
+      "store": "army",
+      "consume_remaining_up_to": {
+        "food": 2
+      },
+      "floor": 0,
+      "note": "Places up to two leftover carried food rations into the common kettle when present; remains usable at zero when carried food is empty."
+    },
+    "limits": {
+      "once_per_stalled_dilemma": true,
+      "max_uses_per_phase": 2,
+      "grants_resources": false,
+      "sets_orders": false,
+      "clears_occupation": false,
+      "reopens_route": false,
+      "touches_village_store": false,
+      "touches_wagon_cargo": false,
+      "preserves_wounds": true
+    },
+    "support": 1,
+    "loyalty": [
+      {
+        "target": "patriot_00002",
+        "delta": 2
+      },
+      {
+        "target": "patriot_00007",
+        "delta": 2
+      },
+      {
+        "target": "patriot_00012",
+        "delta": 1
+      },
+      {
+        "target": "patriot_00001",
+        "delta": -2
+      }
+    ],
+    "receipt": "Three hands cut deadfall and tend creek lines through the shift. Camp holds; town stays shut."
+  }
+}

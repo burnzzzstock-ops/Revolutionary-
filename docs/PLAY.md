@@ -1,4 +1,4 @@
-# Revolutionary 0.4 | The Return Fare
+# Revolutionary 0.5 | After the Crossing
 
 Extract the entire ZIP and open Revolutionary.exe. Choose **Begin the story** beneath the illustration. The regional list on the right starts a sandbox. The illustration depicts the fictional village of Alder Brook in Massachusetts, May 1775.
 
@@ -9,9 +9,18 @@ Your son signed for the wagon’s return trip. The village only paid for the jou
 1. Hear the flour petition. The two choices list what the village pays, the change in public support, and each companion’s response. After your decision select Place a farm and click open land. A spot west of the road, south of the existing fields, works well. Leave room to the left of the barn for crops.
 2. Settle the wage dispute and recruit one person. Keep a lieutenant and sergeant in office. Press **P** to view the company, change appointments, and set wagon priority.
 3. Decide the return fare. Choose Follow the wagon or return to the village. Close the journal and let time run for the delivery. The wagon pauses on its return until you decide how the families get home.
-4. Open the journal with **J** and save before the encounter. Choose to defend the crossing or withdraw. In the defense, keep at least one companion within 25 metres of the bridge when the 75-second timer runs out. The encounter can also end when either side loses everyone.
+4. Open the journal with **J** and save before the encounter. Choose to defend the crossing, withdraw to the village, or evacuate to the ridge. In the defense, keep at least one companion within 25 metres of the bridge when the 75-second timer runs out. The encounter can also end when either side loses everyone.
 5. If you hold the crossing, pay for repairs. At supper choose a leader with the arrows and review the six volunteers who will leave with them, or keep everyone together. A commissioned general decides how to answer a letter. Close the journal for five seconds after sending it, then reopen it to read the answer.
-6. Save the final account with **F5**. A withdrawal or lost village leads to a different ending. The recapture campaign remains future work.
+6. Save the final account with **F5**. If the company loses every member, use F9 to restore a previous save.
+
+## After the Crossing
+
+Choose **Evacuate to ridge camp** in the defense journal for the full six-decision recovery. Choose withdrawal for a shorter path that keeps the village open. Open the retreat ledger beneath the survivor count.
+
+- Surviving companions retain their wounds. The stranded wagon cannot supply the camp. While the village is occupied, upkeep and decisions consume only what reached the ridge.
+- If neither retreat option is affordable, leave that obligation unmet. At camp, you can assign survivors to a 90-second shift when supplies run short. Close the journal to let time pass.
+- Return to the bridge when ready. Keep a survivor within seven metres for 12 uninterrupted seconds. Open the journal to fall back. The remaining camp supplies return to the company once.
+- Settle the mill account and choose which repairs go first. Roofs cost less timber but the wagon waits 16 more seconds. There is a single repair bill. Continue to supper and save your account.
 
 ## Controls
 
@@ -30,11 +39,11 @@ Your son signed for the wagon’s return trip. The village only paid for the jou
 | Escape | Leave a panel, placement mode or officer view |
 | F5 and F9 | Save and load. F9 works from the title screen |
 
-The story and sandbox share one 0.4 save slot. Each F5 replaces the previous 0.4 save. Versions 0.2 and 0.3 use their own earlier slot.
+The story and sandbox share one 0.5 save slot. Each F5 replaces the previous 0.5 save. Earlier releases keep their own saves.
 
 ## Scope
 
-This playable Godot reference build uses original village meshes, a painted menu, and 24 illustrated profiles. The terrain, soldiers, wagon movement, and combat remain simplified. The company deploys at the bridge when the defense begins. The brook is scenery. Independent commands appear in reports. Full historical geography, animated civilians, a wider war, 5,000-person battles, and occupation recovery remain future work. This is a fictional story.
+This playable Godot reference build uses original village meshes, a painted menu, and 24 illustrated profiles. The terrain, soldiers, wagon movement, and combat remain simplified. The company deploys at the bridge when the defense begins. The brook is scenery. Independent commands appear in reports. Full historical geography, animated civilians, a wider war, and 5,000-person battles remain future work. This is a fictional story.
 
 [Source and design notes](https://github.com/burnzzzstock-ops/Revolutionary-)
 

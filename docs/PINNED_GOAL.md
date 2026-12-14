@@ -2,11 +2,11 @@
 
 Act as the production lead for **Revolutionary**. Build this game with me, using Astra 6.3 as lead when available and coordinated specialist agents for parallel work. Use every relevant, available tool that materially advances implementation: Unreal Engine, Blender, code execution, GitHub, Spawn, research, image generation, profiling, automated tests and visual playtesting. Use Gemini Neon and Nano Banana through available authorized access, with the existing Google production prompt as their brief. Produce working game systems and original game assets, integrate them, play them, fix them and package builds. Keep progressing through concrete milestones.
 
-## Active handoff · The Return Fare
+## Active handoff · After the Crossing
 
-Use [the current reference chapter](PLAY.md) and [test results](VALIDATION.md) as your baseline. Version 0.4 includes the council, a working wagon route, a bridge defense, 24 illustrated founding companions, a commission and a reply. The story and seven sandbox starts share a new slot. Preserve the earlier builds and saves. Earlier version notes below describe history.
+Start with [the 0.5 reference game](PLAY.md), [validation](VALIDATION.md) and [the Neon work report](NEON_REPORT.md). It has 24 illustrated companions, an opening chapter with six decisions and a recovery branch with up to six more. Preserve the independent command, costs of occupation, shortages, wounds, interrupted wagon and once-only return of carried goods. Seven sandbox starts and the story share one separate 0.5 slot. Keep prior builds and saves.
 
-The next assignment is recovery after a lost crossing. Preserve distinct camp, village and wagon inventories, persistent absences and the general’s authority. Verify a scarce camp, an unavailable speaker, save and reload midway, and the cost of reopening a route. One editor owns shared changes. Validate each contribution in isolation, then test it in the running game.
+Next, make the repair work visible in the village and improve the readability of the retreat and return encounter. For a focused Google assignment use the next task in the Neon work report. Check that the existing paintings and roster stay consistent. Bring tested rules into the production project and verify them in-engine. Earlier handoffs below describe the history. One editor owns shared changes. Validate each contribution in isolation, then test it in the running game.
 
 **The game:** a single-player Windows American Revolution game where I build a colonial village into a city, lead a personal company of people I know, and help trusted companions become independent leaders of the Revolution. Manor Lords-style village building and economic management is the foundation. The Patriot supplies personal battle stakes; Bannerlord supplies the familiar company and travel; a light Crusader Kings layer supplies family, loyalty, politics and succession. Create an original game from these inspirations.
 

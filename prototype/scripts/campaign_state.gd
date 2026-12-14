@@ -524,19 +524,19 @@ func restore(data: Dictionary) -> bool:
 
 
 func _tick_economy() -> void:
-	if not city_occupied:
-		for building in buildings:
-			var workers := float(building["workers"])
-			match building["kind"]:
-				"farm": resources["food"] = float(resources["food"]) + workers * 0.22
-				"lumber": resources["timber"] = float(resources["timber"]) + workers * 0.12
-				"workshop":
-					var capacity := minf(workers, minf(float(resources["timber"]) / 0.08, float(resources["funds"]) / 0.018))
-					resources["timber"] = maxf(0.0, float(resources["timber"]) - capacity * 0.08)
-					resources["funds"] = maxf(0.0, float(resources["funds"]) - capacity * 0.018)
-					resources["arms"] = float(resources["arms"]) + capacity * 0.025
-					resources["ammunition"] = float(resources["ammunition"]) + capacity * 0.12
-		resources["funds"] = float(resources["funds"]) + available_workers() * 0.004
+	if city_occupied: return
+	for building in buildings:
+		var workers := float(building["workers"])
+		match building["kind"]:
+			"farm": resources["food"] = float(resources["food"]) + workers * 0.22
+			"lumber": resources["timber"] = float(resources["timber"]) + workers * 0.12
+			"workshop":
+				var capacity := minf(workers, minf(float(resources["timber"]) / 0.08, float(resources["funds"]) / 0.018))
+				resources["timber"] = maxf(0.0, float(resources["timber"]) - capacity * 0.08)
+				resources["funds"] = maxf(0.0, float(resources["funds"]) - capacity * 0.018)
+				resources["arms"] = float(resources["arms"]) + capacity * 0.025
+				resources["ammunition"] = float(resources["ammunition"]) + capacity * 0.12
+	resources["funds"] = float(resources["funds"]) + available_workers() * 0.004
 	resources["food"] = maxf(0.0, float(resources["food"]) - available_workers() * 0.003)
 	army_supplies["food"] = maxf(0.0, float(army_supplies["food"]) - enlisted * 0.004)
 	if float(resources["food"]) <= 0.0 and not _starvation_warning:

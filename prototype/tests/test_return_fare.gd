@@ -15,6 +15,8 @@ func _initialize() -> void:
 	_test_absence_and_threshold()
 	_test_outcomes_and_camp()
 	_test_restore_rejection()
+	_test_other_branches_and_full_muster()
+	_test_letter_delivery_conditions()
 	print("Return Fare: %d assertions; %d failures" % [assertions, failures])
 	quit(1 if failures else 0)
 
@@ -173,6 +175,8 @@ func _test_commission_and_letter() -> void:
 	check(c.enlisted == count - 7 and c.available_workers() == workforce, "Seven identities transfer without restoring civilian labor")
 	check(c.autonomous_forces.size() == 1 and c.autonomous_forces[0]["outside_player_control"], "Commission creates one autonomous force")
 	check(c.find_party_member("patriot_00002")["status"] == "independent", "Commissioned sergeant remains alive with stable identity")
+	check(c.find_party_member("patriot_00002")["loyalty"] == 94.0, "Presence is captured before transfer, so departing speaker still reacts once")
+	check(not o.event_view("seven_places", {"venue": "council", "present_member_ids": ["patriot_00002"]})["speaker_available"], "Independent commander cannot be impersonated at personal company meeting")
 	check(o.pending_handoffs().size() == 1, "Main receives exactly one roster/ammunition handoff")
 	check(not o.acknowledge_saved(), "Unapplied roster handoff prevents completion")
 	before = o.snapshot()
@@ -274,6 +278,72 @@ func _test_restore_rejection() -> void:
 	invalid = before.duplicate(true)
 	invalid["mission"]["first_delivery"] = {}
 	check(not o.restore(c, pack, invalid) and o.snapshot() == before, "Later stages require genuine delivery history")
+	var bad_pack: Dictionary = pack.duplicate(true)
+	bad_pack["companions"][0].erase("voice")
+	check(not o.restore(c, bad_pack, before) and o.snapshot() == before, "Malformed cast data is rejected without an indexing error")
+
+
+func _test_other_branches_and_full_muster() -> void:
+	var pair := fresh()
+	var c = pair[0]
+	var o = pair[1]
+	check(c.place_building("farm", c.town_center + Vector3(65, 0, 25)), "Alternative branch builds genuine farm")
+	check(o.choose("flour_book", "two_witnesses", context(c))["ok"], "Two witnesses is an executable alternative")
+	o.tick(1.0)
+	# Funding is supplied only by this capacity fixture, never by the helper.
+	c.resources["funds"] = 2000.0
+	c.resources["food"] = 500.0
+	c.resources["arms"] = 100.0
+	check(c.recruit(76, "outside") and c.enlisted == 100, "Capacity fixture uses actual recruiting for every new identity")
+	var count: int = c.party.size()
+	check(o.choose("forge_book", "board_wage", context(c))["ok"], "Board wages use the second real forge cost")
+	check(o.get_state()["stage_id"] == "dispatch" and c.party.size() == count, "Full muster receives credit without creating a 101st person")
+	check(o.choose("return_fare", "fodder_terms", context(c))["ok"], "Fodder contract executes its actual food cost")
+	o.tick(23.0)
+	check(o.choose("last_cart", "cart_passage", context(c, "field"))["ok"], "Alternative cart choice executes")
+	o.tick(34.0)
+	check(o.record_encounter("patriots", "patriots")["ok"], "Alternative branch records encounter")
+	check(o.choose("span_account", "salvage_crew", context(c))["ok"], "Salvage repair executes alternative labor costs")
+	check(o.choose("seven_places", "common_table", context(c))["ok"], "Common table executes without independent army")
+	check(o.get_state()["resolved_choices"].size() == 6 and o.acknowledge_saved(), "All six alternative choices reach a saved conclusion")
+
+
+func _test_letter_delivery_conditions() -> void:
+	var pair := departure()
+	var c = pair[0]
+	var o = pair[1]
+	check(o.choose("seven_places", "separate_roll", context(c), "patriot_00002")["ok"], "Letter fixture commissions existing people")
+	var baseline: Dictionary = o.snapshot()
+	var force_id: String = c.autonomous_forces[0]["id"]
+	for expectation in ["defer", "decline"]:
+		check(o.restore(c, pack, baseline), "Letter branch restores the same real commission")
+		c.autonomous_forces[0]["stance"] = "guarding roads" if expectation == "defer" else "seeking recruits"
+		c.autonomous_forces[0]["supplies"]["food"] = 0.0 if expectation == "defer" else 28.0
+		check(o.request_general(force_id, 1.0)["ok"], "Letter starts in transit")
+		var pending: Dictionary = o.snapshot()
+		check(o.restore(c, pack, JSON.parse_string(JSON.stringify(pending))), "Pending letter survives save and load")
+		o.tick(1.0)
+		check(o.get_state()["request_status"][force_id]["answer"] == expectation, "Reply uses actual resources and autonomous stance at delivery: " + expectation)
+	check(o.restore(c, pack, baseline), "Casualty letter restores baseline")
+	check(o.request_general(force_id, 1.0)["ok"], "Letter leaves before casualty")
+	check(c.apply_party_health("patriot_00002", 0.0), "Commissioned commander can truly fall")
+	o.tick(1.0)
+	var request: Dictionary = o.get_state()["request_status"][force_id]
+	check(request["status"] == "undeliverable" and request["reply"].is_empty(), "Dead commander never supplies invented dialogue")
+	check(o.restore(c, pack, JSON.parse_string(JSON.stringify(o.snapshot()))), "Undeliverable letter and fallen commander save together")
+	check(o.restore(c, pack, baseline), "Fresh casualty case restores baseline")
+	check(c.apply_party_health("patriot_00002", 0.0), "Commander falls before sending")
+	check(o.request_general(force_id)["ok"] and o.get_state()["request_status"][force_id]["recipient_id"] != "patriot_00002", "New letter identifies the legitimate living successor, never the fallen general")
+	check(o.restore(c, pack, baseline), "Handoff corruption case restores baseline")
+	var before: Dictionary = o.snapshot()
+	var invalid: Dictionary = before.duplicate(true)
+	invalid["mission"]["handoffs"] = []
+	check(not o.restore(c, pack, invalid) and o.snapshot() == before, "A commission cannot load with its transfer obligation erased")
+	check(o.request_general(force_id)["ok"], "Compatibility fixture starts pending letter")
+	var legacy: Dictionary = o.snapshot()
+	legacy["mission"]["request_status"][force_id].erase("recipient_id")
+	legacy["mission"]["request_status"][force_id].erase("reason")
+	check(o.restore(c, pack, legacy) and o.get_state()["request_status"][force_id]["recipient_id"] == "patriot_00002", "0.4 letter save gains stable recipient without replaying choice")
 
 
 func _same(a: Variant, b: Variant) -> bool:

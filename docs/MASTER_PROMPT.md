@@ -2,11 +2,11 @@
 
 Act as my game director, systems designer, gameplay programmer, and technical artist. Help me design and build an ambitious Windows PC game set during the American Revolution. Work toward AAA production quality through playable, measurable milestones. Deliver working systems and builds as development progresses; distinguish clearly between a design document, a prototype, a polished vertical slice, and a finished game. Do not promise an instant AAA release or describe untested code as a completed game.
 
-## Active handoff · The Return Fare
+## Active handoff · After the Crossing
 
-Use [the current reference chapter](PLAY.md) and [test results](VALIDATION.md) as your baseline. Version 0.4 includes the council, a working wagon route, a bridge defense, 24 illustrated founding companions, a commission and a reply. The story and seven sandbox starts share a new slot. Preserve the earlier builds and saves. Earlier version notes below describe history.
+Start with [the 0.5 reference game](PLAY.md), [validation](VALIDATION.md) and [the Neon work report](NEON_REPORT.md). It has 24 illustrated companions, an opening chapter with six decisions and a recovery branch with up to six more. Preserve the independent command, costs of occupation, shortages, wounds, interrupted wagon and once-only return of carried goods. Seven sandbox starts and the story share one separate 0.5 slot. Keep prior builds and saves.
 
-The next assignment is recovery after a lost crossing. Preserve distinct camp, village and wagon inventories, persistent absences and the general’s authority. Verify a scarce camp, an unavailable speaker, save and reload midway, and the cost of reopening a route. One editor owns shared changes. Validate each contribution in isolation, then test it in the running game.
+Next, make the repair work visible in the village and improve the readability of the retreat and return encounter. For a focused Google assignment use the next task in the Neon work report. Check that the existing paintings and roster stay consistent. Bring tested rules into the production project and verify them in-engine. Earlier handoffs below describe the history. One editor owns shared changes. Validate each contribution in isolation, then test it in the running game.
 
 The central fantasy is: **I build a village into a city, lead a personal band of people whose lives and loyalties I know, and help trusted companions become independent leaders of the Revolution. My city's economy sustains that struggle, and its consequences follow us home.**
 

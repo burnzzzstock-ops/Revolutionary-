@@ -725,3 +725,45 @@ func _make_brook(center: Vector3, yaw: float) -> void:
 		mat.uv1_scale = Vector3(0.055,0.15,0.85)
 		visual.material_override = mat
 		channel.add_child(visual)
+
+func show_refuge(at: Vector3, active: bool) -> void:
+	var old := get_node_or_null("RidgeRefuge")
+	if old != null:
+		remove_child(old)
+		old.queue_free()
+	if not active: return
+	var camp := Node3D.new()
+	camp.name = "RidgeRefuge"
+	camp.position = Vector3(at.x,height_at(at.x,at.z),at.z)
+	add_child(camp)
+	var canvas := _material("ridge_linen",Color("c5af82"))
+	var wood := _material("ridge_oak",Color("543c29"))
+	for i in range(5):
+		var tent := Node3D.new()
+		tent.position = Vector3((i-2)*4.4,0,-8.5+absf(i-2)*1.4)
+		tent.rotation.y = (2-i)*0.19
+		camp.add_child(tent)
+		for side in [-1,1]:
+			var sheet := _add_box(tent,Vector3(2.64,0.07,4.2),Vector3(side*0.87,1.0,0),canvas)
+			sheet.rotation.z = -side * 0.849
+			_add_cylinder(tent,0.06,2.18,Vector3(0,1.09,side*1.93),wood)
+		_add_box(tent,Vector3(0.13,0.13,4.5),Vector3(0,1.99,0),wood)
+		_add_box(tent,Vector3(1.2,0.12,2.8),Vector3(0.36,0.065,0),_material("wool",Color("684937")))
+		add_visual(tent,"Crate",Vector3(1,0,2.7))
+	for j in range(10):
+		var angle := TAU*j/10.0
+		_add_cylinder(camp,0.15,0.2,Vector3(cos(angle)*0.72,0.1,-3+sin(angle)*0.72),_material("ridge_rock",Color("72685a")))
+	var embers := _material("fire",Color("e68232"))
+	embers.emission_enabled = true
+	embers.emission = Color("ed6025")
+	_add_cylinder(camp,0.59,0.13,Vector3(0,0.065,-3),embers)
+	for j in range(3):
+		var branch := _add_cylinder(camp,0.1,1.0,Vector3(0,0.21+j*0.12,-3),wood)
+		branch.rotation = Vector3(PI/2.0,j*1.7,0)
+	var light := OmniLight3D.new()
+	light.position = Vector3(0,1,-3)
+	light.light_color = Color("ffba67")
+	light.light_energy = 2.0
+	light.omni_range = 7.0
+	camp.add_child(light)
+	_make_flag(camp,Vector3(-5.9,0,0))

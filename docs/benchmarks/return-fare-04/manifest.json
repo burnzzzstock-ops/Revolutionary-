@@ -1,0 +1,50 @@
+{
+  "commit": "67c4d5c617ba295f57c37baea9e9d3cd87e214f5",
+  "verified": {
+    "prototype/assets/source_hashes.json": "2a4ba4533f0a44cb4d83f1f5a485582f0da257affadf68b929fb9e590e7f972e",
+    "prototype/data/alder_brook.jpg": "de744680e27b3c214e9508514d5c99138444d99aa406684d81270e87065d323e",
+    "prototype/data/campaign.json": "3dc26b1d9d39c2214b9fc01479758b12b11088c0b81058a2d95a7d28352e77cf",
+    "prototype/data/cast.json": "6054b74f8b01ec804ab7c8a387752fc01df8663551f941663dd85934ae997618",
+    "prototype/data/cast2.json": "1b3ecd8500cb18a70588cc6ecef25666c79049f59e4b19fe5e8c5ca77164c2fe",
+    "prototype/data/company_13_24.jpg": "010e4915c924d9f5d9c7d925bafe50ff84ef6375cb0684080529dea18b8f5c20",
+    "prototype/data/company_portraits_sheet.jpg": "a9f377bbb82d7c11463d31caca096a13266d87493e703ee183c594dd72b92d6b",
+    "prototype/main.tscn": "383c207b451cb5ad7465de4aea98f41a126166e766210a09c0188ae7aeba9a27",
+    "prototype/project.godot": "32ee0342fbc643bee951ab4f30c3ee2b1762302c7c692d80e4dcb3ec58dae5e5",
+    "prototype/scripts/battle_sim.gd": "a438bde28909305c92ed3a6ba74adbcf4247f982976322467e5fa846c8715442",
+    "prototype/scripts/campaign_journal.gd": "3f103d03f078da4f3e7f3e405ff5c86c8e7a0b3f2111e1f4629e37827e7bf273",
+    "prototype/scripts/campaign_state.gd": "847b84373afcf2e5424bbb4a4bbb026ab83a4decb83fb59a2acd7ccaa64df513",
+    "prototype/scripts/colony_map.gd": "b004c732f7aa854c0ff81b88fb193873c34ad8906ecf4acd1c7d69872ce25d4d",
+    "prototype/scripts/main.gd": "4734503de1e246397ea5665e95cc61eda088739815b4cfb61411453b73ab9bd7",
+    "prototype/scripts/return_fare.gd": "b0efb494fef72e0e8416bab7059f3f36fe660fc567ffb1372a894c39e1430279",
+    "prototype/scripts/world_environment.gd": "75702bf0a5fe3c800ab0c5d3a73edaa9000ffba81ee3176e5061b67115b54e1c",
+    "prototype/tests/benchmark_battle.gd": "6c154540913af75bbca81a2140b26f4cf390e72cb401cb310d2490cc7f566b66",
+    "prototype/tests/benchmark_game.gd": "6b39d9fa7c2591763e67d0a135491fe55c83469ee47558ad2b2aa2ef1dd63aa6",
+    "prototype/tests/benchmark_render.gd": "79588684a94458b809fadbc03e3082fd50cf5bc02a5803bd425cbfa4774238ce",
+    "prototype/tests/test_battle.gd": "1c6babb9487a3f165faf3b4166c9b828804eb4d212d65e6c3d01f3f68a9850c8",
+    "prototype/tests/test_campaign.gd": "88b21f485543c758d26c7a3131ee4e1ed60ee035daebcaf58f073f9c6b3f76b8",
+    "prototype/tests/test_integration.gd": "f20f41dc25b1b80352fb8d232a9271208f2e6321ba4402084a802f0ad1ea0e0d",
+    "prototype/tests/test_return_fare.gd": "38ee39ad289f0754183bfe2fc42004490faaf3f0eccf3e40a89887efef497e4a",
+    "prototype/tests/test_scene.gd": "38d84dd01407c0ca1fa1cfee6bffa8528dfa56636e0846348095dbc2829ee592"
+  },
+  "generated": {
+    "prototype/assets/generated/BC.png": "66e08307e266d0a9260ba4ee6983abb773f4a780289c9ea448c68b3714b047f9",
+    "prototype/assets/generated/N_GL.png": "8afcd8eb461fd1800f28145fd926266df05bd434bc7e7b5bf82c77a0ef515881",
+    "prototype/assets/generated/ORM.png": "0b6e1afd603f6cc6bd96e160f184b639c859ce23b4ebd48510f357b3e024a3be",
+    "prototype/assets/generated/Village.glb": "724f9047ed26f2a73549be728d456088f34a1bd13664effe28eb81a65e36b530",
+    "prototype/.godot/imported/alder_brook.jpg-fac503971874376f1e5abb44f8556329.ctex": "54f33de0f337dcbfb21f0c00987038bef5cfb9abd10611c97ab066021dfd980c",
+    "prototype/.godot/imported/BC.png-a8818870184b316f21d39ffc7632102c.ctex": "f21b2cc555d98735b56bfc7e3062b455f68a777737b47db72d482d31d5a8f8bb",
+    "prototype/.godot/imported/company_13_24.jpg-950c38f04e3221927da68ac7bd6a4110.ctex": "73d6387cf97b1c7897471fcbe5c8b9c69743f4d327144c449ed97fba5aa2d344",
+    "prototype/.godot/imported/company_portraits_sheet.jpg-e46f90133a9ebc0df431d371511f1257.ctex": "ce4f89e63e0f111cb07fbe2b8be948d7d1d3f2a7d8d8a5555789b8fbcddf75f1",
+    "prototype/.godot/imported/N_GL.png-5ae5596534034e909ad363da0c9cecb5.ctex": "afff05ec378c009d31a298932bb591f409f7587671b035b695aab73be970fe83",
+    "prototype/.godot/imported/ORM.png-d72c9c7e40601e386039b77e51a76f38.ctex": "d3efdcc850976c33b426730077a5debf8a8e3d68f9f197a0c85c0ace71a9dec5",
+    "prototype/.godot/imported/Village.glb-9d802ff2bd7a4d049cb1fd51de0f0707.scn": "94206b08256260168244e1176373290308a66b51f26984efae7a6f46f34096fd"
+  },
+  "instrumentation": {
+    "chapter.gd": "872ce4af966c378fc1bc8859b02a8cc30ad9335e80c6dadd001bc23ef83d7dcc",
+    "prototype/scripts/main.gd": "8fe022c314b14853cb264d66d5bdcec346bde364bbd082f2097f4c0a78565eb1",
+    "run.ps1": "b053fe90f6f0357a50aa00ecd0191eb5cffce445e08e3d710ac97123d94701f6",
+    "analyze.py": "f9d7e528b42add1cff7550a75357bf1b4e2c4813de42122771904c2f45f9878d",
+    "take01/chapter.gd": "1dc9dc3339e14374ae31597882fe81667cafc1cf10f777f3cca52bc5d05cf426",
+    "take02/chapter.gd": "872ce4af966c378fc1bc8859b02a8cc30ad9335e80c6dadd001bc23ef83d7dcc"
+  }
+}

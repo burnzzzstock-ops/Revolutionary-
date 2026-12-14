@@ -1,5 +1,11 @@
 # Prototype validation
 
+## Version 0.5 · After the Crossing
+
+Windows ZIP SHA-256 `e25ee7aaf7a4fe2c6b16e7e8a0f976b8aae0984bef7fae39383aaa53347976c2`. Four graphics checks of the packaged build passed, covering the ridge, ledger, camp and chapter. The coordinator checked the compressed archive and matched each extracted file byte for byte. The Godot suites passed 115 campaign, 29 integration, 228 opening chapter, 110 scene with generated art, 218 recovery and 84 recovery scene assertions. The separate battle suite passed.
+
+The recovery checks exercise an empty camp, absent speakers, reserved labor, a mid-shift save, a paused repair and a mid-recapture save. They check that missing food can leave an obligation unmet, the wagon remains separate, and a recapture transfers the remaining goods only once. The 12-second return is a timed control objective. Full loss of the company still needs a reload. The 0.4 performance report covers the earlier village and crossing workload only.
+
 ## Version 0.4 · The Return Fare
 
 Windows ZIP SHA-256 `6B105857BF022789C5B854F93820934AC9FC31DFE0729EC82CAD902DB7CDE5F2`. The packaged files were checked against their originals. Eight release runs on the development RTX 5090 exercised the game and captured the menu, village, company, journal and crossing. They establish visual and functional coverage only.

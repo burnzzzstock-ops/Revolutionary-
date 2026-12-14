@@ -13,7 +13,7 @@ var leader := ""
 var notice: Label
 var stage_id := ""
 var event: Dictionary
-var actions: Control
+var recovery_cover := false
 
 func setup(owner_game, story: Dictionary) -> void:
 	game = owner_game
@@ -82,14 +82,15 @@ func _choice(choice: Dictionary, number: int) -> void:
 		var change := clampi(int(person.loyalty) + int(reaction.delta),0,100) - int(person.loyalty)
 		deltas.append("%s %+d" % [person.name, change])
 	var store: Dictionary = game.campaign.resources if choice.store == "village" else game.campaign.army_supplies
+	if game.campaign.city_occupied: store = game.story.get_state().camp_manifest.goods
 	var shortfalls := PackedStringArray()
 	for key in choice.cost:
-		if int(store[key]) < choice.cost[key]: shortfalls.append(str(key))
+		if int(store.get(key,0)) < choice.cost[key]: shortfalls.append(str(key))
 	if not shortfalls.is_empty():
 		btn.disabled = true
 		costs.append("short of " + ", ".join(shortfalls))
 	var shift := clampi(int(game.campaign.community_support) + int(choice.support),0,100) - int(game.campaign.community_support)
-	var cost := "%s pays %s      /      Support %+d" % ["Village" if choice.store == "village" else "Company", " + ".join(costs), shift]
+	var cost := "%s pays %s      /      Support %+d" % ["Village" if choice.store == "village" else ("Camp" if game.campaign.city_occupied else "Company"), " + ".join(costs), shift]
 	if choice.hold_seconds > 0: cost += "      /      Wagon waits %ds" % choice.hold_seconds
 	if choice.effect == "commission": cost += "      /      7 leave your command"
 	_text(cost, 560, y+68, 935, 18)
@@ -118,6 +119,12 @@ func redraw(message := "") -> void:
 	show()
 	var campaign = game.campaign
 	stage_id = game._story_stage()
+	if game._recovery_active():
+		if recovery_cover and game.campaign.enlisted > 0:
+			_draw_refuge_cover()
+			return
+		_redraw_recovery(message)
+		return
 	var index := 0
 	for item in pack.mission.stages:
 		if item.id == stage_id: break
@@ -182,7 +189,7 @@ func _draw_summary(index: int) -> void:
 	var guide: String = game._objective()
 	if stage_id == "defense" and not game.battle_active:
 		guide = "The families have arrived. Keep at least one survivor within 25 metres of the crossing at the end of 75 seconds, or withdraw to save the company."
-	if game.story.get_state().encounter_outcome in ["occupied","withdrawn"]: title = "The village falls" if campaign.city_occupied else "The company falls back"
+	
 	var focus_id := "patriot_00001"
 	var line := "Father, I gave him my word. I thought you’d be glad I gave him mine."
 	if stage_id == "defense":
@@ -211,3 +218,89 @@ func _draw_summary(index: int) -> void:
 	game._story_actions(self)
 
 
+
+func _redraw_recovery(message: String) -> void:
+	var campaign = game.campaign
+	var progress: Dictionary = game.recovery.get_state()
+	var mission: Dictionary = game.story.get_state()
+	var occupied: bool = campaign.city_occupied
+	var stores: Dictionary = mission.camp_manifest.goods if occupied else campaign.army_supplies
+	var phases := ["withdrawal","winter_camp","retake","return_home"]
+	if progress.entry_outcome == "withdrawn": phases.erase("winter_camp")
+	var step := phases.find(progress.phase_id)
+	var heading := "RIDGE CAMP" if occupied else "ALDER BROOK"
+	_text("AFTER THE CROSSING    /    " + heading,78,45,560,18,GOLD)
+	var account := "%d food    /    %d cartridges" % [stores.get("food",0),stores.get("ammunition",0)]
+	if progress.phase_id == "return_home":
+		account = "£%d    /    %d food    /    %d timber" % [campaign.resources.funds,campaign.resources.food,campaign.resources.timber]
+	_text("%s    /    %d support" % [account,campaign.community_support],725,45,595,18)
+	_button("Close   [J / Esc]",1340,35,180,game._toggle_journal)
+	var width := 1440.0 / phases.size()
+	for i in range(phases.size()): _rule(80 + i * width,106,width-10,4,GOLD if i <= step else Color("36494f"))
+	_rule(475,156,1,603)
+	event = game._recovery_event()
+	if not event.is_empty():
+		_draw_speaker(event.speaker,event.line)
+		_text("%02d    /    %s" % [step+1,str(progress.phase_id).replace("_"," ").to_upper()],525,139,800,15,GOLD)
+		_text(event.title,525,165,992,36)
+		_text(event.situation,526,218,988,17)
+		_choice(event.choices[0],0)
+		_choice(event.choices[1],1)
+		if event.can_shift:
+			_button("Work a 90-second shift   ·   Uses up to 2 remaining food",526,700,764,game._begin_shift)
+		elif event.choices.size() == 3 and progress.phase_id == "withdrawal":
+			_button("Neither offer is affordable   ·   Leave the obligation unmet",526,700,764,game._recovery_choice.bind("leave_unmet"))
+		else:
+			_text("Village stores sealed. Only the food and cartridges carried out can be spent." if occupied else game._objective(),526,700,976,17,DIM)
+	else:
+		var title := "Return to the bridge" if not game.reclaiming else "On the crossing"
+		if campaign.enlisted == 0: title = "The last roll"
+		elif not progress.shift.is_empty(): title = "Deadfall and creek lines"
+		_text("THE COMPANY    /    %d living" % campaign.enlisted,94,184,350,19,GOLD)
+		var people := PackedStringArray()
+		for person in campaign.get_active_party():
+			if people.size() == 10: break
+			people.append("%s    ·    %d health" % [person.name,person.health])
+		_text("\n".join(people),94,248,360,17)
+		_text(title,525,163,985,37)
+		_text(game._recovery_objective(),525,240,980,20,GOLD)
+		_text("The village stores remain sealed. No wagon deliveries can reach the camp." if occupied else "The village is still ours. The crossing remains closed to supplies.",526,340,962,19)
+		var cargo: Dictionary = campaign.supply_routes[0].cargo
+		_text("Stranded cargo    /    %d food    /    %d cartridges" % [cargo.food,cargo.ammunition],526,423,987,18,DIM)
+		_text(progress.last_receipt,526,495,983,19,GOLD)
+		if campaign.enlisted > 0 and progress.phase_id == "retake":
+			if game.reclaiming:
+				_button("Fall back with survivors",525,610,560,game._stop_return)
+			else:
+				_button("Return and hold the bridge for 12 seconds",525,610,685,game._attempt_return)
+		_button("Save ledger    [F5]",525,714,302,game._save_ledger)
+		_button("Back to the field",850,714,314,game._toggle_journal)
+	_rule(80,787,1440)
+	notice = _text(message if not message.is_empty() else "J closes the ledger. F5 saves your survivors, cargo, accounts and remaining time.",80,810,1420,18,GOLD)
+
+func _open_retreat_book() -> void:
+	recovery_cover = false
+	redraw()
+
+func _draw_refuge_cover() -> void:
+	event = {}
+	var occupied: bool = game.campaign.city_occupied
+	var stock: Dictionary = game.story.get_state().camp_manifest.goods if occupied else game.campaign.army_supplies
+	_text("AFTER THE CROSSING   /   ALDER BROOK",78,44,850,19,GOLD)
+	_button("Back to the field   [J]",1254,34,266,game._toggle_journal)
+	_rule(78,111,1443)
+	var scene := TextureRect.new()
+	scene.texture = load("res://data/refuge.jpg")
+	scene.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	scene.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	scene.size = Vector2(996,560)
+	scene.position = Vector2(78,161)
+	add_child(scene)
+	_text("THE RIDGE CAMP" if occupied else "THE VILLAGE",1110,165,390,17,GOLD)
+	_text("A night on the ridge" if occupied else "A road cut short",1110,208,405,35)
+	_text("The village is occupied. The families on the ridge have only what the company carried out." if occupied else "The company has pulled back to Alder Brook. The village is safe for now, but the crossing is lost.",1110,304,392,21)
+	_text("The wagon stays where it stopped. Its cargo cannot pay for the retreat.",1110,469,388,19,DIM)
+	_rule(1110,594,390)
+	_text("%d survivors\n%d food   ·   %d cartridges" % [game.campaign.enlisted,stock.get("food",0),stock.get("ammunition",0)],1110,618,385,21,GOLD)
+	_button("Open the retreat ledger    →",1110,753,391,_open_retreat_book)
+	notice = _text("The company keeps its names, injuries and supplies. Press F5 to save.",78,764,985,18,DIM)

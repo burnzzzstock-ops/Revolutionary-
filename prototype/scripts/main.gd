@@ -74,7 +74,12 @@ var capture_mode := "gameplay"
 var city_panels: Array[Control] = []
 const Story = preload("res://scripts/return_fare.gd")
 const Journal = preload("res://scripts/campaign_journal.gd")
+const Recovery = preload("res://scripts/recovery_state.gd")
 var story
+var recovery
+var recovery_pack: Dictionary
+var return_clock := 0.0
+var reclaiming := false
 var journal
 var story_pack: Dictionary
 var journal_button: Button
@@ -82,10 +87,11 @@ var defense_button: Button
 var local_button: Button
 var outside_button: Button
 var portrait_holder: TextureRect
-var save_path := "user://revolutionary_04.json"
+var save_path := "user://revolutionary_05.json"
 
 func _ready() -> void:
 	campaign.new_campaign(0)
+	recovery_pack = JSON.parse_string(FileAccess.get_file_as_string("res://data/recovery.json"))
 	story_pack = JSON.parse_string(FileAccess.get_file_as_string("res://data/campaign.json"))
 	landscape = Landscape.new()
 	add_child(landscape)
@@ -147,6 +153,8 @@ func _process(delta: float) -> void:
 				_notify("Orders received. Your militia is moving.")
 		if battle_active:
 			battle.step(sim_dt)
+			if reclaiming:
+				return_clock = minf(12.0,return_clock + sim_dt) if _at_span() else 0.0
 			_update_battle_outcome()
 		else:
 			for i in range(battle.positions.size()):
@@ -177,7 +185,7 @@ func _resume() -> void:
 		hud.show()
 		if story != null: _toggle_journal()
 	else:
-		start_description.text = "No valid 0.4 campaign save found. Choose a fresh start below."
+		start_description.text = "No valid 0.5 campaign save found. Choose a fresh start below."
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not running:
@@ -287,8 +295,12 @@ func _walk_officer(dt: float) -> void:
 
 func _start_campaign(index: int, with_story := false) -> void:
 	story = null
+	recovery = null
+	reclaiming = false
+	return_clock = 0.0
 	journal.hide()
 	journal.leader = ""
+	journal.recovery_cover = false
 	_set_pov(false)
 	campaign.new_campaign(index)
 	if with_story and index == 0:
@@ -314,6 +326,7 @@ func _start_campaign(index: int, with_story := false) -> void:
 	casualty_count = 0
 	pending_orders.clear()
 	landscape.refresh_settlement(campaign.buildings, campaign.town_center, campaign.supply_routes, story != null)
+	_refresh_camp()
 	_reset_parade()
 	running = true
 	start_panel.hide()
@@ -390,6 +403,9 @@ func _update_battle_outcome() -> void:
 	if first_person and battle.health[officer_index] <= 0:
 		_set_pov(false)
 		_notify("An officer has fallen. His loss follows this campaign.", 10)
+	if reclaiming:
+		_check_recapture()
+		return
 	if story != null:
 		if battle.get_team_alive(0) == 0:
 			_finish_crossing(false)
@@ -413,6 +429,9 @@ func _sync_party_health() -> void:
 			campaign.apply_party_health(id, battle.health[i])
 
 func _order_move(destination: Vector3) -> void:
+	if _retreat_active() and not reclaiming:
+		_notify("Settle the retreat in the journal before sending the company back.")
+		return
 	var origin: Vector3 = campaign.town_center
 	var recipient := Vector3.ZERO
 	var recipients := 0
@@ -437,6 +456,7 @@ func _place_building(position: Vector3) -> void:
 		return
 	if campaign.place_building(selected_building, position):
 		landscape.refresh_settlement(campaign.buildings, campaign.town_center, campaign.supply_routes, story != null)
+		_refresh_camp()
 		_notify("Construction complete: %s. Workers follow your city priorities." % selected_building.capitalize())
 		selected_building = ""
 	else:
@@ -444,6 +464,9 @@ func _place_building(position: Vector3) -> void:
 	_refresh_hud()
 
 func _recruit(source: String) -> void:
+	if _retreat_active():
+		_notify("Keep the retreat roll intact until you return home.")
+		return
 	if battle_active:
 		_notify("Reinforcements can be organized after this defense.")
 		return
@@ -491,6 +514,9 @@ func _set_pov(enabled: bool, index: int = -1) -> void:
 	if enabled and index < 0 and campaign.officers[candidate_index + 1].status != "active":
 		candidate_index = 1 - candidate_index
 	if enabled:
+		if recovery != null and candidate_index in [0,1] and campaign.officers[candidate_index + 1].member_id in recovery.get_busy_member_ids():
+			_notify("That officer is on the camp shift.")
+			return
 		if candidate_index < 0 or candidate_index > 1 or battle.positions.is_empty() or candidate_index >= battle.positions.size() or battle.health[candidate_index] <= 0 or campaign.officers[candidate_index + 1].status != "active" or float(campaign.officers[candidate_index + 1].get("health", 100)) <= 0:
 			_notify("That officer is unavailable.")
 			return
@@ -652,7 +678,7 @@ func _update_soldiers() -> void:
 			basis = basis.scaled(Vector3.ONE * 0.001)
 		soldiers[team].multimesh.set_instance_transform(instance_idx, Transform3D(basis, p))
 	if soldiers.size() > 1:
-		soldiers[1].visible = battle_active or (story == null and casualty_count > 0)
+		soldiers[1].visible = battle_active or _retreat_active() or (story == null and casualty_count > 0)
 
 func _build_wagon() -> void:
 	wagon = Node3D.new()
@@ -728,11 +754,15 @@ func _save_game() -> bool:
 	for order in pending_orders:
 		var p: Vector3 = order["destination"]
 		saved_orders.append({"destination":[p.x, p.y, p.z], "remaining":order["remaining"]})
-	var data := {"schema":3, "battle_member_ids":battle_member_ids, "campaign":campaign.snapshot(), "battle":battle.snapshot(), "focus":[focus.x, focus.y, focus.z], "battle_active":battle_active, "casualty_count":casualty_count, "pending_orders":saved_orders, "paused":paused, "time_scale":time_scale}
+	var data := {"schema":4, "battle_member_ids":battle_member_ids, "campaign":campaign.snapshot(), "battle":battle.snapshot(), "focus":[focus.x, focus.y, focus.z], "battle_active":battle_active, "casualty_count":casualty_count, "pending_orders":saved_orders, "paused":paused, "time_scale":time_scale}
 	if story != null:
 		var aggregate: Dictionary = story.snapshot(true)
 		data["story"] = aggregate
 		data.erase("campaign")
+		if recovery != null:
+			data["recovery"] = recovery.snapshot()
+			data["reclaiming"] = reclaiming
+			data["return_clock"] = return_clock
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file == null:
 		_notify("Save could not be written: %s" % error_string(FileAccess.get_open_error()))
@@ -753,7 +783,7 @@ func _load_game() -> bool:
 		_notify("No saved campaign yet. Press F5 to save.")
 		return false
 	var data = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-	if not data is Dictionary or data.get("schema", 0) != 3 or not data.get("battle_member_ids") is Array or not data.get("story", data.get("campaign", null)) is Dictionary or not data.get("battle", null) is Dictionary or not data.get("pending_orders", []) is Array:
+	if not data is Dictionary or data.get("schema", 0) != 4 or not data.get("battle_member_ids") is Array or not data.get("story", data.get("campaign", null)) is Dictionary or not data.get("battle", null) is Dictionary or not data.get("pending_orders", []) is Array:
 		_notify("The save file could not be validated.")
 		return false
 	if not data.get("paused") is bool or not data.get("battle_active") is bool: return false
@@ -785,12 +815,28 @@ func _load_game() -> bool:
 			return false
 		loaded_orders.append({"destination":_vec3(order["destination"]), "remaining":float(order["remaining"])})
 	var next_story
+	var next_recovery
+	var recovery_battle := false
+	var next_clock := 0.0
+	if data.has("recovery") and not data.has("story"): return false
 	if data.has("story"):
 		next_story = Story.new()
 		if data.has("campaign") or not next_story.restore(next_campaign,story_pack,data.story) or next_campaign.selected_region != 0:
 			_notify("Invalid campaign record.")
 			return false
-		if data.battle_active and next_story.get_state().stage_id != "defense": return false
+		var story_data: Dictionary = next_story.get_state()
+		if story_data.encounter_outcome in ["withdrawn","occupied"]:
+			if not data.get("recovery") is Dictionary or not data.get("reclaiming") is bool: return false
+			if not (data.get("return_clock") is float or data.get("return_clock") is int): return false
+			next_clock = float(data.return_clock)
+			if not is_finite(next_clock) or next_clock < 0 or next_clock > 12: return false
+			next_recovery = Recovery.new()
+			if not next_recovery.restore(next_campaign,next_story,recovery_pack,data.recovery): return false
+			recovery_battle = data.reclaiming
+			if recovery_battle != data.battle_active: return false
+			if recovery_battle and (next_recovery.get_state().phase_id != "retake" or next_campaign.enlisted == 0): return false
+			if not recovery_battle and next_clock > 0: return false
+		elif data.has("recovery") or (data.battle_active and story_data.stage_id != "defense"): return false
 		if not next_story.pending_handoffs().is_empty(): return false
 	elif not next_campaign.restore(data.campaign):
 		return false
@@ -835,6 +881,10 @@ func _load_game() -> bool:
 	selected_building = ""
 	campaign = next_campaign
 	story = next_story
+	recovery = next_recovery
+	journal.recovery_cover = false
+	reclaiming = recovery_battle
+	return_clock = next_clock
 	journal.hide()
 	battle = next_battle
 	battle.controlled_index = -1
@@ -844,6 +894,7 @@ func _load_game() -> bool:
 	casualty_count = int(data.get("casualty_count", 0))
 	pending_orders = loaded_orders
 	landscape.refresh_settlement(campaign.buildings, campaign.town_center, campaign.supply_routes, story != null)
+	_refresh_camp()
 	_resize_soldier_renderers()
 	paused = bool(data.get("paused", false))
 	time_scale = 0.25 if float(data.get("time_scale", 1)) < 1 else 1.0
@@ -1120,6 +1171,9 @@ func _select_member(row: int) -> void:
 	profile.text = "%s   /   %s   /   %s\n%s   ·   %s\n\n%s\n\nHealth   %d     ·     Loyalty   %d     ·     Courage   %d\nLeadership   %d     ·     Aim   %d     ·     Logistics   %d\n\n%s" % [str(m.role).capitalize(), str(m.trade).capitalize(), str(m.trait).capitalize(), m.relation, str(m.source).capitalize(), m.background, m.health, m.loyalty, m.courage, m.skills.leadership, m.skills.marksmanship, m.skills.logistics, m.history.back() if not m.history.is_empty() else ""]
 
 func _appoint(role: String) -> void:
+	if _retreat_active():
+		council_notice.text = "Field appointments resume when the crossing is secure."
+		return
 	if battle_active:
 		council_notice.text = "Wait until the defense ends to change field officers."
 		return
@@ -1160,7 +1214,7 @@ func _build_start_panel(root: Control) -> void:
 	var heading := _label("REVOLUTIONARY", 48, PAPER)
 	heading.position = Vector2(70, 44)
 	start_panel.add_child(heading)
-	var subtitle := _label("A FOUNDER'S CAMPAIGN  /  WINDOWS PROTOTYPE 0.4", 15, GOLD)
+	var subtitle := _label("A FOUNDER'S CAMPAIGN  /  WINDOWS PROTOTYPE 0.5", 15, GOLD)
 	subtitle.position = Vector2(74, 108)
 	start_panel.add_child(subtitle)
 	var map_frame := _panel(start_panel, Vector2(60, 155), Vector2(890, 630))
@@ -1291,9 +1345,16 @@ func _refresh_hud() -> void:
 		journal_button.text = "JOURNAL   [J]      /      " + _objective()
 		route_button.text = "Wagon   ·   " + campaign.supply_priority.capitalize() + "   ↻"
 		defense_button.text = ("Withdraw to village" if battle_active else "Defend the crossing") if _story_stage() == "defense" else "The Return Fare   [J]"
+	if campaign.city_occupied:
+		village_label.tooltip_text = "Village stores are sealed until you return."
+	else:
+		village_label.tooltip_text = ""
 	var r: Dictionary = campaign.resources
 	resource_label.text = "FOOD  %d    TIMBER  %d    FUNDS  £%d    ARMS  %d    CARTRIDGES  %d" % [r.get("food",0),r.get("timber",0),r.get("funds",0),r.get("arms",0),r.get("ammunition",0)]
-	fps_label.text = "%d FPS\nPrototype 0.4" % Engine.get_frames_per_second()
+	if campaign.city_occupied and story != null:
+		var carried: Dictionary = story.get_state().camp_manifest.goods
+		resource_label.text = "RIDGE CAMP     /     FOOD  %d     /     CARTRIDGES  %d     /     VILLAGE STORES SEALED" % [carried.get("food",0),carried.get("ammunition",0)]
+	fps_label.text = "%d FPS\nPrototype 0.5" % Engine.get_frames_per_second()
 	village_label.text = "%s\n%d residents  ·  %d idle workers\n%d / 100 company  ·  %d buildings" % [Campaign.REGIONS[campaign.selected_region].get("name","Village"), campaign.population, campaign.available_workers() - campaign.employed_workers(), campaign.enlisted, campaign.buildings.size()]
 	var officer_lines := PackedStringArray()
 	for officer in campaign.officers:
@@ -1344,7 +1405,7 @@ func _run_smoke_test() -> void:
 	paused = true
 	_notify("Playable systems check: economy, battle, orders, officer control, and save/load passed.", 20)
 	_refresh_hud()
-	if capture_mode in ["petition","promise","bridge","defense","repairs","supper","story","withdraw","meal","occupied"]:
+	if capture_mode in ["camp","ridge","ledger","petition","promise","bridge","defense","repairs","supper","story","withdraw","meal","occupied"]:
 		if not _story_playthrough(capture_mode):
 			_fail_smoke("Story failed at stage " + _story_stage() + " / " + event_text)
 			return
@@ -1413,6 +1474,8 @@ func _last_receipt() -> String:
 func _objective() -> String:
 	var state: Dictionary = story.get_state()
 	var route: Dictionary = campaign.supply_routes[0]
+	if recovery != null and recovery.get_state().hold_remaining > 0:
+		return "Roofs first   ·   The crossing reopens in %ds" % ceili(recovery.get_state().hold_remaining)
 	match state.stage_id:
 		"bread": return "Add a staffed farm. Watch food rise." if _answered("flour_book") else "The mill key   ·   Hear the flour petition"
 		"muster": return "Muster one recruit and keep both officers appointed." if _answered("forge_book") else "The unpaid hand   ·   Settle the shop account"
@@ -1427,8 +1490,7 @@ func _objective() -> String:
 			if battle_active: return "Keep a survivor within 25 m of the bridge for %ds   ·   Withdraw in journal" % maxi(0,ceili(75.0-battle.elapsed))
 			return "Alder Brook Bridge   ·   Defend the crossing or withdraw"
 		"repairs":
-			if state.encounter_outcome == "withdrawn": return "The company fell back. Save the village ledger. Recapture is outside this chapter."
-			if state.encounter_outcome == "occupied": return "The village fell. Save the camp ledger. Recapture is outside this chapter."
+			if recovery != null: return _recovery_objective()
 			return "The crossing holds   ·   %d lost   ·   Fund repairs" % casualty_count
 		"departure": return "Save the final account with F5." if _answered("seven_places") else "Seven places at supper   ·   Divide the company or share a meal"
 		"complete": return "The Return Fare   ·   Chapter complete   ·   Review the ledger"
@@ -1448,7 +1510,14 @@ func _toggle_journal() -> void:
 
 func _story_tick(dt: float) -> void:
 	var old: String = _story_stage()
+	var had_shift: bool = recovery != null and not recovery.get_state().shift.is_empty()
+	# Route authority stays with the recovery ledger until the shift or closure expires.
 	story.tick(dt)
+	if recovery != null:
+		recovery.tick(dt)
+		if had_shift and recovery.get_state().shift.is_empty():
+			_notify(recovery.get_state().last_receipt,12)
+			if not first_person and not party_panel.visible and not map_panel.visible: journal.redraw()
 	var current := _story_stage()
 	if old != current:
 		_notify(_objective(),14)
@@ -1457,6 +1526,9 @@ func _story_tick(dt: float) -> void:
 
 func _answer(event_id: String, choice_id: String) -> void:
 	if story == null or journal.event.get("id") != event_id: return
+	if _recovery_active():
+		_recovery_choice(choice_id)
+		return
 	var present: Array[String] = []
 	for member in campaign.get_active_party(): present.append(member.id)
 	var result: Dictionary = story.choose(event_id,choice_id,{"venue":journal.event.venue,"present_member_ids":present},journal.leader)
@@ -1479,7 +1551,8 @@ func _story_actions(panel) -> void:
 	if state.stage_id == "defense":
 		if not battle_active: panel._button("Defend the bridge",525,614,338,_defense_action)
 		else: panel._button("Resume defense",525,614,338,_toggle_journal)
-		panel._button("Withdraw and end the chapter",879,614,415,_withdraw)
+		panel._button("Fall back to village",879,614,267,_withdraw)
+		panel._button("Evacuate to ridge camp",1160,614,324,_evacuate)
 	elif state.stage_id == "bread":
 		panel._button("Place a farm   ·   35 timber, £20",525,614,380,_journal_farm)
 	elif state.stage_id == "muster":
@@ -1493,6 +1566,8 @@ func _story_actions(panel) -> void:
 		var letter: Dictionary = state.request_status.get(state.commission_force_id,{})
 		if letter.is_empty():
 			panel._button("Write to the general   ·   Ask for help on the home road",525,614,670,_send_letter)
+		elif letter.status == "undeliverable":
+			panel._text(letter.reason,526,615,965,19)
 		elif letter.status == "pending":
 			panel._text("Letter in transit. Return to the village for %ds, then open the journal." % ceili(letter.remaining),526,615,964,19)
 		else:
@@ -1575,16 +1650,41 @@ func _holds_crossing() -> bool:
 func _withdraw() -> void:
 	_finish_crossing(false)
 
-func _finish_crossing(held: bool) -> void:
+func _evacuate() -> void:
+	_finish_crossing(false,true)
+
+func _finish_crossing(held: bool, evacuate := false) -> void:
 	if first_person: _set_pov(false)
-	var lost: bool = campaign.enlisted == 0
-	var result: Dictionary = story.record_encounter("patriots" if held else "british","british" if lost else "patriots",{"member_ids":[],"goods":{},"location":Campaign.vector_to_array(campaign.town_center + Vector3(-65,0,45))})
+	var lost: bool = campaign.enlisted == 0 or evacuate
+	var escaped := []
+	for member in campaign.get_active_party(): escaped.append(member.id)
+	var loadout := {}
+	if lost and escaped.size() > 0:
+		loadout = {"food":minf(campaign.army_supplies.food,escaped.size()*1.0),"ammunition":minf(campaign.army_supplies.ammunition,escaped.size()*2.0)}
+	var result: Dictionary = story.record_encounter("patriots" if held else "british","british" if lost else "patriots",{"member_ids":escaped,"goods":loadout,"location":Campaign.vector_to_array(campaign.town_center + Vector3(-86,0,45))})
 	if not result.ok:
 		_notify(result.reason)
 		return
 	battle_active = false
 	pending_orders.clear()
-	if not held and not lost: battle.issue_move(0,campaign.town_center + Vector3(0,0,40))
+	if not held:
+		recovery = Recovery.new()
+		journal.recovery_cover = true
+		var initialized: Dictionary = recovery.begin(campaign,story,recovery_pack)
+		if not initialized.ok:
+			push_error(initialized.reason)
+			return
+		_refresh_camp()
+		if campaign.enlisted:
+			# Fall back as a company, keeping the exact surviving roster, injuries and carried supplies.
+			var destination := _refuge()
+			_form_survivors(destination)
+			focus = destination
+			zoom = 36
+		battle.issue_move(1,_bridge() + Vector3(14,0,-10))
+		for i in range(battle_member_ids.size(),battle.positions.size()):
+			battle.positions[i] = battle.targets[i]
+		battle.rebuild_caches()
 	_notify(_objective(),16)
 	journal.redraw(_objective())
 
@@ -1635,6 +1735,21 @@ func _story_playthrough(mode: String) -> bool:
 		paused = true
 		_refresh_hud()
 		return true
+	if mode in ["camp","ridge","ledger"]:
+		_evacuate()
+		if not campaign.city_occupied or recovery == null: return false
+		if mode == "ledger": journal._open_retreat_book()
+		if mode == "camp":
+			journal.hide()
+			hud.hide()
+			_update_soldiers()
+			_update_wagon()
+			focus = _refuge()
+			focus.y = landscape.height_at(focus.x,focus.z)
+			camera.position = focus + Vector3(8,10,18)
+			camera.look_at(focus + Vector3(0,1,-3))
+			set_process(false)
+		return true
 	if mode == "withdraw":
 		_withdraw()
 		return _save_game() and _load_game() and story.get_state().encounter_outcome == "withdrawn" and not campaign.supply_routes[0].intact
@@ -1668,3 +1783,118 @@ func _story_playthrough(mode: String) -> bool:
 	if not _save_game() or not _load_game(): return false
 	_toggle_journal()
 	return story.get_state().request_status.values()[0].status == "answered" and story.pending_handoffs().is_empty()
+
+func _retreat_active() -> bool:
+	return recovery != null and not recovery.get_state().recovered_sites
+
+func _recovery_active() -> bool:
+	return recovery != null and recovery.get_state().phase_id != "complete"
+
+func _refuge() -> Vector3:
+	return _vec3(story.get_state().camp_manifest.location) if campaign.city_occupied else campaign.town_center + Vector3(0,0,40)
+
+func _refresh_camp() -> void:
+	landscape.show_refuge(_refuge() if campaign.city_occupied else Vector3.ZERO, campaign.city_occupied)
+
+func _form_survivors(point: Vector3) -> void:
+	var rank := 0
+	for i in range(battle_member_ids.size()):
+		if battle.health[i] <= 0: continue
+		var p := point + Vector3((rank % 8 - 3.5) * 1.25,0,(rank / 8) * 1.5)
+		battle.positions[i] = p
+		battle.targets[i] = p
+		rank += 1
+	battle.rebuild_caches()
+
+func _at_span() -> bool:
+	for i in range(battle_member_ids.size()):
+		if battle.health[i] > 0 and battle.positions[i].distance_to(_bridge()) <= 7: return true
+	return false
+
+func _attempt_return() -> void:
+	if not _retreat_active() or recovery.get_state().phase_id != "retake" or campaign.enlisted == 0: return
+	journal.hide()
+	paused = false
+	battle_active = true
+	reclaiming = true
+	return_clock = 0.0
+	# Redeploy the survivors on the approach. Existing opposing losses also carry over.
+	_form_survivors(_bridge()+Vector3(-19,0,13))
+	pending_orders.clear()
+	_order_move(_bridge())
+	focus = _bridge()
+	zoom = 42
+	_notify("Hold a living member on the crossing for twelve consecutive seconds. Press J to fall back.",14)
+
+func _check_recapture() -> void:
+	if campaign.enlisted == 0:
+		_stop_return()
+	elif return_clock >= 12.0:
+		if not recovery.recover_sites():
+			_notify("The recovery ledger rejected control of the crossing.")
+			return
+		_stop_return()
+
+func _stop_return() -> void:
+	if first_person: _set_pov(false)
+	battle_active = false
+	reclaiming = false
+	return_clock = 0
+	pending_orders.clear()
+	if _retreat_active() and campaign.enlisted > 0:
+		_form_survivors(_refuge())
+		focus = _refuge()
+	else:
+		for i in range(battle_member_ids.size()): battle.targets[i] = battle.positions[i]
+	_refresh_camp()
+	_refresh_hud()
+	journal.redraw(_objective())
+
+func _recovery_objective() -> String:
+	if campaign.enlisted == 0: return "No survivors remain. Load an earlier ledger with F9 or begin a new campaign."
+	var state: Dictionary = recovery.get_state()
+	if reclaiming: return "Hold the bridge within 7 metres   ·   %.1f / 12s    ·    J to fall back" % return_clock
+	if not state.shift.is_empty(): return "Camp shift underway   ·   %ds left" % ceili(state.shift.remaining)
+	match state.phase_id:
+		"withdrawal": return "After the Crossing   ·   Settle the retreat accounts"
+		"winter_camp": return "The ridge camp   ·   Choose how to use the carried stores"
+		"retake": return "Return to Alder Brook   ·   Regain the crossing"
+		"return_home": return "Alder Brook is yours again   ·   Settle the village accounts"
+	return "Road repairs complete"
+
+func _recovery_event() -> Dictionary:
+	if not _recovery_active() or campaign.enlisted == 0: return {}
+	var state: Dictionary = recovery.get_state()
+	if state.event_id.is_empty() or not state.shift.is_empty(): return {}
+	for item in recovery_pack.dilemmas:
+		if item.id != state.event_id: continue
+		var ids: Array[String] = []
+		for member in campaign.get_active_party(): ids.append(member.id)
+		recovery.set_context(item.venue,ids)
+		var display: Dictionary = recovery.current_event()
+		if not display.ok: return {}
+		display.speaker = display.speaker_id
+		return display
+	return {}
+
+func _recovery_choice(choice_id: String) -> void:
+	if _recovery_event().is_empty(): return
+	var result: Dictionary = recovery.choose(choice_id)
+	if not result.ok:
+		journal.notice.text = result.reason
+		return
+	var receipt: String = recovery.get_state().last_receipt
+	_refresh_hud()
+	journal.redraw(receipt)
+	_notify(receipt,12)
+
+func _begin_shift() -> void:
+	var result: Dictionary = recovery.start_shift()
+	if not result.ok:
+		journal.notice.text = result.reason
+		return
+	journal.hide()
+	paused = false
+	focus = _refuge()
+	zoom = 33
+	_notify("The selected hands will be unavailable for 90 seconds. The village stores remain sealed.",12)
