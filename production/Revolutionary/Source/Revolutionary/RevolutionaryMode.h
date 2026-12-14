@@ -11,6 +11,7 @@ class UVillageCastComponent;
 class URevolutionaryDeskWidget;
 class UStaticMeshComponent;
 class UStaticMesh;
+class UMaterialInterface;
 
 UCLASS()
 class ARevolutionaryMode final : public AGameModeBase
@@ -39,13 +40,23 @@ private:
     UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Lots;
     UPROPERTY(Transient) TMap<FString,TObjectPtr<UStaticMesh>> MeshCache;
     double Accumulated = 0;
-    double Yaw = 0, Pitch = -7, Height = 48;
-    rev::Point Focus{15,0};
+    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> FieldMaterial;
+    double Yaw = 0, Pitch = -7, Height = 59;
+    rev::Point Focus{-3,0};
     int32 LastView = -1;
-    bool bPointerMode = false;
+    bool bPointerMode = false, bCleanView = false;
+    double Orbit = 0, Obliquity = .65;
+    TArray<double> FrameSamples;
+    double PreviousFrameTime = 0;
     uint32 DisplayMask = 0;
     int32 DisplayCount = -1;
     UPROPERTY(Transient) TObjectPtr<UVillageCastComponent> VillageCast;
+    bool bVillageFrame=false, bVillageFramePending=false, bVillageFrameDone=false;
+    int32 VillageFrameIndex=0, VillageFrameWarmup=0, VillageFrameWidth=0, VillageFrameHeight=0;
+    double VillageFrameStarted=0, VillageFramePhaseStarted=0;
+    FString VillageFrameDirectory, VillageFramePath;
+    void TickVillageFrame();
+    void FinishVillageFrame(uint8 Status,const TCHAR* Reason);
     void SetupStage();
     void DrawVillage();
     void SetView(float Seconds);

@@ -1,6 +1,6 @@
-# Neon work report · Revolutionary 0.5.1
+# Neon work report · Revolutionary 0.6
 
-Seven bounded jobs ran through the local Antigravity client using the existing Google allowance. The two portrait sheets, 24 civilian lines, the village painting and the refuge painting are in the Windows game. The image tool reported Nano Banana without a more specific image model ID.
+Eleven bounded jobs ran through the local Antigravity client using the existing Google allowance. The two portrait sheets, 24 civilian lines, the village painting and the refuge painting are in the Godot reference game. The image tool reported Nano Banana without a more specific image model ID.
 
 | Job | Review and integration |
 | --- | --- |
@@ -15,6 +15,18 @@ Seven bounded jobs ran through the local Antigravity client using the existing G
 
 The seventh job compared the three 0.5 images with the journal code and flagged the next-action button, the inconsistent resource name and missing guidance in a camp image. Inspection showed the camp screenshot had deliberately hidden the interface. The live HUD already gave the J shortcut, but it still described an occupied village as a normal working settlement. The 0.5.1 release clarifies that the wagon is stranded and the army reserve is inaccessible, highlights the next action, and uses the same resource name throughout. The release captures and tests were repeated after the changes.
 
+## Current work
+
+8. The mending illustration from Nano Banana accompanies the four repair choices. The 0.6 Godot build now retains a different visible repair after each choice.
+9. Neon reviewed six actual game screens. The follow-up pass corrected the countdown, unavailable job controls and the explanation of which materials are needed. We checked the updated screens in the packaged reference.
+10. The succession job timed out. It left eighteen usable examples. Six states gave a character both headquarters leadership and active officer control. The [reconciled fixtures](../production/Revolutionary/Tests/Succession/REPORT.md) pass structural checks and five deliberately invalid controls. Neither the fixtures nor the standalone family tests demonstrate live save integration.
+
+11. Gemini 4 Neon High inspected the first three Unreal 4K captures and the Windows guide. It spotted that the guide called the right panel “supply” while the HUD says “Field command”. The revised instructions name the three monitored rows and explain how X changes function when the road opens. The review also flagged the rigid 4-by-6 standing group for a future animation pass.
+
+## Antigravity branch
+
+The external mailbox patch reproduced commit f97f0ac locally. GitHub assigned [21ffe54](https://github.com/burnzzzstock-ops/Revolutionary-/commit/21ffe549dcead8e15c0c9e7e24f05a38aa2c28cb) to the same tree and parent on [feat/locked-decisions-v06](https://github.com/burnzzzstock-ops/Revolutionary-/tree/feat/locked-decisions-v06). All eleven portable C++ programs passed, including 68 checks for the proposed rules. Three Windows release tests errored on that snapshot. It lacks the runtime notices, and one new preflight fixture uses a folder before creating it. A private combination with the notices, a created test folder and both test lists passed thirteen portable programs and twenty-one packaging tests. The feature branch remains an exact content reference. Reconcile the overlapping family and time rules before integration. Keep 5.8 in a separate copy.
+
 ## Next assignment
 
-Check whether players can tell which repair choice they made by looking at the village after they close the journal. Propose one low-cost visible consequence and verify it against the actual saved state. Reuse the existing illustrated characters. Prioritize a focused change with before and after evidence. Other owners are responsible for engine integration and release packaging. No additional Google job is scheduled by this report.
+Review the packaged 4K village with the desk open and hidden. Identify a single visible work assignment and follow that person from the house to the job. Compare the work site, company roster and saved assignment. Return one reproducible discrepancy or a tested improvement with before and after frames. Preserve the shared names, membership and existing saves. No additional job is scheduled by this report.

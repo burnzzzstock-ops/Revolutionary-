@@ -57,6 +57,7 @@ class Offline(unittest.TestCase):
                      "Source/Revolutionary/Revolutionary.Build.cs", "Content/Village.umap"):
             put(self.data / path)
         put(self.engine / "Engine/Build/Build.version", dict(MajorVersion=5, MinorVersion=9))
+        put(self.engine / "Engine/Extras/Redist/en-us/UEPrereqSetup_x64.exe")
         for cmd in r.commands(self.opts).values():
             put(Path(cmd[0]))
         fake = patch.object(r, "windows_tools", return_value={"msvc": "fixture", "windows_sdk_candidates": ["test"]})

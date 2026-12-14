@@ -1,4 +1,5 @@
 #include "RevolutionaryMode.h"
+#include "VillageScenery.h"
 #include "Camera/CameraActor.h"
 #include "Characters/VillageCastComponent.h"
 #include "Camera/CameraComponent.h"
@@ -9,15 +10,25 @@
 #include "Interface/UnrealStorySlots.h"
 #include "Private/Tests/StorySmoke.h"
 #include "Engine/DirectionalLight.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "InputCoreTypes.h"
 #include "HAL/PlatformMisc.h"
+#include "HAL/PlatformTime.h"
+#include "HAL/FileManager.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Interface/RevolutionaryDeskWidget.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Guid.h"
+#include "Misc/Paths.h"
+#include "ShaderCompiler.h"
+#include "UnrealClient.h"
 
 namespace
 {
@@ -43,10 +54,26 @@ void ARevolutionaryController::BeginPlay()
 {
     Super::BeginPlay();
     if (!IsLocalController()) return;
+    bVillageFrame=FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
+    if (bVillageFrame)
+    {
+        VillageFrameStarted=VillageFramePhaseStarted=FPlatformTime::Seconds();
+        if (FParse::Param(FCommandLine::Get(),TEXT("NullRHI")) ||
+            FParse::Param(FCommandLine::Get(),TEXT("VillageSmoke")) ||
+            FParse::Param(FCommandLine::Get(),TEXT("VillageCastSmoke")))
+        {
+            FinishVillageFrame(10,TEXT("Use a real renderer; VillageFrame cannot be combined with another smoke mode."));
+            return;
+        }
+    }
     bAutoManageActiveCameraTarget = false;
     ViewCamera = GetWorld()->SpawnActor<ACameraActor>();
     Stage = GetWorld()->SpawnActor<AActor>();
-    if (!Stage || !ViewCamera) { UE_LOG(LogTemp,Error,TEXT("Village stage failed")); return; }
+    if (!Stage || !ViewCamera) {
+        UE_LOG(LogTemp,Error,TEXT("Village stage failed"));
+        if (bVillageFrame) FinishVillageFrame(11,TEXT("Stage or player camera creation failed."));
+        return;
+    }
     USceneComponent* Origin = NewObject<USceneComponent>(Stage);
     Stage->SetRootComponent(Origin);
     Origin->RegisterComponent();
@@ -54,13 +81,36 @@ void ARevolutionaryController::BeginPlay()
     ViewCamera->GetCameraComponent()->bConstrainAspectRatio = false;
     SetViewTarget(ViewCamera);
     Desk = CreateWidget<URevolutionaryDeskWidget>(this,URevolutionaryDeskWidget::StaticClass());
-    if (!Desk) { UE_LOG(LogTemp,Error,TEXT("Village widget failed")); return; }
+    if (!Desk) {
+        UE_LOG(LogTemp,Error,TEXT("Village widget failed"));
+        if (bVillageFrame) FinishVillageFrame(12,TEXT("HUD creation failed."));
+        return;
+    }
     Desk->SetVisibility(ESlateVisibility::HitTestInvisible);
     Desk->AddToViewport();
     Desk->UpdateDesk(*this,State,false);
     SetView(0);
     DrawVillage();
     UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_STAGE_READY members=%d"),State.count());
+    if (bVillageFrame)
+    {
+        // Enter the fresh in-memory chapter through the real HUD; never read a save.
+        if (!Desk->SmokeDesk().key(State,"Enter") || Desk->AtTitle())
+        {
+            FinishVillageFrame(13,TEXT("Fresh chapter HUD did not leave its title screen."));
+            return;
+        }
+        VillageFrameDirectory=FPaths::ConvertRelativePathToFull(FPaths::Combine(
+            FPaths::ProjectSavedDir(),TEXT("VillageFrames"),FGuid::NewGuid().ToString(EGuidFormats::Digits)));
+        if (!IFileManager::Get().MakeDirectory(*VillageFrameDirectory,true))
+        {
+            FinishVillageFrame(14,TEXT("Could not create unique screenshot output directory."));
+            return;
+        }
+        Desk->UpdateDesk(*this,State,false);
+        UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_FRAME_BEGIN directory=%s"),*VillageFrameDirectory);
+        return;
+    }
     if (FParse::Param(FCommandLine::Get(),TEXT("VillageCastSmoke")))
     {
         // Smoke probes the real spawned components without touching live saves.
@@ -70,8 +120,8 @@ void ARevolutionaryController::BeginPlay()
         Probe.step(5);
         VillageCast->Present(Probe);
         Ok=Ok && VillageCast->Smoke(true);
-        if (Ok) UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_CAST_PASS"));
-        else UE_LOG(LogTemp,Error,TEXT("REVOLUTIONARY_CAST_FAILED"));
+        if (Ok) { UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_CAST_PASS")); }
+        else { UE_LOG(LogTemp,Error,TEXT("REVOLUTIONARY_CAST_FAILED")); }
         FPlatformMisc::RequestExitWithStatus(false,Ok?0:1,TEXT("Revolutionary cast smoke"));
         return;
     }
@@ -80,14 +130,16 @@ void ARevolutionaryController::BeginPlay()
         const bool Ok=rev::desk::runStorySmoke(State,Desk->SmokeDesk());
         SetView(0); DrawVillage();
         Desk->UpdateDesk(*this,State,false);
-        if (Ok) UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_SMOKE_PASS"));
-        else UE_LOG(LogTemp,Error,TEXT("REVOLUTIONARY_SMOKE_FAILED"));
+        if (Ok) { UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_SMOKE_PASS")); }
+        else { UE_LOG(LogTemp,Error,TEXT("REVOLUTIONARY_SMOKE_FAILED")); }
         FPlatformMisc::RequestExitWithStatus(false, Ok?0:1,TEXT("Revolutionary village smoke"));
     }
 }
 
 void ARevolutionaryController::EndPlay(const EEndPlayReason::Type Reason)
 {
+    if (bVillageFramePending && FScreenshotRequest::GetFilename()==VillageFramePath)
+        FScreenshotRequest::Reset();
     if (Desk) Desk->RemoveFromParent();
     if (IsValid(ViewCamera)) ViewCamera->Destroy();
     if (IsValid(Stage)) Stage->Destroy();
@@ -124,7 +176,7 @@ UStaticMeshComponent* ARevolutionaryController::Piece(const TCHAR* Shape, rev::P
     if (Imported) Part->ComponentTags.Add(FName(TEXT("Kit")));
     else if (Mesh)
     {
-        if (auto* Material=Part->CreateDynamicMaterialInstance(0))
+        if (auto* Material=Part->CreateDynamicMaterialInstance(0,FieldMaterial.Get()))
             Material->SetVectorParameterValue(TEXT("Color"),Pigment(Tint));
     }
     return Part;
@@ -132,12 +184,14 @@ UStaticMeshComponent* ARevolutionaryController::Piece(const TCHAR* Shape, rev::P
 
 void ARevolutionaryController::SetupStage()
 {
+    FieldMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Revolutionary/Landscape/M_RV_Meadow.M_RV_Meadow"),nullptr,LOAD_NoWarn|LOAD_Quiet);
     auto* Sun=GetWorld()->SpawnActor<ADirectionalLight>();
     if (Sun)
     {
         Sun->GetLightComponent()->SetMobility(EComponentMobility::Movable);
-        Sun->SetActorRotation(FRotator(-43,32,0));
-        Sun->GetLightComponent()->SetIntensity(4.5f);
+        Sun->SetActorRotation(FRotator(-34,35,0));
+        Sun->GetLightComponent()->SetIntensity(3.65f);
+        CastChecked<UDirectionalLightComponent>(Sun->GetLightComponent())->SetForwardShadingPriority(1);
         Sun->GetLightComponent()->SetLightColor(FLinearColor(1,.88f,.70f));
     }
     auto* Fill=GetWorld()->SpawnActor<ADirectionalLight>();
@@ -145,8 +199,9 @@ void ARevolutionaryController::SetupStage()
     {
         Fill->GetLightComponent()->SetMobility(EComponentMobility::Movable);
         Fill->SetActorRotation(FRotator(-58,215,0));
-        Fill->GetLightComponent()->SetIntensity(1.9f);
+        Fill->GetLightComponent()->SetIntensity(1.28f);
         Fill->GetLightComponent()->SetCastShadows(false);
+        CastChecked<UDirectionalLightComponent>(Fill->GetLightComponent())->SetAtmosphereSunLight(false);
         Fill->GetLightComponent()->SetLightColor(FLinearColor(.64f,.80f,1));
     }
     if (auto* Mist=GetWorld()->SpawnActor<AExponentialHeightFog>())
@@ -154,29 +209,48 @@ void ARevolutionaryController::SetupStage()
         Mist->GetComponent()->SetFogDensity(.024f);
         Mist->GetComponent()->SetFogInscatteringColor(Pigment(0x98b9c7));
     }
-    Piece(TEXT("Cube"),{-26,0},-.51,{121,180,1},0x82965b);
-    Piece(TEXT("Cube"),{90,0},-.51,{97,180,1},0x84995e);
-    Piece(TEXT("Cube"),{38,0},-.30,{7,180,.15},0x476f82);
-    Piece(TEXT("Cube"),{-7,0},0,{83,5,.03},0xb99a72);
-    Piece(TEXT("Cube"),{65,0},0,{47,5,.03},0xb99a72);
-    // The authored 3m bridge is a separate import test. Keep the 9m gameplay deck here.
-    Piece(TEXT("Cube"),rev::Crossing,.01,{10,9,.12},0x91704d);
+    Piece(TEXT("Cube"),{-465.5,0},-.51,{1000,2000,1},0x697e45);
+    Piece(TEXT("Cube"),{541.5,0},-.51,{1000,2000,1},0x71804a);
+    Piece(TEXT("Cube"),{38,0},-.30,{7,2000,.15},0x476f82);
+    Piece(TEXT("Cube"),{-91,0},0,{250,5,.03},0xaf9065);
+    Piece(TEXT("Cube"),{166.5,0},0,{250,5,.03},0xaf9065);
+    // Preserve the nine-metre crossing used by the existing navigation domain.
+    for (int32 Plank=0; Plank<26; ++Plank)
+        Piece(TEXT("Cube"),{33.2+Plank*.385,0},.01,{.378,9,.12},Plank%3==0?0x97704e:0xb18c62);
     for (double Side : {-4.5,4.5})
+    {
         Piece(TEXT("Cube"),{38,Side},.6,{10,.14,.18},0x55371f);
+        for (int32 Post=0;Post<6;++Post)
+            Piece(TEXT("Cube"),{33.2+1.92*Post,Side},.46,{.18,.2,1.08},0x775436);
+    }
     Piece(TEXT("Cube"),{0,-6},1.7,{6,6,3.4},0x8d4e34,90,TEXT("TimberDwelling"));
     Piece(TEXT("Cube"),{56,7},1.8,{6,5,3.6},0xddc49e,-90,TEXT("VillageSmithy"));
     Piece(TEXT("Cube"),{54,3},.5,{1,1,1},0xa47947,0,TEXT("Crate"));
     Piece(TEXT("Cylinder"),{55,3},.55,{.8,.8,1.1},0x614434,0,TEXT("Barrel"));
-    FRandomStream Forest(1775);
-    for (int32 I=0;I<140;++I)
+    for (int32 I=0;I<4;++I)
+        Piece(TEXT("Cube"),{-4.8+I*.53,-3.6},.32,{.5,.6,.6},0xa47947,15*I,TEXT("Crate"));
+    for (double Side : {-1.,1.})
+        for (int32 I=0;I<9;++I)
+            Piece(TEXT("Cube"),{-31.0+I*3.,Side*19.5},.45,{3,.1,.85},0x936944,90,TEXT("SplitRail"));
+    for (double Side : {-1.,1.})
     {
-        const double X=Forest.FRandRange(-68.f,95.f);
-        if (FMath::Abs(X-38.)<5) continue;
-        const double Y=Forest.FRandRange(35.f,72.f)*(I%2?1.:-1.);
-        const double H=Forest.FRandRange(4.f,9.f);
-        Piece(TEXT("Cylinder"),{X,Y},H*.25,{.55,.55,H*.5},0x66462c);
-        Piece(TEXT("Sphere"),{X,Y},H*.7,{H*.66,H*.66,H*.85},I%3==0?0x405c31:0x57733a);
+        for (int32 I=0;I<7;++I)
+        {
+            Piece(TEXT("Cube"),{-42.,Side*(5.8+I*3.)},.5,{.76,3,1},0x76736b,0,TEXT("FieldstoneWall"));
+            Piece(TEXT("Cube"),{-40.+I*3.,Side*4.55},.45,{3,.1,.85},0x936944,90,
+                I==4?TEXT("FieldGate"):TEXT("SplitRail"));
+        }
+        for (int32 I=0;I<4;++I)
+            Piece(TEXT("Cylinder"),{-27.7+.68*I,Side*(6.71+.16*I)},.4,{.58,.58,.8},0x694733,
+                36*I,I==2?TEXT("GrainSack"):TEXT("Barrel"));
     }
+    rev::scenery::FPlanting Grove;
+    Grove.Grove();
+    Grove.Foothills();
+    Grove.Roads();
+    Grove.Meadow();
+    Grove.FarBank();
+    Grove.Commit(Stage.Get(),FieldMaterial.Get());
     DynamicPieces.Add(Piece(TEXT("Cube"),{},.78,{3.4,1.6,1.5},0x754726,0,TEXT("SupplyWagon")));
     DynamicPieces.Add(Piece(TEXT("Cube"),{},.68,{3.4,1.6,1.25},0x98734e,0,TEXT("SupplyWagonEmpty")));
     VillageCast=NewObject<UVillageCastComponent>(Stage.Get());
@@ -192,20 +266,33 @@ void ARevolutionaryController::UpdateLots()
     DisplayMask=Mask; DisplayCount=static_cast<int32>(State.buildings.size());
     for (auto& Part:Lots) if (Part) Part->DestroyComponent();
     Lots.Reset();
+    rev::scenery::FPlanting Scenery;
     for (const auto& B:State.buildings)
     {
         const bool Farm=B.kind==rev::Kind::Farm;
         const bool Wood=B.kind==rev::Kind::Lumber;
-        const TCHAR* Asset=Farm?TEXT("EnglishBarn"):Wood?nullptr:
+        const double Side=B.pos.y>0?1.:-1.;
+        const double PathLength=FMath::Abs(B.pos.y)-2.;
+        Lots.Add(Piece(TEXT("Cube"),{B.pos.x,Side*(2+PathLength*.5)},0,{2.25,PathLength,.018},0xb19a74));
+        if (Wood)
+        {
+            Scenery.Timber(B.pos.x,B.pos.y);
+            continue;
+        }
+        const TCHAR* Asset=Farm?TEXT("EnglishBarn"):
             B.kind==rev::Kind::Workshop?TEXT("VillageSmithy"):TEXT("TimberDwelling");
-        auto* Building=Piece(TEXT("Cube"),B.pos,Wood?.8:1.8,Wood?FVector(7,4,1.6):FVector(7,6,3.6),
-            Farm?0x994735:Wood?0x977351:0xdac097, B.pos.y<0?90:-90,Asset);
+        auto* Building=Piece(TEXT("Cube"),B.pos,1.8,FVector(7,6,3.6),
+            Farm?0x994735:0xdac097,B.pos.y<0?90:-90,Asset);
         Lots.Add(Building);
-        if (!Building->ComponentHasTag(TEXT("Kit")) && !Wood)
+        if (!Building->ComponentHasTag(TEXT("Kit")))
             Lots.Add(Piece(TEXT("Cube"),B.pos,3.95,{7.5,6.6,.7},0x474241));
-        if (Farm) for (int32 Row=0;Row<6;++Row)
-            Lots.Add(Piece(TEXT("Cube"),{B.pos.x-8.2+Row*.45,B.pos.y},.12,{.31,7,.35},0xc5a04d));
+        if (Farm)
+        {
+            Lots.Add(Piece(TEXT("Cube"),{B.pos.x,B.pos.y+Side*4.2},.34,{.6,.6,.72},0xc4ac7a,0,TEXT("GrainSack")));
+            if (B.pos.x < -21.) Scenery.Field(B.pos.x-12.4,B.pos.y);
+        }
     }
+    Scenery.Commit(Stage.Get(),FieldMaterial.Get(),&Lots);
 }
 
 void ARevolutionaryController::MovePiece(int32 Index, rev::Point At,double Z,bool bVisible,double Heading)
@@ -228,6 +315,13 @@ void ARevolutionaryController::DrawVillage()
 void ARevolutionaryController::ReadActions()
 {
     using rev::disk::Result;
+    if (!Desk->AtTitle() && !Desk->HoldsClock() && WasInputKeyJustPressed(EKeys::F10))
+    {
+        bCleanView=!bCleanView;
+        Desk->SetVisibility(bCleanView?ESlateVisibility::Hidden:ESlateVisibility::HitTestInvisible);
+    }
+    // Keep the camera and simulation live, but never click an invisible command.
+    if (bCleanView) return;
     if (!Desk->AtTitle() && WasInputKeyJustPressed(EKeys::F5))
     {
         const Result Saved=rev::disk::saveStory(State);
@@ -264,7 +358,7 @@ void ARevolutionaryController::ReadActions()
             Desk->UpdateDesk(*this,State,false);
         }
     }
-    if (WasInputKeyJustPressed(EKeys::Home)) { Focus={15,0}; Height=48; }
+
 }
 
 void ARevolutionaryController::SetView(float Seconds)
@@ -310,16 +404,20 @@ void ARevolutionaryController::SetView(float Seconds)
     }
     else
     {
-        if (!Desk->HoldsClock())
+        if (!bVillageFrame && !Desk->HoldsClock())
         {
-            Focus.x=FMath::Clamp(Focus.x+Right*Seconds*Speed*23,-48.,86.);
-            Focus.y=FMath::Clamp(Focus.y-Forward*Seconds*Speed*23,-40.,40.);
+            Orbit=FRotator::NormalizeAxis(Orbit+Seconds*50.*(int(IsInputKeyDown(EKeys::Right))-int(IsInputKeyDown(EKeys::Left))));
+            Obliquity=FMath::Clamp(Obliquity+Seconds*(int(IsInputKeyDown(EKeys::Down))-int(IsInputKeyDown(EKeys::Up))),.18,1.65);
+            const FVector Pan=FRotator(0,Orbit,0).RotateVector(FVector(Right,-Forward,0))*Seconds*Speed*23;
+            Focus.x=FMath::Clamp(Focus.x+Pan.X,-48.,86.);
+            Focus.y=FMath::Clamp(Focus.y+Pan.Y,-40.,40.);
+            if (WasInputKeyJustPressed(EKeys::Home)) { Focus={-3,0}; Height=59; Orbit=0; Obliquity=.65; }
             if (WasInputKeyJustPressed(EKeys::MouseScrollUp)) Height=FMath::Max(12.,Height-5.);
             if (WasInputKeyJustPressed(EKeys::MouseScrollDown)) Height=FMath::Min(90.,Height+5.);
         }
         ViewCamera->GetCameraComponent()->SetFieldOfView(70);
         const FVector Aim=WorldPoint(Focus,0);
-        const FVector Eye=Aim+FVector(0,Height*.65,Height)*100.;
+        const FVector Eye=Aim+FRotator(0,Orbit,0).RotateVector(FVector(0,Height*Obliquity,Height)*100.);
         ViewCamera->SetActorLocationAndRotation(Eye,(Aim-Eye).Rotation());
     }
 }
@@ -328,7 +426,9 @@ void ARevolutionaryController::PlayerTick(float DeltaSeconds)
 {
     Super::PlayerTick(DeltaSeconds);
     if (!Desk || !ViewCamera || !Stage) return;
-    ReadActions();
+    // Capture runs a fresh chapter with live simulation, never dispatching player or disk actions.
+    if (!bVillageFrame) ReadActions();
+    else Desk->UpdateDesk(*this,State,false);
     const float DT=FMath::Clamp(DeltaSeconds,0.f,.15f);
     if (!Desk->HoldsClock() && !State.paused)
     {
@@ -339,6 +439,122 @@ void ARevolutionaryController::PlayerTick(float DeltaSeconds)
     }
     SetView(DT);
     DrawVillage();
+    if (bVillageFrame) TickVillageFrame();
 }
 
+void ARevolutionaryController::FinishVillageFrame(uint8 Status,const TCHAR* Reason)
+{
+    if (bVillageFrameDone) return;
+    bVillageFrameDone=true;
+    if (Status==0)
+    {
+        UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_FRAME_PASS count=4 directory=%s"),*VillageFrameDirectory);
+    }
+    else
+    {
+        UE_LOG(LogTemp,Error,TEXT("REVOLUTIONARY_FRAME_FAILED status=%u reason=%s path=%s"),
+            unsigned(Status),Reason,*VillageFramePath);
+    }
+    FPlatformMisc::RequestExitWithStatus(false,Status,TEXT("Revolutionary frame capture"));
+}
 
+void ARevolutionaryController::TickVillageFrame()
+{
+    if (bVillageFrameDone) return;
+    const double Now=FPlatformTime::Seconds();
+    if (Now-VillageFrameStarted>220.)
+    {
+        FinishVillageFrame(15,TEXT("Capture exceeded the 220-second in-game timeout."));
+        return;
+    }
+    if (bVillageFramePending)
+    {
+        const int64 Size=IFileManager::Get().FileSize(*VillageFramePath);
+        if (FScreenshotRequest::IsScreenshotRequested() || Size<33)
+        {
+            if (Now-VillageFramePhaseStarted>30.)
+                FinishVillageFrame(16,TEXT("Screenshot request did not produce a PNG within 30 seconds."));
+            return;
+        }
+        TArray<uint8> Bytes;
+        if (Size>64*1024*1024 || !FFileHelper::LoadFileToArray(Bytes,*VillageFramePath))
+        {
+            FinishVillageFrame(17,TEXT("Could not verify the completed PNG file."));
+            return;
+        }
+        static constexpr uint8 Signature[]={137,80,78,71,13,10,26,10};
+        static constexpr uint8 End[]={73,69,78,68,174,66,96,130};
+        const auto BigEndian=[&Bytes](int32 At) {
+            return (uint32(Bytes[At])<<24)|(uint32(Bytes[At+1])<<16)|(uint32(Bytes[At+2])<<8)|uint32(Bytes[At+3]);
+        };
+        if (Bytes.Num()<33 || FMemory::Memcmp(Bytes.GetData(),Signature,8)!=0 ||
+            FMemory::Memcmp(Bytes.GetData()+12,"IHDR",4)!=0 ||
+            FMemory::Memcmp(Bytes.GetData()+Bytes.Num()-8,End,8)!=0 ||
+            BigEndian(16)!=uint32(VillageFrameWidth) || BigEndian(20)!=uint32(VillageFrameHeight))
+        {
+            FinishVillageFrame(18,TEXT("PNG signature, completeness or viewport dimensions did not match."));
+            return;
+        }
+        UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_FRAME_WRITTEN index=%d width=%d height=%d path=%s"),
+            VillageFrameIndex,VillageFrameWidth,VillageFrameHeight,*VillageFramePath);
+        bVillageFramePending=false;
+        if (VillageFrameIndex==3)
+        {
+            FinishVillageFrame(0,TEXT("Four PNGs verified."));
+            return;
+        }
+        ++VillageFrameIndex;
+        VillageFrameWarmup=0;VillageFramePhaseStarted=Now;
+        FrameSamples.Reset();PreviousFrameTime=0;
+        if (VillageFrameIndex==1) { Focus={7,-1}; Height=20; }
+        else
+        {
+            bCleanView=true;
+            Desk->SetVisibility(ESlateVisibility::Hidden);
+            if (VillageFrameIndex==2) { Focus={-18,-2}; Height=21; Obliquity=1.44; Orbit=-38; }
+            else { Focus={31,0}; Height=17; Obliquity=1.54; Orbit=-58; }
+        }
+        SetView(0);
+        return;
+    }
+    if (GShaderCompilingManager && GShaderCompilingManager->IsCompiling())
+    {
+        VillageFrameWarmup=0;VillageFramePhaseStarted=Now;
+        FrameSamples.Reset();PreviousFrameTime=0;
+        return;
+    }
+    if (!GEngine || !GEngine->GameViewport || !GEngine->GameViewport->GetWindow().IsValid() ||
+        !GEngine->GameViewport->GetGameViewportWidget().IsValid() || !FSlateApplication::IsInitialized()) return;
+    if (!GEngine->GameViewport->Viewport) return;
+    if (GEngine->GameViewport->Viewport->GetSceneHDREnabled())
+    {
+        FinishVillageFrame(20,TEXT("PNG capture requires an SDR viewport; disable HDR output for this run."));
+        return;
+    }
+    GetViewportSize(VillageFrameWidth,VillageFrameHeight);
+    if (VillageFrameWidth<=0 || VillageFrameHeight<=0) return;
+    ++VillageFrameWarmup;
+    // Give the first view extra time to populate PSOs and streaming resources.
+    const double WarmSeconds=VillageFrameIndex==0?5.:1.;
+    if (VillageFrameWarmup<30 || Now-VillageFramePhaseStarted<WarmSeconds) return;
+    if (PreviousFrameTime>0.) FrameSamples.Add((Now-PreviousFrameTime)*1000.);
+    PreviousFrameTime=Now;
+    if (FrameSamples.Num()<96 || Now-VillageFramePhaseStarted<WarmSeconds+5.) return;
+    FrameSamples.Sort();
+    const int32 Count=FrameSamples.Num();
+    double Total=0.;
+    for (double Ms:FrameSamples) Total+=Ms;
+    UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_FRAME_TIMING view=%d samples=%d mean_ms=%.3f p50_ms=%.3f p95_ms=%.3f p99_ms=%.3f max_ms=%.3f fps=%.2f"),
+        VillageFrameIndex,Count,Total/Count,FrameSamples[(Count-1)/2],FrameSamples[(Count*95-1)/100],
+        FrameSamples[(Count*99-1)/100],FrameSamples.Last(),1000.*Count/Total);
+    const TCHAR* Names[]={TEXT("overview.png"),TEXT("village-close.png"),TEXT("panorama.png"),TEXT("crossing.png")};
+    VillageFramePath=FPaths::Combine(VillageFrameDirectory,Names[VillageFrameIndex]);
+    if (IFileManager::Get().FileExists(*VillageFramePath))
+    {
+        FinishVillageFrame(19,TEXT("Refusing to overwrite an existing capture."));
+        return;
+    }
+    VillageFramePhaseStarted=Now;bVillageFramePending=true;
+    // Local UE 5.9 signature: filename, UI, suffix, HDR, view rect, game-viewport-only.
+    FScreenshotRequest::RequestScreenshot(VillageFramePath,true,false,false,FIntRect(),true);
+}

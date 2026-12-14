@@ -11,6 +11,9 @@ __pycache__/
 Preview/Generated/
 Tests/build/
 Local/
+Content/Revolutionary/Kit/
+Content/Revolutionary/Landscape/
+Content/Revolutionary/Characters/AlderBrook/
 *.exe
 *.obj
 *.o

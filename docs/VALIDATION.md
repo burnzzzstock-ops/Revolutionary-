@@ -1,5 +1,28 @@
 # Prototype validation
 
+## Version 0.6 · The village at work
+
+The Godot reference is commit 096aca6. The Windows ZIP has SHA-256 `33c32e45fa3ba2589ce65f9caa27ebaa2acc14b5e76dc31f14a8293e5c00f78a`. Its embedded executable has SHA-256 `f845760213fc4aeec04f78a80e2a6f23d113e61058c952bc6c4300e34bf01090`. The archive passed CRC and all seven entries matched the source files byte-for-byte.
+
+All 15 Godot suites plus the headless scene smoke passed on the Blender village and from a fresh index checkout with fallback buildings. Run `tools/test.ps1 -Godot <Godot-console-executable>`. Worker tests cover live posts, two staffing dead ends, housing, transfer conservation and save/restore. The company suite reproduces a post-defense roster rebuild and downed characters after reload. Wagon checks measured a maximum 0.515 metre team displacement per 100 ms in the sampled turns. Site checks cover existing fields, delivery lanes, turning bays and worker paths. The repair suite pays each of the four choices, reloads it, reopens its illustration, checks physical details and verifies a second inspection spends nothing.
+
+Twelve actual release runs used a real RTX 5090 renderer and temporary saves. The capture modes were workbook, bridge, workers, company06, mend_roofs_first, salvage_crew, fresh_boards, reopen_the_span, worksite, story, officer and defense. All twelve returned a successful capture result and scene check. Use `Revolutionary.exe -- --smoke-test --capture-mode=bridge --capture=C:/scratch/bridge.png --save-path=C:/scratch/check.json` with an existing scratch folder. The [performance report](PERFORMANCE.md) covers an instrumented candidate before final adjustments.
+
+The native campaign is based on commit 9e2401c. Return-Fare-0.6-Windows.zip has SHA-256 `b6ccd1d032d18aa114adf89e029708a1e514913b07d8d55abd5f9f5e0dfb0e33`. Its standalone C++ OpenGL preview passed the recovery check with 16 rendered buffers and a CPU check after extraction. The latest portable suite contains 12 programs, including 601 clock checks and 189 family checks. The latter two cover domain candidates only. Existing campaign saves retain their legacy meaning.
+
+## Unreal 5.9 · Windows package
+
+Unreal 5.9.0 built the Win64 editor and Development game using MSVC 14.44, Windows SDK 10.0.26100 and .NET Framework SDK 4.8. The final scenery and camera changes also compiled in an isolated 5.8.4 editor build. The packaged game and all current render checks use 5.9.
+
+The editor imported thirteen Blender meshes, the animated character kit and a new instanced landscape material. Unreal automation passed IndependentGeneral, ReturnFare and VillageRoundTrip. The package workflow verifies original source hashes and all 44 files supplied by the build before adding the play guide and optional preset. All 26 Python release tests passed including the kit receipt fixture. A fresh isolated launcher run emitted REVOLUTIONARY_SMOKE_PASS and REVOLUTIONARY_CAST_PASS. The initial stage contained 24 members. [Measured performance](PERFORMANCE.md) records both resolutions, including an earlier severe hitch.
+
+Render log notes include a missing default spawn class and an unavailable CSV profiler tool registration. The controller creates a separate runtime camera, and the benchmark records its own frame intervals. Neither warning prevented launch, the chapter tests or screenshots. Check both again before a public build.
+
+The archive is for local Windows development. The ZIP and extracted files were verified by content hash. Keep existing Godot and OpenGL saves separate. The new camera angles, instanced scenery and rendering checks do not add a continuous world or individual large-scale battle simulation.
+
+- ZIP SHA-256 `dd93bade40a8eaa484b5f893ef6eda637396f1b25de7767e121f131785f5ed31`
+- Build receipt SHA-256 `27581d3e8f527a86e064eb6383355dc31f5adb7c0a46d0f1833c449145c14a5f`
+
 ## Version 0.5.1 · Ridge camp interface
 
 Windows archive SHA-256 `d779a7b146b2c0d5049a8465106be4a727359a439887bc80c1d6071eeb0ce553`. The three release checks show the journal cover, ledger and actual camp HUD. The occupied view marks village reserves as inaccessible and the wagon as stranded. The journal leads directly to the next choice and uses the same resource name as the header. The 0.5 save slot is unchanged. The same seven Godot suites passed with models and again using fallback buildings.

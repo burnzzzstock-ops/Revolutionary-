@@ -2,7 +2,11 @@
 
 ## Current milestone
 
-[Version 0.5](PLAY.md) connects the village, opening chapter, retreat, ridge camp and return home. The next work is to improve the return encounter, show the effects of each repair in the village and carry the chapter into the Unreal build. Verify it in the editor before claiming an Unreal playtest.
+[Version 0.6](PLAY.md) links work sites, visible supplies and people, the defense, the retreat and four repair outcomes. The C++ preview includes the return from camp. The Unreal 5.9 Windows package runs the chapter with the imported Blender village and animated cast. The [integration decisions](SLICE_DECISIONS.md) define the next behavior.
+
+1. Bring the tested workforce and convoy behavior to the rendered Unreal village. Compare the same choices and spent stores across the hosts.
+2. Wire the clock and family candidates into an explicitly versioned save. Test an absent heir, a rescue and a council regency.
+3. Test navigation in the occupied village and along one continuous road connecting two settlements. Measure the full scene again before increasing soldier counts.
 
 ## Confirmed by the creator
 
@@ -63,7 +67,7 @@ This is an initial campaign simulation. Independent armies are records, not visi
 
 ## Production engine gate
 
-The installed Godot engine is the current runnable sandbox. The user has now selected Unreal for native production and Blender for original 3D assets, with separate Astra 6.3 production threads. The Unreal track must verify editor/toolchain installation, adequate storage, port/reimplement systems, import content and run fresh checks. Preserve the current runnable game until replacement systems work. Evaluate the resulting visual slice with measured gameplay performance.
+Use Godot for rapid checks. Unreal 5.9 is the Windows production target. Build 5.8 in isolation. Evaluate every new workforce or convoy feature with both camera scales and preserve the last working package.
 
 ## Spawn adaptation gate
 

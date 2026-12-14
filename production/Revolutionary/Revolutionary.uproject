@@ -12,6 +12,14 @@
     ],
     "Plugins": [
         {
+            "Name": "EnhancedInput",
+            "Enabled": true
+        },
+        {
+            "Name": "AndroidFileServer",
+            "Enabled": false
+        },
+        {
             "Name": "PythonScriptPlugin",
             "Enabled": true,
             "TargetAllowList": [

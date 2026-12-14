@@ -1,4 +1,58 @@
-# Measured prototype performance
+# Measured game performance
+
+## Alder Brook in Unreal 5.9 · Windows Development
+
+These measurements cover a new Return Fare chapter in the actual Windows package. The company has 24 starting members, the settlement has six starting worksites, and the camera visits the command view, village street, farms and crossing. People and clocks run throughout. No input or save operations are dispatched. The two final views hide the HUD. No battle or large army is active.
+
+The machine has a Ryzen 9 9950X3D2, RTX 5090 and 64 GB installed memory. D3D12 renders offscreen with VSync disabled, 100% screen percentage, fixed resolution, temporal antialiasing, 16× anisotropy and the bundled 4K quality settings. The game verifies all four PNG dimensions and completion markers in each run.
+
+| Pixels | View | Frames | Seconds | Mean FPS | Mean ms | Median ms | P95 ms | P99 ms | Worst ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3840 × 2160 | overview | 96 | 0.76 | 126.6 | 7.90 | 7.34 | 16.13 | 30.13 | 30.13 |
+| 3840 × 2160 | village-close | 883 | 5.00 | 176.7 | 5.66 | 5.07 | 9.47 | 11.79 | 12.84 |
+| 3840 × 2160 | panorama | 1,173 | 5.00 | 234.6 | 4.26 | 3.32 | 9.00 | 12.77 | 22.80 |
+| 3840 × 2160 | crossing | 887 | 5.00 | 177.6 | 5.63 | 5.19 | 9.52 | 11.70 | 21.59 |
+| 2560 × 1440 | overview | 2,093 | 5.00 | 418.5 | 2.39 | 2.35 | 2.92 | 3.37 | 3.92 |
+| 2560 × 1440 | village-close | 2,373 | 5.00 | 474.7 | 2.11 | 1.99 | 2.75 | 4.36 | 17.91 |
+| 2560 × 1440 | panorama | 2,095 | 5.00 | 419.0 | 2.39 | 2.18 | 3.07 | 7.55 | 33.22 |
+| 2560 × 1440 | crossing | 1,982 | 5.00 | 396.3 | 2.52 | 2.29 | 3.57 | 6.43 | 23.64 |
+
+Intervals use the Windows high-resolution clock between consecutive controller ticks. Average FPS is sample count divided by elapsed sample time. The first view waits at least five seconds and thirty frames before sampling. The remaining views wait one second and thirty frames. Each camera runs for at least the nominal warm-up plus five seconds, including at least 96 measured intervals. A slow launch can shorten the measured window. The first 4K overview had only 0.76 seconds of usable data. Treat it as a limited sample. Loading, screenshot writes and initial shader work can take much longer. GPU-only time, input latency and presentation pacing require separate measurements. A 60 Hz frame has a 16.67 ms budget.
+
+The 2160p run peaked at 3,133 MiB of process working set. Whole-device samples ranged from 27,176 to 31,846 MiB with 98–100% GPU utilization. The 1440p run peaked at 1,086 MiB of process working set. Whole-device samples ranged from 1,799 to 3,225 MiB with 0–86% GPU utilization. Usage includes other applications. The process working set measures resident system memory. Whole-device usage cannot be attributed to the game alone.
+
+### Second 4K run from the delivery folder
+
+The second run used the same executable and quality settings. All four cameras returned a full five seconds of samples. The game peaked at 1,189 MiB of process working set. Counts, times and image hashes are in the local timing CSV. Whole-device memory was not logged for this repeat.
+
+| View | Frames | Mean FPS | Median ms | P95 ms | P99 ms | Worst ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| overview | 1608 | 321.64 | 3.013 | 3.645 | 4.771 | 29.283 |
+| village-close | 1980 | 396.03 | 2.503 | 2.892 | 3.086 | 3.714 |
+| panorama | 1737 | 347.31 | 2.851 | 3.285 | 3.541 | 3.874 |
+| crossing | 1845 | 369.01 | 2.671 | 3.138 | 3.411 | 3.884 |
+
+The slowest 99th percentile in this repeat was 4.77 ms, with one overview interval reaching 29.28 ms. This exceeds the 16.67 ms frame budget. The full-size village frames are suitable for checking detail and UI readability. Short automated camera runs do not demonstrate sustained on-screen play, combat performance or the planned 5,000-person scale.
+
+### Earlier hitch
+
+Before the final scenery pass, a one-second warm-up at 4K produced an opening 64-frame sample at 22.31 FPS with a worst interval of 488.38 ms. The following two views averaged 192.11 and 159.74 FPS. Another process had reserved about 29 GiB of dedicated GPU memory before that test. A subsequent 1440p run averaged 160.73, 179.01 and 170.54 FPS. The new protocol separates more startup work from the sustained sample. Resource contention and pipeline creation both warrant investigation. A longer warm-up does not fix a cold-start hitch. Recheck on an idle machine before treating any of these values as a performance guarantee.
+
+## The village at work · 0.6 development measurement
+
+The first warmed 0.6 candidate ran on the Ryzen 9 9950X3D2 and RTX 5090 in Godot 4.7.2, Windows OpenGL, 2560 × 1440 at full resolution, VSync disabled. A 41.015-second run captured 8,229 post-draw intervals across five scenarios. Of those, 8,228 met the 16.67 ms budget. The single 32.841 ms stall occurred during officer movement. Its cause remains open.
+
+| Scenario | Frames | Median ms | 95th ms | 99th ms | Max ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Village | 1,058 | 4.230 | 6.793 | 7.112 | 9.388 |
+| Work book | 873 | 3.359 | 4.253 | 5.957 | 6.359 |
+| Loaded wagon | 1,802 | 3.835 | 6.823 | 8.025 | 10.158 |
+| Overhead defense | 1,010 | 6.773 | 9.555 | 10.865 | 12.117 |
+| Officer movement | 3,486 | 5.304 | 7.641 | 8.622 | 32.841 |
+
+The defense activated 50 nearby troop rigs, including seven fallen figures, and 19 civilian rigs. The route used two draft horses, moving goods and the real story ledger. The 19 workers dropped to 18 and recovered to 19 during the live staffing test. The scene had 726 grain instances, 67 near canopies and 6 haystacks. Windows sampled peak working set of 405.93 MiB during timed phases and 422.57 MiB overall. Peak timed private bytes reached 588 MiB.
+
+This instrumented offscreen release preceded the final 0.6 interface, horse colors and placement fixes. It was staged from the 0.6 working tree before commit 096aca6. Values cover rendered intervals with no display or input latency measurement. Unreal, full-scale battles and long-duration stability need independent measurements.
 
 ## The Return Fare · 0.4 · 2560 × 1440
 

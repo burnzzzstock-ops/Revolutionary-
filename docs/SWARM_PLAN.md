@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## Integration checkpoint
+
+Use [the current decisions](SLICE_DECISIONS.md) and [test results](VALIDATION.md) before interpreting the historic staging paths below. The production project is tracked under production/Revolutionary. The working reference is Godot 0.6. A staged file is eligible for review only after its private checks pass. Only the coordinator merges into shared sources. These lanes describe responsibilities, independent of how many can run concurrently.
+
 The user requested twenty concurrent workstreams and fast build-play-fix cycles. Three lead threads already own Unreal integration, Blender village assets, and campaign writing/history. The seventeen lanes below have exclusive staging folders. They hand tested artifacts to the coordinator; only the Unreal integration owner edits the production project.
 
 Iteration rule: implement the smallest visible or executable increment first, run the check that matters, report it, then improve it. Avoid prolonged architecture/planning or broad tests before a first artifact exists. Preserve user data and the last working build.

@@ -2,7 +2,7 @@
 .SYNOPSIS
 Build and run the CPU-only Revolutionary test programs with LLVM-MinGW.
 .EXAMPLE
-.\Tools\Test-Portable.ps1 -Compiler 'C:\LLVM-MinGW\bin\clang++.exe'
+.\Tools\Test-Portable.ps1 -Compiler (Get-Command clang++.exe).Source
 .EXAMPLE
 .\Tools\Test-Portable.ps1 -Compiler clang++.exe -OutDir '.\Tests\build'
 #>
@@ -51,10 +51,12 @@ Invoke-PortableCompiler -Arguments ($flags + @('-c', (Join-Path $source 'Interfa
 $storyObject = Join-Path $build 'StoryDesk.o'
 Invoke-PortableCompiler -Arguments ($flags + @('-c', (Join-Path $source 'Interface\StoryDesk.cpp'), '-o', $storyObject))
 
-foreach ($name in @('VillageTests', 'Stress', 'DeskJournal', 'Generals', 'Continuity', 'StoryTests', 'StoryInterface', 'CarriedInventory', 'RecoveryTests', 'RecoveryInterface')) {
+foreach ($name in @('VillageTests', 'Stress', 'DeskJournal', 'Generals', 'Continuity', 'StoryTests', 'StoryInterface', 'CarriedInventory', 'RecoveryTests', 'RecoveryInterface', 'ClockTests', 'FamilyTests')) {
     Write-Output "Running $name"
     $exe = Join-Path $build "$name.exe"
-    $inputs = @((Join-Path $tests "$name.cpp"), $villageObject)
+    $inputs = @((Join-Path $tests "$name.cpp"))
+    # Domain candidates compile independently; they do not enable new runtime rules.
+    if ($name -notin @('ClockTests','FamilyTests')) { $inputs += $villageObject }
     if ($name -in @('StoryInterface','RecoveryInterface')) { $inputs += @($deskObject, $storyObject) }
     if ($name -eq 'DeskJournal') { $inputs += $deskObject }
     Invoke-PortableCompiler -Arguments ($flags + $inputs + @('-static', '-o', $exe))

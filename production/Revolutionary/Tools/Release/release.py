@@ -53,7 +53,7 @@ def commands(o):
     batch = eng / "Build/BatchFiles"
     editor = eng / "Binaries/Win64/UnrealEditor-Cmd.exe"
     project = o.run / GAME / o.project.name
-    headless = [str(editor), str(project), "-unattended", "-nop4", "-nosplash", "-NullRHI",
+    headless = [str(editor), str(project), "-unattended", "-nop4", "-nosplash", "-NullRHI", "-NoSaveConfig",
                 "-nosound", "-stdout", "-FullStdOutLogOutput"]
     return {
         "build-editor": [str(batch / "Build.bat"), GAME + "Editor", "Win64", "Development",
@@ -169,7 +169,28 @@ def test_results(path, prefix):
     return len(rows)
 
 
-def check_archive(archive, config):
+def check_prerequisites(game, engine=None):
+    relative = Path("Engine/Extras/Redist/en-us")
+    source = (engine if engine is not None else game) / relative
+    legacy = "UEPrereqSetup_x64.exe"
+    names = [legacy] if (source / legacy).is_file() else ["vc_redist.x64.exe", "vc_redist.arm64.exe"]
+    # UE 5.9 stages both VC runtimes; GameInput is a separate project opt-in.
+    if (game / relative / "GameInputRedist.msi").exists():
+        names.append("GameInputRedist.msi")
+    rows = []
+    for name in names:
+        staged = game / relative / name
+        check(staged.is_file() and staged.stat().st_size > 0, f"Missing UE prerequisite: {name}")
+        digest = sha(staged)
+        if engine is not None:
+            original = source / name
+            check(original.is_file() and sha(original) == digest,
+                  f"UE prerequisite differs from selected engine: {name}")
+        rows.append(dict(path=(relative / name).as_posix(), bytes=staged.stat().st_size, sha256=digest))
+    return rows
+
+
+def check_archive(archive, config, engine=None, *, write_notices=True):
     game = archive / "Windows"
     binary = GAME if config == "Development" else GAME + "-Win64-Shipping"
     for exe in (game / "Revolutionary.exe", game / "Revolutionary/Binaries/Win64" / (binary + ".exe")):
@@ -178,14 +199,20 @@ def check_archive(archive, config):
             stream.seek(60)
             stream.seek(struct.unpack("<I", stream.read(4))[0])
             check(stream.read(6) == b"PE\0\0\x64\x86", f"Expected x64 executable: {exe}")
-    prereqs = game / "Engine/Extras/Redist/en-us/UEPrereqSetup_x64.exe"
-    check(prereqs.is_file() and prereqs.stat().st_size, "Missing UE x64 prerequisites")
+    prereqs = check_prerequisites(game, engine)
     paks = game / "Revolutionary/Content/Paks"
     check(any(all((paks / (pak.stem + ext)).is_file() and (paks / (pak.stem + ext)).stat().st_size
                   for ext in (".pak", ".utoc", ".ucas")) for pak in paks.glob("*.pak")),
           "Missing a cooked pak with its IoStore pair")
-    with (game / "RUNTIME-NOTICES.txt").open("xb") as target:
-        target.write((HERE / "RUNTIME-NOTICES.txt").read_bytes())
+    if write_notices:
+        notice = game / "RUNTIME-NOTICES.txt"
+        expected = (HERE / "RUNTIME-NOTICES.txt").read_bytes()
+        if notice.exists():
+            check(notice.read_bytes() == expected, "Different runtime notices already present")
+        else:
+            with notice.open("xb") as target:
+                target.write(expected)
+    return prereqs
 
 
 def main(o):
@@ -235,7 +262,7 @@ def main(o):
         print(f"{count} Unreal automation tests passed")
         if o.action == "package":
             invoke(run, "package", steps["package"])
-            check_archive(run / "archive", o.config)
+            check_archive(run / "archive", o.config, o.engine)
         verify(snap, run / "source.json", "source")
     if o.action == "package":
         dest = run / "artifact.json"

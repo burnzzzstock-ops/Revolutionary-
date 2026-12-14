@@ -8,6 +8,12 @@ import sys
 
 ROOTS = {"Config", "Source", "Content", "Build", "Plugins", "ArtPipeline", "Tests", "Tools", "Preview", "Shaders", "Platforms"}
 GENERATED = {"Binaries", "DerivedDataCache", "Intermediate", "Saved", "__pycache__", ".git", ".vs"}
+# UE writes these two order traces during editor/cooker startup. Other Build
+# files and every Config file remain source inputs and must match exactly.
+GENERATED_SOURCE_FILES = {
+    "build/windows/fileopenorder/cookeropenorder.log",
+    "build/windows/fileopenorder/editoropenorder.log",
+}
 
 
 def sha(path):
@@ -26,6 +32,8 @@ def inventory(root, mode):
                 if directory == root and path.name not in ROOTS and path.suffix != ".uproject":
                     continue
                 if path.name in GENERATED or path in (root / "Preview/Generated", root / "Tests/build"):
+                    continue
+                if path.relative_to(root).as_posix().casefold() in GENERATED_SOURCE_FILES:
                     continue
             info = path.lstat()
             if path.is_symlink() or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:

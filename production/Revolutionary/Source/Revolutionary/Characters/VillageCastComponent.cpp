@@ -19,7 +19,7 @@ template <class T> T *CharacterAsset(const TCHAR *Name) {
     return LoadObject<T>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
 }
 bool CheckSkin(const USkeletalMesh *Mesh, double &Heading) {
-    if (!Mesh || !Mesh->GetSkeleton() || Mesh->GetMaterials().Num() != 1 || Mesh->GetLODInfoArray().Num() < 2)
+    if (!Mesh || !Mesh->GetSkeleton() || Mesh->GetMaterials().Num() != 1 || Mesh->GetLODNum() < 2)
         return false;
     const auto &Bones = Mesh->GetRefSkeleton();
     if (Bones.GetRawBoneNum() != 22 || Bones.GetBoneName(0) != FName(TEXT("root")))

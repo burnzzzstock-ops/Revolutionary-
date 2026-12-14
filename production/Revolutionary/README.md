@@ -1,10 +1,26 @@
 # Revolutionary 0.6 | After the Crossing
 
-**Playable on Windows** with the separate ReturnFare.exe from the preview archive. It uses OpenGL and the same portable C++ simulation. [Preview controls and limitations](Preview/README.md) describe the running version.
+**Launch the Unreal build** with Revolutionary.exe in the extracted Windows folder. The separate ReturnFare.exe preview uses OpenGL and the same portable C++ simulation. [Preview controls and limitations](Preview/README.md) describe the running version.
 
 Version 0.6 brings the shipped Neon recovery choices into this native simulation: withdrawal, occupation, separate carried camp stores, exhausted-camp work, a timed return to the crossing and paid repairs. Occupied village production and wagon progress stop while independent commands retain their own clocks and stores. Remaining carried goods return once after recapture. The new ALDER2 record preserves recovery, identities, allocations and interrupted timers; ALDER1 remains readable. The Windows preview uses a separate ReturnFare-v2 save and leaves its prior v1 save untouched.
 
-**Unreal source** targets 5.9 for Win64. The engine, MSVC and Windows SDK were unavailable on the build machine. No Unreal compilation, Play In Editor session, editor import, cook or packaged game has been verified. Engine-independent suites and a Windows rendering smoke test passed.
+**Unreal 5.9.0** compiled RevolutionaryEditor Win64 Development and passed the village simulation in an unattended game session with NullRHI. A separate 5.8.4 copy compiled the same target. See [the dual-engine build procedure](Tools/DUAL-UE.md). The Win64 Development package runs without the editor. See the [play guide](PLAY-WINDOWS.md) for controls and limits.
+
+## Build and measure the Windows village
+
+Start in this project directory in PowerShell 7. After compiling the editor target, follow [the Blender kit import](ArtPipeline/README.md), [the character import](ArtPipeline/Characters/README.md) and the ground generation step. Keep the import receipt. The generated content stays local.
+
+Set $Run to a fresh output path, $Kit to the directory with the Blender manifest, $Receipt to the successful KitImport JSON, and $Lease to the shared GPU lock path. The release workflow makes a snapshot with its own test project, runs automation, cooks the game, checks the prerequisite files against the selected engine and verifies hashes for the source and archive. Keep the printed receipt digest separately.
+
+~~~powershell
+./Tools/Release/Invoke-Release.ps1 -Action Package -Project ./Revolutionary.uproject -EngineRoot $EngineRoot -RunDir $Run -LeaseFile $Lease -KitDir $Kit -Receipt $Receipt
+./Tools/Release/Verify-Release.ps1 -RunDir $Run -ExpectedSha256 $RetainedDigest
+$GameDir = Join-Path $Run 'archive/Windows'
+./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -LockPath $Lease -OutputDir "$Run/frames-2160" -Height 2160
+./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -LockPath $Lease -OutputDir "$Run/frames-1440" -Height 1440
+~~~
+
+The Development game accepts -VillageFrame for a fresh chapter with a live simulation and no save input. The measurement tool verifies four full-size PNGs, records percentiles and writes timing.csv. See [the performance report](../../docs/PERFORMANCE.md). Use a separate copy of the verified Windows directory for play. Put Tools/Release/Play 4K.cmd and PLAY-WINDOWS.md beside the copied executable. Keep the original archive unchanged.
 
 ## Start with the simulation
 
@@ -27,7 +43,7 @@ The playable archive embeds 13 Alder Brook models and 12 original PCM sounds. Th
 
 ## Unreal build path
 
-Set $EngineRoot to the installed directory containing Engine, $CacheRoot to a writable high-capacity folder, and $Lease as above. The intended compiler is Visual Studio 2026 C++ with the Windows 10.0.26100 SDK. Check the [Epic installation guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine) and [Visual Studio setup](https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine) for the chosen engine patch.
+Set $EngineRoot to the installed directory containing Engine, $CacheRoot to a writable high-capacity folder, and $Lease as above. The verified compiler is Visual Studio 2022 Build Tools with MSVC 14.44, the Windows 10.0.26100 SDK and .NET Framework 4.8 SDK. Check the [Epic installation guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine) and [Visual Studio setup](https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine) for the chosen engine patch.
 
 ```powershell
 $UE = @{ EngineRoot = $EngineRoot; LockPath = $Lease; CacheRoot = $CacheRoot }
@@ -48,9 +64,9 @@ The personal band has 100 living places. Commissioned groups make their own deci
 
 The ten portable test programs cover the village, stress, desk, generals, casualties, story, interface, carried inventories and recovery. On this Windows PC they passed with LLVM-MinGW. The 128 chapter paths passed 3,859 checks, the updated original interface 7,478, carried inventories 126, recovery rules 9,872 and recovery interface 9,776. Recovery tests exercise all 80 paid paths and exceptional states; the interface checks include 64 keyboard and 64 pointer paths. The Windows host also passes its CPU recovery checks and a leased OpenGL smoke with sixteen actual 1600 by 900 buffers. These checks do not establish Unreal execution or a performance target.
 
-The optional Unreal cast integration projects persistent personal identities, authored character outfits and work seats from the actual economy. Its portable projection passed 12,543 checks including occupation; eight character asset inputs passed offline validation. Import, animation and rendering inside Unreal remain unverified. See [the cast integration](ArtPipeline/Characters/README.md).
+The optional Unreal cast integration projects persistent personal identities, authored character outfits and work seats from the actual economy. Its portable projection passed 12,543 checks including occupation; eight character asset inputs passed offline validation. A rendered 5.9 editor import and the cast smoke test passed. The packaged village displays the character kit. See [the cast integration](ArtPipeline/Characters/README.md).
 
-The chapter interface in the Unreal source starts with Enter. Use N for petitions, I for records, Q and E to select a nominee, 1 or 2 to decide, and Y to request aid. The interface uses text and shapes. The paintings, PCM bank and rendered OpenGL preview have separate integration paths. Test the editor with **Revolutionary.Campaign.ReturnFare** when the engine is installed.
+The chapter interface in the Unreal source starts with Enter. Use N for petitions, I for records, Q and E to select a nominee, 1 or 2 to decide, and Y to request aid. The interface uses text and shapes. The paintings, PCM bank and rendered OpenGL preview have separate integration paths. Run **Revolutionary.Campaign.ReturnFare** in editor automation after changing the story.
 
 ## Source assets
 

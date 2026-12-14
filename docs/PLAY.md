@@ -1,4 +1,4 @@
-# Revolutionary 0.5.1 | After the Crossing
+# Revolutionary 0.6 | The village at work
 
 Extract the entire ZIP and open Revolutionary.exe. Choose **Begin the story** beneath the illustration. The regional list on the right starts a sandbox. The illustration depicts the fictional village of Alder Brook in Massachusetts, May 1775.
 
@@ -22,10 +22,21 @@ Choose **Evacuate to ridge camp** in the defense journal for the full six-decisi
 - Return to the bridge when ready. Keep a survivor within seven metres for 12 uninterrupted seconds. Open the journal to fall back. The remaining camp supplies return to the company once.
 - Settle the mill account and choose which repairs go first. Roofs cost less timber but the wagon waits 16 more seconds. There is a single repair bill. Continue to supper and save your account.
 
+## Run your village
+
+Press **V** or click a building to open the work book. Use Previous and Next to inspect sites. The view moves to each one. A staffed farm produces food. A busy workshop draws down timber. Release a worker with **− 1**, add one with **+ 1**, or choose **Fill posts**. Earlier properties fill first. The panel shows the current output per minute. Press Space if you want to stop time while planning.
+
+- A supply depot needs two workers. If recruits leave your wagon short of hands, release workers from an earlier site, then refill the depot. Loaded goods stay aboard while it waits. An occupied village cannot staff its sites.
+- A house costs 30 timber, £15 and 12 food. It adds four residents. If workshops leave too little timber to build, reduce their staffing and keep the timber yard working.
+- Leave space for the farm field west of the barn, the paths to work and the two places where the wagon turns. A blocked placement keeps your resources and lets you choose again.
+- After you pay for a repair, choose **Inspect the repairs** in the journal. Review the cost and choose **See the work in the village**. Look for new boards, colored ends, a new approach, or cedar patches and ladders. A closed bridge shows a countdown. You can inspect the work again without paying twice.
+
 ## Controls
 
 | Key | Action |
 | --- | --- |
+| V or click a building | Inspect work and assign residents |
+| Q and E | Turn the overhead camera |
 | J | Story journal and objectives. Time pauses while open |
 | P | Company, appointments, council policies and wagon priority |
 | WASD and Shift | Move camera or officer, hold Shift for speed |
@@ -39,11 +50,11 @@ Choose **Evacuate to ridge camp** in the defense journal for the full six-decisi
 | Escape | Leave a panel, placement mode or officer view |
 | F5 and F9 | Save and load. F9 works from the title screen |
 
-The story and sandbox share one 0.5 save slot. Each F5 replaces the previous 0.5 save. This update shares the 0.5 save. Versions 0.4 and earlier keep their own saves.
+The story and sandbox share a 0.6 slot. F5 saves to revolutionary_06.json and keeps the previous valid save as a backup. If there is no 0.6 save or backup, Resume can read a 0.5 campaign. F5 then writes a separate 0.6 save. Earlier versions keep their files. Save before committing to an encounter. There is no automatic checkpoint.
 
 ## Scope
 
-This playable Godot reference build uses original village meshes, a painted menu, and 24 illustrated profiles. The terrain, soldiers, wagon movement, and combat remain simplified. The company deploys at the bridge when the defense begins. The brook is scenery. Independent commands appear in reports. Full historical geography, animated civilians, a wider war, and 5,000-person battles remain future work. This is a fictional story.
+This single-player Godot reference has 24 illustrated founders’ companions, animated workers, a paired draft team and a continuous but compressed test landscape. The seven starts share placeholder geography. Only Alder Brook has the authored chapter. Independent commands appear in reports. Civilian movement illustrates staffing. Goods and production come from the simulation. Nearby troops use two character rigs and distant ones use simpler figures. Unit navigation, combat animation and terrain need more work. Fielding the founder, companion captivity, the new travel clock and large battles are future features.
 
 [Source and design notes](https://github.com/burnzzzstock-ops/Revolutionary-)
 

@@ -1,12 +1,16 @@
 # Revolutionary
 
+**Play the Unreal 5.9 Windows build** with `Revolutionary.exe` or `Play 4K.cmd` on a 4K screen. Enter starts the story. Open a farm with **1**, then use **N** to hear the first petition. The arrow keys orbit and tilt the command camera. **F10** hides the desk and **Home** resets the camera. [Controls](production/Revolutionary/PLAY-WINDOWS.md) · [Build](production/Revolutionary/README.md) · [4K results](docs/PERFORMANCE.md).
+
+**The village at work in Godot 0.6** brings named officers, working villagers and a two-horse supply wagon to Alder Brook. Press **V** to move workers between sites and **J** to inspect what the village repaired. The [integration decisions](docs/SLICE_DECISIONS.md) cover the founder, succession and regional travel. [Measured performance](docs/PERFORMANCE.md) covers the current 50-person crossing.
+
 A single-player Revolutionary War game in development: build a colonial village into a city, lead a personal band of familiar people, and support trusted companions as they become independent leaders of the Revolution.
 
-**Play version 0.5.1 in Godot 4.7.2.** Choose **Begin the story** for *The Return Fare*. Your son promised to pay a wagoner for the trip home. The council paid for the trip out. Keep a working farm, choose who gets paid, and find out who will still follow you at the bridge. Press **J** for your journal and **P** for your company. Read the [chapter guide](docs/PLAY.md).
+**Play version 0.6 in Godot 4.7.2.** Choose **Begin the story** for *The Return Fare*. Your son promised to pay a wagoner for the trip home. The council paid for the trip out. Keep a working farm, choose who gets paid, and find out who will still follow you at the bridge. Press **J** for your journal and **P** for your company. Read the [chapter guide](docs/PLAY.md).
 
 At the defense journal, **Evacuate to ridge camp** opens *After the Crossing*. Account for what your people carried out, assign scarce labor, retake the bridge and decide whose house gets a roof before winter. Withdrawal offers a shorter recovery. Save before committing to the defense. A company with no survivors needs a reload.
 
-This reference build includes 24 illustrated founding companions, six decisions, an independent command and a reply that can go against your wishes. The packaged Windows build uses twelve original Blender meshes. The [source kit](art/README.md) and [art importer](prototype/assets/README.md) reproduce the village. A fresh checkout uses procedural buildings until you generate the kit. The [Unreal project](production/Revolutionary/README.md) now contains the C++ chapter, village simulation and controller integration. The separate [Windows OpenGL preview](production/Revolutionary/Preview/README.md) runs this logic. Unreal editor compilation and packaging remain unverified.
+This reference build includes 24 illustrated founding companions, six decisions, an independent command and a reply that can go against your wishes. The packaged Windows build uses twelve original Blender meshes. The [source kit](art/README.md) and [art importer](prototype/assets/README.md) reproduce the village. A fresh checkout uses procedural buildings until you generate the kit. The [Unreal project](production/Revolutionary/README.md) now contains the C++ chapter, village simulation and controller integration. The separate [Windows OpenGL preview](production/Revolutionary/Preview/README.md) runs this logic. The Win64 Unreal editor target compiled on 5.9.0 and in a separate 5.8.4 copy. The 5.9 chapter passed an in-memory test and the cooked Windows Development build produced native 4K gameplay frames. [Unreal controls and first steps](production/Revolutionary/PLAY-WINDOWS.md). See [verification and limitations](docs/VALIDATION.md) for the current engine status.
 
 **Current design scope:** Manor Lords-like village and economic management is the main game. Battles take their personal stakes and posse atmosphere from The Patriot, with a Bannerlord-like band of at most **100 members** and a maximum major-battle target of **5,000 soldiers total across all factions**. Version 0.2 implements a named company, appointments, basic council policies and independent commissions. Generals recruit and report autonomously through campaign records; their armies are not yet visible in the world. Richer relationships, negotiation and family succession remain development targets.
 
@@ -40,12 +44,13 @@ Press **P** for Company & council. Inspect companions, appoint officers, set sup
 | Escape | Cancel placement or return to command |
 | Space | Tactical pause |
 | J | Chapter journal and current objective |
+| V and Q / E | Manage work sites and turn the overhead camera |
 | P | Company, council, appointments and independent commands |
 | M | World overview, without teleporting |
 | Home | Return camera to the village |
 | F5 / F9 | Save / load campaign |
 
-Extract the Windows ZIP completely and open Revolutionary.exe. The story and sandbox share one fresh 0.5 slot. F5 replaces it. Versions 0.2 and 0.3 share the same save slot and use schema 2. Saving from either replaces the slot. Older schema 1 saves are rejected. Saves normally live in Godot's per-user `app_userdata` directory. Test commands pass an explicit temporary save path.
+Extract the Windows ZIP completely and open Revolutionary.exe. The story and sandbox share one 0.6 slot with a previous-save backup. A missing 0.6 slot and backup allow resume from 0.5. Saving in 0.6 leaves the 0.5 file intact. Versions 0.2 and 0.3 share the same save slot and use schema 2. Saving from either replaces the slot. Older schema 1 saves are rejected. Saves normally live in Godot's per-user `app_userdata` directory. Test commands pass an explicit temporary save path.
 
 ## Implemented
 

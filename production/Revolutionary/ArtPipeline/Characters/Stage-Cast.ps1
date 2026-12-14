@@ -42,7 +42,7 @@ $log=Join-Path $dir "$id.log"
     $prior=$env:RV_CAST_PLAN
     try {
         $env:RV_CAST_PLAN=$plan
-        & $editor $uproject -run=pythonscript "-script=$PSScriptRoot/import_cast.py" -unattended -nop4 -nosplash -NullRHI "-abslog=$log" "-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.FBX=False"
+        & $editor $uproject "-ExecutePythonScript=$PSScriptRoot/import_cast.py" -unattended -nop4 -nosplash -nosound -NoSaveConfig -RenderOffscreen -d3d11 "-abslog=$log" "-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.FBX=False" "-ini:Engine:[DevOptions.Shaders]:PercentageUnusedShaderCompilingThreads=75"
         if($LASTEXITCODE -or !(Test-Path $receipt) -or !(Test-Path $log) -or !(Select-String -SimpleMatch "REVOLUTIONARY_CAST_IMPORTED" -Path $log -Quiet)){
             throw "Editor import failed or left no fresh receipt. Inspect $log"
         }

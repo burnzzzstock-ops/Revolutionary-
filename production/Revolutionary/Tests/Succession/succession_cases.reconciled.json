@@ -1,0 +1,5943 @@
+{
+  "schema": "revolutionary.founder_companion_acceptance.v1",
+  "description": "Independent executable before/action/after acceptance fixtures for founder, family, companion, regency, succession, capture, and autonomous-force policy.",
+  "source_conventions": {
+    "godot_reference": "campaign_state.gd (SAVE_VERSION 2 baseline extended to proposed schema 3 for wounded/captured/regency/succession/death metadata)",
+    "cpp_unreal_reference": "Village.h (BandCap=100, officer=0 overhead, Role enum Companion/Lieutenant/Sergeant/General, Member.local, Member.force)",
+    "id_mapping": {
+      "founder": "officers[0] id='founder', member_id='' (Gen. Elias Mercer)",
+      "party_members": "patriot_%05d (maps to Village.h Member.id integer 1..N)",
+      "autonomous_forces": "force_%05d (maps to Village.h Member.force integer 1..N)",
+      "first_person_officer_id": "null maps to Village.h officer=0 (overhead command); otherwise active lieutenant/sergeant member_id"
+    }
+  },
+  "cases": [
+    {
+      "id": "case_01_founder_field_without_warning_rejected",
+      "title": "Founder stays at headquarters unless risk warning is acknowledged",
+      "rules_tested": [
+        "founder_hq_default",
+        "field_risk_warning_required"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-14",
+        "elapsed_seconds": 300.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 65.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "deploy_founder_to_field",
+        "risk_warning_acknowledged": false
+      },
+      "expected_outcome": "rejected",
+      "expected_reason": "Sending Gen. Elias Mercer into the field requires acknowledging the visible risk warning.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-14",
+        "elapsed_seconds": 300.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 65.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      }
+    },
+    {
+      "id": "case_02_founder_field_with_warning_keeps_officer_fp",
+      "title": "Acknowledged risk warning deploys founder to field while keeping officer first-person control",
+      "rules_tested": [
+        "field_risk_warning_required",
+        "no_new_playable_class"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-14",
+        "elapsed_seconds": 300.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 65.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "deploy_founder_to_field",
+        "risk_warning_acknowledged": true
+      },
+      "expected_outcome": "accepted",
+      "expected_reason": "Founder enters the field after deliberate risk acknowledgement without altering first-person officer class.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-14",
+        "elapsed_seconds": 300.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 65.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": true,
+          "field_risk_warning_acknowledged": true,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "field",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      }
+    },
+    {
+      "id": "case_03_founder_first_person_control_rejected",
+      "title": "Founder in the field cannot be possessed in first person",
+      "rules_tested": [
+        "no_new_playable_class",
+        "first_person_officers_only"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-14",
+        "elapsed_seconds": 360.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 65.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": true,
+          "field_risk_warning_acknowledged": true,
+          "first_person_officer_id": null
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "field",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "take_first_person_control",
+        "target_id": "founder"
+      },
+      "expected_outcome": "rejected",
+      "expected_reason": "First-person control remains strictly with known lieutenants and sergeants; founder is not a playable first-person class.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-14",
+        "elapsed_seconds": 360.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 65.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": true,
+          "field_risk_warning_acknowledged": true,
+          "first_person_officer_id": null
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "field",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      }
+    },
+    {
+      "id": "case_04_officer_wounded_transfers_fp_and_affects_labor",
+      "title": "Controlled officer wounded enters wounded state, transfers FP control to available officer, and impacts family labor",
+      "rules_tested": [
+        "companion_wounded_on_incapacity",
+        "unavailability_while_wounded",
+        "officer_control_transfer",
+        "wound_affects_family_and_labor"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-15",
+        "elapsed_seconds": 600.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 65.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "incapacitate_companion",
+        "member_id": "patriot_00001",
+        "new_health": 24.0,
+        "evacuated": true,
+        "lethal": false
+      },
+      "expected_outcome": "accepted",
+      "expected_reason": "Wounded lieutenant leaves active duty, requires household care labor, and transfers first-person control to Sgt. Isaac Ward.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-15",
+        "elapsed_seconds": 600.0,
+        "population": 96,
+        "available_workers": 92,
+        "care_labor_reserved": 1,
+        "enlisted": 3,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 63.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00002"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 24.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "wounded"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 24.0,
+            "loyalty": 92.0,
+            "status": "wounded",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": "household_care_required",
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Wounded in action and evacuated at 600 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      }
+    },
+    {
+      "id": "case_05_last_officer_captured_returns_to_overhead",
+      "title": "Last available officer unable to evacuate after lost encounter is captured and returns control to overhead command",
+      "rules_tested": [
+        "captured_after_lost_encounter",
+        "unavailability_while_captured",
+        "officer_control_returns_to_command",
+        "prisoner_stays_on_roster"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-15",
+        "elapsed_seconds": 720.0,
+        "population": 96,
+        "available_workers": 92,
+        "care_labor_reserved": 1,
+        "enlisted": 3,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 63.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00002"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 24.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "wounded"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 80.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 24.0,
+            "loyalty": 92.0,
+            "status": "wounded",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": "household_care_required",
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Wounded in action and evacuated at 600 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 80.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "capture_companion_after_lost_encounter",
+        "member_id": "patriot_00002",
+        "encounter_outcome": "lost",
+        "evacuated": false
+      },
+      "expected_outcome": "accepted",
+      "expected_reason": "Captured sergeant stays on the roster, leaves active duty, cannot work or command, and returns control to overhead command.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-15",
+        "elapsed_seconds": 720.0,
+        "population": 96,
+        "available_workers": 92,
+        "care_labor_reserved": 1,
+        "enlisted": 2,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 60.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": null
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 24.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "wounded"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 80.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "captured"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 24.0,
+            "loyalty": 92.0,
+            "status": "wounded",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": "household_care_required",
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Wounded in action and evacuated at 600 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 80.0,
+            "loyalty": 86.0,
+            "status": "captured",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Captured after lost encounter at 720 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      }
+    },
+    {
+      "id": "case_06_captured_companion_promotion_rejected",
+      "title": "Captured prisoner cannot be promoted to independent commander",
+      "rules_tested": [
+        "unavailability_while_captured"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-15",
+        "elapsed_seconds": 780.0,
+        "population": 96,
+        "available_workers": 92,
+        "care_labor_reserved": 1,
+        "enlisted": 2,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 60.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": null
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 24.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "wounded"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 80.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "captured"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 24.0,
+            "loyalty": 92.0,
+            "status": "wounded",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": "household_care_required",
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Wounded in action and evacuated at 600 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 80.0,
+            "loyalty": 86.0,
+            "status": "captured",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Captured after lost encounter at 720 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "promote_commander",
+        "member_id": "patriot_00002",
+        "volunteers": 1
+      },
+      "expected_outcome": "rejected",
+      "expected_reason": "A captured prisoner is unavailable for work, command, or promotion.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-15",
+        "elapsed_seconds": 780.0,
+        "population": 96,
+        "available_workers": 92,
+        "care_labor_reserved": 1,
+        "enlisted": 2,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 60.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": null
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 24.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "wounded"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 80.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "captured"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 24.0,
+            "loyalty": 92.0,
+            "status": "wounded",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": "household_care_required",
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Wounded in action and evacuated at 600 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 80.0,
+            "loyalty": 86.0,
+            "status": "captured",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Captured after lost encounter at 720 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      }
+    },
+    {
+      "id": "case_07_wounded_companion_appointment_rejected",
+      "title": "Wounded companion cannot be appointed to an active field officer role",
+      "rules_tested": [
+        "unavailability_while_wounded"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-15",
+        "elapsed_seconds": 810.0,
+        "population": 96,
+        "available_workers": 92,
+        "care_labor_reserved": 1,
+        "enlisted": 2,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 60.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 80.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "captured"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 80.0,
+            "loyalty": 86.0,
+            "status": "captured",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Captured after lost encounter at 720 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 30.0,
+            "loyalty": 73.0,
+            "status": "wounded",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": "household_care_required",
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Wounded in skirmish at 750 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "assign_officer_role",
+        "member_id": "patriot_00003",
+        "role": "sergeant"
+      },
+      "expected_outcome": "rejected",
+      "expected_reason": "A wounded companion is removed from duty until recovery and cannot be appointed to active field office.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-15",
+        "elapsed_seconds": 810.0,
+        "population": 96,
+        "available_workers": 92,
+        "care_labor_reserved": 1,
+        "enlisted": 2,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 60.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 80.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "captured"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 80.0,
+            "loyalty": 86.0,
+            "status": "captured",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Captured after lost encounter at 720 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 30.0,
+            "loyalty": 73.0,
+            "status": "wounded",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": "household_care_required",
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Wounded in skirmish at 750 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      }
+    },
+    {
+      "id": "case_08_founder_wounded_nathaniel_regency",
+      "title": "Founder temporary incapacity installs available adult son Nathaniel as regent",
+      "rules_tested": [
+        "nathaniel_first_in_succession",
+        "reversible_regency"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-16",
+        "elapsed_seconds": 900.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 65.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": true,
+          "field_risk_warning_acknowledged": true,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "field",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "incapacitate_founder",
+        "new_status": "wounded",
+        "new_health": 22.0
+      },
+      "expected_outcome": "accepted",
+      "expected_reason": "Founder wound triggers a reversible regency led by adult son Nathaniel Mercer without duplicating roster entries.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-16",
+        "elapsed_seconds": 900.0,
+        "population": 96,
+        "available_workers": 92,
+        "care_labor_reserved": 1,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 62.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "patriot_00001",
+          "leadership_mode": "regency",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00002"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 22.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "wounded",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Assumed regency during founder's wound at 900 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      }
+    },
+    {
+      "id": "case_09_founder_recovery_ends_regency",
+      "title": "Founder recovery from temporary incapacity ends regency and restores founder command",
+      "rules_tested": [
+        "reversible_regency",
+        "roster_uniqueness"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-18",
+        "elapsed_seconds": 3600.0,
+        "population": 96,
+        "available_workers": 92,
+        "care_labor_reserved": 1,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 62.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "patriot_00001",
+          "leadership_mode": "regency",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00002"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 22.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "wounded",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Assumed regency during founder's wound at 900 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "founder_recover",
+        "new_health": 100.0
+      },
+      "expected_outcome": "accepted",
+      "expected_reason": "Founder recovery from temporary incapacity ends the regency and releases household care labor.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-18",
+        "elapsed_seconds": 3600.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 65.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Assumed regency during founder's wound at 900 seconds.",
+              "Concluded regency upon founder's recovery at 3600 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      }
+    },
+    {
+      "id": "case_10_founder_captured_skips_independent_nathaniel_council_picks_officer",
+      "title": "Founder captured while Nathaniel commands independently: council names eligible officer without recalling independent commander",
+      "rules_tested": [
+        "no_independent_commander_recalled",
+        "council_names_eligible_officer",
+        "reversible_regency"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-19",
+        "elapsed_seconds": 4200.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 2,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 65.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 2,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": true,
+          "field_risk_warning_acknowledged": true,
+          "first_person_officer_id": "patriot_00002"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "field",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "independent"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "commander",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "independent",
+            "force_id": "force_00001",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Joined the independent command of Nathaniel Mercer."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "independent",
+            "force_id": "force_00001",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment.",
+              "Joined the independent command of Nathaniel Mercer."
+            ]
+          }
+        ],
+        "autonomous_forces": [
+          {
+            "id": "force_00001",
+            "commander_id": "patriot_00001",
+            "commander": "Nathaniel Mercer",
+            "member_ids": [
+              "patriot_00001",
+              "patriot_00004"
+            ],
+            "strength": 2,
+            "loyalty": 87.0,
+            "stance": "seeking recruits",
+            "outside_player_control": true,
+            "support_enabled": true,
+            "supplies": {
+              "food": 8.0,
+              "ammunition": 12.0
+            }
+          }
+        ],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "capture_founder_after_lost_encounter",
+        "encounter_outcome": "lost",
+        "evacuated": false
+      },
+      "expected_outcome": "accepted",
+      "expected_reason": "Independent commander Nathaniel Mercer is not recalled; the council names eligible officer Sgt. Isaac Ward as acting regent.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-19",
+        "elapsed_seconds": 4200.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 2,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 59.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 2,
+        "command": {
+          "leader_id": "patriot_00002",
+          "leadership_mode": "regency",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": null
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 85.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "captured",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "independent"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "commander",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "independent",
+            "force_id": "force_00001",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Joined the independent command of Nathaniel Mercer."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Named acting regent by the council at 4200 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "independent",
+            "force_id": "force_00001",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment.",
+              "Joined the independent command of Nathaniel Mercer."
+            ]
+          }
+        ],
+        "autonomous_forces": [
+          {
+            "id": "force_00001",
+            "commander_id": "patriot_00001",
+            "commander": "Nathaniel Mercer",
+            "member_ids": [
+              "patriot_00001",
+              "patriot_00004"
+            ],
+            "strength": 2,
+            "loyalty": 87.0,
+            "stance": "seeking recruits",
+            "outside_player_control": true,
+            "support_enabled": true,
+            "supplies": {
+              "food": 8.0,
+              "ammunition": 12.0
+            }
+          }
+        ],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      }
+    },
+    {
+      "id": "case_11_no_eligible_officer_council_stays_active",
+      "title": "When neither Nathaniel nor any eligible officer is available, council remains active",
+      "rules_tested": [
+        "council_fallback_when_no_eligible_officer",
+        "no_independent_commander_recalled",
+        "unavailability_while_captured",
+        "unavailability_while_wounded"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-20",
+        "elapsed_seconds": 4500.0,
+        "population": 96,
+        "available_workers": 92,
+        "care_labor_reserved": 1,
+        "enlisted": 0,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 58.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 2,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": true,
+          "field_risk_warning_acknowledged": true,
+          "first_person_officer_id": null
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "field",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 80.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "captured"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "independent"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 80.0,
+            "loyalty": 92.0,
+            "status": "captured",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Captured at 4100 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "commander",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "independent",
+            "force_id": "force_00001",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Joined the independent command of Isaac Ward."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 35.0,
+            "loyalty": 73.0,
+            "status": "wounded",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": "household_care_required",
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Wounded at 4300 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "independent",
+            "force_id": "force_00001",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment.",
+              "Joined the independent command of Isaac Ward."
+            ]
+          }
+        ],
+        "autonomous_forces": [
+          {
+            "id": "force_00001",
+            "commander_id": "patriot_00002",
+            "commander": "Isaac Ward",
+            "member_ids": [
+              "patriot_00002",
+              "patriot_00004"
+            ],
+            "strength": 2,
+            "loyalty": 84.0,
+            "stance": "guarding roads",
+            "outside_player_control": true,
+            "support_enabled": true,
+            "supplies": {
+              "food": 8.0,
+              "ammunition": 12.0
+            }
+          }
+        ],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "incapacitate_founder",
+        "new_status": "wounded",
+        "new_health": 18.0
+      },
+      "expected_outcome": "accepted",
+      "expected_reason": "With Nathaniel captured, Isaac Ward independent, and no active eligible officer, the council remains active until a lawful appointment.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-20",
+        "elapsed_seconds": 4500.0,
+        "population": 96,
+        "available_workers": 91,
+        "care_labor_reserved": 2,
+        "enlisted": 0,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 55.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 2,
+        "command": {
+          "leader_id": null,
+          "leadership_mode": "council",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": null
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 18.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "wounded",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 80.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "captured"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "independent"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 80.0,
+            "loyalty": 92.0,
+            "status": "captured",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Captured at 4100 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "commander",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "independent",
+            "force_id": "force_00001",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Joined the independent command of Isaac Ward."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 35.0,
+            "loyalty": 73.0,
+            "status": "wounded",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": "household_care_required",
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Wounded at 4300 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "independent",
+            "force_id": "force_00001",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment.",
+              "Joined the independent command of Isaac Ward."
+            ]
+          }
+        ],
+        "autonomous_forces": [
+          {
+            "id": "force_00001",
+            "commander_id": "patriot_00002",
+            "commander": "Isaac Ward",
+            "member_ids": [
+              "patriot_00002",
+              "patriot_00004"
+            ],
+            "strength": 2,
+            "loyalty": 84.0,
+            "stance": "guarding roads",
+            "outside_player_control": true,
+            "support_enabled": true,
+            "supplies": {
+              "food": 8.0,
+              "ammunition": 12.0
+            }
+          }
+        ],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      }
+    },
+    {
+      "id": "case_12_founder_death_permanent_succession",
+      "title": "Founder death records cause and date and makes Nathaniel's succession permanent",
+      "rules_tested": [
+        "permanent_succession",
+        "death_cause_and_date_recorded",
+        "nathaniel_first_in_succession"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-21",
+        "elapsed_seconds": 5400.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 65.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": true,
+          "field_risk_warning_acknowledged": true,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "field",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "kill_founder",
+        "death_cause": "Musket volley at Alder Brook crossing",
+        "death_date": "1775-05-21"
+      },
+      "expected_outcome": "accepted",
+      "expected_reason": "Founder death is permanent with cause and date recorded; Nathaniel Mercer permanently succeeds.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-21",
+        "elapsed_seconds": 5400.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 58.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "patriot_00001",
+          "leadership_mode": "permanent_succession",
+          "permanent_succession": true,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00002"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 0.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "fallen",
+            "death_cause": "Musket volley at Alder Brook crossing",
+            "death_date": "1775-05-21"
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Permanently succeeded Gen. Elias Mercer on 1775-05-21."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      }
+    },
+    {
+      "id": "case_13_permanent_succession_blocks_founder_revival",
+      "title": "Fallen founder cannot recover or undo permanent succession",
+      "rules_tested": [
+        "no_revival",
+        "permanent_succession"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-22",
+        "elapsed_seconds": 6000.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 58.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "patriot_00001",
+          "leadership_mode": "permanent_succession",
+          "permanent_succession": true,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00002"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 0.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "fallen",
+            "death_cause": "Musket volley at Alder Brook crossing",
+            "death_date": "1775-05-21"
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Permanently succeeded Gen. Elias Mercer on 1775-05-21."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "founder_recover",
+        "new_health": 100.0
+      },
+      "expected_outcome": "rejected",
+      "expected_reason": "A fallen founder cannot be revived, and permanent succession cannot revert to regency or founder leadership.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-22",
+        "elapsed_seconds": 6000.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 58.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "patriot_00001",
+          "leadership_mode": "permanent_succession",
+          "permanent_succession": true,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00002"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 0.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "fallen",
+            "death_cause": "Musket volley at Alder Brook crossing",
+            "death_date": "1775-05-21"
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Permanently succeeded Gen. Elias Mercer on 1775-05-21."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      }
+    },
+    {
+      "id": "case_14_legacy_fallen_companion_no_revival",
+      "title": "Legacy save record explicitly marked fallen stays fallen and rejects revival",
+      "rules_tested": [
+        "no_revival",
+        "legacy_fallen_preserved"
+      ],
+      "before": {
+        "save_version": 2,
+        "campaign_date": "1775-05-12",
+        "elapsed_seconds": 1800.0,
+        "population": 95,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 3,
+        "local_enlisted": 2,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 64.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 0.0,
+            "loyalty": 73.0,
+            "status": "fallen",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Fell in the campaign at 1500 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "revive_or_heal_member",
+        "member_id": "patriot_00003",
+        "new_health": 50.0,
+        "target_status": "active"
+      },
+      "expected_outcome": "rejected",
+      "expected_reason": "Legacy records explicitly marked fallen must remain fallen with health 0.0 and cannot be revived.",
+      "after": {
+        "save_version": 2,
+        "campaign_date": "1775-05-12",
+        "elapsed_seconds": 1800.0,
+        "population": 95,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 3,
+        "local_enlisted": 2,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 64.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 0.0,
+            "loyalty": 73.0,
+            "status": "fallen",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Fell in the campaign at 1500 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      }
+    },
+    {
+      "id": "case_15_recall_independent_commander_rejected",
+      "title": "Independent commander cannot be recalled into direct player control or personal band",
+      "rules_tested": [
+        "no_independent_commander_recalled",
+        "roster_uniqueness"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-20",
+        "elapsed_seconds": 4800.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 2,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 65.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 2,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "independent"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "commander",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "independent",
+            "force_id": "force_00001",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Joined the independent command of Isaac Ward."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "independent",
+            "force_id": "force_00001",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment.",
+              "Joined the independent command of Isaac Ward."
+            ]
+          }
+        ],
+        "autonomous_forces": [
+          {
+            "id": "force_00001",
+            "commander_id": "patriot_00002",
+            "commander": "Isaac Ward",
+            "member_ids": [
+              "patriot_00002",
+              "patriot_00004"
+            ],
+            "strength": 2,
+            "loyalty": 84.0,
+            "stance": "guarding roads",
+            "outside_player_control": true,
+            "support_enabled": true,
+            "supplies": {
+              "food": 8.0,
+              "ammunition": 12.0
+            }
+          }
+        ],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "recall_independent_commander",
+        "member_id": "patriot_00002",
+        "force_id": "force_00001"
+      },
+      "expected_outcome": "rejected",
+      "expected_reason": "Commissioned independent commanders remain outside direct player control and cannot be recalled to the personal band.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-20",
+        "elapsed_seconds": 4800.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 2,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 65.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 2,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 100.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "independent"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "commander",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 100.0,
+            "loyalty": 86.0,
+            "status": "independent",
+            "force_id": "force_00001",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Joined the independent command of Isaac Ward."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "independent",
+            "force_id": "force_00001",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment.",
+              "Joined the independent command of Isaac Ward."
+            ]
+          }
+        ],
+        "autonomous_forces": [
+          {
+            "id": "force_00001",
+            "commander_id": "patriot_00002",
+            "commander": "Isaac Ward",
+            "member_ids": [
+              "patriot_00002",
+              "patriot_00004"
+            ],
+            "strength": 2,
+            "loyalty": 84.0,
+            "stance": "guarding roads",
+            "outside_player_control": true,
+            "support_enabled": true,
+            "supplies": {
+              "food": 8.0,
+              "ammunition": 12.0
+            }
+          }
+        ],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      }
+    },
+    {
+      "id": "case_16_prisoner_exchange_returns_once",
+      "title": "Captured prisoner returns through exchange once without duplicating roster entry or carried goods",
+      "rules_tested": [
+        "prisoner_return_via_exchange",
+        "no_duplicate_return",
+        "roster_uniqueness"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-23",
+        "elapsed_seconds": 7200.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 3,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 64.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 80.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "captured"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 80.0,
+            "loyalty": 86.0,
+            "status": "captured",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Captured after lost encounter at 720 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [],
+        "carried_goods_returned": {
+          "food": 0.0,
+          "ammunition": 0.0
+        }
+      },
+      "action": {
+        "type": "return_prisoner",
+        "member_id": "patriot_00002",
+        "method": "exchange",
+        "return_id": "return_exch_001",
+        "returned_goods": {
+          "food": 4.0,
+          "ammunition": 18.0
+        }
+      },
+      "expected_outcome": "accepted",
+      "expected_reason": "Prisoner returns to active duty in place under the same persistent ID with return_id and carried goods recorded once.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-23",
+        "elapsed_seconds": 7200.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 67.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 80.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 80.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Captured after lost encounter at 720 seconds.",
+              "Returned via prisoner exchange (return_exch_001) at 7200 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [
+          "return_exch_001"
+        ],
+        "carried_goods_returned": {
+          "food": 4.0,
+          "ammunition": 18.0
+        }
+      }
+    },
+    {
+      "id": "case_17_duplicate_prisoner_return_rejected",
+      "title": "Replaying a completed prisoner return is rejected with no duplicate companion or goods",
+      "rules_tested": [
+        "no_duplicate_return",
+        "roster_uniqueness"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-23",
+        "elapsed_seconds": 7260.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 67.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 80.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 80.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Captured after lost encounter at 720 seconds.",
+              "Returned via prisoner exchange (return_exch_001) at 7200 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [
+          "return_exch_001"
+        ],
+        "carried_goods_returned": {
+          "food": 4.0,
+          "ammunition": 18.0
+        }
+      },
+      "action": {
+        "type": "return_prisoner",
+        "member_id": "patriot_00002",
+        "method": "exchange",
+        "return_id": "return_exch_001",
+        "returned_goods": {
+          "food": 4.0,
+          "ammunition": 18.0
+        }
+      },
+      "expected_outcome": "rejected",
+      "expected_reason": "Duplicate return_id and already-active companion must be rejected without cloning member or carried goods.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-23",
+        "elapsed_seconds": 7260.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 67.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 80.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 80.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment.",
+              "Captured after lost encounter at 720 seconds.",
+              "Returned via prisoner exchange (return_exch_001) at 7200 seconds."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [
+          "return_exch_001"
+        ],
+        "carried_goods_returned": {
+          "food": 4.0,
+          "ammunition": 18.0
+        }
+      }
+    },
+    {
+      "id": "case_18_same_person_cannot_occupy_two_offices",
+      "title": "One person cannot simultaneously occupy both lieutenant and sergeant offices",
+      "rules_tested": [
+        "roster_uniqueness",
+        "no_double_time_commitment"
+      ],
+      "before": {
+        "save_version": 3,
+        "campaign_date": "1775-05-23",
+        "elapsed_seconds": 7320.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 67.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 80.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 80.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [
+          "return_exch_001"
+        ],
+        "carried_goods_returned": {
+          "food": 4.0,
+          "ammunition": 18.0
+        }
+      },
+      "action": {
+        "type": "assign_officer_role",
+        "member_id": "patriot_00001",
+        "role": "sergeant"
+      },
+      "expected_outcome": "rejected",
+      "expected_reason": "One companion cannot hold both lieutenant and sergeant offices or spend their time twice.",
+      "after": {
+        "save_version": 3,
+        "campaign_date": "1775-05-23",
+        "elapsed_seconds": 7320.0,
+        "population": 96,
+        "available_workers": 93,
+        "care_labor_reserved": 0,
+        "enlisted": 4,
+        "local_enlisted": 3,
+        "outside_enlisted": 1,
+        "party_cap": 100,
+        "community_support": 67.0,
+        "city_occupied": false,
+        "next_member_number": 5,
+        "next_force_number": 1,
+        "command": {
+          "leader_id": "founder",
+          "leadership_mode": "founder",
+          "permanent_succession": false,
+          "founder_in_field": false,
+          "field_risk_warning_acknowledged": false,
+          "first_person_officer_id": "patriot_00001"
+        },
+        "officers": [
+          {
+            "id": "founder",
+            "name": "Gen. Elias Mercer",
+            "role": "founder",
+            "relation": "Founder",
+            "health": 100.0,
+            "loyalty": 100.0,
+            "experience": 40.0,
+            "age": 48,
+            "member_id": "",
+            "status": "headquarters",
+            "death_cause": null,
+            "death_date": null
+          },
+          {
+            "id": "lieutenant",
+            "name": "Lt. Nathaniel Mercer",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "health": 100.0,
+            "loyalty": 92.0,
+            "experience": 8.0,
+            "age": 26,
+            "member_id": "patriot_00001",
+            "status": "active"
+          },
+          {
+            "id": "sergeant",
+            "name": "Sgt. Isaac Ward",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "health": 80.0,
+            "loyalty": 86.0,
+            "experience": 24.0,
+            "age": 39,
+            "member_id": "patriot_00002",
+            "status": "active"
+          }
+        ],
+        "party": [
+          {
+            "id": "patriot_00001",
+            "name": "Nathaniel Mercer",
+            "source": "local",
+            "trade": "merchant",
+            "trait": "ambitious",
+            "role": "lieutenant",
+            "relation": "Adult son",
+            "age": 26,
+            "health": 100.0,
+            "loyalty": 92.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00002",
+            "name": "Isaac Ward",
+            "source": "local",
+            "trade": "hunter",
+            "trait": "steadfast",
+            "role": "sergeant",
+            "relation": "Trusted veteran",
+            "age": 39,
+            "health": 80.0,
+            "loyalty": 86.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00003",
+            "name": "William Cooper",
+            "source": "local",
+            "trade": "miller",
+            "trait": "compassionate",
+            "role": "companion",
+            "relation": "Village acquaintance",
+            "age": 25,
+            "health": 100.0,
+            "loyalty": 73.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from local recruitment."
+            ]
+          },
+          {
+            "id": "patriot_00004",
+            "name": "Caleb Warren",
+            "source": "outside",
+            "trade": "carpenter",
+            "trait": "cautious",
+            "role": "companion",
+            "relation": "Outside volunteer",
+            "age": 28,
+            "health": 100.0,
+            "loyalty": 82.0,
+            "status": "active",
+            "force_id": "",
+            "death_cause": null,
+            "death_date": null,
+            "family_impact": null,
+            "history": [
+              "Joined the founder's company from outside recruitment."
+            ]
+          }
+        ],
+        "autonomous_forces": [],
+        "processed_return_ids": [
+          "return_exch_001"
+        ],
+        "carried_goods_returned": {
+          "food": 4.0,
+          "ammunition": 18.0
+        }
+      }
+    }
+  ]
+}

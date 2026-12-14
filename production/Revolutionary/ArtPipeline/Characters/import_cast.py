@@ -1,4 +1,4 @@
-"""UE editor commandlet only. Use Stage-Cast.ps1. Never replace an existing kit."""
+"""Rendered UE editor only. Use Stage-Cast.ps1. Never replace an existing kit."""
 import json
 import os
 from pathlib import Path

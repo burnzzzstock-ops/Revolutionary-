@@ -1,0 +1,22 @@
+REVOLUTIONARY | Internal Windows playtest
+
+Use the complete Windows directory from a verified candidate. Start
+Revolutionary.exe in this folder. Keep the Engine and Revolutionary
+subdirectories beside it. Do not overlay an older build or replace its saves.
+
+Prerequisites are under Engine\Extras\Redist\en-us. Unreal 5.9 supplies
+vc_redist.x64.exe and vc_redist.arm64.exe; older engine packages may supply
+UEPrereqSetup_x64.exe. GameInputRedist.msi is included only when enabled.
+Use only the matching prerequisite installer from the verified build, if needed.
+No Unreal Editor, Blender or Python is required to launch the packaged game.
+For first-run testing, use a separate Windows test profile to isolate local
+settings and saves. Keep existing campaigns backed up. Godot prototype saves
+are outside the scope of this Unreal test.
+
+Record the build checksum, map, configuration and exact steps for any issue.
+A successful package has not yet passed the interactive playtest. Keep logs
+private and review them before sharing.
+
+Internal candidate only. Retain all supplied engine, plugin, artwork and
+third-party notices. Before distribution, the release owner must review
+credits, asset provenance and redistributables for the exact build.

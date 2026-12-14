@@ -4,37 +4,42 @@ This is the Unreal 5.9 source path for the original Alder Brook militia kit. The
 
 ## Verify without Unreal
 
-From the project directory use PowerShell 7, Python 3.11+ and a 64-bit LLVM-MinGW clang++ compiler. Set $Kit to the absolute outputs/production-lanes/characters path and $Compiler to clang++.exe.
+From the project directory use PowerShell 7, Python 3.11+ and a 64-bit LLVM-MinGW clang++ compiler. Set `REV_ART_ROOT` to the directory containing `production-lanes` and `$Compiler` to the path of `clang++.exe`.
 
 ```powershell
+$Kit = (Resolve-Path (Join-Path $env:REV_ART_ROOT 'production-lanes/characters')).Path
 .\ArtPipeline\Characters\Check-Cast.ps1 -Kit $Kit -Compiler $Compiler
 .\ArtPipeline\Characters\Stage-Cast.ps1 -Kit $Kit -Action Import -WhatIf
 ```
 
-The offline pass checks the manifest, Blender reimport hashes and binary FBX records using ArtPipeline/fbx_probe.py. It checks the 22 bone parent links, model triangles, normalized weight streams, UV and coat tile presence, frame spacing, loop closure and changing curves. It compares the C++ display with Village and the economy calculation, including labor scarcity, partial work, paused time and campaign reload. The Python import script is parsed only. Captures and compiler outputs belong outside source control.
+The offline pass checks the manifest, Blender reimport hashes and binary FBX records using ArtPipeline/fbx_probe.py. It checks the 22 bone parent links, model triangles, normalized weight streams, UV and coat tile presence, frame spacing, loop closure and changing curves. It compares the C++ display with Village and the economy calculation, including labor scarcity, partial work, paused time and campaign reload. This offline pass parses the Python importer without launching the editor. Captures and compiler outputs belong outside source control.
 
 ## Import in Unreal
 
-Use a fresh local project copy. Set $EngineRoot to the installed 5.9 directory and $Lease to the full shared work/gpu-production.lock path. Compile the current editor target first. The script does not install software or update existing content.
+Use a fresh UE 5.9 project copy. Start with the [kit and ground guide](../README.md) for the full village. If the editor target is already built, skip the build line. The environment variables below identify the engine root and the shared GPU lock file.
 
 ```powershell
-.\Tools\Unreal.ps1 -Action Build -EngineRoot $EngineRoot -LockPath $Lease
-$Cast = @{ Kit=$Kit; EngineRoot=$EngineRoot; LockPath=$Lease }
-.\ArtPipeline\Characters\Stage-Cast.ps1 @Cast -Action Import
-.\ArtPipeline\Characters\Stage-Cast.ps1 @Cast -Action Smoke
-.\Tools\Unreal.ps1 -Action Play -EngineRoot $EngineRoot -LockPath $Lease
+$ue = @{ EngineRoot = $env:UE_ROOT; LockPath = $env:REV_GPU_LOCK }
+./Tools/Unreal.ps1 @ue -Action Build
+./ArtPipeline/Characters/Stage-Cast.ps1 @ue -Kit $Kit -Action Import
+./ArtPipeline/Characters/Stage-Cast.ps1 @ue -Kit $Kit -Action Smoke
+./Tools/Unreal.ps1 @ue -Action Play
 ```
 
-The import uses the editor Python commandlet, FbxImportUI and FBX factory with the process-local Interchange FBX flag disabled. It expects a vacant /Game/Revolutionary/Characters/AlderBrook. It first imports the officer with a new skeleton. The shorter jacket and both loops share the same skeleton. LOD1 enters each mesh through the skeletal mesh editor subsystem. The exporter bakes centimetres, so import scale is one. The ground pivot and toe direction are checked at runtime. The shader maps sRGB base color and linear ORM and adjusts the selected coat tile in material instances. Save happens after the importer checks names, skeleton, LOD counts and durations. Review Saved/Cast for a unique plan, log and receipt. An interrupted editor import can leave partial packages. Use a fresh copy for a retry.
+The import runs the editor Python script with offscreen D3D11 rendering and the standard FBX factory. It disables Interchange FBX for that process. It expects a vacant /Game/Revolutionary/Characters/AlderBrook. It first imports the officer with a new skeleton. The shorter jacket and both loops share the same skeleton. LOD1 enters each mesh through the skeletal mesh editor subsystem. The exporter bakes centimetres, so import scale is one. Runtime checks inspect the skeleton, LOD count and toe direction. Inspect ground contact visually. The shader maps sRGB base color and linear ORM and adjusts the selected coat tile in material instances. Save happens after the importer checks names, skeleton, LOD counts and durations. Review Saved/Cast for a unique plan, log and receipt. An interrupted editor import can leave partial packages. Use a fresh copy for a retry.
 
-The -VillageCastSmoke entry point requires a complete imported set, a single-node animation instance per visible figure and a switch to walking on the probe formation. It exits with REVOLUTIONARY_CAST_PASS on success. This NullRHI check cannot verify rendered poses. Test -VillageBlockout separately to force stand-ins. The original -VillageSmoke remains a chapter test. The cook directory in Config/DefaultGame.ini keeps the dynamically loaded assets.
+## Verified in UE 5.9
+
+The rendered import logged `REVOLUTIONARY_CAST_IMPORTED` on UE 5.9.0 build 61469031. The receipt under `Saved/Cast/*.receipt.json` lists eight assets. Two skeletal meshes share a 22-bone skeleton, with two LODs per mesh. The set also includes two textures, one material, a three-second idle loop and a one-second walk loop.
+
+The separate `-Action Smoke` run logged `REVOLUTIONARY_CAST_PASS`. It uses `-VillageCastSmoke -NullRHI` to verify a single-node animation instance on each visible figure and a walking clip on at least one figure after the formation moves. It cannot inspect pixels. The chapter test uses `-VillageSmoke`. A separate packaged D3D11 run captured two 3840 × 2160 village views. These frames do not exercise every outfit, LOD or animation phase.
 
 ## Visual review
 
-Verify two clothing cuts and four presentations. Patriots use the short brown jacket, officers the indigo long coat, the British formation a red variation of that long coat, and civilian workers a green variation of the short jacket. These are visual assignments for a fictional scene. They are neither distinct historical uniforms nor additional custom rigs. Check the material switches after a cook, including the atlas V orientation. Look for 180–182 cm standing height, grounded feet, visibly different loop phases, no new motion under a held modal or tactical pause, and no duplicate body at the officer camera. Check both LOD distances and facing on east-west travel.
+Verify two clothing cuts and four presentations. Patriots use the short brown jacket, officers the indigo long coat, the British formation a red variation of that long coat, and civilian workers a green variation of the short jacket. These are visual assignments for a fictional scene. All four looks use the same fictional rig. Check the material switches after a cook, including the atlas V orientation. Look for 180–182 cm standing height, grounded feet, visibly different loop phases, no new motion under a held modal or tactical pause, and no duplicate body at the officer camera. Check both LOD distances and facing on east-west travel.
 
 Active civilians represent actual assigned job seats. The starting village has six farmers, four lumber workers and four artisans. The shared economy allocator chooses the occupied seats in building order. The next-second workshop output is computed on copied inventory so unpaid artisan seats wait. Houses provide no jobs. Paths are short, illustrative walks along each frontage, with deterministic pauses. They do not add production or new persistent citizens. The British contingent visualizes the existing abstract defense. Travel uses one 96 cm stride per walk cycle. There is no run clip, task-specific performance, collision solution, foot IK or measured crowd-performance claim.
 
 ## API references
 
-The pipeline follows Epic's [FBX import options](https://dev.epicgames.com/documentation/unreal-engine/fbx-import-options-reference-in-unreal-engine) and [Interchange feature flags](https://dev.epicgames.com/documentation/unreal-engine/importing-assets-using-interchange-in-unreal-engine). The available [skeletal mesh editor subsystem](https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/SkeletalMeshEditorSubsystem) and [component API](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/USkeletalMeshComponent?application_version=5.8) references currently expose 5.8 signatures. Generated Python properties, C++ and UHT must be verified against the installed 5.9 build before sign-off.
+The pipeline follows Epic's [FBX import options](https://dev.epicgames.com/documentation/unreal-engine/fbx-import-options-reference-in-unreal-engine) and [Interchange feature flags](https://dev.epicgames.com/documentation/unreal-engine/importing-assets-using-interchange-in-unreal-engine). The available [skeletal mesh editor subsystem](https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/SkeletalMeshEditorSubsystem) and [component API](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/USkeletalMeshComponent?application_version=5.8) references currently expose 5.8 signatures. The verification above records the actual 5.9 importer and runtime results. Repeat the import and smoke test in a separate project copy when checking UE 5.8 compatibility.

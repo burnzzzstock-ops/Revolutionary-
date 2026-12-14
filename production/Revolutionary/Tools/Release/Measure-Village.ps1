@@ -1,0 +1,64 @@
+#requires -Version 7.0
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$GameDir,
+    [Parameter(Mandatory)][string]$OutputDir,
+    [Parameter(Mandatory)][string]$LockPath,
+    [ValidateSet('2160','1440')][string]$Height='2160'
+)
+# Measure a freshly started chapter in the cooked Development build.
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path -LiteralPath $GameDir).Path
+$exe = Join-Path $root 'Revolutionary/Binaries/Win64/Revolutionary.exe'
+if (!(Test-Path -LiteralPath $exe -PathType Leaf)) {throw 'Expected the packaged Win64 Development game.'}
+$width = if ($Height -eq '2160') {3840} else {2560}
+$target = [IO.Path]::GetFullPath($OutputDir)
+if ($target -eq $root -or $target.StartsWith($root+'\',[StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Select an output folder outside the package.'
+}
+if (Test-Path -LiteralPath $target) {throw 'Use a new output folder for each measurement.'}
+$null = New-Item -ItemType Directory -Path $target
+$log = Join-Path $target 'village.log'
+$profile = Join-Path $target 'TestUser'
+$flags = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Play 4K.cmd') -Raw
+if ($flags -notmatch '-ExecCmds="([A-Za-z0-9., ]+)"') {throw 'Missing expected quality settings.'}
+$options = @('-VillageFrame','-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY=$Height",
+    '-ForceRes','-NoSaveConfig','-NoSplash','-nop4','-nosound','-unattended','-NoVSync','-NoLoadingScreen',
+    ('-ExecCmds="t.IdleWhenNotForeground 0,'+$Matches[1]+'"'),('-UserDir="'+$profile+'"'),('-abslog="'+$log+'"'))
+& "$PSScriptRoot/../With-GpuLease.ps1" -LockPath $LockPath -Task {
+    $launch = Start-Process -FilePath $exe -ArgumentList $options -WorkingDirectory $root -WindowStyle Hidden -PassThru
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    $peak = 0L
+    while (!$launch.WaitForExit(500)) {
+        if ($watch.Elapsed.TotalSeconds -gt 360) {
+            $launch.Kill()
+            throw 'Frame test exceeded six minutes.'
+        }
+        $launch.Refresh()
+        $peak = [Math]::Max($peak,$launch.PeakWorkingSet64)
+    }
+    if ($launch.ExitCode -ne 0) {throw "Game returned $($launch.ExitCode). See $log"}
+    $lines = Get-Content -LiteralPath $log
+    if (!($lines -match 'REVOLUTIONARY_FRAME_PASS count=4 ') -or
+        !($lines -match 'r.ScreenPercentage = "100"') -or !($lines -match 'r.DynamicRes.OperationMode = "0"')) {
+        throw "Frame or resolution check failed. See $log"
+    }
+    $results = foreach ($i in 0..3) {
+        $name = @('overview','village-close','panorama','crossing')[$i]
+        $frame = @($lines -match "REVOLUTIONARY_FRAME_WRITTEN index=$i width=$width height=$Height ")
+        $timing = @($lines -match "REVOLUTIONARY_FRAME_TIMING view=$i ")
+        if ($frame.Count -ne 1 -or $timing.Count -ne 1) {throw "Missing result for $name"}
+        $copy = @(Get-ChildItem -LiteralPath "$profile/Saved/VillageFrames" -Recurse -Filter "$name.png" -File)
+        if ($copy.Count -ne 1) {throw "Missing $name.png"}
+        $record = [ordered]@{view=$name; width=$width; height=[int]$Height; sha256=(Get-FileHash -LiteralPath $copy[0].FullName).Hash}
+        foreach ($pair in [regex]::Matches($timing[0],'\b(samples|mean_ms|p50_ms|p95_ms|p99_ms|max_ms|fps)=([\d.]+)')) {
+            $record[$pair.Groups[1].Value] = [double]::Parse($pair.Groups[2].Value,[Globalization.CultureInfo]::InvariantCulture)
+        }
+        if ($record.Count -ne 11 -or $record.samples -lt 96) {throw 'Truncated timing sample.'}
+        [pscustomobject]$record
+    }
+    $results | Export-Csv -LiteralPath "$target/timing.csv"
+    $results | Format-Table view,width,height,samples,mean_ms,p50_ms,p95_ms,p99_ms,max_ms,fps
+    Write-Output ("Peak game working set {0:N1} MiB" -f ($peak/1MB))
+    Write-Output "Captures saved under $profile/Saved/VillageFrames"
+}

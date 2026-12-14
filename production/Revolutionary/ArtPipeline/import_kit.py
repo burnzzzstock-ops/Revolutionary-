@@ -1,4 +1,4 @@
-"""Unreal Editor entry point. Run with -run=pythonscript. See README.md."""
+"""Unreal Editor entry point. Use Stage.ps1 with -ExecutePythonScript. See README.md."""
 import json
 import os
 from pathlib import Path

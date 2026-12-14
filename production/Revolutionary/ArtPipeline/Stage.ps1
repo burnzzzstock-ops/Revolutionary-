@@ -35,7 +35,7 @@ $expected = Get-Content -LiteralPath $plan -Raw -Encoding UTF8 | ConvertFrom-Jso
     $restore = $env:REVOLUTIONARY_ART_PLAN
     try {
         $env:REVOLUTIONARY_ART_PLAN = $plan
-        & $editor $project -run=pythonscript "-script=$script" -unattended -nop4 -nosplash -nullrhi
+        & $editor $project "-ExecutePythonScript=$script" -unattended -nop4 -nosplash -nosound -NoSaveConfig -RenderOffscreen -d3d11 "-ini:Engine:[DevOptions.Shaders]:PercentageUnusedShaderCompilingThreads=75"
         if ($LASTEXITCODE -ne 0) { throw "Editor exited with code $LASTEXITCODE. Check Saved/Logs." }
     } finally {
         $env:REVOLUTIONARY_ART_PLAN = $restore
