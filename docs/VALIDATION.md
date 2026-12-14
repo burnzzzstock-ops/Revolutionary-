@@ -1,5 +1,15 @@
 # Game validation
 
+## Unreal 0.10.1 · A clearer crossing
+
+The revised HUD leaves the left and center open to world input during the live defense and combines the watch along the bottom. In the 1600 × 900 layout, the overhead center is clear from y 199 to 725 up to x 1243. The first-person center is clear across the width from y 94 to 725. Occupied and ordinary village layouts retain their existing controls. The injury text separates Daniel’s earlier loyalty loss from the free replacement. The care offer now shows village food.
+
+All 28 portable programs and all six 5.9 automation tests passed. The package passed data validation, cooking and file verification. All 224 inputs matched the live files and the build snapshot. Changes from 0.10 cover four interface files, two tests and the project version. The SHA-256 of the input manifest is fc4bc7b743f7edfdfc34797ff3db6abe1d4528045d19462513e2f5a284406d5f. We verified all 47 Windows ZIP entries. The Windows ZIP SHA-256 is 241f5381ff19198d7ccb96a66e0db8890b03f2ef2996fb2f4b220996f782b9b8.
+
+Four packaged launches checked the chapter, cast and workforce save and restore. We recorded six D3D12 runs covering 24 [timing windows](PERFORMANCE.md) at two resolutions and repeated four windows after a severe slowdown. The crossing tests kept the same simulation across overhead and officer view, held the crossing and completed Jonas’s shift. Care images show the recovery offer before treatment. Comparisons use independent scripted runs. Position and timing can differ. A separate 5.8 editor compiled from 61 matching source files. The new 5.9 player also loaded a disposable copy of both 0.10 workforce saves without changing either file. Runtime results cover only 5.9.
+
+**Important performance limit.** With the same executable and settings at 1440p, the four workforce views averaged 2.88–3.29 FPS in one process and 96.02–142.95 FPS on the repeat. We kept both runs. Neither adapter occupancy nor memory totals identify the cause. Stable 60 FPS remains unverified.
+
 ## Unreal 0.10 · Who comes home?
 
 **Verified Windows build.** The 5.9 editor compiled. Data validation, all six Unreal automation tests, cooking, packaging, launch checks and file verification passed. We compared all 224 input hashes with the game and its isolated project. The input manifest SHA-256 is 36c9be3578ffd1984beec272194bbf6093123c9757846150afd73bddefbed49c. The editable project includes 40 imported Unreal assets and omits the test injected during packaging. An isolated 5.8 editor compiled with the same 61 C++ project source files. Runtime testing covers 5.9.

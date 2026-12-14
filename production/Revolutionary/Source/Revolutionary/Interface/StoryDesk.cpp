@@ -340,13 +340,16 @@ void familyPage(PageArt &a,const Story& s) {
         } else if(away) {
             story=s.shift.duty==Duty::Shelter?
                 "The family have barred the door. Jonas can return when the crossing is safe. His relief hand will go back to the available workers.":
-                "Jonas hurt his leg on the way home. Daniel lost 6 loyalty. He can recover after the village holds the crossing.";
+                "When Jonas hurt his leg, Daniel lost 6 loyalty. Jonas can recover once the village holds the crossing.";
             if(s.occupied())a.line(614,398,810,"The village is occupied. Work and care must wait.",18,rust,true);
             else if(s.canTend()) {
-                a.line(614,388,810,"Recovery in "+number((s.shift.rest+Hz-1)/Hz)+"s. Spend 4 food for immediate care.",18,leaf,true);
-                a.button({1022,487,422,55},"H","Care for Jonas     /     4 food",s.town.food>=4?"":"Need 4 food");
+                a.line(614,388,810,"Recovery in "+number((s.shift.rest+Hz-1)/Hz)+"s. The village has "+number(s.town.food)+" food.",18,leaf,true);
+                a.button({s.canCover()?1022.f:614.f,487,422,55},"H","Care for Jonas     /     4 food",s.town.food>=4?"":"Need 4 food");
             }
-            if(s.canCover())a.button({614,487,393,55},"Y","Call "+s.civilianName(s.nextVolunteer()));
+            if(s.canCover()){
+                a.line(614,434,820,"A relief hand can cover this shift at no fee.",17,leaf);
+                a.button({614,487,393,55},"Y","Call "+s.civilianName(s.nextVolunteer()));
+            }
             else if(!s.occupied() && !s.shift.cover)
                 a.line(614,434,820,"Check the crew size and available hands in the Work Book.",16,leaf);
         } else if(s.shift.duty==Duty::Late) {
@@ -576,14 +579,34 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
     } else {
         const bool current = recovering(s);
         const bool retreat = openingRaid(s) || lostOpening(s);
+        const bool battle = s.defense==Defense::Approaching && !current && !s.occupied() && !field.holdsClock();
         if (s.occupied())
             campFrame(a, s);
         else
-            a.f = field.paint(s, mx, my, s.page < 6, s.closed() || current, true);
-        if (!field.holdsClock()) {
+            a.f = field.paint(s, mx, my, s.page < 6, s.closed() || current, true, battle);
+        if (battle) {
+            const float y = s.officer ? 20.f : 125.f;
+            const float x = s.officer ? 194.f : 24.f;
+            a.panel({x,y,1199,74},pine);
+            a.block({x,y,4,74},gold);
+            a.line(x+18,y+9,390,"Alder Brook Bridge",19,gold,true);
+            const auto objective=s.objective();
+            a.line(x+18,y+39,542,objective.empty()?"Keep the company together at the crossing.":objective,16,white);
+            if(s.recovery.active())a.button({x+417,y+5,133,32},"Y","Ledger");
+            a.button({x+570,y+15,147,44},"N",retreat?"Retreat":"Petitions");
+            a.button({x+725,y+15,145,44},"I","Records");
+            a.button({x+878,y+15,148,44},"K","Household");
+            a.button({x+1034,y+15,148,44},"J","Jobs");
+            watch::paint(a.f,s);
+            if(!s.officer)a.button({1038,813,162,44},"O","Crossing");
+            else a.button({1038,813,162,44},"C","Rally");
+            // Paint feedback inside the footer. No dispatch over the terrain.
+            if(!notice.empty())a.line(46,846,942,notice,15,gold,true);
+            else if(s.message.find("British column approaching")!=0 && s.message!="Defense already underway.")
+                a.line(46,846,942,s.message,15,muted);
+            return std::move(a.f);
+        } else if (!field.holdsClock()) {
             watch::paint(a.f, s);
-            if(!s.officer && s.defense==Defense::Approaching)
-                a.button({1056,532,147,42},"O","Crossing");
             const float y = s.officer && !s.occupied() ? 21.f : 125.f;
             const bool history = s.recovery.active() && !current;
             // Keep the existing right-hand controls in the friendly village.

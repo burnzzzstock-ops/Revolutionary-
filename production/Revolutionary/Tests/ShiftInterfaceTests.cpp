@@ -16,6 +16,20 @@ int main() {
                 return 1;
             }
             const auto frame=ui.paint(s);
+            auto shows=[&](const std::string& text){
+                for(const auto& item:frame.items)if(item.text.find(text)!=std::string::npos)return true;
+                return false;
+            };
+            if(hurt && view==1){
+                VERIFY(shows("Daniel lost 6 loyalty") && shows("at no fee"));
+                VERIFY(s.canCover() && !s.canTend());
+            }
+            if(hurt && view==3){
+                VERIFY(shows("village has "+std::to_string(s.town.food)+" food"));
+                bool left=false;
+                for(const auto& b:frame.buttons)if(b.key=="H")left=b.box.x==614;
+                VERIFY(left && !s.canCover() && s.canTend());
+            }
             for(const auto& a:frame.items) {
                 const auto p=a.box;
                 VERIFY(p.x>=0 && p.y>=0 && p.x+p.w<=1600 && p.y+p.h<=900);

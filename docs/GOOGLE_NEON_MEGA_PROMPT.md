@@ -4,11 +4,13 @@ Prepared December 13, 2026, using current official Google documentation. Native 
 
 ## Active handoff · The next homestead
 
-Start with [the Unreal 0.10 guide](../production/Revolutionary/PLAY-WINDOWS.md), [the decisions](SLICE_DECISIONS.md), [validation](VALIDATION.md), [measurements](PERFORMANCE.md) and [the Neon report](NEON_REPORT.md). Use Unreal 5.9 for production and a separate project copy for 5.8 compatibility. Keep [Godot 0.6](PLAY.md) playable, preserve 0.2 history and retain both generations of saved games.
+Start with [the Unreal 0.10.1 guide](../production/Revolutionary/PLAY-WINDOWS.md), [the decisions](SLICE_DECISIONS.md), [validation](VALIDATION.md), [measurements](PERFORMANCE.md) and [the Neon report](NEON_REPORT.md). Use Unreal 5.9 for production and a separate project copy for 5.8 compatibility. Keep [Godot 0.6](PLAY.md) playable, preserve 0.2 history and retain both generations of saved games.
 
 Play both sides of Who comes home? before changing the village. Follow one person through Jonas Fiske’s absence, relief, injury and return with K and J. Compare C then B against a delayed order and watch the crossing with O. Enter Nathaniel’s view with Tab. Test retreat, recapture, a return to work, Daniel’s commission and the letter. Preserve the same IDs, orders, stocks, injuries, duty and chain of command across a restart.
 
 Give the player a real choice about where the next household lives. Start with one house on the existing terrain. Preview the footprint, entrance, road access, cost and effect on available workers. Explain an invalid location. Preserve a clear path for the wagon, people and patrols. Let the player cancel the preview without charge. Show materials arriving and a named crew raising the frame before anyone can move in. Fit the new building into the original Blender village kit. Test an interrupted build, a full housing register and a save during construction. Reject duplicate deliveries and keep existing plots valid.
+
+Start with the [two construction stages](../art/construction/README.md) and [three-stage Blender study](../art/homestead_study.py). These are checked source assets awaiting a real Unreal import. Match their origin and the existing completed house. Keep the new terrain input area clear during a defense. Check the same footprint and entrance at each stage, plus the transition from a saved, unfinished build.
 
 Measure the same eight reference cameras and four moving crossing windows at native 3840 × 2160 and 2560 × 1440. Add a longer walk past the house, delivery and recovery. Trace long frame intervals with current memory and background GPU use. Keep sustained 1440p/60 as the target. Do not extrapolate the small encounter to 5,000 people.
 

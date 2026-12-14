@@ -4,7 +4,7 @@
 
 Use [the current decisions](SLICE_DECISIONS.md) and [test results](VALIDATION.md) before interpreting the historic staging paths below. The production project is tracked under production/Revolutionary. The working reference is Godot 0.6. A staged file is eligible for review only after its private checks pass. Only the coordinator merges into shared sources. These lanes describe responsibilities, independent of how many can run concurrently.
 
-## Unreal 0.10 handoff
+## Unreal 0.10.1 handoff
 
 A coordinator and up to three specialists worked concurrently. New assignments used available slots as work finished. The campaign, character art and independent checks had separate owners. One build process held the shared GPU lock at a time.
 
@@ -14,9 +14,9 @@ A coordinator and up to three specialists worked concurrently. New assignments u
 | Encounter | Timed movement, local leadership, morale, progress and withdrawal | CrossingDefenseTests, CrossingCastTests, [measurements](PERFORMANCE.md) |
 | Motion and art | Curved reins, a wider clay turn and recognizable independent patrols | DraftTeamTests, CartPathTests and Blender export checks |
 | Persistence | Versioned duty and victory records with earlier formats retained | Schema validator, repeated-defense fixtures and [validation](VALIDATION.md) |
-| Production | Unreal package, controls, gallery, reference cameras and review | [Player guide](../production/Revolutionary/PLAY-WINDOWS.md) and [review notes](NEON_REPORT.md) |
+| Production | Unreal package, controls, gallery, reference cameras and review | [Player guide](../production/Revolutionary/PLAY-WINDOWS.md) and [review notes](NEON_REPORT.md) including the care screen recheck |
 
-For the next house, divide work among footprint and road validation, materials and crew accounting, and an editable Blender construction kit. One coordinator owns input, visible placement feedback, migration and the packaged test. Rotate independent review in as soon as a first version can be exercised. Preserve the previous build.
+The follow-up reduced field obstructions, clarified care costs and added click tests. A separate specialist delivered [the Blender construction stages](../art/construction/README.md). For the next house, divide work among footprint and road validation, materials and crew accounting, and live staging of the construction kit. One coordinator owns input, visible placement feedback, migration and the packaged test. Rotate independent review in as soon as a first version can be exercised. Preserve the previous build.
 
 ## Historical staging assignments
 

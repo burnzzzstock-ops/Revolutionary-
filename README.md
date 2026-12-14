@@ -1,6 +1,10 @@
 # Revolutionary
 
-**Unreal 0.10 · Who comes home?** is the current Windows development version. Bring Jonas Fiske home before danger or ask him to keep working. Then lead his neighbours through a moving, staged crossing encounter where nearby officers, morale and supplies affect the outcome.
+**Unreal 0.10.1 · Who comes home?** is the current Windows development version. Bring Jonas Fiske home before danger or ask him to keep working. Then lead his neighbours through a moving, staged crossing encounter where nearby officers, morale and supplies affect the outcome.
+
+During a defense, the new watch runs along the bottom of the screen. The village controls move to the right. Use the open center and left for movement orders. The family book identifies free relief and shows what the village can afford when Jonas needs care.
+
+The [foundation and timber frame](art/construction/README.md) are editable Blender assets for the next construction feature. The [three-stage study](art/homestead_study.py) compares them with the finished house. The two intermediate stages have not yet been imported into the game.
 
 After the fourth petition, open **K**. **H** sends Jonas home, **U** asks for a late shift, and **Y** calls an available relief hand while he is away. Late work adds food or timber but risks injury if the crossing falters. Once the village is safe, an injured Jonas recovers over 45 simulation seconds, or **K**, then **H** spends 4 food on immediate care. The Work Book keeps the absence, replacement and return attached to the same people.
 
@@ -14,7 +18,7 @@ After the repairs, **K**, **N**, then **1** reviews Daniel Sawyer for an indepen
 
 [Play the chapter](production/Revolutionary/PLAY-WINDOWS.md) · [Build and test Unreal](production/Revolutionary/README.md) · [Blender teamster](production/Revolutionary/ArtPipeline/Teamster/README.md) · [Test coverage](docs/VALIDATION.md) · [Performance evidence](docs/PERFORMANCE.md)
 
-All **28 portable suites and six Unreal automation tests** passed for 0.10. [Validation](docs/VALIDATION.md) records completed checks, and [performance](docs/PERFORMANCE.md) keeps earlier measurements separate from new evidence. The new `Stand` capture follows a live defense. `Shelter` and `Care` inspect household screens after scripted gameplay steps. Older posed wagon and patrol studies do not establish live encounter performance.
+All **28 portable suites and six Unreal automation tests** passed for 0.10.1. One 1440p workforce run slowed to about 3 FPS. A repeat with unchanged settings reached 96–143 FPS. Both are in the report and the cause remains open. [Validation](docs/VALIDATION.md) records completed checks, and [performance](docs/PERFORMANCE.md) keeps earlier measurements separate from new evidence. The new `Stand` capture follows a live defense. `Shelter` and `Care` inspect household screens after scripted gameplay steps. Older posed wagon and patrol studies do not establish live encounter performance.
 
 Launch `Revolutionary.exe` in the extracted Windows game folder. The optional `Play 1440p.cmd` and `Play 4K.cmd` launchers request fixed resolutions with the same quality settings. All three use the same saves. The 0.7 and 0.8 workforce test saves both loaded in 0.9.
 
@@ -30,7 +34,7 @@ The Godot reference includes 24 illustrated founding companions, six decisions, 
 
 Manor Lords-like village and economic management is the main game. Battles take their personal stakes and posse atmosphere from The Patriot, with a Bannerlord-like band of at most **100 members** and a maximum major-battle target of **5,000 soldiers total across all factions**. Named companies, appointments, council policies and independent commissions are implemented. Generals recruit and report through campaign records, with small local patrols visible in Unreal. Fit and supplied guards can help when they actually reach the crossing. Larger autonomous armies, richer relationships, negotiation and live family succession remain development targets.
 
-The continuous Skyrim-like thirteen-colony world and seven starts remain the world direction. Godot supplies seven starts on a compressed continuous scaffold. Unreal 0.10 contains one village and its crossing, with fixed construction plots and a staged abstract defense. First-person play provides officer movement and command. The household feature covers one authored family. The larger world, individual battle simulation and full family campaign remain unfinished.
+The continuous Skyrim-like thirteen-colony world and seven starts remain the world direction. Godot supplies seven starts on a compressed continuous scaffold. Unreal 0.10.1 contains one village and its crossing, with fixed construction plots and a staged abstract defense. First-person play provides officer movement and command. The household feature covers one authored family. The larger world, individual battle simulation and full family campaign remain unfinished.
 
 The separate [Spawn development project](https://www.spawn.co/@burnzzz0/game-2@dev) uses Spawn 7 and is live in the dev room at commit `138c6776d9dc758ac309df801c2349f639ca0b96`. Its clean compile, 20 actual gameplay checks and pure-rule conservation checks passed. It includes the basic village, named band, officer control, supplies, council choices, independent commissions and a 16-raider encounter. Public publication has not occurred. [Controls and exact boundaries](docs/SPAWN_STATUS.md).
 

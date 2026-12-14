@@ -1,5 +1,6 @@
 #include "Interface/StoryDesk.h"
 #include "Interface/FieldWatch.h"
+#include "Private/Tests/BrookSmoke.h"
 #include <cstdio>
 #include <cstdlib>
 using namespace rev;
@@ -16,7 +17,69 @@ static void layout(const Frame& f){
 static bool tap(StoryDesk& ui,Story& s,const std::string& token){
     const auto f=ui.paint(s);for(const auto& b:f.buttons)if(b.key==token)return ui.click(s,b.box.x+b.box.w*.5f,b.box.y+b.box.h*.5f);return false;
 }
+static void defenseLayout(StoryDesk& ui,Story& s) {
+    const auto frame=ui.paint(s);
+    layout(frame);
+    const bool pov=s.officer!=0;
+    // Includes the former left build menu, central readout and lower deck.
+    for(int x=25;x<=(pov?1575:1240);x+=35)for(int y=pov?96:200;y<726;y+=25) {
+        CHECK(!frame.covered(x,y));
+        CHECK(!ui.click(s,x,y));
+    }
+    for(const auto& a:frame.items)if(!a.text.empty())
+        for(const auto& b:frame.items)if(&a!=&b && !b.text.empty())CHECK(!overlap(a.box,b.box));
+    for(const char* word:{"Defense /","Fit ","Morale ","Officer","Carried /","Camp reserve /","Order /","Household","Records"})
+        CHECK(contains(frame,word) || (std::string(word)=="Officer" && contains(frame,"No officer")));
+    CHECK(!contains(frame,"British column approaching"));
+    CHECK(!contains(frame,"Defense ends in"));
+    auto button=[&](const char* key){
+        for(const auto& b:frame.buttons)if(b.key==key)return true;
+        return false;
+    };
+    for(const char* k:{"Tab","J","I","K","N","C","Space","Z"})CHECK(button(k));
+    if(pov) {
+        CHECK(contains(frame,"Health")&&contains(frame,"Command")&&!button("O"));
+    } else {
+        for(const char* k:{"1","2","3","4","R","T","P","Q","O","B","X","V","H"})CHECK(button(k));
+        for(const char* label:{"FOOD","TIMBER","TREASURY","ARMS","ROUNDS","ASSIGNED","COMPANY","Wagon","Cargo"})
+            CHECK(contains(frame,label));
+        const Bounds wagon{1446,140,111,40};
+        CHECK(frame.covered(1450,147));
+        for(const auto& b:frame.buttons)CHECK(!overlap(b.box,wagon));
+        for(const auto& t:frame.items)if(!t.text.empty())CHECK(!overlap(t.box,wagon));
+    }
+}
+static void liveWatch() {
+    Story s;
+    StoryDesk ui;
+    CHECK(startLiveWatch(s,ui));
+    defenseLayout(ui,s);
+    CHECK(tap(ui,s,"O")&&ui.takeCrossingView());
+    CHECK(tap(ui,s,"Space")&&s.paused);
+    CHECK(tap(ui,s,"Space")&&!s.paused);
+    CHECK(tap(ui,s,"Z")&&s.slow);
+    CHECK(tap(ui,s,"Z")&&!s.slow);
+    CHECK(tap(ui,s,"C"));
+    s.step(17*Hz);
+    CHECK(tap(ui,s,"Tab")&&s.officer==1);
+    defenseLayout(ui,s);
+    CHECK(tap(ui,s,"C")&&s.delay>0);
+    CHECK(tap(ui,s,"Tab")&&!s.officer);
+    CHECK(tap(ui,s,"Q")&&s.officer==2);
+    CHECK(tap(ui,s,"Tab")&&!s.officer);
+    s.step(25*Hz);
+    defenseLayout(ui,s);
+    CHECK(contains(ui.paint(s),"Progress secured"));
+    CHECK(tap(ui,s,"P")&&ui.holdsClock());
+    CHECK(ui.key(s,"Esc")&&!ui.holdsClock());
+    CHECK(tap(ui,s,"N")&&ui.holdsClock());
+    CHECK(ui.key(s,"Esc")&&!ui.holdsClock());
+    s.step(3*Hz);
+    CHECK(s.defense==Defense::Won && !contains(ui.paint(s),"Defense /"));
+    CHECK(ui.paint(s).covered(100,300)); // normal village menu restored
+}
 int main(){
+    liveWatch();
     Story s;StoryDesk ui;ui.reset();
     CHECK(!watch::read(s).visible);
     s.defense=Defense::Approaching;s.raid=0;s.pressure=12;

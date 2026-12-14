@@ -1,4 +1,4 @@
-# Revolutionary 0.10 development | The Return Fare
+# Revolutionary 0.10.1 development | The Return Fare
 
 **Who comes home?** The **K** family book now lets you call Jonas home or ask him to work through the crossing alarm. His actual workplace loses a hand when he is sheltered or hurt. You can appoint a relief worker and see who returns after the village is safe. The earlier fare still adds 0.05 food per simulation second at his farm after cash payment, or 0.04 timber at his yard after feed payment. Both require the first delivery and his actual employment.
 
@@ -77,7 +77,7 @@ The Python inspector independently checks village 1/3/4/5 and ALDER1. For ALDER2
 
 ## Build the Unreal candidate
 
-Use Unreal **5.9** for the production project, imports, packaging and visual checks. Use [the isolated-engine procedure](Tools/DUAL-UE.md) only for the separate **5.8 compilation check**. That clone is not the art import or packaged-play project. The earlier 0.8 editor target compiled in 5.8, which does not establish 0.10 packaging or rendering compatibility there.
+Use Unreal **5.9** for the production project, imports, packaging and visual checks. Use [the isolated-engine procedure](Tools/DUAL-UE.md) only for the separate **5.8 compilation check**. That clone is not the art import or packaged-play project. The 0.10.1 editor target compiled in 5.8. Runtime verification covers 5.9.
 
 Set `$EngineRoot` to the installed folder containing `Engine`, `$CacheRoot` to writable cache storage, and `$Lease` to the absolute shared `gpu-production.lock` path in an existing directory. The Windows toolchain uses Visual Studio 2022 Build Tools, MSVC, a Windows SDK and the .NET Framework SDK.
 

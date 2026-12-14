@@ -197,7 +197,7 @@ bool Frame::covered(float u,float v) const{
     for(auto r:panels)if(r.has(u,v))return true;
     return hit(u,v)!=nullptr;
 }
-Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool roadHeld,bool showRoute) const{
+Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool roadHeld,bool showRoute,bool battle) const{
     Sheet s{{},mx,my};
     const S pace=v.paused?"Paused":v.slow?"Slow":"Live";
     auto timeButtons=[&](float x,float y){
@@ -206,6 +206,14 @@ Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool road
     };
     if(v.officer && !book){
         auto* m=v.find(v.officer);
+        if(battle){
+            s.card(1244,726,332,152);
+            s.line(1261,740,299,m?roleName(m->role)+" / "+m->name:"Officer unavailable",18,gold,true);
+            s.line(1261,785,122,"Health "+number(m?m->health:0),16,paper,true);
+            s.btn(1390,775,169,38,"Tab",A::Return,"Command");
+            timeButtons(1261,823);
+            return std::move(s.f);
+        }
         s.card(26,784,510,90);
         s.line(44,796,330,m?roleName(m->role)+"   /   "+m->name:"Officer unavailable",19,gold,true);
         s.line(44,835,455,"Health "+number(m?m->health:0)+"    |    "+dispatch(v)+"    |    "+pace,16);
@@ -250,6 +258,38 @@ Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool road
     stat("ROUNDS",number(v.town.ammunition));stat("ASSIGNED",number(v.workers()-v.idleWorkers())+" / "+number(v.workers()));
     stat("COMPANY",strength);
     s.btn(1292,37,264,48,"P",A::Book,book?"Return to village":"Company & council",{}, {},0,true);
+    if(battle && !book){
+        // The widget owns F at (1446,140). Keep the heading clear of its hit target.
+        s.card(1244,125,332,585);
+        s.line(1261,146,176,"Field command",21,paper,true);
+        s.btn(1261,192,298,40,"C",A::CrossingOrder,"Move to crossing",{},quote(v,A::CrossingOrder).reason);
+        s.btn(1261,240,298,40,"H",A::Recall,"Return to depot",{},quote(v,A::Recall).reason);
+        s.line(1261,295,298,"Wagon  /  "+(roadHeld?S("Held for defense"):route(v)),16,sea,true);
+        s.line(1261,322,298,"Cargo  /  "+number(v.cargo.food)+" food, "+number(v.cargo.ammunition)+" supplies",15,dim);
+        s.btn(1261,354,298,40,"V",A::Priority,S("Priority  /  ")+(v.priority==1?"Army":v.priority==2?"Reserve":"Balanced"));
+        s.btn(1261,402,298,40,"X",A::Reopen,roadHeld?"View petition":v.blocked?"Reopen road":"Suspend route");
+        s.line(1261,458,298,"Village works    /    "+number(int(v.buildings.size()))+" plots",17,gold,true);
+        const A actions[]={A::Farm,A::Lumber,A::Workshop,A::House,A::Local,A::Outside};
+        const char* labels[]={"Farm","Lumber","Workshop","House","Local","Outside"};
+        const char* keys[]={"1","2","3","4","R","T"};
+        S price="Hover for costs  /  R or T recruits";
+        for(int n=0;n<6;++n){
+            const auto q=quote(v,actions[n]);
+            s.btn(1261+(n%2)*153,492+(n/2)*46,145,39,keys[n],actions[n],labels[n],{},q.reason);
+            if(s.f.buttons.back().box.has(mx,my))price=q.reason.empty()?q.cost:q.reason;
+        }
+        s.line(1261,635,298,price,14,dim);
+        s.btn(1261,660,298,38,"B",A::Defend,"Raid underway",{},quote(v,A::Defend).reason);
+        s.card(1244,726,332,152);
+        for(int n=0;n<2;++n){
+            const Role role=n?Role::Sergeant:Role::Lieutenant;
+            const A action=n?A::Sergeant:A::Lieutenant;
+            const int id=v.officerId(role);
+            s.btn(1261,737+n*42,298,36,n?"Q":"Tab",action,(n?"Sgt.  ":"Lt.  ")+officer(v,role),{},quote(v,action,id).reason,id);
+        }
+        timeButtons(1261,823);
+        return std::move(s.f);
+    }
     if(!book){
         s.card(24,128,354,510);
         s.line(44,147,318,"Village works",25,paper,true);

@@ -1,10 +1,16 @@
-# Revolutionary 0.10 · The Return Fare
+# Revolutionary 0.10.1 · The Return Fare
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
 Extract the whole game folder and open `Revolutionary.exe`. Keep its neighboring folders together. Press **Enter** to begin, or **F9** to continue your saved chapter.
 
 Press **K** to meet the Sawyer household. The family book connects your promise to Daniel Sawyer, the wagon crew and Jonas Fiske's work in the village. It holds the clock while you read.
+
+## A clearer view at the brook
+
+The middle of the field stays open for movement orders. During a defense, the watch at the bottom shows time, progress, people, morale, supplies and the company’s current order. **O** in overhead view frames the crossing. Use the right panel for orders, construction and recruitment. Hover over the compact village buttons for costs. **Tab** takes you into Nathaniel’s view. Press **C** there to rally the company to the crossing.
+
+When Jonas is injured the book shows the effect on Daniel separately from the relief offer. An idle civilian can fill the opening at no fee. Once the crossing is safe, the care offer also shows the village food balance.
 
 ## Try the crossing first
 

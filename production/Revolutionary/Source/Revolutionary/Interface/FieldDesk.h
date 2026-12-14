@@ -51,7 +51,7 @@ public:
     int selectedId() const {return person;}
     void reset() {*this=FieldDesk{};} // campaign replacement or load
     Frame paint(const Village& v,float mx=-1,float my=-1,
-                bool chapter=false, bool roadHeld=false, bool showRoute=false) const;
+                bool chapter=false, bool roadHeld=false, bool showRoute=false, bool battle=false) const;
     // Returns whether to consume input, including clicks on disabled actions.
     bool key(Village& v,const std::string& token);
     bool click(Village& v,float x,float y);

@@ -1,5 +1,84 @@
 # Measured game performance
 
+## Unreal 0.10.1 · A clearer crossing
+
+We tested three sequences at two resolutions after the layout and household changes. Four windows follow a single continuous defense at each resolution. The other windows cover the care branch, Work Book, timber yard, delivery and another officer view. See the 0.10 report for the wider study.
+
+**2160p live crossing** averaged 90.7 FPS in 48.03 sampled seconds. Scene averages spanned 80.6 to 96.2 FPS. At a 16.67 ms budget, 0 of 4 views met the target at p95 and 0 at p99. The longest interval was 76.91 ms in approach.
+
+**1440p live crossing** averaged 116.8 FPS in 48.01 sampled seconds. Scene averages spanned 90.5 to 146.9 FPS. At a 16.67 ms budget, 1 of 4 views met the target at p95 and 0 at p99. The longest interval was 69.10 ms in lieutenant.
+
+| Resolution | Scene | Intervals | Seconds | FPS | Mean ms | p50 ms | p95 ms | p99 ms | Max ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 3840 × 2160 | approach | 1,134 | 12.02 | 94.4 | 10.60 | 10.15 | 20.86 | 23.61 | 76.91 |
+| 3840 × 2160 | lieutenant | 968 | 12.01 | 80.6 | 12.41 | 11.63 | 22.64 | 25.82 | 42.62 |
+| 3840 × 2160 | hold | 1,154 | 12.00 | 96.2 | 10.40 | 10.25 | 18.95 | 22.70 | 27.59 |
+| 3840 × 2160 | withdrawal | 1,100 | 12.01 | 91.6 | 10.91 | 10.38 | 21.12 | 24.10 | 30.98 |
+| 3840 × 2160 | late-shift | 454 | 5.00 | 90.8 | 11.02 | 10.59 | 17.24 | 21.30 | 26.49 |
+| 3840 × 2160 | injury | 450 | 5.00 | 89.9 | 11.12 | 10.85 | 17.52 | 21.31 | 24.02 |
+| 3840 × 2160 | refuge | 535 | 5.00 | 106.9 | 9.35 | 8.52 | 16.26 | 22.33 | 34.24 |
+| 3840 × 2160 | care | 623 | 5.01 | 124.4 | 8.04 | 7.49 | 14.50 | 18.13 | 23.19 |
+| 3840 × 2160 | work-book | 436 | 5.00 | 87.1 | 11.48 | 11.13 | 18.12 | 21.06 | 25.35 |
+| 3840 × 2160 | timber-yard | 537 | 5.00 | 107.3 | 9.32 | 9.26 | 16.04 | 20.68 | 23.98 |
+| 3840 × 2160 | delivery | 1,165 | 5.00 | 232.9 | 4.29 | 3.25 | 8.54 | 11.57 | 16.13 |
+| 3840 × 2160 | officer | 645 | 5.00 | 128.9 | 7.76 | 7.58 | 14.40 | 17.39 | 22.04 |
+| 2560 × 1440 | approach | 1,763 | 12.00 | 146.9 | 6.81 | 5.86 | 15.89 | 21.55 | 31.81 |
+| 2560 × 1440 | lieutenant | 1,242 | 12.00 | 103.5 | 9.66 | 8.32 | 20.71 | 25.45 | 69.10 |
+| 2560 × 1440 | hold | 1,086 | 12.00 | 90.5 | 11.05 | 10.57 | 21.45 | 25.56 | 30.57 |
+| 2560 × 1440 | withdrawal | 1,519 | 12.01 | 126.5 | 7.91 | 6.65 | 17.49 | 22.06 | 30.44 |
+| 2560 × 1440 | late-shift | 494 | 5.01 | 98.7 | 10.14 | 9.95 | 20.15 | 24.25 | 29.38 |
+| 2560 × 1440 | injury | 587 | 5.01 | 117.3 | 8.53 | 7.38 | 16.30 | 22.33 | 23.47 |
+| 2560 × 1440 | refuge | 585 | 5.01 | 116.8 | 8.56 | 8.34 | 16.25 | 21.41 | 24.36 |
+| 2560 × 1440 | care | 582 | 5.01 | 116.2 | 8.61 | 7.67 | 16.22 | 21.02 | 22.88 |
+| 2560 × 1440 | work-book | 96 | 31.27 | 3.1 | 325.72 | 333.00 | 490.80 | 547.01 | 547.01 |
+| 2560 × 1440 | timber-yard | 96 | 33.29 | 2.9 | 346.77 | 360.77 | 491.24 | 527.77 | 527.77 |
+| 2560 × 1440 | delivery | 96 | 31.81 | 3.0 | 331.38 | 335.08 | 423.76 | 620.05 | 620.05 |
+| 2560 × 1440 | officer | 96 | 29.15 | 3.3 | 303.64 | 316.58 | 389.51 | 441.94 | 441.94 |
+
+### 1440p workforce repeat
+
+The initial Work Book view averaged 3.07 FPS and the timber yard averaged 2.88 FPS. We repeated the same four views with the same executable, resolution and settings in a new process. The original samples remain in the table above and the raw timings. Whole-adapter load varied throughout this session. We cannot isolate a cause from these counters.
+
+| View | Initial FPS | Repeat FPS | Repeat seconds | p50 ms | p95 ms | p99 ms | Max ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| work-book | 3.07 | 120.32 | 5.01 | 7.42 | 15.47 | 20.78 | 22.96 |
+| timber-yard | 2.88 | 142.95 | 5.01 | 6.03 | 14.30 | 20.72 | 28.16 |
+| delivery | 3.02 | 96.02 | 5.01 | 9.96 | 20.37 | 21.71 | 35.48 |
+| officer | 3.29 | 127.15 | 5.00 | 6.68 | 16.52 | 21.60 | 26.79 |
+
+- Initial process working set peaked at 1,659 MiB. Across 65 samples, the adapter used 26,110–30,774 MiB at 99–100% utilization (median 100%).
+- Repeat process working set peaked at 1,474 MiB. Across 13 samples, the adapter used 30,861–31,656 MiB at 98–100% utilization (median 99%).
+
+Capture a trace under controlled background load before treating the 60 FPS target as met.
+
+### Workload and memory
+
+Windows 11, Ryzen 9 9950X3D2, 64 GB RAM, RTX 5090, Unreal 5.9 Development. The live scene starts with 25 personal members, 18 opponents and 17 staffed places. D3D12 renders offscreen at 100% resolution with VSync and dynamic resolution off. A new game process starts for each set of four views. Each sample uses at least 96 controller ticks over at least 12 seconds during the defense or 5 seconds elsewhere. Warm-up, loading and capture writes are outside the timing windows. The averages pool intervals by elapsed time.
+
+These samples cannot establish interactive frame pacing, long-term 60 FPS or a performance gain from the new layout. The machine ran other work during the measurements. Adapter samples include that activity.
+
+- 2160p stand reached 1,869 MiB process working set. Across 23 samples, the whole adapter used 30,023–31,119 MiB and ran at 99–100% utilization (median 99%).
+- 2160p care reached 1,596 MiB process working set. Across 12 samples, the whole adapter used 26,785–31,199 MiB and ran at 98–99% utilization (median 99%).
+- 2160p workforce reached 1,602 MiB process working set. Across 13 samples, the whole adapter used 25,376–31,427 MiB and ran at 61–99% utilization (median 99%).
+- 1440p stand reached 1,188 MiB process working set. Across 23 samples, the whole adapter used 26,001–31,389 MiB and ran at 84–100% utilization (median 98%).
+- 1440p care reached 1,167 MiB process working set. Across 12 samples, the whole adapter used 25,673–30,890 MiB and ran at 99–100% utilization (median 99%).
+- 1440p workforce reached 1,659 MiB process working set. Across 65 samples, the whole adapter used 26,110–30,774 MiB and ran at 99–100% utilization (median 100%).
+
+### Reproduce
+
+From the Unreal project in PowerShell 7, supply the game directory, a new output folder and the shared GPU lock path.
+
+~~~powershell
+foreach ($height in 2160,1440) {
+    foreach ($journey in "Stand","Care") {
+        ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/$journey-$height" -Height $height -LockPath $Lease -Journey $journey
+    }
+    ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/crew-$height" -Height $height -LockPath $Lease -WorkFrames
+}
+~~~
+
+Build input manifest SHA-256 is fc4bc7b743f7edfdfc34797ff3db6abe1d4528045d19462513e2f5a284406d5f.
+
 ## Unreal 0.10 · Who comes home?
 
 The packaged game loaded all four campaign images, the seated driver, 34,079 woodland instances, seven species and three landscape surfaces. We inspected the 4K captures. The primary comparison uses the same eight views at both resolutions. Four longer samples follow the same live defense through a camera change and the withdrawal. The remaining twenty-four views per resolution show the two branches of household duty, village decisions, the patrol and four points along the delivery route.

@@ -51,19 +51,27 @@ inline Status read(const Story& s) {
 inline void paint(Frame& frame,const Story& s) {
     const auto status=read(s);
     if(!status.visible)return;
-    if(s.defense==Defense::Approaching) {
+    if(s.defense==Defense::Approaching && !s.recovery.returning) {
         const int allies=s.alliedReady();
         const auto live=crossing::inspect(s,allies);
-        const Bounds pulse{548,511,675,75};
-        frame.panels.push_back(pulse);
-        frame.items.push_back({pulse,0x213e39,{},0,false});
-        frame.items.push_back({{568,519,480,25},0xf3c379,live.phaseName,18,true});
+        const Bounds footer{24,726,1199,152};
+        frame.panels.push_back(footer);
+        frame.items.push_back({footer,0x142c2c,{},0,false});
+        frame.items.push_back({{24,726,1199,2},0xf3c379,{},0,false});
+        frame.items.push_back({{518,744,1,96},0x45675c,{},0,false});
+        frame.items.push_back({{46,740,458,29},0xf3c379,status.title,22,true});
+        frame.items.push_back({{46,775,458,22},0xfff8e9,status.objective,16,true});
+        frame.items.push_back({{46,803,452,6},0x0e2020,{},0,false});
+        if(s.pressure>0)frame.items.push_back({{46,803,452.f*std::min(s.pressure,60)/60.f,6},0xf3c379,{},0,false});
         const auto ranks="Fit "+number(live.fit)+"    /    Morale "+number(live.morale)+
             (live.led?"    /    Officer present":"    /    No officer")+
             (allies?"    /    Allies "+number(allies):"");
-        frame.items.push_back({{568,546,486,23},0xfff8e9,ranks,15,true});
-        frame.items.push_back({{568,575,459,4},0x0e2020,{},0,false});
-        if(s.pressure>0)frame.items.push_back({{568,575,459.f*std::min(s.pressure,60)/60.f,4},0xf3c379,{},0,false});
+        frame.items.push_back({{46,818,458,23},0xb7d0c7,ranks,16,true});
+        frame.items.push_back({{540,741,654,26},0xf3c379,live.phaseName,19,true});
+        frame.items.push_back({{540,774,654,23},0xfff8e9,status.stores,16,false});
+        frame.items.push_back({{540,799,486,22},0xfff8e9,status.orderLine,16,true});
+        frame.items.push_back({{540,823,486,21},0xb7d0c7,status.clock,15,false});
+        return;
     }
     const Bounds panel{548,586,675,162};
     frame.panels.push_back(panel);

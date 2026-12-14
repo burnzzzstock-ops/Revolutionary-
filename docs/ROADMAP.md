@@ -1,6 +1,6 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.10 for Windows
+## Current milestone · Unreal 0.10.1 for Windows
 
 In Who comes home? a decision at the Sawyer household changes the working village. Bring Jonas Fiske home, find someone to cover the vacant place or leave him working late. A late shift earns extra output and can leave Jonas injured. Watch the same crossing from above and from Nathaniel’s position. Nearby fit people, leadership, supplies and morale change the result. A later independent patrol can help if it is in place. The first defense takes place before Daniel can receive a commission.
 
@@ -8,7 +8,9 @@ In Who comes home? a decision at the Sawyer household changes the working villag
 
 ## Next priorities
 
-1. **Place a house.** Preview a footprint, verify access and show its cost. Use the village crew, a real delivery and visible construction stages. Save a half-built house. Count its occupants only when it is ready.
+Repeat the workforce test under controlled background load. The 0.10.1 graphics check varied from roughly 3 FPS to more than 96 FPS on the same settings in a new process. Collect thread and GPU traces on a slow run before changing the quality preset. Keep the entire approach visible when the right panel is open.
+
+1. **Place a house.** Import and verify the [Blender foundation and frame](../art/construction/README.md) with the finished house. Preview a footprint, verify access and show its cost. Use the village crew, a real delivery and visible construction stages. Save a half-built house. Count its occupants only when it is ready.
 2. **See who came home.** Follow a named replacement from a doorway to the workplace and back. Make an absence and a return as legible in the scene as they are in the book. Improve close-up faces and clothing, especially where allies mix with the company.
 3. **Make a second defense matter.** Show when a distant request can arrive in time and when an independent command has competing needs. Expand individual movement and the consequences of abandoning a position. Profile longer sessions with the village running.
 
