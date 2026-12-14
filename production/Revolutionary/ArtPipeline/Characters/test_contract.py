@@ -1,0 +1,55 @@
+"""Run from a source checkout. All mutation is in a fresh local scratch copy."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import argparse
+import json
+import shutil
+import unittest
+from rig_contract import validate, inspect_fbx
+
+
+class Contract(unittest.TestCase):
+    def test_original(self):
+        self.assertEqual(len(validate(KIT)["files"]), 8)
+
+    def test_invalid(self):
+        with TemporaryDirectory(dir=SCRATCH) as folder:
+            root = Path(folder)
+            for filename in [*validate(KIT)["files"], "manifest.json", "validation.json"]:
+                shutil.copyfile(KIT/filename, root/filename)
+            for name, change in [
+                ("scale", lambda d: d.update(cm_per_m=1)),
+                ("orientation", lambda d: d.update(front="+X")),
+                ("chain", lambda d: d["bones"][5].update(parent="root")),
+                ("texture", lambda d: d["textures"].update(BC="../foreign.png")),
+                ("mesh", lambda d: d["models"][2].update(triangles=20000)),
+                ("skin", lambda d: d["models"][0].update(vertices=17)),
+                ("timing", lambda d: d["actions"][0].update(frames=[1, 25])),
+                ("rate", lambda d: d["locomotion"].update(walk_cm_s=100)),
+                ("motion", lambda d: d["locomotion"].update(root_motion=True)),
+                ("dye", lambda d: d["surface_grid_bottom_to_top"].reverse()),
+            ]:
+                with self.subTest(name=name):
+                    doc = json.loads((KIT/"manifest.json").read_text())
+                    change(doc)
+                    (root/"manifest.json").write_text(json.dumps(doc))
+                    with self.assertRaises(ValueError):
+                        validate(root)
+            shutil.copyfile(KIT/"manifest.json", root/"manifest.json")
+            (root/"A_RV_Walk.fbx").write_bytes(b"bad")
+            with self.assertRaisesRegex(ValueError,"checksum"):
+                validate(root)
+
+    def test_swapped_clip(self):
+        with self.assertRaisesRegex(ValueError,"time range"):
+            inspect_fbx((KIT/"A_RV_Idle.fbx").read_bytes(), "A_RV_Walk", {})
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("kit", type=Path)
+    parser.add_argument("scratch", type=Path)
+    args = parser.parse_args()
+    KIT, SCRATCH = args.kit, args.scratch
+    SCRATCH.mkdir(exist_ok=True, parents=True)
+    unittest.main(argv=["test_contract"],verbosity=2)

@@ -177,6 +177,12 @@ bool Village::defend() {
 double Village::enemyX() const { return 79.-36.*std::min(1.,raid/(30.*Hz)); }
 Point Village::wagonPosition() const {return haul::position(wagon);}
 void Village::step(int n) {
+    advanceTicks(n,false,false);
+}
+void Village::stepRecovery(int n,bool occupied) {
+    advanceTicks(n,occupied,true);
+}
+void Village::advanceTicks(int n,bool occupied,bool recovering) {
     if(paused || n<=0) return;
     haul::Manifest manifest{trips,static_cast<haul::Priority>(priority)};
     auto route=haul::bind(*this,manifest);
@@ -193,15 +199,15 @@ void Village::step(int n) {
             if(m.id!=officer) follow(m.pos,goal,controlled);
             if(m.health>=40) ++fit;
         }
-        if(ticks%Hz==0) {
+        if(ticks%Hz==0 && !occupied) {
             economy::Report report;
             economy::second(town,pack,carry,{workers(),0},personal,buildings,false,report);
             if(report.townHungry) message="Stores empty. Build a farm or retain more food.";
         }
-        const auto event=route.step(personal);
+        const auto event=occupied?haul::Event::Obstructed:route.step(personal);
         trips=manifest.serial;
-        inventory::pickup(*this,route);
-        inventory::issueNearby(*this);
+        if(!recovering) inventory::pickup(*this,route);
+        if(!occupied) inventory::issueNearby(*this);
         if(event==haul::Event::Delivered && defense==Defense::Approaching && distance(band,Crossing)<9)
             pressure=std::min(100,pressure+5);
         int guarding=0;
@@ -240,7 +246,7 @@ void Village::step(int n) {
                 }
                 message=won?"Crossing held. The company regroups.":"Crossing lost. X restores the road. B to rally again.";
             }
-        } else if(ticks%(15*Hz)==0 && town.food>10) {
+        } else if(!occupied && ticks%(15*Hz)==0 && town.food>10) {
             for(auto& m:people) if(company::personal(m) && m.health<100) {
                 --town.food; company::setHealth(*this,m.id,std::min(100,m.health+5)); break;
             }

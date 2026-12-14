@@ -417,7 +417,7 @@ void wagon(Mesh& m,V p,double forward,bool loaded) {
     }
 }
 
-void moving(Mesh& m,const Village& v,double anim) {
+void moving(Mesh& m,const Village& v,double anim,bool occupied=false) {
     m.data.clear();
     for(int i=0;i<144;i++) {
         double x=35.+(i*71%127)*.046, y=std::fmod(i*18.571+anim*1.3,112.)-56;
@@ -443,7 +443,7 @@ void moving(Mesh& m,const Village& v,double anim) {
     int j=0;
     rev::economy::Staffing workers{v.workers()};
     for(const auto& b:v.buildings) {
-        if(b.kind==Kind::Workshop||b.kind==Kind::House)
+        if((b.kind==Kind::Workshop&&!occupied)||b.kind==Kind::House)
             for(int i=0;i<4;i++){
                 double f=std::fmod(anim*.23+i*.25,1.);
 #if HAS_ALDER_BROOK
@@ -455,6 +455,7 @@ void moving(Mesh& m,const Village& v,double anim) {
                 m.blob(at(b.pos)+chimney+V{1.38*f,-.62*f,f*2.28},.28+.34*f,.58+f*.37,0xc9c3b4,6);
             }
         ++j;
+        if(occupied)continue;
         if(rev::economy::assign(workers,b.kind)<=0)continue;
         double t=std::fmod(anim*.052+j*.28,2.);
         V start=at(b.pos)+V{0,b.pos.y>0?-3.6:3.6,0};

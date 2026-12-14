@@ -91,7 +91,7 @@ int main() {
     EXPECT(key("1") && ui.click(g, 0, 0) && g.save() == fresh);
     EXPECT(tap("Enter") && !ui.holdsClock());
     EXPECT(tap("B") && ui.holdsClock() && g.defense == Defense::Quiet);
-    EXPECT(key("1") && g.page == 0 && g.save() == fresh);
+    EXPECT(key("1") && g.page == 0 && g.recovery.enabled && g.saveLegacy() == fresh);
     EXPECT(key("Esc") && tap("X") && ui.holdsClock() && !g.blocked);
     EXPECT(key("Esc") && tap("P") && tap("I") && key("Enter") && g.forces.empty() &&
            ui.page() == StoryDesk::Page::Petition);
@@ -141,6 +141,8 @@ int main() {
                     g.step(g.hold);
                 }
                 if (path == 0 || path == 64) {
+                    // Keep the pre-0.6 retry path covered; RecoveryInterface exercises new losses.
+                    EXPECT(g.load(g.saveLegacy()) && !g.recovery.enabled);
                     EXPECT(send("B"));
                     g.step(45 * Hz);
                     EXPECT(g.defense == Defense::Lost && g.blocked && send("X"));

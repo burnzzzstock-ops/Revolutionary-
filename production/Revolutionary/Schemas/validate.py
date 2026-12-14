@@ -64,6 +64,7 @@ def inspect(raw):
     magic, version, gen, size, crc = struct.unpack_from("<4sIQII", raw)
     require(magic==b"RVSL" and version==1 and gen>0, "unknown format or generation")
     require(size==len(raw)-24 and crc==zlib.crc32(raw[:20]+raw[24:]), "length or CRC mismatch")
+    require(not raw[24:].startswith(b"ALDER2 "), "ALDER2 recovery requires the native StoryCodec validator (see SCHEMA.md)")
     if raw[24:].startswith(b"ALDER1 "):
         return inspect_story(raw[24:], gen)
     body = raw[24:].decode("ascii")

@@ -7,6 +7,7 @@
 #include "RevolutionaryMode.generated.h"
 
 class ACameraActor;
+class UVillageCastComponent;
 class URevolutionaryDeskWidget;
 class UStaticMeshComponent;
 class UStaticMesh;
@@ -44,7 +45,7 @@ private:
     bool bPointerMode = false;
     uint32 DisplayMask = 0;
     int32 DisplayCount = -1;
-    int32 ArmyPieces = 0;
+    UPROPERTY(Transient) TObjectPtr<UVillageCastComponent> VillageCast;
     void SetupStage();
     void DrawVillage();
     void SetView(float Seconds);

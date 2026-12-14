@@ -1,5 +1,6 @@
 #include "RevolutionaryMode.h"
 #include "Camera/CameraActor.h"
+#include "Characters/VillageCastComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
@@ -60,6 +61,20 @@ void ARevolutionaryController::BeginPlay()
     SetView(0);
     DrawVillage();
     UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_STAGE_READY members=%d"),State.count());
+    if (FParse::Param(FCommandLine::Get(),TEXT("VillageCastSmoke")))
+    {
+        // Smoke probes the real spawned components without touching live saves.
+        rev::Village Probe;
+        bool Ok=VillageCast->Smoke() && Probe.order(rev::Crossing) && Probe.defend();
+        VillageCast->Present(Probe);
+        Probe.step(5);
+        VillageCast->Present(Probe);
+        Ok=Ok && VillageCast->Smoke(true);
+        if (Ok) UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_CAST_PASS"));
+        else UE_LOG(LogTemp,Error,TEXT("REVOLUTIONARY_CAST_FAILED"));
+        FPlatformMisc::RequestExitWithStatus(false,Ok?0:1,TEXT("Revolutionary cast smoke"));
+        return;
+    }
     if (FParse::Param(FCommandLine::Get(),TEXT("VillageSmoke")))
     {
         const bool Ok=rev::desk::runStorySmoke(State,Desk->SmokeDesk());
@@ -164,10 +179,9 @@ void ARevolutionaryController::SetupStage()
     }
     DynamicPieces.Add(Piece(TEXT("Cube"),{},.78,{3.4,1.6,1.5},0x754726,0,TEXT("SupplyWagon")));
     DynamicPieces.Add(Piece(TEXT("Cube"),{},.68,{3.4,1.6,1.25},0x98734e,0,TEXT("SupplyWagonEmpty")));
-    for (int32 I=0;I<18;++I)
-        DynamicPieces.Add(Piece(TEXT("Cylinder"),{},.85,{.64,.64,1.65},0xac4034));
-    for (int32 I=0;I<6;++I)
-        DynamicPieces.Add(Piece(TEXT("Cylinder"),{},.8,{.5,.5,1.55},0xceaa7b));
+    VillageCast=NewObject<UVillageCastComponent>(Stage.Get());
+    VillageCast->RegisterComponent();
+    VillageCast->Prepare();
 }
 
 void ARevolutionaryController::UpdateLots()
@@ -209,33 +223,7 @@ void ARevolutionaryController::DrawVillage()
     const double Heading=State.wagon<rev::Hz*22?0.:180.;
     MovePiece(0,State.wagonPosition(),.78,Loaded,Heading);
     MovePiece(1,State.wagonPosition(),.68,!Loaded,Heading);
-    for (int32 I=0;I<18;++I)
-        MovePiece(I+2,{State.enemyX()+I/6*1.3,(I%6-2.5)*1.35},.85,State.defense==rev::Defense::Approaching);
-    for (int32 I=0;I<6;++I)
-    {
-        auto P=State.buildings[I].pos;
-        double U=.5+.5*FMath::Sin(State.ticks*.014+I);
-        MovePiece(I+20,{P.x*(1.-U),P.y*(1.-U)+(P.y<0?-4.:4.)*U},.8,State.workers()>I);
-    }
-    int32 Index=0;
-    for (const auto& M:State.people)
-    {
-        if (M.force || M.health<=0) continue;
-        if (Index==ArmyPieces)
-        {
-            DynamicPieces.Add(Piece(TEXT("Cylinder"),{},.76,{.53,.53,1.45},0x284a66));
-            DynamicPieces.Add(Piece(TEXT("Sphere"),{},1.60,{.34,.34,.37},0xc88f6d));
-            DynamicPieces.Add(Piece(TEXT("Cylinder"),{},1.78,{.53,.53,.10},0x242b30));
-            ++ArmyPieces;
-        }
-        const int32 Base=26+Index*3;
-        const bool Show=M.id!=State.officer;
-        MovePiece(Base,M.pos,.76,Show);
-        MovePiece(Base+1,M.pos,1.60,Show);
-        MovePiece(Base+2,M.pos,1.78,Show);
-        ++Index;
-    }
-    for (int32 I=26+Index*3;I<DynamicPieces.Num();++I) DynamicPieces[I]->SetVisibility(false);
+    VillageCast->Present(State,State.occupied());
 }
 void ARevolutionaryController::ReadActions()
 {
@@ -254,6 +242,7 @@ void ARevolutionaryController::ReadActions()
         if (Loaded==Result::Loaded || Loaded==Result::Recovered || Loaded==Result::Previous)
         {
             LastView=-1; Focus=State.band; Accumulated=0.;
+            VillageCast->ResetPoses();
             Desk->ResetDesk();
             Desk->Notify(Loaded==Result::Loaded?"Return Fare restored.":Loaded==Result::Previous?
                 "Restored previous chapter save.":"Recovered chapter from intact save.");

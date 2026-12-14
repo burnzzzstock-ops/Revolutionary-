@@ -92,7 +92,8 @@ inline void roster(Overlay& h, const rev::Story& g,GLuint atlas,int id){
     if(!m->history.empty())correspondence::prose(h.regular,m->history.back(),x+364,y+342,552,62,21,silver);
     h.button(x+32,y+431,143,"Q","Previous",'Q');
     h.button(x+184,y+431,130,"E","Next",'E');
-    if(g.defense==rev::Defense::Approaching)h.caption.draw(x+364,y+451,"Appointments resume after the defense.",antique);
+    if(g.busy(id))h.caption.draw(x+364,y+451,"On a camp shift. Appointments resume after work.",antique);
+    else if(g.defense==rev::Defense::Approaching)h.caption.draw(x+364,y+451,"Appointments resume after the defense.",antique);
     else{
         h.button(x+364,y+431,266,"1","Appoint lieutenant",'1');
         h.button(x+645,y+431,270,"2","Appoint sergeant",'2');

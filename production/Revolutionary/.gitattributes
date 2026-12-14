@@ -1,2 +1,3 @@
 *.sav binary
 *.jpg binary
+Campaign/recovery.json text eol=lf

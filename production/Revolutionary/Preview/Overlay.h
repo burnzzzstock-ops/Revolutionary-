@@ -137,7 +137,7 @@ struct Overlay {
         small.draw(x,y-25,str,c,1,.6);
         rect(x-.75,y-12,1.5,10,c);diamond(x,y-2,3,c);
     }
-    void handbook(const rev::Village& g) {
+    void handbook(const rev::Story& g) {
         rect(0,0,w,h,0x091714,140);
         double x=w/2-490,y=h/2-277;
         panel(x,y,980,554);
@@ -156,16 +156,28 @@ struct Overlay {
         line(a,3,"TAB / Q","Enter or leave officer view / switch officer.");
         line(a,4,"SPACE / Z","Tactical pause / quarter speed.");
         line(a,5,"F5 / F9","Save / reload the latest village.");
+        if(g.occupied()){
+            line(a,6,"N","Open the refuge journal. Close to advance time.");
+            line(a,7,"1 / 2 / 3","Choose a proposal or an available fallback.");
+        }else{
         line(a,6,"1 / 2 / 3 / 4","Build a farm, timber yard, workshop or house.");
         line(a,7,"R / T","Recruit a worker / pay for an outside recruit.");
+        }
         line(a,8,"I / P","Company records / appoint the next sergeant.");
         line(a,9,"N / G","Petitions / commission after the chapter.");
         line(a,10,"U","Toggle funding for the newest general.");
+        if(g.recovery.active()){
+            line(a,11,"O","Review the recovery journal.");
+            line(a,12,"N / C / F","Return options / crossing / fall back.");
+        }else{
         line(a,11,"H / L / J","Protect the harvest, raise a levy or give relief.");
         line(a,12,"X / B / C","Toggle road / start defense / rally at bridge.");
-        line(b,11,"V","Wagon policy     "+string(g.priority==1?"Camp first":g.priority==2?"Keep reserves":"Balanced"));
+        }
+        if(g.occupied())line(b,11,"REFUGE",to_string(g.recovery.camp.food)+" food   /   "+to_string(g.recovery.camp.ammunition)+" supplies");
+        else line(b,11,"V","Wagon policy     "+string(g.priority==1?"Camp first":g.priority==2?"Keep reserves":"Balanced"));
 #ifdef PREVIEW_AUDIO
-        line(b,12,"K / M","Collect supplies at camp / toggle audio.");
+        if(g.occupied())line(b,12,"M","Toggle audio.");
+        else line(b,12,"K / M","Collect supplies at camp / toggle audio.");
 #endif
         line(b,0,"FOUNDER","Elias Mercer   /   Village headquarters");
         auto profile=[&](int row,rev::Role role,const string& label) {
@@ -185,7 +197,8 @@ struct Overlay {
             line(b,10,"OBJECTIVE",f.objective);
         }
         rect(x+30,y+467,920,1,0x4b655e);
-        regular.draw(x+31,y+494,"Carried   "+to_string(g.pack.food)+" food, "+to_string(g.pack.ammunition)+" supplies.    K collects from camp. Rally on the bridge for 60 points in 45 seconds.",cream);
+        if(g.recovery.active() && (g.recovery.phase!=rev::recovery::Phase::Complete || g.recovery.repairHold))regular.draw(x+31,y+494,g.recoveryObjective(),cream,0,0,917);
+        else regular.draw(x+31,y+494,"Carried   "+to_string(g.pack.food)+" food, "+to_string(g.pack.ammunition)+" supplies.    K collects from camp. Rally on the bridge for 60 points in 45 seconds.",cream);
         regular.draw(x+31,y+521,"Commissioned allies choose their own objectives. They stay mobilized and leave your direct control.",silver);
     }
     void draw(const rev::Story& g,const scene::View& cam,double mouseX,double mouseY,bool help,const string& notice) {
@@ -193,7 +206,11 @@ struct Overlay {
         const bool first=g.officer!=0,battle=g.defense==rev::Defense::Approaching;
         mx=first?-1:mouseX/scale;my=first?-1:mouseY/scale;
         bool showingToast=!notice.empty();
+        const auto& r=g.recovery;
+        const bool recovering=r.active() && (r.phase!=rev::recovery::Phase::Complete || r.repairHold);
+        const bool opening=r.enabled && !r.active() && g.page==4 && !g.hold && (battle||g.defense==rev::Defense::Quiet);
         if(!first){
+            if(g.occupied())marker(cam,scene::at(rev::recovery::Refuge,2.),"REFUGE",antique);
             auto cp=cam.screen(scene::at(rev::Crossing,1.));
             auto wp=cam.screen(scene::at(g.wagonPosition(),2.22));
             if(!battle&&std::abs(cp.x-wp.x)>116*scale&&std::hypot(g.band.x-38.,g.band.y)>7.)
@@ -214,9 +231,14 @@ struct Overlay {
             small.draw(w-204,28,"BAND    "+to_string(g.count())+" / 100",cream,2,1);
         } else {
             title.draw(63,26,"Revolutionary");
-            small.draw(65,54,"MASSACHUSETTS",antique,0,2.3);
+            small.draw(65,54,g.occupied()?"RIDGE CAMP":"MASSACHUSETTS",antique,0,2.3);
             struct Stat{const char* label;int value;};
             Stat info[]={{"FOOD",g.town.food},{"TIMBER",g.town.timber},{"FUNDS",g.town.funds},{"EQUIPMENT",g.town.arms},{"SUPPLIES",g.town.ammunition},{"WORKERS",g.workers()},{"BAND",g.count()}};
+            if(g.occupied()){
+                info[0]={"FOOD",r.camp.food};info[1]={"SUPPLIES",r.camp.ammunition};
+                info[2]={"ESCAPED",int(r.members.size())};info[3]={"SUPPORT",g.support};
+                info[4]={"AWAY (S)",r.occupiedTicks/rev::Hz};info[5]={"SHIFT (S)",(r.shiftRemaining+19)/20};
+            }
             double gap=(w-435)/7.;
             for(int i=0;i<7;i++){
                 double x=256+i*gap;
@@ -231,7 +253,19 @@ struct Overlay {
         small.draw(w-158,top*.5,(g.paused||help)?"PAUSED":g.slow?"SLOW":"LIVE",(g.paused||help)?antique:sage,0,1.2);
         body.draw(w-26,top*.5,tick,cream,2);
         double base=h-91;
-        if(battle) {
+        if(recovering){
+            const double span=std::min(732.,w-442.);
+            const double at=(w-span)/2;
+            panel(at,top+16,span,76);
+            small.draw(at+18,top+36,g.occupied()?"AFTER THE CROSSING   /   OCCUPIED":"AFTER THE CROSSING",antique,0,1.3);
+            caption.draw(at+18,top+62,g.recoveryObjective(),cream,0,0,span-36);
+            if(r.returning || r.shiftRemaining || r.repairHold){
+                double done=r.returning?r.returnTicks/double(rev::recovery::ReturnTicks):
+                    r.shiftRemaining?1.-r.shiftRemaining/double(rev::recovery::ShiftTicks):1.-r.repairHold/double(rev::recovery::RoofTicks);
+                rect(at+18,top+79,span-36,5,0x4b655e);rect(at+18,top+79,(span-36)*std::clamp(done,0.,1.),5,sage);
+            }
+            if(!first)buttons.push_back({at,top+16,span,76,'N'});
+        }else if(battle) {
             double x=w/2-222,y=top+16;
             panel(x,y,444,68);
             caption.draw(x+18,y+19,"Hold the crossing",cream);
@@ -241,16 +275,18 @@ struct Overlay {
         } else if(!first){
             panel(22,top+20,315,81);
             small.draw(39,top+42,"THE RETURN FARE   /   N",antique,0,1.5);
-            string stage=g.page==6?"Village record":g.scene().title;
+            string stage=opening?"Defend or withdraw":g.page==6?"Village record":g.scene().title;
             head.draw(39,top+73,stage,cream,0,0,275);
             buttons.push_back({22,top+20,315,81,'N'});
             button(22,top+109,153,"I","Company",'I');
             button(183,top+109,154,"K","To camp",'K');
+            if(r.active())button(22,top+159,315,"O","Recovery record",'O');
         }
+        if(battle&&opening&&!first)button(22,top+18,227,"N","Leave the crossing",'N');
         if(!first) {
             double x=22,y=base-86;
             panel(x,y,297,70);
-            small.draw(x+17,y+19,g.closed()?"WAGON WAITING  /  N":g.blocked?"ROAD CLOSED   /   X TO REOPEN":g.wagon>=440?"WAGON RETURNING":"SUPPLY ROAD",g.blocked?red:antique,0,1);
+            small.draw(x+17,y+19,recovering?"WAGON STRANDED   /   N":g.closed()?"WAGON WAITING  /  N":g.blocked?"ROAD CLOSED   /   X TO REOPEN":g.wagon>=440?"WAGON RETURNING":"SUPPLY ROAD",g.blocked?red:antique,0,1);
             string cargo=to_string(g.cargo.food)+" food     "+to_string(g.cargo.ammunition)+" supplies";
             regular.draw(x+17,y+42,cargo,cream);
             rect(x+17,y+57,261,3,0x526a61);
@@ -269,6 +305,20 @@ struct Overlay {
             auto slot=[&](int n,const char* key,const char* name,int code,const string& detail,bool highlight=false) {
                 if(button(22+n*gap,y,gap-7,key,name,code,highlight))tip=detail;
             };
+            if(recovering){
+                slot(0,"N","Journal",'N',g.recoveryObjective(),true);
+                slot(1,"I","Company",'I',"Read service records.");
+                slot(2,"TAB","Officer",VK_TAB,"Take the field as a serving officer.");
+                slot(3,"F1","Ledger",VK_F1,"Inspect the separate stores.");
+                slot(4,"F5","Save",VK_F5,"Save the recovery chapter.");
+                slot(5,"F9","Load",VK_F9,"Restore the last save.");
+                slot(6,"Space",g.paused?"Resume":"Pause",VK_SPACE,"Toggle tactical pause.");
+                if(r.returning){
+                    slot(7,"F","Fall back",'F',"Regroup at the refuge and reset the hold.");
+                    slot(8,"C","To bridge",'C',"Order the personal company to the crossing.",true);
+                }
+                regular.draw(24,h-18,tip.empty()?"N  Journal       WASD  Pan       Wheel  Zoom       Space  Pause":tip,silver,0,0,w-510);
+            }else{
             slot(0,"1","Farm",'1',"Farm    35 timber, 20 funds, 3 jobs.");
             slot(1,"2","Timber",'2',"Timber yard    25 timber, 15 funds, 4 jobs.");
             slot(2,"3","Workshop",'3',"Workshop    55 timber, 45 funds, 4 jobs.");
@@ -282,12 +332,13 @@ struct Overlay {
             else if(!battle)slot(8,"B","Defend",'B',"Start a 45-second defense of the crossing.",true);
             else slot(8,"C","To bridge",'C',"Send only the personal company to hold the crossing.",true);
             regular.draw(24,h-18,tip.empty()?"C  To bridge      K  To camp      WASD  Pan      Wheel  Zoom      Home  Recenter":tip,silver,0,0,w-510);
+            }
         } else {
             head.draw(25,base+28,"Field command",cream);
             if(!battle){
                 small.draw(w-24,base+24,g.blocked?"WAGON STOPPED":"CROSSING    "+to_string(int(std::hypot(g.find(g.officer)->pos.x-38,g.find(g.officer)->pos.y)))+" m",antique,2,1.1);
             }
-            regular.draw(25,base+64,"WASD  Walk     Mouse  Look     Q  Switch officer     Tab  Overhead     C  Send band to bridge     F1  Ledger",silver);
+            regular.draw(25,base+64,recovering?"WASD  Walk    Tab  Overhead    N  Journal    C  To bridge    F  Fall back":"WASD  Walk     Mouse  Look     Q  Switch officer     Tab  Overhead     C  Send band to bridge     F1  Ledger",silver);
             rect(w*.5-3,h*.5-1,6,2,cream,195);rect(w*.5-1,h*.5-3,2,6,cream,195);
         }
         regular.draw(w-24,h-18,"Space  Pause     Z  Slow     F5  Save     F9  Load",antique,2);

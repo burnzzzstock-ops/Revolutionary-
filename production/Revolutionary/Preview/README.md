@@ -1,14 +1,22 @@
 # Revolutionary · The Return Fare
 
-Extract the ZIP and run **ReturnFare.exe**. This separate Windows OpenGL preview runs the portable C++ game logic shared with the Unreal project. It has its own controls and saves. The longer *After the Crossing* story is in the Godot 0.5 build.
+Extract the ZIP and run **ReturnFare.exe**. This separate Windows OpenGL preview runs the portable C++ game logic shared with the Unreal project. It has its own controls and saves. The 0.6 preview adds *After the Crossing* to the native story.
 
 ## A first playthrough
 
 1. Press **Enter**. Add a farm with **1**. Visit **N** and choose a response with **1** or **2**. Your choices change supplies, public support and individual loyalties.
 2. Recruit with **R** or **T**, settle the wage petition and decide the return fare. **I** shows each companion’s portrait, background and appointment options. Keep both field offices filled.
 3. Close the journal. Watch the wagon reach camp. Press **N** to decide how the families get home. If you let them use the road, close the journal for 12 simulation seconds.
-4. **C** calls your company to the bridge. **B** begins the 45-second defense. Earn 60 points through presence, supplies and help. The wagon waits during this fight. After a loss, use **X** to restore the supply road, **K** to collect supplies at camp, then **C** and **B** to try again. F1 shows what is in camp and what travels with the company.
+4. **C** calls your company to the bridge. **B** begins the 45-second defense. Earn 60 points through presence, supplies and help. The wagon waits during this fight. After the fourth petition and any wagon delay, open **N** before or during the defense to withdraw or evacuate. Losing the timed defense triggers occupation. F1 shows what is in camp and what travels with the company.
 5. After victory, **N** opens the repairs. At supper use **Q** and **E** to review a nominee and the six departing companions. Choose whether to commission them. **Y** asks the new general for help. They can refuse. **F5** saves in the field and **F9** loads.
+
+## After the Crossing
+
+- In the crossing journal, **B** stands at the bridge. **1** withdraws and keeps the village friendly. **2** evacuates the company to the ridge and seals the village. Both departures strand the wagon.
+- **N** opens the current recovery entry. **1** and **2** show the two proposals. Hovering is unnecessary to see costs, reactions and reasons. An unavailable speaker leaves a situation report. Friendly withdrawal skips the two winter camp entries.
+- When neither withdrawal payment is possible, **3** records the unmet obligation. At an unaffordable winter camp entry, **3** starts a 90-second shift. Up to three named members work and cannot be controlled. Close the journal to advance time. Use Space if the field is paused.
+- During occupation the top bar shows refuge goods. The journal lists each store separately. Construction, recruitment and council buying are unavailable. **N** then **B** starts the return. The company sets out for the crossing. Press **C** to rally there again. Keep a living company member within seven metres for twelve uninterrupted seconds. **F** falls back and clears the hold.
+- After recapture, resolve the two homecoming decisions in **N**. The last repair takes effect immediately or after 16 seconds, according to your choice. The original commission decision resumes. **O** opens the recovery record.
 
 Enter the field with **Tab**. **Q** swaps the lieutenant and sergeant when both offices are filled. **F1** pauses play and opens the ledger. Close the ledger with **F1** or **Esc** before issuing another action.
 
@@ -34,9 +42,9 @@ Enter the field with **Tab**. **Q** swaps the lieutenant and sergeant when both 
 | F1 | Inspect officers, council cooldown, supplies and the latest allied command. |
 | Space, Z | Tactical pause, quarter speed. |
 | M | Toggle village, cart and movement sounds in a build with embedded audio. |
-| F5, F9 | Save or load one slot at `%LOCALAPPDATA%\Revolutionary\ReturnFare-v1.sav`. |
+| F5, F9 | Save or load one slot at `%LOCALAPPDATA%\Revolutionary\ReturnFare-v2.sav`. |
 
-Saving checks a candidate round trip and writes a temporary file before replacing the single slot. Loading checks the full record before applying it and recenters the camera. The world's clock, officer identity, orders and cargo are authoritative. Camera pan, zoom, head orientation, open ledger and audio playback position are local presentation settings. The Godot save format remains separate.
+If the new slot is absent, F9 tries the original ReturnFare-v1.sav. New saves leave the old file untouched. The recovery journal also accepts F5 and F9. Saving checks a candidate round trip and writes a temporary file before replacing the single slot. Loading checks the full record before applying it and recenters the camera. The world's clock, officer identity, orders and cargo are authoritative. Camera pan, zoom, head orientation, open ledger and audio playback position are local presentation settings. The Godot save format remains separate.
 
 ## Build and check
 
@@ -48,7 +56,9 @@ $check = Start-Process -FilePath .\Preview\Generated\Village.exe -ArgumentList '
 if ($check.ExitCode -ne 0) { throw "Preview smoke exit $($check.ExitCode)" }
 ```
 
-The kit and audio arguments are independent options. Omitting the kit builds with procedural substitutes throughout. Omitting audio gives a silent build. Only the executable is needed to run. Keep generated resources, local paths and binaries outside source control. Respect the shared GPU lease during renderer checks.
+The refuge painting is embedded as resource 504. Build.ps1 looks first in Campaign, then in prototype/data at the repository root. Pass -Refuge with an explicit JPEG path when building a standalone copy. The optional -Module path selects a compatible Source/Revolutionary module for staging checks. The kit and audio arguments are independent options. Omitting the kit builds with procedural substitutes throughout. Omitting audio gives a silent build. Only the executable is needed to run. Keep generated resources, local paths and binaries outside source control. Respect the shared GPU lease during renderer checks.
+
+Use --cpu-recovery to run the input and persistence checks with no graphics context. Use --smoke-recovery under the shared GPU lease to include the ten baseline captures plus six recovery captures. Exit codes 40-77 cover the recovery checks. The shortage check uses a deliberately empty carried-food fixture.
 
 The hidden smoke needs desktop OpenGL. It reads the actual 1600 × 900 back buffer for the title, command scene, petition, company, stationary and walking officers, defense, commission, reply and ledger. Each run writes ten BMPs to the working directory. Use a dedicated checks folder. The smoke uses an isolated temporary save there. It exercises click projection, delayed orders, both recruitment types, construction, pause, officer changes, save and reload, defense, commission, replacement appointment, funding, policy and the ledger. It checks embedded samples with a silent in-memory mix when audio is enabled. Actual device output requires a live listening test.
 

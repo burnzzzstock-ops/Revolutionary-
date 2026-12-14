@@ -4,6 +4,7 @@
 #include "StoryContent.h"
 #include "Haul.h"
 #include "Record.h"
+#include "Recovery.h"
 #include <sstream>
 #include <locale>
 
@@ -17,7 +18,10 @@ struct Offer {
 struct Story : Village {
     int page=0, hold=0, leader=0, reply=0;
     std::string trail, receipt, answer;
+    recovery::State recovery{};
     Story() { message="Alder Brook. Build one farm, then open the petition with N."; }
+
+#include "StoryRecovery.inl"
 
     const story::Scene& scene() const { return story::scenes[std::clamp(page,0,5)]; }
     const Member* present(int id) const {
@@ -29,6 +33,7 @@ struct Story : Village {
         return std::count_if(buildings.begin(),buildings.end(),[](Building b){return b.kind==Kind::Farm;})>=3;
     }
     bool build(Kind kind) {
+        if(occupied())return false;
         if(!page && buildings.size()>=15 && !hasFarm() && kind!=Kind::Farm) {
             message="The council reserved the last plot for a farm [1].";
             return false;
@@ -36,6 +41,7 @@ struct Story : Village {
         return Village::build(kind);
     }
     std::string objective() const {
+        if(recovery.active() && (recovery.phase!=recovery::Phase::Complete || recovery.repairHold))return recoveryObjective();
         if(page==0 && !hasFarm())return "Open another farm [1] to feed the arrivals from Boston.";
         if(page==1 && people.size()<=24) return "Muster a local worker [R] or hire an outsider [T].";
         if(page==2 && (!officerId(Role::Lieutenant)||!officerId(Role::Sergeant)))return "Restore both field offices before sending the first load.";
@@ -55,9 +61,10 @@ struct Story : Village {
         return {};
     }
     bool waitingCart() const {return page==3 && wagon>=haul::Leg;}
-    bool closed() const {return page<3 || waitingCart() || hold>0 ||
+    bool closed() const {return (recovery.active() && (recovery.phase!=recovery::Phase::Complete || recovery.repairHold)) || page<3 || waitingCart() || hold>0 ||
         (page==4 && (defense==Defense::Approaching || defense==Defense::Won));}
     bool defend() {
+        if(recovery.active() && (recovery.phase!=recovery::Phase::Complete || recovery.repairHold))return false;
         if(page<4 || hold || (page==4 && defense==Defense::Won) || page==5){
             message="Finish the current petition [N] first.";return false;
         }
@@ -73,6 +80,9 @@ struct Story : Village {
     void step(int n=1) {
         if(paused) return;
         while(n-->0 && ticks<2000000000) {
+            if(recovery.active() && (recovery.phase!=recovery::Phase::Complete || recovery.repairHold)) {
+                tickRecovery();continue;
+            }
             const bool pausedByPlayer=blocked;
             const auto previous=defense;
             blocked=blocked||closed();
@@ -80,6 +90,8 @@ struct Story : Village {
             if(hold) --hold;
             blocked=pausedByPlayer || (previous!=Defense::Lost && defense==Defense::Lost) ||
                 (page==4 && (defense==Defense::Approaching || defense==Defense::Won));
+            if(recovery.enabled && !recovery.active() && page==4 && previous==Defense::Approaching && defense==Defense::Lost)
+                beginRecovery(true);
         }
     }
     int nextCandidate(int current,int direction) const {
@@ -93,6 +105,7 @@ struct Story : Village {
     static std::string sign(int n) {return (n>0?"+":"")+std::to_string(n);}
     Offer offer(int ix,int selected) const {
         Offer o;
+        if(recovery.active() && recovery.phase!=recovery::Phase::Complete){o.reason="Settle the recovery ledger first.";return o;}
         if(page>=6 || ix<0 || ix>1){o.reason="No petition.";return o;}
         const auto& option=scene().options[ix];
         o.label=option.label;
@@ -150,6 +163,7 @@ struct Story : Village {
     void recallText() {
         receipt=page?story::scenes[page-1].options[trail.back()-'A'].receipt:"";
         answer=reply==1?story::reply_defer:reply==2?story::reply_accept:reply==3?story::reply_decline:"";
+        if(recovery.active() && page<6)receipt=recoveryReceipt();
     }
     bool letter() {
         if(page!=6 || !leader || reply)return false;
@@ -162,13 +176,13 @@ struct Story : Village {
         }
         return false;
     }
-    std::string save() const {
+    std::string saveLegacy() const {
         const auto data=Village::save();
         if(data.empty())return {};
         return disk::pack(1,"ALDER1 "+(trail.empty()?"-":trail)+" "+std::to_string(hold)+" "+
             std::to_string(leader)+" "+std::to_string(reply)+"\n"+data);
     }
-    bool load(const std::string& data) {
+    bool loadLegacy(const std::string& data) {
         const auto record=disk::unpack(data);
         const auto eol=record.body.find('\n');
         if(record.status!=disk::Status::Valid || record.generation!=1 || eol>50)return false;
@@ -193,7 +207,7 @@ struct Story : Village {
         if(temp.page==4&&temp.closed()&&!temp.hold&&!temp.blocked)return false;
         if(temp.page==5&&temp.defense!=Defense::Won)return false;
         if(temp.page==6&&temp.defense==Defense::Quiet)return false;
-        if(temp.save()!=data)return false;
+        if(temp.saveLegacy()!=data)return false;
         temp.recallText();
         *this=std::move(temp);return true;
     }

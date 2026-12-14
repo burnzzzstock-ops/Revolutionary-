@@ -13,12 +13,17 @@
 #include <vector>
 #include <chrono>
 #include <iterator>
-#include "../Source/Revolutionary/Domain/Story.h"
+#ifdef near
+#undef near // Win32 segmented-pointer macro collides with recovery::near.
+#endif
+#include "Domain/Story.h"
 #include "Scene.h"
 #include "Overlay.h"
 #include "Audio.h"
 #include "StoryOverlay.h"
 #include "Paintings.h"
+#include "RecoveryOverlay.h"
+#include "RecoveryChecks.h"
 
 
 namespace {
@@ -44,13 +49,16 @@ struct App {
     ui::Overlay hud;
     Sound sound;
     rev::Story g;
-    bool title=true, journal=false, records=false;
+    bool title=true, journal=false, records=false, recoverySmoke=false;
     int selected=2;
-    GLuint art[3]={};
+    GLuint art[4]={};
     string error;
     bool modal() const {return help || journal || records || title;}
     size_t houses=0;
-    wstring path;
+    wstring path,legacy;
+    string journalNotice;
+    int journalEvent=-1;
+    bool history=false;
     void say(const string& s,double duration=3.) { notice=s;timer=duration; }
     bool looking() const { return active && !smoke && g.officer!=0 && !modal(); }
     void center() {
@@ -74,7 +82,8 @@ struct App {
         if(!n||n>=32768)return false;
         wstring folder=wstring(root)+L"\\Revolutionary";
         if(!CreateDirectoryW(folder.c_str(),nullptr)&&GetLastError()!=ERROR_ALREADY_EXISTS)return false;
-        path=folder+L"\\ReturnFare-v1.sav";
+        legacy=folder+L"\\ReturnFare-v1.sav";
+        path=folder+L"\\ReturnFare-v2.sav";
         return true;
     }
     bool persist() {
@@ -91,9 +100,14 @@ struct App {
         if(!ok)DeleteFileW(temp.c_str());
         return ok;
     }
+    bool hasSave() const {
+        return GetFileAttributesW(path.c_str())!=INVALID_FILE_ATTRIBUTES ||
+            (!legacy.empty() && GetFileAttributesW(legacy.c_str())!=INVALID_FILE_ATTRIBUTES);
+    }
     bool restore() {
         if(path.empty())return false;
-        HANDLE file=CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+        const bool old=!legacy.empty() && GetFileAttributesW(path.c_str())==INVALID_FILE_ATTRIBUTES && GetLastError()==ERROR_FILE_NOT_FOUND;
+        HANDLE file=CreateFileW((old?legacy:path).c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
         if(file==INVALID_HANDLE_VALUE)return false;
         LARGE_INTEGER bytes{}; DWORD got=0;
         bool ok=GetFileSizeEx(file,&bytes)&&bytes.QuadPart>0&&bytes.QuadPart<32*1024*1024;
@@ -104,31 +118,111 @@ struct App {
         }
         CloseHandle(file);
         if(!ok||!g.load(data))return false;
-        houses=0;remainder=0;resetCamera();selected=g.present(2)?2:g.nextCandidate(0,1);
+        if(!g.recovery.enabled)g.enableRecovery();
+        history=false;journalEvent=g.recovery.event;
+        houses=0;remainder=0;resetCamera();
+        if(ui::unfinishedRecovery(g))anchor=g.band;
+        selected=g.present(2)?2:g.nextCandidate(0,1);
         return true;
+    }
+    bool recoveryPage() const {
+        return history || ui::openingDecision(g) || ui::unfinishedRecovery(g);
+    }
+    void recoveryTransition() {
+        history=false; journalEvent=g.recovery.event; journalNotice.clear();
+        hud.buttons.clear(); std::fill(std::begin(held),std::end(held),false);
+        if(ui::unfinishedRecovery(g))anchor=g.band;
+        if(ui::unfinishedRecovery(g)){
+            journal=true;records=false;
+            if(!smoke)SetCursor(LoadCursorW(nullptr,MAKEINTRESOURCEW(32512)));
+        }else{
+            journal=false;
+            say(g.recoveryReceipt()+"   Open N to continue.",7.);
+        }
+    }
+    void recoveryKey(int k) {
+        auto& r=g.recovery;
+        using Phase=rev::recovery::Phase;
+        if(ui::openingDecision(g)){
+            if(k!='1' && k!='2' && k!='B')return;
+            // Pre-battle withdrawal enters the same encounter as B with no intervening ticks.
+            if(g.defense==Defense::Quiet){
+                if(!g.defend()){journalNotice=g.message;return;}
+                if(k=='B'){
+                    journal=false;anchor={34,0};zoom=std::min(zoom,69.);
+                    say(g.message,4.8);return;
+                }
+            }
+            if(k!='B' && g.retreat(k=='2'))recoveryTransition();
+            else if(k!='B')journalNotice=g.message;
+            return;
+        }
+        if(!ui::unfinishedRecovery(g))return;
+        if(r.phase==Phase::Retake){
+            if(k=='B' && !r.returning){
+                if(!g.startReturn()){journalNotice=g.recoveryObjective();return;}
+                journal=false;anchor=g.band;zoom=94.;
+                say("Heading to the bridge. F falls back to the refuge.",6.);
+            } else if(k=='C' && r.returning){
+                if(g.order(rev::Crossing)){journal=false;anchor={34,0};zoom=80.;say(g.message);}
+                else journalNotice=g.message;
+            } else if(k=='F' && r.returning && g.fallBack()){
+                journal=false;anchor=g.band;say("Back at the refuge. N opens the journal.",5.);
+            }
+            return;
+        }
+        if(r.event<0 || journalEvent!=r.event || r.shiftRemaining || r.repairHold || k<'1'||k>'3')return;
+        if(k=='3' && g.canCampShift()){
+            if(g.startCampShift()){
+                journal=false;anchor=g.band;say(g.recoveryObjective(),5.);
+            }else journalNotice=g.recoveryObjective();
+            return;
+        }
+        if(k=='3' && r.phase!=Phase::Withdrawal)return;
+        const auto terms=g.recoveryOffer(journalEvent,k-'1');
+        if(!terms.reason.empty()){journalNotice=terms.reason;return;}
+        if(!g.chooseRecovery(journalEvent,k-'1')){journalNotice=g.recoveryObjective();return;}
+        recoveryTransition();
+        if(r.repairHold){journal=false;say(g.recoveryObjective(),6.);}
+    }
+
+    void sendCompany(Point target) {
+        if(!g.order(target) && g.recovery.active() && !g.recovery.recovered && !g.recovery.returning)
+            say("Open N and settle the recovery entries before setting out.");
+        else say(g.message);
     }
     void key(int k) {
         bool lookingBefore=looking();
         int lt=g.officerId(Role::Lieutenant),sg=g.officerId(Role::Sergeant);
         if(title) {
-            if(k==VK_RETURN) {title=false;say(g.message,6.);}
+            if(k==VK_RETURN) {g.enableRecovery();title=false;say(g.message,6.);}
             if(k==VK_F9) {
                 if(restore()){title=false;say("Village restored.");}
                 else error="No valid chapter save was found.";
             }
             if(k==VK_ESCAPE)running=false;
             hud.buttons.clear();
-        } else if(!help && (journal||records||k=='N'||k=='I')) {
+        } else if(!help && (k==VK_F5 || k==VK_F9)){
+            const bool loading=k==VK_F9;
+            bool ok=loading?restore():persist();
+            journalNotice=loading?(ok?"Village restored.":"No valid village save found."):
+                (ok?"Village saved.":"Save failed. Existing file preserved.");
+            if(loading && ok){journal=records=false;std::fill(std::begin(held),std::end(held),false);}
+            say(journalNotice);hud.buttons.clear();
+        } else if(!help && (journal||records||k=='N'||k=='I'||(k=='O'&&g.recovery.active()))) {
+            journalNotice.clear();
             if(k==VK_ESCAPE || (journal&&k=='N') || (records&&k=='I')) journal=records=false;
-            else if(k=='N'||k=='I'){
-                journal=k=='N';records=!journal;
+            else if(k=='N'||k=='I'||(k=='O'&&g.recovery.active())){
+                history=k=='O';journal=k!='I';records=!journal;
+                journalEvent=g.recovery.event;
                 if(!g.present(selected))selected=g.nextCandidate(0,1);
-            } else if((k=='Q'||k=='E') && (records||g.page==5))
+            } else if(journal && recoveryPage())recoveryKey(k);
+            else if((k=='Q'||k=='E') && (records||g.page==5))
                 selected=g.nextCandidate(selected,k=='Q'?-1:1);
             else if(journal&&k=='Y')g.letter();
             else if(k=='1'||k=='2'){
                 if(records) {
-                    if(g.appoint(selected,k=='1'?Role::Lieutenant:Role::Sergeant)) {
+                    if(!g.busy(selected) && g.appoint(selected,k=='1'?Role::Lieutenant:Role::Sergeant)) {
                         records=false;say(g.message);
                     }
                 } else if(g.choose(g.page,k-'1',selected)){
@@ -141,7 +235,13 @@ struct App {
             help=!help;
             std::fill(std::begin(held),std::end(held),false);
         } else if(help) return;
-        else switch(k) {
+        else if(g.occupied() && ((k>='1'&&k<='4') || k=='R' || k=='T' || k=='G' ||
+                k=='H'||k=='J'||k=='L'||k=='K'||k=='V')){
+            say("Alder Brook is occupied. Open the refuge journal with N.");
+        } else if(ui::unfinishedRecovery(g) && (k=='X'||k=='B'||k=='G'||k=='F')){
+            if(k=='F'&&g.recovery.returning)recoveryKey('F');
+            else {journal=true;history=false;journalNotice.clear();journalEvent=g.recovery.event;hud.buttons.clear();}
+        } else switch(k) {
         case '1':case '2':case '3':case '4':
             if(g.build(Kind(k-'1'))) {
                 Point site=g.buildings.back().pos;
@@ -150,14 +250,15 @@ struct App {
             say(g.message);break;
         case 'R':case 'T':g.recruit(k=='R');say(g.message);break;
         case 'B':
+            history=false;journalNotice.clear();journalEvent=g.recovery.event;
             if(g.page<4 || g.page==5 || (g.page==4&&(g.hold||g.defense==Defense::Won))){journal=true;break;}
             if(g.defend()&&!g.officer){
                 anchor={34,0};
                 zoom=std::min(zoom,69.);
             }
             say(g.message,4.8);break;
-        case 'C':g.order(rev::Crossing);say(g.message);break;
-        case 'K':g.order(rev::Camp);say(g.message);break;
+        case 'C':sendCompany(rev::Crossing);break;
+        case 'K':sendCompany(rev::Camp);break;
         case 'M':
             if(!sound.ready){say("No audio device or embedded audio bank.");break;}
             sound.mute=!sound.mute;
@@ -166,10 +267,10 @@ struct App {
             g.priority=(g.priority+1)%3;
             say(g.priority==1?"Wagon priority. Camp first.":g.priority==2?"Wagon priority. Keep more at home.":"Wagon priority. Balanced.");break;
         case 'X':g.toggleRoute();say(g.message);break;
-        case 'G':if(g.page<6){journal=true;break;}g.commission(sg);say(g.message,5.);break;
+        case 'G':if(g.page<6){history=false;journalNotice.clear();journalEvent=g.recovery.event;journal=true;break;}g.commission(sg);say(g.message,5.);break;
         case 'P': {
             int id=0;
-            for(auto& p:g.people)if(!p.force&&p.role==Role::Companion&&p.health>0){id=p.id;break;}
+            for(auto& p:g.people)if(!p.force&&p.role==Role::Companion&&p.health>0&&!g.busy(p.id)){id=p.id;break;}
             say(g.appoint(id,Role::Sergeant)?g.message:"No available companion.");break;
         }
         case 'U':
@@ -183,14 +284,13 @@ struct App {
             if(k==VK_ESCAPE&&!g.officer)break;
             int id=(k==VK_ESCAPE||(k==VK_TAB&&g.officer))?0:
                 g.officer==lt&&g.officer?sg:g.officer==sg&&g.officer?lt:lt?lt:sg;
+            if(id && g.busy(id)) {say("This officer is working a camp shift.");break;}
             if(id==0&&((g.officer==0&&k==VK_TAB)||k=='Q')){say("Appoint an eligible field officer first.");break;}
             if(id&&g.officer==0){yaw=.21;pitch=-.055;}
             if(!g.control(id))say(g.message);
             else timer=0;
             break;
         }
-        case VK_F5:say(persist()?"Village saved.":"Save failed. Existing file preserved.");break;
-        case VK_F9:say(restore()?"Village restored.":"No valid village save found.");break;
         case VK_HOME:resetCamera();break;
         case VK_SPACE:g.paused=!g.paused;say(g.paused?"Tactical pause. Orders may still be queued.":"Time resumed.");break;
         case 'Z':g.slow=!g.slow;say(g.slow?"Quarter speed.":"Normal speed.");break;
@@ -211,7 +311,7 @@ struct App {
         } else if(y>74*hud.scale&&y<h-91*hud.scale&&!camera.first&&camera.h>0) {
             Point target=camera.pick(x,y);
             if(std::abs(target.x-38.)<=5. && std::abs(target.y)<=1.5)target=rev::Crossing;
-            g.order(target);say(g.message);
+            sendCompany(target);
         }
     }
     void progress(double dt) {
@@ -247,8 +347,18 @@ struct App {
                 sound.step(std::hypot(pos.x-before.x,pos.y-before.y),std::abs(pos.x-38)<=5&&std::abs(pos.y)<=1.5);
             }
             string before=g.message;
+            const auto phase=g.recovery.phase;
+            const int event=g.recovery.event;
+            const bool repairing=g.recovery.repairHold>0;
+            const bool shift=g.recovery.shiftRemaining>0;
+            const bool wasLooking=looking();
             g.step();
-            if(before!=g.message)say(g.message,4.);
+            if(wasLooking&&!looking())SetCursor(LoadCursorW(nullptr,MAKEINTRESOURCEW(32512)));
+            if(phase!=g.recovery.phase || event!=g.recovery.event || (shift&&!g.recovery.shiftRemaining)||
+               (repairing&&!g.recovery.repairHold)){
+                recoveryTransition();
+                if(journal)break;
+            } else if(before!=g.message)say(g.message,4.);
         }
     }
     void sky() {
@@ -284,12 +394,13 @@ struct App {
             houses=g.buildings.size();
         }
         buildings.draw();
-        moving(actors,g,(g.ticks+remainder)/rev::Hz);
+        moving(actors,g,(g.ticks+remainder)/rev::Hz,g.occupied());
         actors.draw();
         hud.draw(g,camera,mx,my,help,timer>0?notice:string());
         if(modal()){
             hud.mx=mx/hud.scale;hud.my=my/hud.scale;
-            if(title)ui::titlePage(hud,art[0],GetFileAttributesW(path.c_str())!=INVALID_FILE_ATTRIBUTES,error);
+            if(title)ui::titlePage(hud,art[0],hasSave(),error);
+            else if(journal&&recoveryPage())ui::recoveryPanel(hud,g,art[3],art[1],art[2],journalNotice);
             else if(journal)ui::storyPanel(hud,g,g.leader>12?art[2]:art[1],selected);
             else if(records)ui::roster(hud,g,selected>12?art[2]:art[1],selected);
         }
@@ -440,11 +551,11 @@ int run(HINSTANCE instance,int show) {
     app.gl=wglCreateContext(app.dc);
     if(!app.gl||!wglMakeCurrent(app.dc,app.gl))return 5;
     terrain(app.landscape);
-    for(int i=0;i<3;++i)if(!(app.art[i]=ui::loadPainting(501+i)))return 29;
+    for(int i=0;i<4;++i)if(!(app.art[i]=ui::loadPainting(501+i)))return 29;
     if(!app.setFile()&&app.smoke)return 11;
     app.notice=app.g.message;
     if(!app.sound.init(app.smoke)&&app.smoke)return 26;
-    if(app.smoke)return app.verify();
+    if(app.smoke){int result=app.verify();return result||!app.recoverySmoke?result:recoveryChecks(app,true);}
     ShowWindow(app.window,show);UpdateWindow(app.window);
     using clock=std::chrono::steady_clock;
     auto last=clock::now();
@@ -470,6 +581,12 @@ int run(HINSTANCE instance,int show) {
 } // namespace
 
 int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR args,int show) {
+    if(args&&std::strstr(args,"--cpu-recovery")){
+        app.smoke=true;
+        if(!app.setFile())return 11;
+        return recoveryChecks(app,false);
+    }
+    app.recoverySmoke=args&&std::strstr(args,"--smoke-recovery");
     app.smoke=args&&std::strstr(args,"--smoke");
     auto com=CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);
     int code=run(instance,show);

@@ -53,15 +53,209 @@ Text personName(const Member *m) { return m ? m->name : "Village clerk"; }
 Text roleLabel(Role r) {
     return r == Role::Lieutenant ? "Lieutenant" : r == Role::Sergeant ? "Sergeant" : "Companion";
 }
+
+using Phase = recovery::Phase;
+bool recovering(const Story &s) {
+    return s.recovery.active() && (s.recovery.phase != Phase::Complete || s.recovery.repairHold > 0);
+}
+bool openingRaid(const Story &s) {
+    return s.page == 4 && s.defense == Defense::Approaching && !s.recovery.active();
+}
+bool lostOpening(const Story &s) { return s.page == 4 && s.defense == Defense::Lost && !s.recovery.active(); }
+Text phaseLabel(const Story &s) {
+    switch (s.recovery.phase) {
+    case Phase::Withdrawal:
+        return "Withdrawal";
+    case Phase::WinterCamp:
+        return "Ridge camp";
+    case Phase::Retake:
+        return s.recovery.returning ? "Hold the crossing" : "Return to the brook";
+    case Phase::ReturnHome:
+        return "Back in Alder Brook";
+    case Phase::Complete:
+        return "The road home";
+    default:
+        return "After the crossing";
+    }
+}
+Text recoveryHint(const Story &s) {
+    const auto &r = s.recovery;
+    if (r.shiftRemaining)
+        return "Camp hands at work   /   " + seconds(r.shiftRemaining) + " left";
+    if (r.repairHold)
+        return "Road closed for repairs   /   " + seconds(r.repairHold) + " left";
+    if (r.returning)
+        return "Move to the crossing [C]. Stay within 7 m for 12 seconds.   " + number(r.returnTicks / Hz) +
+               " / 12 s";
+    return s.recoveryObjective();
+}
+void ledger(PageArt &a, const Story &s) {
+    const auto &r = s.recovery;
+    const auto &c = s.occupied() ? r.camp : s.pack;
+    a.panel({100, 54, 1400, 792}, pine);
+    a.block({100, 54, 1400, 3}, gold);
+    a.block({498, 133, 1002, 713}, paper);
+    a.block({498, 133, 4, 713}, rule);
+    a.line(138, 78, 350, "After the Crossing", 25, white, true);
+    a.line(540, 84, 448, phaseLabel(s), 20, gold, true);
+    a.line(994, 85, 210, "Support   " + number(s.support), 17, muted, true);
+    a.button({1210, 72, 132, 44}, "I", "Records");
+    a.button({1354, 72, 120, 44}, "N", "Close");
+    a.line(138, 167, 330, s.occupied() ? "VILLAGE OCCUPIED" : "ALDER BROOK", 16, gold, true);
+    if (s.occupied())
+        a.line(138, 206, 330, "Village stores are sealed.", 18, white);
+    else {
+        a.line(138, 206, 330, number(s.town.food) + " food    " + number(s.town.timber) + " timber", 18,
+               white);
+        a.line(138, 236, 330, number(s.town.funds) + " funds", 18, white);
+    }
+    a.line(138, 288, 330, s.occupied() ? "RIDGE CAMP" : "COMPANY PACK", 16, gold, true);
+    a.line(138, 327, 330, number(c.food) + " food    " + number(c.ammunition) + " rounds", 18, white);
+    a.line(138, 363, 330,
+           r.members.empty() ? number(s.count()) + " in the company"
+                             : number(int(r.members.size())) + " names on the retreat roll",
+           16, muted);
+    a.block({138, 411, 320, 1}, 0x50716a);
+    a.line(138, 444, 314, "LAST DISPATCH", 16, gold, true);
+    const Text last = s.recoveryReceipt();
+    a.prose(138, 486, 315, last.empty() ? "No decisions recorded yet." : last, 17, white);
+    a.line(138, 734, 324, "Clock held", 18, gold, true);
+    a.line(138, 770, 330, "Esc   Return to the field", 17, muted);
+    if (openingRaid(s) || lostOpening(s)) {
+        a.line(544, 172, 890, "Leave the crossing", 31, ink, true);
+        const Text retry = s.recovery.enabled
+                               ? "If the defense falls, the village will be occupied."
+                               : "Choosing a retreat upgrades this chapter to the new recovery ledger.";
+        a.prose(544, 246, 880,
+                openingRaid(s) ? "Leave the bridge now or close this ledger to continue the defense. " + retry
+                               : "The crossing has fallen. Choose a retreat to open the new ledger, or close "
+                                 "this page to retry the defense.",
+                20);
+        a.button({544, 416, 894, 55}, "Y", "Withdraw while the village is still friendly");
+        a.button({544, 523, 894, 55}, "U", "Leave the village and regroup at the ridge");
+        a.prose(544, 606, 862,
+                "Leaving Alder Brook gives up access to its stores until your company returns.", 18, sepia);
+        return;
+    }
+    if (!recovering(s)) {
+        a.line(544, 169, 880, "The retreat ledger", 31, ink, true);
+        int row = 0;
+        for (int i = 0; i < 6; ++i) {
+            const int choice = r.choices[i];
+            if (choice < 0)
+                continue;
+            const auto &event = recovery::events[i];
+            const float y = 240.f + row++ * 88;
+            a.line(544, y, 891, event.title, 17, sepia, true);
+            a.line(544, y + 32, 888,
+                   choice < 2    ? event.options[choice].label
+                   : choice == 2 ? "Obligation left unmet"
+                                 : "Camp hands completed a work shift",
+                   17, ink);
+            a.block({544, y + 66, 880, 1}, rule);
+        }
+        a.line(544, 783, 887, "Close the ledger to resume the chapter.", 17, leaf);
+        return;
+    }
+    if (r.event < 0 || r.event >= 6 || r.shiftRemaining || r.repairHold) {
+        a.line(544, 177, 886, phaseLabel(s), 30, ink, true);
+        a.prose(544, 252, 864, recoveryHint(s), 20);
+        if (r.phase == Phase::Retake) {
+            a.button({544, 419, 416, 52}, "B", r.returning ? "Fall back to the ridge" : "Start the return");
+            if (r.returning)
+                a.button({976, 419, 446, 52}, "C", "Move to the crossing");
+            a.prose(544, 510, 866,
+                    "One survivor must hold the crossing for 12 continuous seconds. Leaving the crossing "
+                    "resets the count.",
+                    18, sepia);
+        }
+        if (r.shiftRemaining && r.event >= 2 && r.event <= 3) {
+            a.line(544, 432, 800, "ON CAMP DUTY", 16, sepia, true);
+            int row = 0;
+            for (const int id : r.shiftWorkers[r.event - 2])
+                if (const auto *member = s.find(id))
+                    a.line(544, 478 + row++ * 37, 860, member->name, 18, ink);
+        }
+        a.line(544, 736, 882, "Close the ledger to let time pass.", 17, sepia);
+        return;
+    }
+    const auto &event = recovery::events[r.event];
+    const auto *speaker = s.recoverySpeaker();
+    a.line(544, 158, 690, event.title, 29, ink, true);
+    a.line(1250, 168, 195, event.council ? "COUNCIL" : "FIELD", 16, sepia, true);
+    a.prose(544, 211, 900, speaker ? event.situation : event.fallback, 17);
+    if (speaker) {
+        a.line(544, 306, 890, speaker->name, 17, sepia, true);
+        a.prose(544, 336, 897, "\"" + Text(event.line) + "\"", 17, leaf);
+    }
+    for (int i = 0; i < 2; ++i) {
+        const auto offer = s.recoveryOffer(r.event, i);
+        const float y = 409.f + 149.f * i;
+        a.button({544, y, 902, 44}, number(i + 1), offer.label, offer.reason);
+        a.line(548, y + 49, 894, offer.cost, 16, ink, true);
+        a.line(548, y + 76, 894, offer.reactions, 16, leaf);
+        a.line(548, y + 103, 894, offer.reason, 16, rust, true);
+    }
+    if (s.canCampShift()) {
+        a.button({544, 709, 902, 45}, "3", "Assign a 90-second camp shift");
+        a.line(548, 769, 892,
+               "Up to three hands work for 90 seconds. Food used   " + number(std::min(2, r.camp.food)) +
+                   "     Support +1",
+               17, sepia);
+    } else if (r.phase == Phase::Withdrawal && s.recoveryOffer(r.event, 2).reason.empty()) {
+        const auto third = s.recoveryOffer(r.event, 2);
+        a.button({544, 709, 902, 45}, "3", third.label);
+        a.line(548, 765, 893, third.cost, 16, ink, true);
+        a.line(548, 793, 893, third.reactions, 16, leaf);
+    } else
+        a.prose(546, 725, 884, recoveryHint(s), 17, sepia);
+}
+void campFrame(PageArt &a, const Story &s) {
+    const auto &r = s.recovery;
+    a.panel({24, 20, 1552, 82}, pine);
+    a.line(44, 31, 286, "RIDGE CAMP", 19, gold, true);
+    a.line(44, 63, 306, "Alder Brook occupied", 16, white);
+    a.line(372, 34, 462, number(r.camp.food) + " food      " + number(r.camp.ammunition) + " rounds", 21,
+           white, true);
+    a.line(372, 66, 535, "Carried stores only. Village and wagon sealed.", 15, muted);
+    a.line(929, 47, 254, number(s.count()) + " in company", 17, white, true);
+    a.button({1235, 39, 161, 44}, "Space", s.paused ? "Resume" : "Pause");
+    a.button({1405, 39, 150, 44}, "Z", s.slow ? "Normal" : "Slow");
+    a.panel({24, 130, 352, 218}, pine);
+    a.line(44, 151, 305, "FIELD OFFICERS", 16, gold, true);
+    for (int i = 0; i < 2; ++i) {
+        const auto id = s.officerId(i ? Role::Sergeant : Role::Lieutenant);
+        const bool leave = !i && s.officer;
+        const Text reason = leave ? "" : !id ? "Office vacant" : s.busy(id) ? "On camp duty" : "";
+        a.button({40, 190.f + i * 55, 320, 45}, i ? "Q" : "Tab",
+                 leave            ? "Return to command"
+                 : reason.empty() ? personName(s.find(id))
+                                  : reason,
+                 reason);
+    }
+    a.line(44, 309, 308, s.paused ? "Paused" : dispatch(s), 16, muted);
+    if (r.phase == Phase::Retake) {
+        a.panel({1244, 130, 332, 206}, pine);
+        a.line(1260, 151, 298, "RETURN TO THE BROOK", 16, gold, true);
+        a.button({1260, 190, 300, 44}, "B", r.returning ? "Fall back" : "Start return");
+        if (r.returning) {
+            a.button({1260, 246, 300, 44}, "C", "Move to crossing");
+            a.block({1260, 310, 300, 5}, muted);
+            a.block({1260, 310, 300.f * r.returnTicks / (12 * Hz), 5}, gold);
+        }
+    }
+}
+
 void titlePage(PageArt &a) {
     a.panel({310, 142, 980, 616}, pine);
     a.block({310, 142, 980, 4}, gold);
     a.line(384, 206, 832, "ALDER BROOK     /     MASSACHUSETTS", 18, gold, true);
     a.line(382, 254, 826, "The Return Fare", 52, white, true);
-    a.prose(384, 350, 808,
-            "A teamster has a promise for both halves of the road. Only one fare is in the book. Six petitions "
-            "will decide who pays, who crosses and who leaves your company.",
-            22, white);
+    a.prose(
+        384, 350, 808,
+        "A teamster has a promise for both halves of the road. Only one fare is in the book. Six petitions "
+        "decide who pays. If the crossing falls, lead the survivors home.",
+        22, white);
     a.button({384, 524, 318, 56}, "Enter", "Begin in the village");
     a.line(738, 539, 476, "F9   Continue a saved chapter", 18, muted, true);
     a.line(384, 633, 818, "N   Petitions         I   Service records         P   Company and council", 18,
@@ -80,18 +274,30 @@ void binding(PageArt &a, const Story &s, bool records) {
                          : "PETITION    " + number(s.page + 1) + "   /   6",
            17, gold, true);
     a.line(986, 85, 215, "Support    " + number(s.support), 17, muted, true);
-    a.button({1210, 72, 132, 44}, records ? "N" : "I", records ? "Petition" : "Records");
+    a.button({1210, 72, 132, 44}, records ? "N" : "I",
+             records ? (recovering(s) ? "Ledger" : "Petition") : "Records");
     a.button({1354, 72, 120, 44}, records ? "I" : "N", "Close");
-    a.line(138, 180, 322, "VILLAGE STORES", 16, gold, true);
-    a.line(138, 222, 330, number(s.town.food) + " food      " + number(s.town.timber) + " timber", 19, white);
-    a.line(138, 257, 330, number(s.town.funds) + " funds      " + number(s.army.food) + " camp food", 19,
-           white);
+    const bool sealed = s.occupied();
+    a.line(138, 180, 322, sealed ? "RIDGE CAMP" : "VILLAGE STORES", 16, gold, true);
+    a.line(138, 222, 330,
+           sealed
+               ? number(s.recovery.camp.food) + " food    " + number(s.recovery.camp.ammunition) + " rounds"
+               : number(s.town.food) + " food      " + number(s.town.timber) + " timber",
+           19, white);
+    a.line(138, 257, 330,
+           sealed ? "Village stores sealed"
+                  : number(s.town.funds) + " funds      " + number(s.army.food) + " camp food",
+           19, white);
     a.line(138, 292, 330, number(s.count()) + " of 100 in your company", 17, muted);
     a.block({138, 351, 320, 1}, 0x50716a);
     a.line(138, 388, 320, "LAST DISPATCH", 16, gold, true);
-    a.prose(138, 432, 310, s.receipt.empty() ? "The flour account is open at the mill." : s.receipt, 18, white);
+    a.prose(138, 432, 310,
+            recovering(s)       ? s.recoveryReceipt()
+            : s.receipt.empty() ? "The flour account is open at the mill."
+                                : s.receipt,
+            18, white);
     a.line(138, 731, 312, "Clock held", 18, gold, true);
-    a.line(138, 766, 320, "Esc   Return to the village", 17, muted);
+    a.line(138, 766, 320, sealed ? "Esc   Return to camp" : "Esc   Return to the village", 17, muted);
 }
 void recordsPage(PageArt &a, const Story &s, int selected) {
     const auto *m = s.present(selected);
@@ -102,8 +308,8 @@ void recordsPage(PageArt &a, const Story &s, int selected) {
     a.line(544, 172, 882, m->name, 33, ink, true);
     a.line(544, 230, 886, roleLabel(m->role) + "    /    " + m->trade + "    /    " + m->trait, 20, sepia);
     a.line(544, 270, 886,
-           m->relation + "    /    Health " + number(m->health) + "    /    Loyalty " + number(m->loyalty), 18,
-           ink);
+           m->relation + "    /    Health " + number(m->health) + "    /    Loyalty " + number(m->loyalty),
+           18, ink);
     if (m->id >= 1 && m->id <= 24) {
         const auto &profile = story::profiles[m->id - 1];
         a.prose(544, 326, 870, number(profile.age) + " years old.   " + profile.line, 19, leaf);
@@ -115,9 +321,10 @@ void recordsPage(PageArt &a, const Story &s, int selected) {
     a.button({544, 610, 224, 50}, "Q", "Previous");
     a.button({782, 610, 224, 50}, "E", "Next");
     a.line(1044, 624, 360, "Member   " + number(m->id), 18, sepia);
-    const Text reason = s.defense == Defense::Approaching ? "Wait until the defense is over."
-                        : m->role != Role::Companion      ? "Choose a companion to fill an office."
-                                                          : "";
+    const Text reason = s.busy(m->id)                       ? "This member is on camp duty."
+                        : s.defense == Defense::Approaching ? "Wait until the defense is over."
+                        : m->role != Role::Companion        ? "Choose a companion to fill an office."
+                                                            : "";
     a.button({544, 698, 426, 52}, "1", "Appoint lieutenant", reason);
     a.button({984, 698, 426, 52}, "2", "Appoint sergeant", reason);
     a.line(544, 772, 890, reason.empty() ? "The current officer returns to the ranks." : reason, 17,
@@ -196,6 +403,8 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
     PageArt a{{}, mx, my};
     if (atTitle())
         titlePage(a);
+    else if (panel == Page::Ledger)
+        ledger(a, s);
     else if (panel != Page::Village) {
         binding(a, s, panel == Page::Records);
         if (panel == Page::Records)
@@ -203,23 +412,49 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
         else
             petitionPage(a, s, selected);
     } else {
-        a.f = field.paint(s, mx, my, s.page < 6, s.closed());
+        const bool current = recovering(s);
+        const bool retreat = openingRaid(s) || lostOpening(s);
+        if (s.occupied())
+            campFrame(a, s);
+        else
+            a.f = field.paint(s, mx, my, s.page < 6, s.closed() || current);
         if (!field.holdsClock()) {
-            const float y = s.officer ? 21.f : 125.f;
-            a.panel({398, y, 825, 86}, pine);
-            a.block({398, y, 4, 86}, gold);
-            a.line(420, y + 12, 462,
-                   s.page == 6 ? "The village record" : Text("The Return Fare    /    ") + s.scene().title, 18,
-                   gold, true);
-            a.button({906, y + 8, 147, 34}, "N", "Petitions");
+            const float y = s.officer && !s.occupied() ? 21.f : 125.f;
+            const bool history = s.recovery.active() && !current;
+            // Keep the existing right-hand controls in the friendly village.
+            // Their click boxes stay in place while the ledger owns their behavior.
+            if (!s.occupied() && current) {
+                for (auto &button : a.f.buttons) {
+                    if (button.act != Act::Defend && button.act != Act::Reopen)
+                        continue;
+                    const bool attempt = button.act == Act::Defend && s.recovery.phase == Phase::Retake;
+                    for (auto &item : a.f.items)
+                        if (!item.text.empty() && item.text != button.key &&
+                            button.box.has(item.box.x, item.box.y))
+                            item.text = attempt ? (s.recovery.returning ? "Fall back" : "Start return")
+                                                : "Open retreat ledger";
+                }
+            }
+            a.panel({398, y, 825, 104}, pine);
+            a.block({398, y, 4, 104}, gold);
+            a.line(420, y + 12, history ? 336 : 465,
+                   current       ? phaseLabel(s)
+                   : retreat     ? "Alder Brook Bridge"
+                   : s.page == 6 ? "The village record"
+                   : history     ? Text(s.scene().title)
+                                 : Text("The Return Fare    /    ") + s.scene().title,
+                   18, gold, true);
+            if (history)
+                a.button({759, y + 8, 137, 34}, "Y", "Ledger");
+            a.button({906, y + 8, 147, 34}, "N", current ? "Ledger" : retreat ? "Retreat" : "Petitions");
             a.button({1061, y + 8, 146, 34}, "I", "Records");
-            const auto objective = s.objective();
-            a.line(420, y + 50, 787,
-                   !objective.empty()     ? objective
-                   : s.page < 6           ? "A petition awaits your decision."
-                   : s.leader && !s.reply ? "Send a letter to the independent command."
-                                          : "Chapter complete. The village continues.",
-                   16, white);
+            const auto objective = current ? recoveryHint(s) : s.objective();
+            a.prose(420, y + 50, 787,
+                    !objective.empty()     ? objective
+                    : s.page < 6           ? "A petition awaits your decision."
+                    : s.leader && !s.reply ? "Send a letter to the independent command."
+                                           : "Chapter complete. The village continues.",
+                    16, white);
         }
     }
     if (!notice.empty()) {
@@ -233,17 +468,70 @@ void StoryDesk::open(const Story &s, Page next) {
     field.reset();
     if (!s.present(selected))
         selected = s.nextCandidate(0, 1);
+    if (next == Page::Petition && (recovering(s) || openingRaid(s) || lostOpening(s)))
+        next = Page::Ledger;
+    expectedEvent = next == Page::Ledger ? s.recovery.event : -1;
     panel = next;
+}
+bool StoryDesk::ledgerKey(Story &s, const Text &k) {
+    if (k == "Esc" || k == "N") {
+        open(s, Page::Village);
+    } else if (k == "I") {
+        open(s, Page::Records);
+    } else if (expectedEvent != s.recovery.event) {
+        open(s, Page::Ledger);
+        notice = "The ledger changed. Review the new terms.";
+    } else if (openingRaid(s) || lostOpening(s)) {
+        if (k == "Y" || k == "U") {
+            const bool occupied = k == "U";
+            // Legacy saves retain the old retry until the player explicitly withdraws.
+            Story next = s;
+            next.enableRecovery();
+            if (openingRaid(s) ? next.retreat(occupied) : next.beginRecovery(occupied)) {
+                s = std::move(next);
+                open(s, Page::Ledger);
+            } else
+                notice = "The company cannot withdraw now.";
+        }
+    } else if (s.recovery.phase == Phase::Retake && (k == "B" || k == "C")) {
+        if (k == "B" ? (s.recovery.returning ? s.fallBack() : s.startReturn())
+                     : (s.recovery.returning && s.order(Crossing)))
+            open(s, Page::Village);
+        else
+            notice = "The company cannot move yet.";
+    } else if (recovering(s) && expectedEvent >= 0 && !s.recovery.shiftRemaining && !s.recovery.repairHold &&
+               (k == "1" || k == "2" || k == "3")) {
+        const int option = k[0] - '1';
+        if (option == 2 && s.canCampShift()) {
+            if (s.startCampShift())
+                open(s, Page::Village);
+            else
+                notice = "Camp hands are unavailable.";
+        } else if (option != 2 || s.recovery.phase == Phase::Withdrawal) {
+            const auto quote = s.recoveryOffer(expectedEvent, option);
+            if (!quote.reason.empty())
+                notice = quote.reason;
+            else if (s.chooseRecovery(expectedEvent, option))
+                open(s, Page::Village);
+            else
+                notice = "The proposal could not be settled.";
+        }
+    }
+    return true;
 }
 bool StoryDesk::key(Story &s, const Text &k) {
     if (k.empty())
         return false;
     notice.clear();
     if (atTitle()) {
-        if (k == "Enter")
+        if (k == "Enter") {
+            s.enableRecovery();
             reset();
+        }
         return true;
     }
+    if (panel == Page::Ledger)
+        return ledgerKey(s, k);
     if (field.holdsClock()) {
         if (!field.reviewing() && (k == "N" || (k == "I" && s.page < 6))) {
             selected = field.selectedId();
@@ -268,7 +556,7 @@ bool StoryDesk::key(Story &s, const Text &k) {
         } else if (k == "1" || k == "2") {
             if (panel == Page::Records) {
                 const auto *member = s.present(selected);
-                if (member && member->role == Role::Companion &&
+                if (member && !s.busy(member->id) && member->role == Role::Companion &&
                     s.appoint(selected, k == "1" ? Role::Lieutenant : Role::Sergeant))
                     panel = Page::Village;
                 else
@@ -286,6 +574,45 @@ bool StoryDesk::key(Story &s, const Text &k) {
             }
         }
         return true;
+    }
+    if (k == "Y" && s.recovery.active()) {
+        open(s, Page::Ledger);
+        return true;
+    }
+    if (recovering(s)) {
+        if ((k == "C" || k == "H") && !s.recovery.recovered) {
+            if (!s.order(k == "C" ? Crossing : Depot))
+                notice = "Start the return before ordering a march.";
+            return true;
+        }
+        if (k == "B" && s.recovery.phase == Phase::Retake) {
+            if (!(s.recovery.returning ? s.fallBack() : s.startReturn()))
+                notice = "No survivor is ready to return.";
+            return true;
+        }
+        if (k == "X" || k == "B") {
+            open(s, Page::Ledger);
+            return true;
+        }
+        if (s.occupied()) {
+            // The inherited FieldDesk dispatches nonvirtual Village actions.
+            // Route only the allowed camp actions and never pass through to it.
+            if (k == "Space")
+                s.paused = !s.paused;
+            else if (k == "Z")
+                s.slow = !s.slow;
+            else if (k == "P")
+                open(s, Page::Records);
+            else if ((k == "Tab" || k == "Esc") && s.officer)
+                s.control(0);
+            else if (k == "Q" || k == "Tab") {
+                const int id = s.officerId(k == "Q" ? Role::Sergeant : Role::Lieutenant);
+                if (!id || s.busy(id) || !s.control(id))
+                    notice = id && s.busy(id) ? "This officer is on camp duty." : "No officer is available.";
+            } else if (k != "Esc")
+                notice = "The village is occupied. Open the ledger with N.";
+            return true;
+        }
     }
     // Village methods are nonvirtual. Never pass these actions to its base HUD.
     if (!s.officer && k.size() == 1 && k[0] >= '1' && k[0] <= '4') {
@@ -330,7 +657,7 @@ bool StoryDesk::click(Story &s, float x, float y) {
     if (const auto *b = frame.hit(x, y)) {
         if (!b->key.empty())
             return key(s, b->key);
-        if (panel == Page::Village)
+        if (panel == Page::Village && !s.occupied())
             return field.click(s, x, y);
     }
     return holdsClock() || frame.covered(x, y);

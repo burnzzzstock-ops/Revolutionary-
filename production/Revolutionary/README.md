@@ -1,6 +1,8 @@
-# Revolutionary | The Return Fare
+# Revolutionary 0.6 | After the Crossing
 
 **Playable on Windows** with the separate ReturnFare.exe from the preview archive. It uses OpenGL and the same portable C++ simulation. [Preview controls and limitations](Preview/README.md) describe the running version.
+
+Version 0.6 brings the shipped Neon recovery choices into this native simulation: withdrawal, occupation, separate carried camp stores, exhausted-camp work, a timed return to the crossing and paid repairs. Occupied village production and wagon progress stop while independent commands retain their own clocks and stores. Remaining carried goods return once after recapture. The new ALDER2 record preserves recovery, identities, allocations and interrupted timers; ALDER1 remains readable. The Windows preview uses a separate ReturnFare-v2 save and leaves its prior v1 save untouched.
 
 **Unreal source** targets 5.9 for Win64. The engine, MSVC and Windows SDK were unavailable on the build machine. No Unreal compilation, Play In Editor session, editor import, cook or packaged game has been verified. Engine-independent suites and a Windows rendering smoke test passed.
 
@@ -44,7 +46,9 @@ In the Unreal source, right-click sends a courier, C rallies at the crossing and
 
 The personal band has 100 living places. Commissioned groups make their own decisions. The 5,000-person total remains a later scale target. The defense uses an abstract score. Tests inject permanent casualties to exercise retained identities, succession and valid saves. The current defense does not generate permanent deaths.
 
-The eight portable test programs in Tests cover the village, stress, desk, generals, casualties, story, interface and carried inventories. On this Windows PC they passed with LLVM-MinGW. The 128 chapter paths passed 3,859 checks. The story interface passed 7,476 checks over 64 keyboard and 64 pointer paths. The inventory suite passed 126 checks with the two legacy files. A private integration harness additionally passed 46 cross-system checks including orders near the river and supply accounting.
+The ten portable test programs cover the village, stress, desk, generals, casualties, story, interface, carried inventories and recovery. On this Windows PC they passed with LLVM-MinGW. The 128 chapter paths passed 3,859 checks, the updated original interface 7,478, carried inventories 126, recovery rules 9,872 and recovery interface 9,776. Recovery tests exercise all 80 paid paths and exceptional states; the interface checks include 64 keyboard and 64 pointer paths. The Windows host also passes its CPU recovery checks and a leased OpenGL smoke with sixteen actual 1600 by 900 buffers. These checks do not establish Unreal execution or a performance target.
+
+The optional Unreal cast integration projects persistent personal identities, authored character outfits and work seats from the actual economy. Its portable projection passed 12,543 checks including occupation; eight character asset inputs passed offline validation. Import, animation and rendering inside Unreal remain unverified. See [the cast integration](ArtPipeline/Characters/README.md).
 
 The chapter interface in the Unreal source starts with Enter. Use N for petitions, I for records, Q and E to select a nominee, 1 or 2 to decide, and Y to request aid. The interface uses text and shapes. The paintings, PCM bank and rendered OpenGL preview have separate integration paths. Test the editor with **Revolutionary.Campaign.ReturnFare** when the engine is installed.
 

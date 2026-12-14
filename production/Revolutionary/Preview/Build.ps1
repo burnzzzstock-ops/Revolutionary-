@@ -4,7 +4,9 @@ param(
     [Parameter(Mandatory=$true)][string] $Output,
     [string] $Kit,
     [string] $Audio,
-    [string] $Python='python'
+    [string] $Python='python',
+    [string] $Refuge,
+    [string] $Module = (Join-Path $PSScriptRoot '..\Source\Revolutionary')
 )
 $ErrorActionPreference = 'Stop'
 $cc = (Get-Command -Name $Compiler -CommandType Application).Source
@@ -20,6 +22,12 @@ foreach ($file in 'alder_brook.jpg','company_portraits_sheet.jpg','company_13_24
     $paintings += ('{0} RCDATA "{1}"' -f $number,$picture.Replace('\','/'))
     $number++
 }
+if (-not $Refuge) {
+    $Refuge = Join-Path $PSScriptRoot '..\Campaign\refuge.jpg'
+    if (-not (Test-Path -LiteralPath $Refuge)) { $Refuge=Join-Path $PSScriptRoot '..\..\..\prototype\data\refuge.jpg' }
+}
+$picture=(Get-Item -LiteralPath $Refuge).FullName
+$paintings += ('504 RCDATA "{0}"' -f $picture.Replace('\','/'))
 $artFile = Join-Path $generated 'Story.rc'
 $artObject = Join-Path $generated 'Story.o'
 [IO.File]::WriteAllLines($artFile,[string[]]$paintings,[Text.UTF8Encoding]::new($false))
@@ -63,8 +71,7 @@ if ($Audio) {
     Write-Output "Embedded $($files.Count) verified PCM files."
 }
 $hostFile = Join-Path $PSScriptRoot 'Preview.cpp'
-$simulation = Join-Path $PSScriptRoot '..\Source\Revolutionary\Domain\Village.cpp'
-& $cc @flags $hostFile $simulation @assets -lopengl32 -lgdi32 -luser32 -o $target
+$simulation = Join-Path $Module 'Domain\Village.cpp'
+& $cc @flags -I $Module $hostFile $simulation @assets -lopengl32 -lgdi32 -luser32 -o $target
 if ($LASTEXITCODE -ne 0) { throw "Windows preview build failed ($LASTEXITCODE)." }
 Get-FileHash -LiteralPath $target
-
