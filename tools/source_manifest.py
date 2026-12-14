@@ -8,7 +8,7 @@ allowed_roots = {"docs", "prototype", "tools", "art", "production"}
 allowed_top = {".gitignore", "AGENTS.md", "README.md"}
 excluded = {".git", ".godot", "work", "builds", "__pycache__"}
 allowed_suffixes = {".md", ".gd", ".uid", ".json", ".godot", ".tscn", ".cfg", ".ps1", ".py", ".png", ".jpg", ".import", ".cpp", ".h", ".cs", ".uproject", ".ini", ".sav", ".mjs", ".ksy"}
-allowed_suffixes.add(".glb")
+allowed_suffixes.update({".glb", ".inl"})
 files = []
 for path in sorted(root.rglob("*")):
     if not path.is_file():
