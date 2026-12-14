@@ -15,9 +15,11 @@ for path in sorted(root.rglob("*")):
     relative = path.relative_to(root)
     if any(part in excluded for part in relative.parts):
         continue
+    if relative.parts[:3] == ("prototype", "assets", "generated"):
+        continue
     if relative.parts[0] not in allowed_roots and relative.as_posix() not in allowed_top:
         continue
-    if path.suffix not in allowed_suffixes and path.name not in allowed_top:
+    if path.suffix not in allowed_suffixes and path.name not in allowed_top and path.name != ".gitignore":
         continue
     if path.stat().st_size > 2_000_000:
         raise ValueError(f"Source artifact is unexpectedly large: {relative}")

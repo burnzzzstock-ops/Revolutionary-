@@ -1,6 +1,6 @@
 extends Node3D
 
-## Lightweight original placeholder scenery for the continuous-world prototype.
+## Original Alder Brook scenery with procedural fallbacks for a source-only checkout.
 ## Gameplay owns world state; this node only builds its presentation.
 
 const WORLD_MIN := Vector2(-1300.0, -1500.0)
@@ -16,6 +16,41 @@ var _materials: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 
 
+const ART := "res://assets/generated/"
+var village_meshes := {}
+var village_material: ORMMaterial3D
+
+func _load_art() -> void:
+	village_meshes.clear()
+	if "--procedural-village" in OS.get_cmdline_user_args(): return
+	for path in ["Village.glb", "BC.png", "N_GL.png", "ORM.png"]:
+		if not ResourceLoader.exists(ART + path): return
+	var kit := load(ART + "Village.glb") as PackedScene
+	if kit == null: return
+	var library := kit.instantiate()
+	for node in library.find_children("*", "MeshInstance3D", true, false):
+		village_meshes[str(node.name)] = [node.mesh, node.transform]
+	library.free()
+	village_material = ORMMaterial3D.new()
+	village_material.albedo_texture = load(ART + "BC.png")
+	village_material.normal_enabled = true
+	village_material.normal_texture = load(ART + "N_GL.png")
+	village_material.orm_texture = load(ART + "ORM.png")
+	village_material.ao_enabled = true
+	village_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	print("ALDER_BROOK_ART=", village_meshes.keys())
+
+func add_visual(parent: Node3D, asset: String, at := Vector3.ZERO, yaw := 0.0, stretch := 1.0) -> MeshInstance3D:
+	if not village_meshes.has(asset): return null
+	var visual := MeshInstance3D.new()
+	visual.name = asset
+	var pair: Array = village_meshes[asset]
+	visual.mesh = pair[0]
+	visual.material_override = village_material
+	visual.transform = Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(stretch, 1, 1)), at) * pair[1]
+	parent.add_child(visual)
+	return visual
+
 func build_world(regions: Array) -> void:
 	_regions = regions.duplicate(true)
 	_start_centers.clear()
@@ -29,6 +64,7 @@ func build_world(regions: Array) -> void:
 	add_child(_world_root)
 	_materials.clear()
 	_rng.seed = 1776
+	_load_art()
 	_make_lighting()
 	_make_terrain()
 	_make_ocean()
@@ -68,7 +104,7 @@ func _sample_height(x: float, z: float) -> float:
 	return ground
 
 
-func refresh_settlement(buildings: Array, center: Vector3) -> void:
+func refresh_settlement(buildings: Array, center: Vector3, routes: Array = []) -> void:
 	if is_instance_valid(_settlement_root):
 		remove_child(_settlement_root)
 		_settlement_root.queue_free()
@@ -76,9 +112,16 @@ func refresh_settlement(buildings: Array, center: Vector3) -> void:
 	_settlement_root.name = "ActiveSettlementPresentation"
 	add_child(_settlement_root)
 	var town_center := Vector3(center.x, height_at(center.x, center.z), center.z)
-	_add_box(_settlement_root, Vector3(23.0, 0.08, 24.0), town_center + Vector3(0, 0.04, 0), _material("green", Color("697553")))
+	_add_box(_settlement_root, Vector3(23.0, 0.008, 24.0), town_center + Vector3(0, 0.004, 0), _material("green", Color("697553")))
+	var green: StandardMaterial3D = _materials["green"]
+	green.albedo_texture = _materials["turf"].albedo_texture
+	green.uv1_triplanar = true
+	green.uv1_scale = Vector3.ONE / 14.0
 	_make_flag(_settlement_root, town_center + Vector3(-5, 0, -10))
 	_make_well(_settlement_root, town_center + Vector3(-5, 0, 3))
+	for route in routes:
+		_make_road(_settlement_root, _to_vector3(route.from_position), _to_vector3(route.to_position), 3.25)
+	_make_tree_line(town_center, buildings)
 	for index in range(buildings.size()):
 		var entry: Variant = buildings[index]
 		if not entry is Dictionary:
@@ -102,10 +145,41 @@ func refresh_settlement(buildings: Array, center: Vector3) -> void:
 				_make_depot(building)
 			_:
 				_make_house(building, index)
-		var road_end := building_position + Vector3(0, 0, 6.0)
+		var road_end := building_position + Vector3(0, 0, 3.6)
 		_make_road(_settlement_root, town_center, road_end, 3.4)
 		_make_worker_details(building, int(data.get("workers", 0)))
 
+
+# Keep the town edge planted while leaving building footprints and the parade open.
+func _make_tree_line(center: Vector3, buildings: Array) -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = 1724
+	var crown := SphereMesh.new()
+	crown.radial_segments = 9
+	crown.rings = 5
+	crown.radius = 1
+	crown.height = 2
+	var foliage := ["304b32", "566539", "70783c", "825f32", "52622c"]
+	for anchor in [Vector2(-51,-37), Vector2(-19,-37), Vector2(4,-53), Vector2(35,-52), Vector2(58,19), Vector2(64,-16), Vector2(-74,13), Vector2(-64,34)]:
+		for i in range(9):
+			var p := center + Vector3(anchor.x + random.randf_range(-10,10), 0, anchor.y + random.randf_range(-8,8))
+			var clear := true
+			for building in buildings:
+				var offset: Vector3 = p - _to_vector3(building.position)
+				if absf(offset.z) < 14 and offset.x > (-33 if building.kind == "farm" else -10) and offset.x < 10: clear = false
+			if not clear: continue
+			p.y = height_at(p.x, p.z)
+			var size := random.randf_range(0.59, 1.42)
+			_add_cylinder(_settlement_root, size * 0.38, 5 * size, p + Vector3.UP * 2.5 * size, _material("bark", Color("594635")), size * 0.15)
+			var tone: String = foliage[random.randi_range(0, foliage.size() - 1)]
+			for part in range(4):
+				var leaves := MeshInstance3D.new()
+				leaves.mesh = crown
+				leaves.material_override = _material("grove_" + tone, Color(tone))
+				var angle := float(part) * TAU / 3.0
+				leaves.position = p + (Vector3.UP * 7.8 if part == 3 else Vector3(sin(angle) * 1.65, random.randf_range(4.5, 6.5), cos(angle) * 1.65)) * size
+				leaves.scale = Vector3(2.15, 2.7, 2.15) * size
+				_settlement_root.add_child(leaves)
 
 func _coastline(z: float) -> float:
 	return 350.0 - 0.2 * z + 45.0 * sin(z / 160.0)
@@ -155,7 +229,7 @@ func _make_lighting() -> void:
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
 	sky_material.sky_top_color = Color("547b9b")
-	sky_material.sky_horizon_color = Color("d1c7ad")
+	sky_material.sky_horizon_color = Color("dfd6be")
 	sky_material.ground_bottom_color = Color("3b4545")
 	sky_material.ground_horizon_color = Color("c7bd9d")
 	sky_material.sun_angle_max = 6.0
@@ -170,6 +244,7 @@ func _make_lighting() -> void:
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("c2c4b4")
 	environment.fog_density = 0.00045
+	environment.fog_sky_affect = 0.15
 	environment_node.environment = environment
 	_world_root.add_child(environment_node)
 	var sunlight := DirectionalLight3D.new()
@@ -181,6 +256,23 @@ func _make_lighting() -> void:
 	sunlight.directional_shadow_max_distance = 260.0
 	_world_root.add_child(sunlight)
 
+
+func _ground_cover() -> ImageTexture:
+	# Use tileable low-frequency clumps and fine speckle on metre-scaled surfaces.
+	var noise := FastNoiseLite.new()
+	noise.seed = 1776
+	noise.frequency = 0.019
+	noise.fractal_octaves = 5
+	var detail := noise.get_seamless_image(512, 512)
+	var grains := RandomNumberGenerator.new()
+	grains.seed = 1777
+	var image := Image.create(512, 512, false, Image.FORMAT_RGB8)
+	for y in range(512):
+		for x in range(512):
+			var value := clampf(0.64 + detail.get_pixel(x, y).r * 0.32 + grains.randf_range(-0.115, 0.115), 0.4, 1.0)
+			image.set_pixel(x, y, Color(value, value, value))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
 
 func _make_terrain() -> void:
 	var columns: int = int((WORLD_MAX.x - WORLD_MIN.x) / TERRAIN_STEP) + 1
@@ -223,6 +315,11 @@ func _make_terrain() -> void:
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = true
 	mat.roughness = 1.0
+	mat.albedo_texture = _ground_cover()
+	mat.uv1_triplanar = true
+	mat.uv1_scale = Vector3.ONE / 19.0
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	_materials["turf"] = mat
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var terrain := MeshInstance3D.new()
 	terrain.name = "ContinuousColoredTerrain"
@@ -330,7 +427,7 @@ func _make_road(parent: Node3D, from: Vector3, to: Vector3, width: float) -> voi
 		for sign_value in [-1.0, 1.0]:
 			var x: float = point.x + side.x * sign_value
 			var z: float = point.z + side.y * sign_value
-			vertices.append(Vector3(x, height_at(x, z) + 0.13, z))
+			vertices.append(Vector3(x, height_at(x, z) + (0.022 if parent == _settlement_root else 0.016), z))
 			normals.append(Vector3.UP)
 	for index in range(segments):
 		var i: int = index * 2
@@ -344,8 +441,12 @@ func _make_road(parent: Node3D, from: Vector3, to: Vector3, width: float) -> voi
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var visual := MeshInstance3D.new()
 	visual.mesh = mesh
+	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visual.material_override = _material("road", Color("9c8865"))
 	visual.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+	visual.material_override.albedo_texture = _materials["turf"].albedo_texture
+	visual.material_override.uv1_triplanar = true
+	visual.material_override.uv1_scale = Vector3.ONE / 9.0
 	parent.add_child(visual)
 
 
@@ -432,7 +533,8 @@ func _house_shell(parent: Node3D, width: float, depth: float, wall_height: float
 
 func _make_house(parent: Node3D, index: int) -> void:
 	var colors: Array[Color] = [Color("b9ab8b"), Color("a6997b"), Color("b9b9a3")]
-	_house_shell(parent, 7.2, 8.0, 3.8, colors[index % colors.size()], Color("57544a"))
+	if not add_visual(parent, "TimberDwelling"):
+		_house_shell(parent, 7.2, 8.0, 3.8, colors[index % colors.size()], Color("57544a"))
 	_make_fence(parent, Vector3(-6, 0, 6.5), Vector3(-6, 0, -6.5), 4)
 	_make_fence(parent, Vector3(-6, 0, -6.5), Vector3(6, 0, -6.5), 4)
 	_add_box(parent, Vector3(4, 0.12, 2.7), Vector3(0, 0.07, -6), _material("garden", Color("756a45")))
@@ -440,7 +542,8 @@ func _make_house(parent: Node3D, index: int) -> void:
 
 
 func _make_farm(parent: Node3D) -> void:
-	_house_shell(parent, 8, 10, 4.5, Color("a4815e"), Color("6c5843"))
+	if not add_visual(parent, "EnglishBarn"):
+		_house_shell(parent, 8, 10, 4.5, Color("a4815e"), Color("6c5843"))
 	var field := _material("field", Color("7c6441"))
 	_add_box(parent, Vector3(22, 0.14, 24), Vector3(-19, 0.1, 0), field)
 	for row in range(11):
@@ -448,12 +551,13 @@ func _make_farm(parent: Node3D) -> void:
 		_add_box(parent, Vector3(0.85, 0.4, 21.5), Vector3(x, 0.36, 0), _material("crops", Color("b1a35d")))
 	_make_fence(parent, Vector3(-7, 0, -13), Vector3(-31, 0, -13), 8)
 	_make_fence(parent, Vector3(-31, 0, -13), Vector3(-31, 0, 13), 8)
-	for offset in [Vector3(-6, 0, -3), Vector3(-6, 0, 1)]:
+	for offset in [Vector3(-7, 0, -3), Vector3(-7, 0, 1)]:
 		_add_cylinder(parent, 1.3, 2.1, offset + Vector3.UP * 1.05, _material("hay", Color("bea968")))
 
 
 func _make_lumberyard(parent: Node3D) -> void:
-	_house_shell(parent, 8, 6.5, 3.4, Color("8d7351"), Color("4e5146"))
+	if not add_visual(parent, "TimberDwelling"):
+		_house_shell(parent, 8, 6.5, 3.4, Color("8d7351"), Color("4e5146"))
 	var bark := _material("bark", Color("594635"))
 	for row in range(3):
 		for column in range(5 - row):
@@ -465,6 +569,10 @@ func _make_lumberyard(parent: Node3D) -> void:
 
 
 func _make_workshop(parent: Node3D) -> void:
+	if add_visual(parent, "VillageSmithy"):
+		_make_barrel(parent, Vector3(-4.7, 0, 3.3))
+		add_visual(parent, "Crate", Vector3(3.4, 0, 4.1), 0.2)
+		return
 	_house_shell(parent, 9, 8, 4.0, Color("a5967b"), Color("67584c"))
 	var timber := _material("wood", Color("73543c"))
 	_add_box(parent, Vector3(6.4, 0.22, 4.5), Vector3(0, 3.25, 6.0), timber)
@@ -476,7 +584,17 @@ func _make_workshop(parent: Node3D) -> void:
 
 
 func _make_depot(parent: Node3D) -> void:
-	_house_shell(parent, 12, 10, 5, Color("9d9c81"), Color("665c4b"))
+	if not add_visual(parent, "EnglishBarn"):
+		_house_shell(parent, 12, 10, 5, Color("9d9c81"), Color("665c4b"))
+	if village_meshes.has("Crate"):
+		for i in range(12):
+			add_visual(parent, "Crate", Vector3(-4.6 + (i % 4) * 0.86, (i / 4) * 0.46, 5.5))
+		for i in range(4):
+			add_visual(parent, "GrainSack", Vector3(3.4 + i * 0.5, 0, 5.4), 0.32 * i)
+			add_visual(parent, "FieldstoneWall", Vector3(-7.7, 0, -6 + 3 * i), -PI * 0.5)
+		_make_barrel(parent, Vector3(5.4, 0, 6.6))
+		_make_wagon(parent, Vector3(9, 0, 2))
+		return
 	var plank := _material("crate", Color("ac8d60"))
 	for index in range(5):
 		_add_box(parent, Vector3(1.6, 1.5, 1.6), Vector3(-4 + (index % 3) * 1.85, 0.75 + floorf(index / 3.0) * 1.5, 6.8), plank)
@@ -485,6 +603,13 @@ func _make_depot(parent: Node3D) -> void:
 
 
 func _make_fence(parent: Node3D, start: Vector3, end: Vector3, count: int) -> void:
+	if village_meshes.has("SplitRail") and village_meshes.has("FenceEnd"):
+		var step := (end - start) / count
+		var yaw := atan2(-step.z, step.x)
+		for i in range(count):
+			add_visual(parent, "SplitRail", start + step * i, yaw, step.length() / 3.0)
+		add_visual(parent, "FenceEnd", end, yaw)
+		return
 	var wood := _material("fence", Color("9b8a65"))
 	for index in range(count + 1):
 		var point: Vector3 = start.lerp(end, float(index) / count)
@@ -496,12 +621,14 @@ func _make_fence(parent: Node3D, start: Vector3, end: Vector3, count: int) -> vo
 
 
 func _make_barrel(parent: Node3D, at: Vector3) -> void:
+	if add_visual(parent, "Barrel", at): return
 	_add_cylinder(parent, 0.57, 1.35, at + Vector3.UP * 0.675, _material("barrel", Color("94744b")))
 	for y: float in [0.25, 1.1]:
 		_add_cylinder(parent, 0.59, 0.08, at + Vector3.UP * y, _material("iron", Color("424c4d")))
 
 
 func _make_wagon(parent: Node3D, at: Vector3) -> void:
+	if add_visual(parent, "SupplyWagonEmpty", at): return
 	var wagon := Node3D.new()
 	wagon.position = at
 	parent.add_child(wagon)
@@ -537,4 +664,5 @@ func _make_well(parent: Node3D, at: Vector3) -> void:
 func _make_worker_details(parent: Node3D, workers: int) -> void:
 	# Decorative work-yard props only. Campaign workers are simulated elsewhere.
 	for index in range(mini(workers, 3)):
+		if add_visual(parent, "Crate", Vector3(3 + index, 0, -5.2), 0.09 * index): continue
 		_add_box(parent, Vector3(0.8, 0.65, 0.8), Vector3(3 + index, 0.325, -5.2), _material("crate", Color("ac8d60")))

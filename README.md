@@ -2,7 +2,7 @@
 
 A single-player Revolutionary War game in development: build a colonial village into a city, lead a personal band of familiar people, and support trusted companions as they become independent leaders of the Revolution.
 
-**Current status: version 0.2, a playable Windows/Godot mechanics prototype with temporary procedural art.** The pinned production goal selects Unreal Engine for the native production build and Blender for original 3D assets. Those production tracks are underway separately; the current verified game remains this Godot prototype. It is not the finished AAA game, and migration requires implementation and fresh verification.
+**Version 0.3 is a playable Windows prototype in Godot.** The village uses eleven original Blender meshes with a shared material atlas. The supply wagon switches between loaded and empty models as its actual cargo changes. The [art importer](prototype/assets/README.md) documents generation, import and testing. A source checkout without the generated kit uses procedural substitutes. The Unreal production project is in development separately.
 
 **Current design scope:** Manor Lords-like village and economic management is the main game. Battles take their personal stakes and posse atmosphere from The Patriot, with a Bannerlord-like band of at most **100 members** and a maximum major-battle target of **5,000 soldiers total across all factions**. Version 0.2 implements a named company, appointments, basic council policies and independent commissions. Generals recruit and report autonomously through campaign records; their armies are not yet visible in the world. Richer relationships, negotiation and family succession remain development targets.
 
@@ -40,7 +40,7 @@ Press **P** for Company & council. Inspect companions, appoint officers, set sup
 | Home | Return camera to the village |
 | F5 / F9 | Save / load campaign |
 
-The native Windows build uses the same source and can run without an editor. Saves normally live in Godot's per-user `app_userdata` directory. Test commands pass an explicit temporary save path. Version 0.2 uses save schema 2; earlier prototype saves are rejected rather than silently converted.
+The native Windows build runs without an editor. Versions 0.2 and 0.3 share the same save slot and use schema 2. Saving from either replaces the slot. Older schema 1 saves are rejected. Saves normally live in Godot's per-user `app_userdata` directory. Test commands pass an explicit temporary save path.
 
 ## Implemented
 

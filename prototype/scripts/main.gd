@@ -15,7 +15,7 @@ var battle = Battle.new()
 var landscape: Node3D
 var camera: Camera3D
 var focus := Vector3(260, 5, -900)
-var zoom := 130.0
+var zoom := 83.0
 var yaw := 0.0
 var pitch := -0.05
 var first_person := false
@@ -41,6 +41,8 @@ var commission_button: Button
 var selected_member := ""
 var soldiers: Array[MultiMeshInstance3D] = []
 var wagon: Node3D
+var wagon_full: MeshInstance3D
+var wagon_empty: MeshInstance3D
 var ghost: MeshInstance3D
 var muzzle: MeshInstance3D
 var weapon: Node3D
@@ -183,7 +185,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_HOME:
 				_set_pov(false)
 				focus = campaign.town_center
-				zoom = 130
+				zoom = 83
 	if party_panel.visible: return
 	if event is InputEventMouseMotion:
 		if first_person and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -264,13 +266,13 @@ func _start_campaign(index: int) -> void:
 	battle = Battle.new()
 	selected_start = index
 	focus = campaign.town_center
-	zoom = 130
+	zoom = 83
 	paused = false
 	time_scale = 1.0
 	battle_active = false
 	casualty_count = 0
 	pending_orders.clear()
-	landscape.refresh_settlement(campaign.buildings, campaign.town_center)
+	landscape.refresh_settlement(campaign.buildings, campaign.town_center, campaign.supply_routes)
 	_reset_parade()
 	running = true
 	start_panel.hide()
@@ -380,7 +382,7 @@ func _place_building(position: Vector3) -> void:
 		_notify("Choose dry ground for the building.")
 		return
 	if campaign.place_building(selected_building, position):
-		landscape.refresh_settlement(campaign.buildings, campaign.town_center)
+		landscape.refresh_settlement(campaign.buildings, campaign.town_center, campaign.supply_routes)
 		_notify("Construction complete: %s. Workers follow your city priorities." % selected_building.capitalize())
 		selected_building = ""
 	else:
@@ -596,6 +598,10 @@ func _update_soldiers() -> void:
 func _build_wagon() -> void:
 	wagon = Node3D.new()
 	add_child(wagon)
+	if landscape.village_meshes.has("SupplyWagon") and landscape.village_meshes.has("SupplyWagonEmpty"):
+		wagon_full = landscape.add_visual(wagon, "SupplyWagon")
+		wagon_empty = landscape.add_visual(wagon, "SupplyWagonEmpty")
+		return
 	_add_box(wagon, Vector3(0, 1, 0), Vector3(2, 0.8, 3.2), Color("73543b"))
 	_add_box(wagon, Vector3(0, 1.6, 0), Vector3(1.8, 0.5, 2.7), Color("c5b58b"))
 	for side in [-1, 1]:
@@ -621,10 +627,14 @@ func _update_wagon() -> void:
 	var from_p := _vec3(route.get("from_position", [campaign.town_center.x, 0, campaign.town_center.z]))
 	var to_p := _vec3(route.get("to_position", [campaign.town_center.x + 35, 0, campaign.town_center.z + 25]))
 	var p: Vector3 = from_p.lerp(to_p, float(route.get("progress", 0)))
-	p.y = landscape.height_at(p.x, p.z)
+	p.y = landscape.height_at(p.x, p.z) + 0.024
 	wagon.position = p
 	if from_p.distance_to(to_p) > 0.1:
 		wagon.rotation.y = atan2(to_p.x - from_p.x, to_p.z - from_p.z)
+		if route.status == "returning": wagon.rotation.y += PI
+	if wagon_full:
+		wagon_full.visible = route.cargo.food + route.cargo.ammunition > 0
+		wagon_empty.visible = not wagon_full.visible
 
 func _build_weapon() -> void:
 	weapon = Node3D.new()
@@ -757,7 +767,7 @@ func _load_game() -> bool:
 	battle_active = data.get("battle_active", false)
 	casualty_count = int(data.get("casualty_count", 0))
 	pending_orders = loaded_orders
-	landscape.refresh_settlement(campaign.buildings, campaign.town_center)
+	landscape.refresh_settlement(campaign.buildings, campaign.town_center, campaign.supply_routes)
 	_resize_soldier_renderers()
 	paused = bool(data.get("paused", false))
 	time_scale = 0.25 if float(data.get("time_scale", 1)) < 1 else 1.0
@@ -1073,7 +1083,7 @@ func _build_start_panel(root: Control) -> void:
 	start_description.custom_minimum_size.y = 80
 	box.add_child(start_description)
 	box.add_child(_button("BEGIN YOUR CAMPAIGN  →", func(): _start_campaign(selected_start)))
-	var note := _label("Build a village. Supply an army. Know the people you lead.\nContinuous compressed terrain • seven starts • temporary procedural art", 17, MUTED)
+	var note := _label("Build a village. Supply an army. Know the people you lead.\nContinuous compressed terrain • seven starts • prototype landscape", 17, MUTED)
 	note.position = Vector2(74, 815)
 	start_panel.add_child(note)
 	_choose_start(0)
@@ -1148,7 +1158,7 @@ func _refresh_hud() -> void:
 		return
 	var r: Dictionary = campaign.resources
 	resource_label.text = "FOOD  %d    TIMBER  %d    FUNDS  £%d    ARMS  %d    CARTRIDGES  %d" % [r.get("food",0),r.get("timber",0),r.get("funds",0),r.get("arms",0),r.get("ammunition",0)]
-	fps_label.text = "%d FPS\nPrototype 0.2" % Engine.get_frames_per_second()
+	fps_label.text = "%d FPS\nPrototype 0.3" % Engine.get_frames_per_second()
 	village_label.text = "%s\n%d residents  ·  %d idle workers\n%d / 100 company  ·  %d buildings" % [Campaign.REGIONS[campaign.selected_region].get("name","Village"), campaign.population, campaign.available_workers() - campaign.employed_workers(), campaign.enlisted, campaign.buildings.size()]
 	var officer_lines := PackedStringArray()
 	for officer in campaign.officers:
@@ -1210,6 +1220,25 @@ func _run_smoke_test() -> void:
 			_fail_smoke("Commission and reload failed")
 			return
 		_toggle_party()
+	elif capture_mode in ["village", "farm", "smithy", "house", "wagon"]:
+		if not wagon_full or landscape.village_meshes.size() < 11:
+			_fail_smoke("Alder Brook meshes missing")
+			return
+		_start_campaign(0)
+		campaign.step(10)
+		paused = true
+		hud.hide()
+		var offset: Vector3 = {"village":Vector3(-4, 0, 5), "farm":Vector3(-28, 0, 16), "smithy":Vector3(15, 0, -22), "house":Vector3(-7, 0, 20), "wagon":Vector3(22.59, 0, -16.27)}[capture_mode]
+		focus = campaign.town_center + offset
+		zoom = 70 if capture_mode == "village" else 14
+		_update_camera(0.0)
+		if capture_mode != "village":
+			var distance := 8.0 if capture_mode == "wagon" else 17.0
+			camera.position = focus + Vector3(0.44, 0.28, 0.85) * distance
+			camera.look_at(focus + Vector3.UP * (1 if capture_mode == "wagon" else 2.5))
+			set_process(false)
+			_update_soldiers()
+			_update_wagon()
 	elif capture_mode == "officer":
 		_set_pov(true, 0)
 	await get_tree().process_frame

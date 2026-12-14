@@ -20,6 +20,7 @@ func _run() -> void:
 	_test_casualty_recruitment_and_possession()
 	_test_scene_save()
 	_test_party_panel()
+	_test_village_art()
 	game._set_pov(false)
 	game.queue_free()
 	await process_frame
@@ -206,3 +207,28 @@ func _test_party_panel() -> void:
 	invalid.battle_member_ids[3] = invalid.battle_member_ids[2]
 	_write_payload(invalid)
 	check(not game._load_game(), "Duplicated field identity is rejected")
+
+func _test_village_art() -> void:
+	game._start_campaign(0)
+	game._update_wagon()
+	if "--procedural-village" in OS.get_cmdline_user_args() or not ResourceLoader.exists("res://assets/generated/Village.glb"):
+		check(game.wagon_full == null and game.wagon.get_child_count() > 0, "Procedural fallback still builds a wagon")
+		check(game.landscape._settlement_root.get_child_count() > 7, "Procedural settlement remains usable without art")
+		return
+	var kit: Dictionary = game.landscape.village_meshes
+	var sizes := {"TimberDwelling":Vector3(8.454, 6.999, 7.014), "EnglishBarn":Vector3(11.722, 6.73, 7.716), "VillageSmithy":Vector3(9.379, 5.592, 6.13), "SupplyWagon":Vector3(2.024, 1.83, 5.22)}
+	for id in sizes:
+		check(kit.has(id), "Expected imported visual " + id)
+		if not kit.has(id): continue
+		var bounds: AABB = kit[id][1] * kit[id][0].get_aabb()
+		check(bounds.size.distance_to(sizes[id]) < 0.03, id + " has the original dimensions in metres")
+		check(absf(bounds.position.y) < 0.11, id + " pivot is at grade")
+	var mat: ORMMaterial3D = game.landscape.village_material
+	check(mat != null and mat.orm_texture != null and mat.normal_texture != null and mat.albedo_texture != null, "Shared surface has all three texture maps")
+	check(game.wagon_empty.visible and not game.wagon_full.visible, "Unloaded wagon at rest")
+	game.campaign.step(1)
+	game._update_wagon()
+	check(game.wagon_full.visible and not game.wagon_empty.visible, "Cargo model tracks a loaded wagon")
+	game.campaign.step(22)
+	game._update_wagon()
+	check(game.wagon_empty.visible and not game.wagon_full.visible, "Wagon returns empty after delivery")

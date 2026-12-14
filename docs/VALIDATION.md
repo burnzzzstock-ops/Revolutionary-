@@ -2,7 +2,11 @@
 
 Validated on the development Windows PC with Godot 4.7.2. See `PERFORMANCE.md` for hardware, scenarios, limitations and measured timings.
 
-## Automated checks
+## Version 0.3 village art
+
+Eleven original Alder Brook meshes were converted from Blender exports and bound to shared mipmapped materials. The data suites passed 115 campaign and 29 integration assertions, as well as the battle suite and smoke scenario. The scene passed 66 assertions with the art kit and 52 using the procedural fallback. Six release runs on the RTX 5090 captured the village, house, farm, smithy, wagon and normal gameplay. The package was checked against the uncompressed files. Version 0.3 still uses the schema 2 save slot. Scenery and character art remain incomplete. These captures do not establish representative frame rates.
+
+## Version 0.2 automated checks
 
 - Campaign: 115 assertions covering production, workforce, construction, recruitment, supplies, route disruption, the 100-person cap, distinct identities, council effects, independent commissions, funding, autonomous recruitment and atomic save validation.
 - Battle: ammunition and reload, casualties, controlled officers, movement, deterministic JSON continuation, malformed snapshot rejection and separation of 15,000 opposing troops.
