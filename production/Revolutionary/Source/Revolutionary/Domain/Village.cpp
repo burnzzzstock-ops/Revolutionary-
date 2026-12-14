@@ -403,13 +403,15 @@ void Village::advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp
             Point goal=slot(band,index);
             if(m.id!=officer) follow(m.pos,goal,controlled);
         }
+        if(!occupied && defense!=Defense::Approaching)advanceResidents();
         if(ticks%Hz==0 && !occupied) {
             economy::Report report;
             help.dependents=int(shift.away())+2*int(site.active());
-            economy::second(town,pack,carry,{workers(),0},personal,buildings,false,report,help);
+            const auto presence=workPresence();
+            economy::second(town,pack,carry,{workers(),0},personal,buildings,false,report,help,&presence);
             if(report.townHungry) message="Stores empty. Build a farm or retain more food.";
         }
-        if(!occupied && defense!=Defense::Approaching) {advanceResidents();advanceHouse();}
+        if(!occupied && defense!=Defense::Approaching)advanceHouse();
         const auto event=occupied?haul::Event::Obstructed:route.step(personal);
         trips=manifest.serial;
         if(!recovering) inventory::pickup(*this,route);
@@ -546,7 +548,9 @@ std::string Village::saveLayout(bool legacy) const {
     if(homes) {
         o<<"HOME "<<site.pos.x<<' '<<site.pos.y<<' '<<site.elapsed<<' '<<site.crew[0]<<' '<<site.crew[1]<<'\n';
         o<<"SITEPOSE";
-        for(Point p:{home::cartPosition(site),home::crewPosition(site,0),home::crewPosition(site,1)})
+        const bool retained=hasSiteEncoding && encodedSite.pos.x==site.pos.x && encodedSite.pos.y==site.pos.y &&
+            encodedSite.elapsed==site.elapsed && encodedSite.crew[0]==site.crew[0] && encodedSite.crew[1]==site.crew[1];
+        for(Point p:retained?encodedPoses:home::savedPoses(site))
             o<<' '<<p.x<<' '<<p.y;
         o<<'\n';
     }
@@ -623,11 +627,19 @@ bool Village::load(const std::string& data,bool migrate) {
     if(homes) {
         std::string label;
         if(!(in>>label>>v.site.pos.x>>v.site.pos.y>>v.site.elapsed>>v.site.crew[0]>>v.site.crew[1]) || label!="HOME")return false;
-        Point pose[3];
+        std::array<Point,3> pose{};
         if(!(in>>label) || label!="SITEPOSE")return false;
         for(auto& p:pose)if(!(in>>p.x>>p.y) || !std::isfinite(p.x) || !std::isfinite(p.y))return false;
-        // Re-encoding below verifies every derived position against the saved
-        // site and clock. No second mutable source of worker identity or cargo.
+        bool matches=false;
+        for(bool reciprocal:{false,true}) {
+            const auto expected=home::savedPoses(v.site,reciprocal);
+            bool equal=true;
+            for(size_t i=0;i<pose.size();++i)equal=equal && pose[i].x==expected[i].x && pose[i].y==expected[i].y;
+            matches=matches || equal;
+        }
+        if(!matches)return false;
+        v.hasSiteEncoding=true;v.encodedSite=v.site;v.encodedPoses=pose;
+        // Canonical re-encoding still checks numeric spelling and all other bytes.
     }
     in>>v.band.x>>v.band.y>>v.destination.x>>v.destination.y>>v.pending.x>>v.pending.y>>v.delay;
     in>>v.wagon>>v.blocked>>v.trips>>v.priority;

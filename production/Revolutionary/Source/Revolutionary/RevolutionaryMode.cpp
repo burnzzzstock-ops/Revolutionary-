@@ -1,4 +1,5 @@
 #include "RevolutionaryMode.h"
+#include "WorkerLens.h"
 #include "Characters/CartPath.h"
 #include "Private/Tests/FareSmoke.h"
 #include "Private/Tests/BrookSmoke.h"
@@ -73,7 +74,8 @@ void ARevolutionaryController::BeginPlay()
     bSiteFrames=FParse::Param(FCommandLine::Get(),TEXT("SiteFrames"));
     bHouseFrames=FParse::Param(FCommandLine::Get(),TEXT("HouseFrames"));
     bResidentsFrames=FParse::Param(FCommandLine::Get(),TEXT("ResidentsFrames"));
-    bVillageFrame=bResidentsFrames || bSiteFrames || bHouseFrames || bShiftFrames || bStandFrames || bWatchFrames || bFareFrames || bHaulFrames || bWorkFrames || FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
+    bTradesFrames=FParse::Param(FCommandLine::Get(),TEXT("TradesFrames"));
+    bVillageFrame=bTradesFrames || bResidentsFrames || bSiteFrames || bHouseFrames || bShiftFrames || bStandFrames || bWatchFrames || bFareFrames || bHaulFrames || bWorkFrames || FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
     if (bVillageFrame)
     {
         VillageFrameStarted=VillageFramePhaseStarted=FPlatformTime::Seconds();
@@ -189,7 +191,11 @@ void ARevolutionaryController::BeginPlay()
     if (bVillageFrame)
     {
         // Enter the fresh in-memory chapter through the real HUD; never read a save.
-        if (bResidentsFrames)
+        if (bTradesFrames)
+        {
+            if (!SetupTrade(0)) { FinishVillageFrame(39,TEXT("No first shift.")); return; }
+        }
+        else if (bResidentsFrames)
         {
             if (!SetupResidents(0)) { FinishVillageFrame(36,TEXT("No household.")); return; }
         }
@@ -511,7 +517,7 @@ void ARevolutionaryController::DrawVillage()
     MovePiece(1,Cart.at,.68,!Loaded,Cart.yaw);
     if(DynamicPieces.IsValidIndex(2)) MovePiece(2,Cart.at,0.,true,Cart.yaw);
     Team.Update(Cart.at.x,Cart.at.y,Cart.yaw,State.ticks,State.wagon);
-    VillageCast->Present(State,State.occupied());
+    VillageCast->Present(State,State.occupied(),State.householdWork());
 }
 void ARevolutionaryController::FollowTeam(bool Enable)
 {
@@ -547,7 +553,7 @@ void ARevolutionaryController::ShowWorkSite(int32 Index)
     // rendered frame. Read the new shift from the same projection as the cast.
     bFollowWorker=false;
     std::vector<rev::cast::Figure> Shift;
-    if (WatchedCivilian>0) rev::cast::project(State,Shift,State.occupied());
+    if (WatchedCivilian>0) rev::cast::project(State,Shift,State.occupied(),State.householdWork());
     for (const auto& Hand:Shift)
         if (Hand.key==rev::cast::CivilBase+WatchedCivilian && Hand.lot==Index)
         {
@@ -577,7 +583,7 @@ void ARevolutionaryController::FollowPatrol()
 void ARevolutionaryController::ShowWorkerMarker()
 {
     rev::Point At{};
-    bWorkerVisible=false;
+    bWorkerVisible=bCompanyVisible=false;
     if (WatchedCivilian && !VillageCast->FindCivilian(WatchedCivilian,At))
     {
         WatchedCivilian=0;
@@ -585,7 +591,9 @@ void ARevolutionaryController::ShowWorkerMarker()
     }
     const auto* Ally=bPatrolCamera?State.find(State.roadLeader()):nullptr;
     if(Ally && !VillageCast->FindMember(Ally->id,At)) Ally=nullptr;
-    if ((!WatchedCivilian && !Ally) || State.officer || bFollowTeam || bCleanView || Desk->HoldsClock())
+    const bool Command=State.defense==rev::Defense::Approaching && !Ally && !WatchedCivilian;
+    if (Command) At=State.band;
+    if ((!WatchedCivilian && !Ally && !Command) || State.officer || bFollowTeam || bCleanView || Desk->HoldsClock())
     {
         Desk->WorkerMarker();
         return;
@@ -593,13 +601,29 @@ void ARevolutionaryController::ShowWorkerMarker()
     int32 W=0,H=0;
     GetViewportSize(W,H);
     FVector2D Screen;
-    if (W<=0 || H<=0 || !ProjectWorldLocationToScreen(WorldPoint(At,1.94),Screen))
+    if (W<=0 || H<=0 || !ProjectWorldLocationToScreen(WorldPoint(At,Command?3.15:1.94),Screen))
     {
         Desk->WorkerMarker();
         return;
     }
     const rev::desk::Fit Fit{float(W),float(H)};
-    bWorkerVisible=Desk->WorkerMarker(Ally?"Independent  /  "+Ally->name:State.civilianName(WatchedCivilian),
+    if (Command)
+    {
+        bCompanyVisible=Desk->WorkerMarker("Your company  /  "+std::to_string(State.count()),
+            (float(Screen.X)-Fit.left)/Fit.scale,(float(Screen.Y)-Fit.top)/Fit.scale,true);
+        return;
+    }
+    std::string Label=Ally?"Independent  /  "+Ally->name:State.civilianName(WatchedCivilian);
+    if (!Ally && bFollowWorker)
+    {
+        if (const auto* Neighbor=State.resident(WatchedCivilian))
+        {
+            const int32 Left=Neighbor->journeyDuration-Neighbor->journeyElapsed;
+            if (Left>0) Label+="  /  "+std::to_string((Left+rev::Hz-1)/rev::Hz)+"s";
+            else if (State.residentWorking(WatchedCivilian)) Label+="  /  On site";
+        }
+    }
+    bWorkerVisible=Desk->WorkerMarker(Label,
         (float(Screen.X)-Fit.left)/Fit.scale,(float(Screen.Y)-Fit.top)/Fit.scale);
     if (bWorkFrames && bWorkerVisible && !bObservedWorker && VillageFrameIndex==1 && WatchedCivilian==3)
     {
@@ -616,6 +640,8 @@ void ARevolutionaryController::ReadActions()
         bCleanView=!bCleanView;
         Desk->SetVisibility(bCleanView?ESlateVisibility::Hidden:ESlateVisibility::HitTestInvisible);
     }
+    if (!Desk->HoldsClock() && !State.officer && !State.occupied() && bFollowWorker &&
+        WatchedCivilian>0 && WasInputKeyJustPressed(EKeys::End)) FrameCraft();
     // Keep the camera and simulation live, but never click an invisible command.
     if (bCleanView) return;
     if (!Desk->AtTitle() && WasInputKeyJustPressed(EKeys::F5))
@@ -719,7 +745,7 @@ bool ARevolutionaryController::SetWatchScene(int32 Index)
     }
     else
     {
-        Focus={51.,0.}; Orbit=-47; Height=20; Obliquity=1.22;
+        Focus={53.,-2.}; Orbit=-5; Height=52; Obliquity=.63;
     }
     Desk->UpdateDesk(*this,State,false);
     return true;
@@ -782,15 +808,15 @@ void ARevolutionaryController::SetView(float Seconds)
             }
             if (Forward!=0. || Right!=0.) { FollowTeam(false); bFollowWorker=false; bPatrolCamera=false; }
             if (!Surveying) Orbit=FRotator::NormalizeAxis(Orbit+Seconds*50.*(int(IsInputKeyDown(EKeys::Right))-int(IsInputKeyDown(EKeys::Left))));
-            if (!Surveying) Obliquity=FMath::Clamp(Obliquity+Seconds*(int(IsInputKeyDown(EKeys::Down))-int(IsInputKeyDown(EKeys::Up))),.18,1.65);
+            if (!Surveying) Obliquity=FMath::Clamp(Obliquity+Seconds*(int(IsInputKeyDown(EKeys::Down))-int(IsInputKeyDown(EKeys::Up))),.18,bFollowWorker?4.2:1.65);
             const FVector Pan=FRotator(0,Orbit,0).RotateVector(FVector(Right,-Forward,0))*Seconds*Speed*23;
             Focus.x=FMath::Clamp(Focus.x+Pan.X,-48.,86.);
             Focus.y=FMath::Clamp(Focus.y+Pan.Y,-40.,40.);
             if (WasInputKeyJustPressed(EKeys::Home) && Surveying) ShowHomestead();
             else if (WasInputKeyJustPressed(EKeys::Home)) { Focus={-3,0}; Height=59; Orbit=0; Obliquity=.65; }
             const bool Close=bFollowBuilders || bFollowTeam || bFollowWorker;
-            const double Step=Close?1.:5.;
-            if (WasInputKeyJustPressed(EKeys::MouseScrollUp)) Height=FMath::Max(Close?4.:12.,Height-Step);
+            const double Step=bFollowWorker && Height<4.?.25:Close?1.:5.;
+            if (WasInputKeyJustPressed(EKeys::MouseScrollUp)) Height=FMath::Max(bFollowWorker?1.:Close?4.:12.,Height-Step);
             if (WasInputKeyJustPressed(EKeys::MouseScrollDown)) Height=FMath::Min(90.,Height+Step);
         }
         if (bFollowBuilders && (!State.site.active() || State.site.stage()!=0))
@@ -838,7 +864,38 @@ void ARevolutionaryController::SetView(float Seconds)
         ViewCamera->GetCameraComponent()->SetFieldOfView(70);
         const FVector Aim=WorldPoint(Focus,bFollowTeam?.82:bFollowBuilders?1.23:HomeViewZ);
         FVector Boom=FRotator(0,Orbit,0).RotateVector(FVector(0,Height*Obliquity,Height));
-        if(bFollowTeam || bFollowBuilders || bPatrolCamera || (bFollowWorker && State.resident(WatchedCivilian)))
+        if (bFollowWorker && Height<4.)
+        {
+            double Fraction=1.;
+            const auto Obstacle=[&](double X,double Y,double DX,double DY)
+            {
+                const double Safe=rev::lens::clear({Focus.x,Focus.y,HomeViewZ},{Boom.X,Boom.Y,Boom.Z},
+                    {{X-DX,Y-DY,0.},{X+DX,Y+DY,6.}});
+                Fraction=FMath::Min(Fraction,Safe);
+            };
+            Obstacle(0.,-6.,4.9,3.8);
+            Obstacle(56.,7.,5.,3.8);
+            for(const auto& Lot:State.buildings)
+            {
+                const double X=Lot.pos.x,Y=Lot.pos.y;
+                switch (Lot.kind)
+                {
+                    case rev::Kind::Farm: Obstacle(X,Y,5.05,3.95); break;
+                    case rev::Kind::Lumber: Obstacle(X,Y,3.68,1.70); break;
+                    case rev::Kind::Workshop: Obstacle(X,Y,4.70,3.22); break;
+                    default: Obstacle(X,Y,3.97,2.97); break;
+                }
+            }
+            if (Fraction<.45)
+            {
+                // A worker can pass very close to a gable. Lift the lens
+                // above the person instead of moving it inside their head.
+                Boom.X*=Fraction; Boom.Y*=Fraction;
+                Boom.Z=FMath::Lerp(3.45,Boom.Z*.45,Fraction/.45);
+            }
+            else Boom*=Fraction;
+        }
+        else if(bFollowTeam || bFollowBuilders || bPatrolCamera || (bFollowWorker && State.resident(WatchedCivilian)))
         {
             // Non-colliding art still occludes the lens. Shorten only the view-side
             // part of the boom, easing toward an overhead shot near each roof.
@@ -988,7 +1045,11 @@ void ARevolutionaryController::TickVillageFrame()
         ++VillageFrameIndex;
         VillageFrameWarmup=0;VillageFramePhaseStarted=Now;
         FrameSamples.Reset();PreviousFrameTime=0;
-        if (bResidentsFrames)
+        if (bTradesFrames)
+        {
+            if(!SetupTrade(VillageFrameIndex)) { FinishVillageFrame(40,TEXT("Shift transfer failed.")); return; }
+        }
+        else if (bResidentsFrames)
         {
             if(!SetupResidents(VillageFrameIndex)) { FinishVillageFrame(37,TEXT("Household action failed.")); return; }
         }
@@ -1097,6 +1158,7 @@ void ARevolutionaryController::TickVillageFrame()
     else SampleStarted=Now;
     PreviousFrameTime=Now;
     if (FrameSamples.Num()<96 || Now-SampleStarted<(bStandFrames?12.:5.)) return;
+    if (bTradesFrames && !CaptureTrade(VillageFrameIndex)) return;
     if(bStandFrames && VillageFrameIndex==3 && State.defense==rev::Defense::Approaching)return;
     if (bHouseFrames)
     {
@@ -1143,6 +1205,9 @@ void ARevolutionaryController::TickVillageFrame()
            (VillageFrameIndex==3 && (State.defense!=rev::Defense::Won || !State.heldAt ||
                                      State.shift.duty!=rev::Duty::Finished))))
         { FinishVillageFrame(33,TEXT("Missing officer or moving defense result."));return; }
+        if (bStandFrames)
+            UE_LOG(LogTemp,Display,TEXT("RV_COMMAND view=%d visible=%d officer=%d"),
+                VillageFrameIndex,int(bCompanyVisible),State.officer);
         const auto Live=rev::crossing::inspect(State,State.alliedReady());
         UE_LOG(LogTemp,Display,TEXT("RV_BROOK view=%d tick=%d duty=%d cover=%d jonas=%d held=%d officer=%d progress=%d fit=%d morale=%d"),
                VillageFrameIndex,State.ticks,int32(State.shift.duty),State.shift.cover,State.jonasLot(),
@@ -1165,7 +1230,8 @@ void ARevolutionaryController::TickVillageFrame()
         return;
     }
     const TCHAR* ResidentsViews[]={TEXT("at-the-door.png"),TEXT("new-neighbors.png"),TEXT("first-shift.png"),TEXT("in-service.png")};
-    const auto* Views=bResidentsFrames?ResidentsViews:bSiteFrames?SiteViews:bHouseFrames?HouseViews:bStandFrames?Stand:bShiftFrames?(bCareFrames?Injury:Shelter):bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
+    const TCHAR* TradeViews[]={TEXT("on-the-road.png"),TEXT("furrows.png"),TEXT("shavings.png"),TEXT("at-the-bench.png")};
+    const auto* Views=bTradesFrames?TradeViews:bResidentsFrames?ResidentsViews:bSiteFrames?SiteViews:bHouseFrames?HouseViews:bStandFrames?Stand:bShiftFrames?(bCareFrames?Injury:Shelter):bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
     if (bFareFrames || bHaulFrames || bWatchFrames)
         UE_LOG(LogTemp,Display,TEXT("RV_JOURNEY view=%d fare=%d jonas=%d bonus=%d wagon=%d leader=%d reply=%d"),
             VillageFrameIndex,State.fare(),State.jonasLot(),State.fareBonus(State.jonasLot()),State.wagon,State.leader,State.reply);

@@ -33,12 +33,7 @@ inline std::string state(const Story& s,const Resident& r) {
         if(m->force)return "Independent command";
         return "Company   /   "+number(m->health)+" health";
     }
-    if(building(s,r.id))return "Building a house";
-    if(r.journeyElapsed<r.journeyDuration)
-        return (r.journeyLot>=0?"To plot "+number(r.journeyLot+1):std::string("Walking home"))+
-            "   /   "+seconds(r.journeyDuration-r.journeyElapsed)+" left";
-    const int plot=s.workerLot(r.id);
-    return plot<0?"Available for work":job(s,plot);
+    return civilianStatus(s,r.id,s.occupied());
 }
 inline std::string cannotFollow(const Story& s,int id) {
     const auto* r=s.resident(id);
@@ -50,11 +45,12 @@ inline std::string exchange(const Story& s,int id,int target) {
     const int count=s.handsAt(target);
     if(count && count==economy::plan(s.buildings[target].kind).jobs) {
         const auto displaced=s.civilianName(s.workerAt(target,count-1));
-        return from<0?displaced+" will leave this shift and become available.":
-            displaced+" will take the open place on plot "+number(from+1)+".";
+        return (from<0?displaced+" will leave this shift and become available.":
+            displaced+" will take the open place on plot "+number(from+1)+".")+
+            " The new worker produces on arrival.";
     }
-    if(from>=0)return "One fewer worker on plot "+number(from+1)+". No other worker will move.";
-    return "One available worker will join this crew. No fee.";
+    if(from>=0)return "One fewer worker on plot "+number(from+1)+". The new shift starts on arrival.";
+    return "A place is reserved now. Production starts on arrival. No fee.";
 }
 template<class Art>
 void paint(Art& a,const Story& s,int lot,int seat,int target,const std::string& review,const std::string& note) {
@@ -86,13 +82,14 @@ void paint(Art& a,const Story& s,int lot,int seat,int target,const std::string& 
     a.block({552,133,4,713},kBookGold);
     a.picture({126,150,400,225},27);
     a.line(127,397,393,"RESIDENTS    /    FOUR AT THIS ADDRESS",15,kBookGold,true);
-    int civilians=0,working=0;
+    int civilians=0,working=0,travelling=0;
     for(int i=0;i<4;++i) {
         const auto* person=s.resident(ids[i]);
         if(!person)continue;
         if(!person->member) {
             ++civilians;
-            if(s.workerLot(person->id)>=0 || building(s,person->id))++working;
+            if(s.residentWorking(person->id) || building(s,person->id))++working;
+            if(!building(s,person->id) && person->journeyElapsed<person->journeyDuration)++travelling;
         }
         const Bounds box{126,432.f+i*82,400,74};
         if(!signing)a.f.buttons.push_back({box,number(i+1),Act::Chapter,person->id,{}});
@@ -132,9 +129,9 @@ void paint(Art& a,const Story& s,int lot,int seat,int target,const std::string& 
     }
     if(!r.member)a.button({1203,180,255,51},"F","Follow resident",cannotFollow(s,id));
     a.line(592,343,865,"THIS HOUSEHOLD    /    "+number(civilians)+" CIVILIANS    /    "+
-        number(working)+" AT WORK    /    "+number(civilians-working)+" AVAILABLE",15,kBookSepia,true);
-    a.line(592,376,864,"Food per second    "+jobs::amount(civilians*3)+" for this home    /    "+
-        jobs::signedAmount(jobs::forecast(s).food)+" village balance before hauling",17,kBookInk);
+        number(working)+" WORKING    /    "+number(travelling)+" EN ROUTE",15,kBookSepia,true);
+    a.line(592,376,864,"Household consumption    "+jobs::amount(s.occupied()?0:civilians*3)+" food/s    /    Village net "+
+        jobs::signedAmount(jobs::forecast(s).food)+" food/s",17,kBookInk);
     a.block({592,424,866,197},0xe5d6b8);
     if(r.member) {
         const auto* record=s.find(r.member);
@@ -154,8 +151,8 @@ void paint(Art& a,const Story& s,int lot,int seat,int target,const std::string& 
     const auto muster=s.enlistProblem(id);
     a.line(614,444,490,"CHOOSE A WORKPLACE",15,kBookSepia,true);
     a.line(614,473,477,job(s,target),25,kBookInk,true);
-    a.line(614,508,477,number(s.handsAt(target))+" on shift    /    "+
-        number(economy::plan(s.buildings[target].kind).jobs)+" places",16,kBookInk);
+    a.line(614,508,477,number(s.productiveAt(target))+" working    /    "+number(s.handsAt(target))+" assigned    /    "+
+        number(s.enRouteAt(target))+" en route",16,kBookInk);
     a.button({1104,466,156,46},"Left","Prior");
     a.button({1272,466,163,46},"Right","Next");
     a.prose(614,550,813,why.empty()?exchange(s,id,target):why,17,why.empty()?kBookInk:kBookRust);

@@ -49,7 +49,7 @@ private:
     int32 LastView = -1;
     int32 WatchedCivilian = 0;
     bool bFollowTeam = false, bFollowWorker = false, bObservedWorker = false;
-    bool bWorkerVisible = false;
+    bool bWorkerVisible = false, bCompanyVisible = false;
     rev::Point BeforeTeam{};
     double HomeViewZ=0.;
     double OldHeight=59.,OldOrbit=0.,OldObliquity=.65;
@@ -60,6 +60,10 @@ private:
     bool bPatrolCamera = false;
     bool bWatchFrames = false;
     bool bSiteFrames=false, bHouseFrames=false, bFollowBuilders=false;
+    bool bTradesFrames=false;
+    bool SetupTrade(int32 Index);
+    bool CaptureTrade(int32 Index);
+    void FrameCraft();
     bool bResidentsFrames=false;
     bool SetupResidents(int32 Index);
     bool CheckResidentsFrame(int32 Index);

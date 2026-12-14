@@ -224,5 +224,5 @@ int main() {
     malformedJourney(base);
     std::printf("HouseholdReplay PASS: %d checks, %d mutation attempts, %d canonical save replays.\n",
                 checks, actions, replays);
-    std::puts("Limits: fixed seed, small village, assignment-based work during travel; no rendered or crowd tests.");
+    std::puts("This fixed-seed small village suite covers saved journeys and rosters. ShiftYield checks production separately.");
 }

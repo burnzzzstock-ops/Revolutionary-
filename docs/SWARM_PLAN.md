@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.13 integration checkpoint
+
+Four slots carried the Windows game. One owner integrated Unreal, camera controls, vegetation, the crop beds, staging and performance. The others handled labor economics and saves, interface and independent replay, and 3D motion. Follow-up work covered the low camera checks, the offline gallery, the Blender collection and the separate Spawn checkout. The group checked the roster against the actual workshop animation and found a missing hire-cart bonus in the visual projection. Six previous package saves exposed a compiler difference in a computed cart position. Both fixes have regression checks. The Google client supplied the Work Book illustration.
+
 ## 0.12 integration checkpoint
 
 Four concurrent slots covered Unreal integration, the labor register and service history, the household interface and migration fixtures, and walking routes and cast identity. The same slots then checked layout, replayed the frontage tests and probed save mutations. One coordinator handled camera input, packaging, the 4K preset and graphics measurements. Neon and Nano Banana supplied a shared arrival painting. This allocation uses the twenty responsibilities below as a queue. Only one GPU job runs at a time.

@@ -13,6 +13,52 @@ int Village::workerLot(int id) const {
         for(int seat=0;seat<handsAt(lot);++seat)if(workerAt(lot,seat)==id)return lot;
     return -1;
 }
+std::vector<int> Village::workPresence(int arrivalTicks) const {
+    std::vector<int> counts;
+    for(int lot=0;lot<int(buildings.size());++lot) {
+        int present=0;
+        for(int seat=0;seat<handsAt(lot);++seat) {
+            const auto* r=resident(workerAt(lot,seat));
+            if(!r || (!r->member && r->journeyLot==lot &&
+                r->journeyElapsed+std::clamp(arrivalTicks,0,1)>=r->journeyDuration))++present;
+        }
+        counts.push_back(present);
+    }
+    return counts;
+}
+int Village::presentAt(int index) const {
+    return index<0 || index>=int(buildings.size())?0:workPresence()[index];
+}
+int Village::enRouteAt(int index) const {return handsAt(index)-presentAt(index);}
+economy::Report Village::workReport(bool occupied,economy::CartHelp help,int arrivalTicks) const {
+    Stock nextTown=town,nextPack=pack;auto fractions=carry;
+    help.dependents=int(shift.away())+2*int(site.active());
+    const auto presence=workPresence(occupied || defense==Defense::Approaching?0:arrivalTicks);
+    economy::Report report;
+    economy::second(nextTown,nextPack,fractions,{workers(),0},count(),buildings,occupied,report,help,&presence);
+    // The live occupied village freezes its stores. The escaped company eats
+    // from its camp separately, at the same per-person rate.
+    if(occupied) {report.civilianFood=0;report.food=0;report.townHungry=false;}
+    return report;
+}
+int Village::productiveAt(int index) const {
+    const auto report=workReport();
+    return index<0 || index>=int(report.lots.size())?0:report.lots[index].productive;
+}
+bool Village::residentWorking(int id,bool occupied,economy::CartHelp help) const {
+    const auto* r=resident(id);
+    const int lot=workerLot(id);
+    if(!r || r->member || lot<0 || r->journeyLot!=lot || r->journeyElapsed<r->journeyDuration)return false;
+    const auto report=workReport(occupied,help);
+    int rank=0;
+    for(int seat=0;seat<handsAt(lot);++seat) {
+        const int worker=workerAt(lot,seat);const auto* other=resident(worker);
+        if(other && (other->member || other->journeyLot!=lot || other->journeyElapsed<other->journeyDuration))continue;
+        if(worker==id)return rank<report.lots[lot].productive;
+        ++rank;
+    }
+    return false;
+}
 Point Village::residentPosition(int id) const {
     const auto* r=resident(id);
     if(!r)return {};

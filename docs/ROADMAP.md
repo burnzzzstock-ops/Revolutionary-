@@ -1,16 +1,16 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.12 for Windows
+## Current milestone · Unreal 0.13 for Windows
 
-The People Next Door follows one person from a new front step to a job and into the company. A household keeps its address and its volunteers. A full workplace names the person who would give up a seat. The player can follow a commute, save during the journey, or bring a particular neighbor into service at the cost of labor and supplies. The chapter still includes the Sawyer dilemma, occupation, repairs and the independent command.
+A Day’s Work connects Enoch Pike’s walk to the food in the village store. Ask him to join the first farm and watch the assigned and working totals in **J**. The third worker contributes on arrival. His name, journey and place on the shift persist through a save. Try **End** and **F10** at the farm, timber yard and workshop. Look for the new spring trees through the officer camera. The overhead company label follows the personal command at the crossing.
 
 [Play the chapter](../production/Revolutionary/PLAY-WINDOWS.md) · [Validation](VALIDATION.md) · [Performance](PERFORMANCE.md)
 
 ## Next priorities
 
-1. **Make the shift visible.** Label household food consumption explicitly. Separate the reserved seat from productive time when a worker is on the road. Animate a full shift and an evening return. Add a household request for relief. Vary the 3D cast, improve faces and clothing, and finish hand contact with the cart.
+1. **Let families ask for help.** Give one resident a reason to take time off and another a chance to cover the shift. Let the trip home, missing income, replacement, recovery and response follow them into the records. Improve faces, clothing, wrist contact, resting poses and evening routines.
 2. **Expand the village.** Give farms and workshops the same siting feedback. Replace reserved building positions with explicit paths and flexible fields. Handle conflicting cart trips, difficult ground and congested entrances.
-3. **Make a second defense matter.** Mark the selected company clearly in the overhead view. Show when a distant request can arrive in time and when an independent commander has competing needs. Keep profiling the moving village, patrol and crossing together with the camera at street level and overhead.
+3. **Make a second defense matter.** Keep the company visible behind the command desk. Show when a distant request can arrive in time and when an independent commander has competing needs. Keep profiling the moving village, patrol and crossing together with the camera at street level and overhead.
 
 Then bring the tested clock and family rules into the live save. Exercise succession and interrupted orders. Connect two settlements by a continuous road with measured travel costs before extending the colonial world.
 

@@ -30,62 +30,37 @@ inline std::string signedAmount(long long milli) {
     return (milli > 0 ? "+" : "") + amount(milli);
 }
 struct Output {
-    int hands = 0, paid = 0;
+    int hands = 0, paid = 0, present = 0, enRoute = 0, productive = 0;
     long long food = 0, timber = 0, funds = 0, equipment = 0, supplies = 0;
     bool shortTimber = false, shortFunds = false;
 };
 struct Forecast {
     std::vector<Output> lots;
     long long food = 0, timber = 0, funds = 0;
+    long long civilianFood = 0, taxes = 0;
 };
-// A read-only forecast of the same next economy second, in the same lot order.
-// Keep fractional stores and the workshop payment order from economy::second.
-// Hauling, council spending and company consumption are deliberately separate.
-inline Forecast currentForecast(const Story& s) {
+// The domain owns production, input payment order, arrival timing and household
+// demand. The page only adapts that report into its existing display vocabulary.
+inline Forecast reported(const Story& s,const economy::Report& report) {
     Forecast out;
-    const auto help=s.nextWorkHelp();
-    long long timber = s.town.timber * 1000LL + s.carry.timber;
-    long long funds = s.town.funds * 1000LL + s.carry.funds;
-    for (int i = 0; i < int(s.buildings.size()); ++i) {
+    for (size_t i=0;i<report.lots.size();++i) {
+        const auto& source=report.lots[i];
         Output lot;
-        if (!s.occupied()) {
-            lot.hands = s.handsAt(i);
-            const Kind kind = s.buildings[i].kind;
-            if (kind == Kind::Farm) lot.food = 220LL * lot.hands + (i==help.lot?help.food:0);
-            if (kind == Kind::Lumber) lot.timber = 120LL * lot.hands + (i==help.lot?help.timber:0);
-            if (kind == Kind::Workshop) {
-                lot.shortTimber = timber < 80LL * lot.hands;
-                lot.shortFunds = funds < 18LL * lot.hands;
-                lot.paid = int(std::min({static_cast<long long>(lot.hands), timber / 80, funds / 18}));
-                lot.timber = -80LL * lot.paid;
-                lot.funds = -18LL * lot.paid;
-                lot.equipment = 25LL * lot.paid;
-                lot.supplies = 120LL * lot.paid;
-            }
-        }
-        timber += lot.timber;
-        funds += lot.funds;
-        out.food += lot.food;
-        out.timber += lot.timber;
-        out.funds += lot.funds;
+        lot.hands=source.assigned;lot.present=source.present;
+        lot.enRoute=source.enRoute;lot.productive=source.productive;
+        lot.paid=s.buildings[i].kind==Kind::Workshop?source.productive:0;
+        lot.food=source.food;lot.timber=source.timber;lot.funds=source.funds;
+        lot.equipment=source.arms;lot.supplies=source.ammunition;
+        lot.shortTimber=source.shortTimber;lot.shortFunds=source.shortFunds;
         out.lots.push_back(lot);
     }
-    out.food -= 3LL * (s.workers()+int(s.shift.away())+(s.site.active()?2:0));
-    if (!s.occupied()) out.funds += 4LL * s.workers();
+    out.food=report.food;out.timber=report.timber;out.funds=report.funds;
+    out.civilianFood=report.civilianFood;out.taxes=report.taxes;
     return out;
 }
+inline Forecast currentForecast(const Story& s) {return reported(s,s.workReport());}
 inline Forecast forecast(const Story& s) {
-    // An accident, a return from shelter, or the end of rest can change both
-    // staffing and the household cart before the next production boundary.
-    const int left=Hz-s.ticks%Hz-1;
-    if(left && (s.shift.away() || s.shift.duty==Duty::Late ||
-                (s.site.active() && s.site.elapsed+left>=home::Duration))) {
-        Story copy=s;
-        copy.paused=false;
-        copy.step(left);
-        return currentForecast(copy);
-    }
-    return currentForecast(s);
+    return reported(s,s.nextWorkReport());
 }
 
 inline std::string refusal(const Story& s, int index, bool fill) {
@@ -128,6 +103,11 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
         a.line(138,r.y+4,242,number(i+1)+"   "+kindName(s.buildings[i].kind),17,bookWhite,i==index);
         a.line(384,r.y+5,76,number(s.handsAt(i))+" / "+number(economy::plan(s.buildings[i].kind).jobs),15,bookMuted);
     }
+    // Keep every work site accessible in larger settlements.
+    if (count<=10 && !s.occupied()) {
+        a.block({132,565,332,187},bookGold);
+        a.picture({134,567,328,183},28);
+    }
     a.button({126,774,166,44},"Left","Prior",index==0?"First work site":"");
     a.button({304,774,166,44},"Right","Next",index+1>=count?"Last work site":"");
     if (!count) { a.line(540,175,840,"No village works have been built.",26,bookInk,true); return; }
@@ -143,9 +123,9 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
         " equipment    /    "+number(s.town.ammunition)+" supplies",17,bookInk);
     a.block({540,266,915,1},bookRule);
     a.line(540,286,530,"ASSIGNED CREW",14,0x755432,true);
-    a.line(540,313,530,number(hands)+" people    /    "+number(capacity)+" places",25,bookInk,true);
-    a.line(540,350,530,"Work target "+number(s.staffingTarget(index))+"    /    "+
-        number(s.idleWorkers())+" civilians available",17,bookInk);
+    a.line(540,313,530,number(s.productiveAt(index))+" working    /    "+number(hands)+" assigned",25,bookInk,true);
+    a.line(540,350,530,number(s.presentAt(index))+" on site    /    "+number(s.enRouteAt(index))+
+        " en route    /    target "+number(s.staffingTarget(index)),17,bookInk);
     a.line(540,391,530,"NEXT WORK SECOND",14,0x755432,true);
     std::string output, cost, detail;
     if (s.occupied()) {
@@ -156,26 +136,31 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
         detail="Housing has no production crew. Available civilians wait for an assigned place.";
     } else if (kind==Kind::Farm) {
         output=signedAmount(o.food)+" food from this field";
-        detail=hands?"More field hands bring in food. Household consumption is shown below.":
+        detail=o.productive?"Only workers who have arrived produce food. Household consumption is shown below.":
+            o.enRoute?"Their places are reserved. Food production starts on arrival.":
             "This field is idle. Fill one place to put an available civilian to work.";
     } else if (kind==Kind::Lumber) {
         output=signedAmount(o.timber)+" timber from this yard";
-        detail=hands?"Timber supports new buildings and workshop production.":
+        detail=o.productive?"Arrived workers supply timber for buildings and workshops.":
+            o.enRoute?"Their places are reserved. Timber production starts on arrival.":
             "This yard is idle. An assigned worker adds timber to village stores.";
     } else {
         output=signedAmount(o.equipment)+" equipment    /    "+signedAmount(o.supplies)+" supplies";
         cost="Uses "+amount(-o.timber)+" timber and "+amount(-o.funds)+" funds.";
-        detail=o.paid<hands ? "Input shortage. "+number(o.paid)+" of "+number(hands)+
+        detail=o.paid<o.present ? "Input shortage. "+number(o.paid)+" of "+number(o.present)+
             " workers can produce next second. Need more "+
             (o.shortTimber&&o.shortFunds?"timber and funds.":o.shortTimber?"timber.":"funds."):
-            hands?"The current crew has the inputs for the next work second.":
+            o.present?"The arrived crew has the inputs for the next work second.":
+            o.enRoute?"The shift is reserved. Inputs are used only after workers arrive.":
             "No workshop crew assigned. Releasing a worker leaves more inputs in village stores.";
     }
     if(s.shift.away() && s.shift.lot==index && !s.occupied()) {
         bool covered=false;
         for(int seat=0;seat<hands;++seat)if(s.workerAt(index,seat)==s.shift.cover)covered=true;
         detail=s.shift.duty==Duty::Hurt?"Jonas Fiske is injured. ":"Jonas Fiske is at home. ";
-        detail+=covered?s.civilianName(s.shift.cover)+" is covering the shift.":"K   Check the Sawyer household for relief.";
+        detail+=covered?s.civilianName(s.shift.cover)+
+            (s.resident(s.shift.cover) && !s.residentWorking(s.shift.cover)?" has the place reserved. "+civilianStatus(s,s.shift.cover)+".":" is covering the shift."):
+            "K   Check the Sawyer household for relief.";
     } else if(s.nextWorkHelp().lot==index && s.shift.duty==Duty::Late && s.defense==Defense::Approaching) {
         detail="Includes "+amount(s.fareBonus(index))+" extra from the late shift and any family cart.";
     } else if(s.nextWorkHelp().lot==index)detail=s.fare()==1?
@@ -183,11 +168,12 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
         "Includes 0.04 timber from the Sawyer team. Jonas Fiske must keep working this yard.";
     a.line(540,419,545,output,20,bookInk,true);
     if (!cost.empty()) a.line(540,450,545,cost,17,bookInk);
-    a.prose(540,483,530,detail,17,(s.occupied()||(o.paid<hands&&kind==Kind::Workshop))?bookRust:bookInk);
+    a.prose(540,483,530,detail,17,(s.occupied()||(o.paid<o.present&&kind==Kind::Workshop))?bookRust:bookInk);
     a.line(540,573,540,"VILLAGE BALANCE / SECOND",14,0x755432,true);
     a.line(540,600,545,s.occupied()?"Village stores frozen during occupation.":signedAmount(outlook.food)+" food    "+signedAmount(outlook.timber)+
         " timber    "+signedAmount(outlook.funds)+" funds",18,bookInk,true);
-    a.line(540,629,545,s.occupied()?"The camp draws on its own supplies.":"Includes households and tax. Wagon transfers are separate.",14,0x755432);
+    a.line(540,629,545,s.occupied()?"The camp draws on its own supplies.":"Households use "+amount(outlook.civilianFood)+
+        " food/s    /    tax "+signedAmount(outlook.taxes)+" funds/s",14,0x755432);
     a.block({1110,286,350,355},0xe7d8bb);
     a.line(1130,303,310,"THE NAMED SHIFT",15,0x755432,true);
     for (int seat=0; seat<capacity; ++seat) {
@@ -196,7 +182,7 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
         a.f.buttons.push_back({r,{},Act::JobSeat,seat,{}});
         if (seat==focusedSeat) a.block(r,0xd9c59f);
         a.line(1134,r.y+3,300,id?s.civilianName(id):"Unfilled place",18,bookInk,id!=0);
-        a.line(1134,r.y+28,300,id?"Civilian "+number(id)+"    /    place "+number(seat+1):
+        a.line(1134,r.y+28,300,id?civilianStatus(s,id,s.occupied()):
             "Available for assignment",13,0x755432);
     }
     if (!capacity) a.prose(1130,349,300,"This household has no work shift. Its residents can take a place at another site.",18,bookInk);

@@ -9,12 +9,16 @@ class USkeletalMeshComponent;
 class UStaticMeshComponent;
 class UAnimSequence;
 class UMaterialInstanceDynamic;
+class UMaterialInterface;
 class UStaticMesh;
+class UPoseableMeshComponent;
+class UInstancedStaticMeshComponent;
 
 USTRUCT()
 struct FRVStageFigure {
     GENERATED_BODY()
     UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> Skin;
+    UPROPERTY(Transient) TObjectPtr<UPoseableMeshComponent> WorkSkin;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Body;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Head;
     rev::cast::Motion Motion;
@@ -28,7 +32,7 @@ class UVillageCastComponent final : public UActorComponent {
     GENERATED_BODY()
   public:
     void Prepare();
-    void Present(const rev::Village &Village,bool Occupied=false);
+    void Present(const rev::Village &Village,bool Occupied=false,rev::economy::CartHelp Help={});
     void ResetPoses();
     bool Ready() const { return bReady; }
     bool FindMember(int32 Id,rev::Point& Location) const
@@ -56,9 +60,15 @@ class UVillageCastComponent final : public UActorComponent {
     UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> Coats;
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> BodyShape;
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> HeadShape;
+    UPROPERTY(Transient) TObjectPtr<UStaticMesh> BoxShape;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> WorkTint;
+    UPROPERTY(Transient) TMap<uint32,TObjectPtr<UInstancedStaticMeshComponent>> PropBatches;
+    TMap<uint32,TArray<FTransform>> PropPoses;
     std::vector<rev::cast::Figure> Frame;
     double FrontYaw = 0;
     bool bReady = false;
     void Bind(FRVStageFigure &Row, const rev::cast::Figure &Person);
     void Release(FRVStageFigure &Row);
+    void PoseWorker(FRVStageFigure& Row,const rev::craft::Cue& Cue,const FVector& Feet,bool bRefresh);
+    void UploadProps();
 };

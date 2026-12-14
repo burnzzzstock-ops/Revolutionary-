@@ -1,5 +1,25 @@
 # Game validation
 
+## Unreal 0.13 · A Day’s Work
+
+Enter Alder Brook. Press **4**, then **Enter** with the mouse still. Wait for the house to finish. Use **L** to select Enoch Pike, **Enter** to have him take over a seat at the first farm and **F** to follow him. **End** switches to the close camera and **F10** hides the interface. In **J**, the third seat is reserved while he walks. Confirm the plot rises from 0.44 to 0.66 food per second when he arrives. Move him to a different trade or enlist him and watch the farm lose that contribution.
+
+| Check | Result |
+|---|---|
+| Village | All 41 portable C++17 suites passed. They include 1,051 production checks, 27,076 Work Book checks, 985 camera checks, 52,002 motion checks and 126,454 route checks. Three saved commutes covered 420 on-site ticks and the workshop cart bonus. |
+| Construction and labor | 160,964 site assertions, 50,689 save round trips, 372 complete chapters with resupply and 42 near-capacity cases passed. Household checks covered 45,217 geometry assertions across 555 homes and 24,619 state assertions including 227 mutations and 303 replays. |
+| Compatibility | All six previous packaged save fixtures replayed in the portable tests. Keeping the original cart arithmetic during construction resolved a rounding discrepancy across compilers without loosening the validation tolerance. The 154 schema checks, 384 campaign opening budgets, 20 rejected mutations and 28 release-tool tests passed. |
+| Windows | Unreal 5.9 passed all eight automation tests. The 272 input hashes matched the staged project. The game archive has 44 files before adding the three launchers and guide. Unreal 5.8 compiled the editor target separately with all 74 source files matched. Runtime testing used 5.9 only. |
+| Restart | Eight isolated packaged launches checked village logic, the cast, and separate home, workforce and household save/restore pairs. Construction continued from tick 467 to a finished home at 1,200. Civilian 73 returned as company member 25 at tick 1,267 with two hands on the farm. A separate launch restored both prior 0.12 workforce slots without changing their file hashes. |
+| Art | The [woodland set](../production/Revolutionary/ArtPipeline/Woodland/README.md) supplies eight original meshes including the crop. The editor bundle contains 46 Unreal assets. The Blender archive contains three editable scenes and 13 FBXs. Six campaign images loaded. The [art report](NEON_REPORT.md) records the new painting and visual review. |
+| Runtime | Nine primary D3D12 runs covered 16 Ultra 4K, four Standard 4K and 16 Standard 1440p views. Two further crossings investigated a 207 ms frame. See [frame times and memory](PERFORMANCE.md) for the original and repeat results. |
+
+The 5.9 Development package receipt has SHA-256 `8fe302c21f3732df1186e3e8a992768c595df7ecebd5181c76c3782d4e27dc47`. Its input manifest has SHA-256 `28ae9944b89ce4bba32fadc737af00b236004ddc96e684b9554563f8f7557e44`. The receipt covers packaging. The separate launches and capture runs supply the runtime evidence.
+
+See [Windows controls](../production/Revolutionary/PLAY-WINDOWS.md), [reproduction steps](../production/Revolutionary/README.md), [household tests](../tools/Test-Households.ps1) and [site tests](../tools/Test-Frontage.ps1). Use fresh output folders. The [Spawn prototype](SPAWN_STATUS.md) uses its own runtime and tests.
+
+The current chapter covers one village and a short crossing. Remaining work includes tool contact with leaves, longer interactive frame-time checks, and the larger campaign. These results cover the current local population only.
+
 ## Unreal 0.12 · The People Next Door
 
 Build a home with **4** and **Enter**. Open the completed house with **L** or a click. Choose Enoch Pike and assign him to the farm. Follow him with **F**. Reopen the register and use **R**, then **Enter** to offer a place in the company. Check the roll in **P** and the vacant farm seat in **J**.

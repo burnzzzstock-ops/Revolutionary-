@@ -1,5 +1,72 @@
 # Measured game performance
 
+## Unreal 0.13 · A Day’s Work
+
+Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Offscreen, uncapped, one game process at a time with an isolated profile. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine. The two household book pages are paused. The close-up and walk use live time.
+
+Trades follows Enoch Pike from a paused ledger to three live workplaces. The harness advances the remaining walk in the same simulation and checks the final tick against a saved copy before framing the worker. Each active sample includes real animated work, with a short wait for a stroke before taking the picture. Residents includes the household, a live walk and an enlistment. Workforce includes the timber yard, a moving wagon, the Work Book and an officer. Crossing follows a moving encounter through command and officer views. All scenarios use four views per process. Measurements exclude startup, camera warmup, the skipped commute and PNG writing.
+
+| Output | Scenario | Seconds | FPS | Views with p95 ≤16.67 ms | p99 ≤16.67 ms | Worst ms | Peak game MiB | Adapter MiB | GPU busy |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4K Ultra | Trades | 23.1 | 116.1 | 3/4 | 3/4 | 23.50 | 1,249 | 3,019–8,152 | 52–99% |
+| 4K Ultra | Residents | 20.0 | 162.7 | 4/4 | 4/4 | 16.70 | 1,233 | 3,066–8,182 | 33–99% |
+| 4K Ultra | Crossing | 48.0 | 118.8 | 4/4 | 2/4 | 61.52 | 1,234 | 3,073–7,978 | 48–99% |
+| 4K Ultra | Workforce | 20.0 | 113.9 | 4/4 | 2/4 | 21.08 | 1,263 | 6,024–8,011 | 30–99% |
+| 4K Standard | Trades | 23.0 | 177.0 | 4/4 | 4/4 | 14.08 | 1,256 | 1,955–9,204 | 2–99% |
+| 1440p Standard | Trades | 23.0 | 204.5 | 4/4 | 4/4 | 13.43 | 1,184 | 2,658–7,609 | 44–98% |
+| 1440p Standard | Residents | 20.0 | 245.9 | 4/4 | 4/4 | 13.96 | 1,188 | 6,329–7,699 | 50–98% |
+| 1440p Standard | Crossing | 48.0 | 278.0 | 4/4 | 4/4 | 207.02 | 1,162 | 2,576–7,677 | 16–98% |
+| 1440p Standard | Workforce | 20.0 | 210.2 | 4/4 | 4/4 | 13.33 | 1,181 | 2,855–7,385 | 29–98% |
+
+FPS uses all sampled frame intervals divided by their total duration. Each p95 and p99 column counts views that met the threshold independently. Whole-adapter observations include other software on the PC. Peak game RAM is the process working set. Frame intervals include CPU scheduling and GPU contention. Runs across presets occurred at different times under shared load. A difference between two runs cannot be attributed to one setting alone.
+
+Across 45,186 frame intervals in 36 views, all 16 at 1440p Standard, all four at 4K Standard and 11 of 16 at 4K Ultra kept their 99th percentile within 16.67 ms. The baseline had a 207.023 ms frame during the 1440p withdrawal. This matters even with a 4.656 ms 99th percentile in that view.
+
+Two further 1440p crossing runs are reported separately. During withdrawal the uninstrumented repeat reached 15.337 ms at worst and 11.447 ms at the 99th percentile. With a trace enabled, those numbers were 19.391 and 11.090 ms. Across the full four-view sequence the slowest frames were 19.082 and 19.391 ms respectively. Neither run reproduced the original hitch. Its cause remains open. Keep the trace as a comparison for a longer interactive playthrough. Short offscreen runs cannot establish uninterrupted 60 FPS or predict thousands of simultaneous characters.
+
+### Per-view intervals
+
+| Output | View | Frames | Median ms | p95 ms | p99 ms | Worst ms | FPS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 2160p Ultra | on-the-road | 410 | 12.04 | 17.00 | 18.63 | 19.44 | 81.9 |
+| 2160p Ultra | furrows | 990 | 6.12 | 12.21 | 15.15 | 16.45 | 137.6 |
+| 2160p Ultra | shavings | 678 | 8.67 | 11.26 | 12.57 | 23.50 | 115.9 |
+| 2160p Ultra | at-the-bench | 599 | 6.46 | 14.37 | 15.99 | 16.90 | 119.7 |
+| 2160p Ultra | at-the-door | 749 | 5.29 | 11.42 | 14.17 | 15.71 | 149.6 |
+| 2160p Ultra | new-neighbors | 738 | 5.41 | 10.75 | 13.34 | 14.76 | 147.6 |
+| 2160p Ultra | first-shift | 892 | 4.70 | 9.50 | 11.18 | 12.38 | 178.4 |
+| 2160p Ultra | in-service | 877 | 4.84 | 9.63 | 10.70 | 16.70 | 175.3 |
+| 2160p Ultra | approach | 1238 | 9.81 | 14.08 | 16.11 | 61.52 | 103.1 |
+| 2160p Ultra | lieutenant | 1223 | 10.21 | 15.04 | 16.90 | 24.86 | 101.9 |
+| 2160p Ultra | hold | 1961 | 5.46 | 9.50 | 10.19 | 20.46 | 163.4 |
+| 2160p Ultra | withdrawal | 1282 | 7.17 | 16.13 | 17.86 | 20.30 | 106.8 |
+| 2160p Ultra | work-book | 551 | 6.90 | 16.41 | 18.03 | 20.15 | 110.1 |
+| 2160p Ultra | timber-yard | 660 | 5.79 | 12.90 | 14.58 | 21.08 | 131.9 |
+| 2160p Ultra | delivery | 650 | 8.22 | 11.14 | 13.19 | 15.34 | 129.9 |
+| 2160p Ultra | officer | 419 | 11.76 | 15.79 | 16.90 | 19.97 | 83.8 |
+| 2160p Standard | on-the-road | 970 | 5.12 | 5.68 | 5.92 | 6.25 | 193.9 |
+| 2160p Standard | furrows | 1497 | 4.78 | 5.40 | 5.82 | 12.61 | 208.0 |
+| 2160p Standard | shavings | 751 | 7.71 | 10.51 | 11.47 | 13.69 | 128.5 |
+| 2160p Standard | at-the-bench | 862 | 5.06 | 9.97 | 12.69 | 14.08 | 172.4 |
+| 1440p Standard | on-the-road | 1116 | 4.00 | 8.62 | 9.37 | 13.31 | 223.2 |
+| 1440p Standard | furrows | 1342 | 4.91 | 8.68 | 9.23 | 11.10 | 186.4 |
+| 1440p Standard | shavings | 1188 | 3.76 | 9.10 | 10.66 | 13.43 | 203.2 |
+| 1440p Standard | at-the-bench | 1067 | 3.88 | 9.02 | 10.47 | 12.66 | 213.3 |
+| 1440p Standard | at-the-door | 1231 | 3.38 | 7.51 | 9.44 | 13.96 | 246.1 |
+| 1440p Standard | new-neighbors | 1454 | 2.75 | 6.90 | 8.87 | 11.26 | 290.8 |
+| 1440p Standard | first-shift | 1231 | 3.85 | 7.33 | 8.72 | 10.44 | 246.0 |
+| 1440p Standard | in-service | 1005 | 4.72 | 7.67 | 9.18 | 13.22 | 200.9 |
+| 1440p Standard | approach | 3401 | 2.96 | 7.16 | 8.49 | 23.70 | 283.4 |
+| 1440p Standard | lieutenant | 1947 | 5.03 | 9.96 | 11.48 | 14.08 | 162.2 |
+| 1440p Standard | hold | 4834 | 2.43 | 2.96 | 4.03 | 9.02 | 402.8 |
+| 1440p Standard | withdrawal | 3166 | 3.71 | 4.30 | 4.66 | 207.02 | 263.8 |
+| 1440p Standard | work-book | 646 | 7.83 | 10.78 | 12.38 | 13.33 | 129.1 |
+| 1440p Standard | timber-yard | 1217 | 3.23 | 8.19 | 9.73 | 12.47 | 243.3 |
+| 1440p Standard | delivery | 1565 | 2.57 | 6.91 | 7.75 | 10.74 | 312.8 |
+| 1440p Standard | officer | 779 | 5.83 | 9.87 | 10.34 | 10.77 | 155.8 |
+
+Test with Tools/Release/Measure-Village.ps1, as described in the [Windows project guide](../production/Revolutionary/README.md). Use -Journey Trades, Residents or Stand, or -WorkFrames. Add -Ultra for the enhanced preset. Source input SHA-256 is `28ae9944b89ce4bba32fadc737af00b236004ddc96e684b9554563f8f7557e44`.
+
 ## Unreal 0.12 · The People Next Door
 
 Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Offscreen, uncapped, one game process at a time with an isolated profile. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine.

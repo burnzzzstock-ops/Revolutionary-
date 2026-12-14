@@ -67,6 +67,34 @@ inline Point crewPosition(const Site& site,int seat) {
     return {door.x-flank*side(site.pos)*(.91+3.89*f),door.y-side(site.pos)*.7*f};
 }
 
+// The original MSVC package folded constant division into multiplication by a
+// rounded reciprocal. Accept these two exact, coherent encodings, never an
+// epsilon around arbitrary coordinates. Volatile operands retain the intended
+// operation even when this header is built with the engine's fast math flags.
+inline double poseFraction(double value,double denominator,bool reciprocal) {
+    if(reciprocal) {volatile double factor=1./denominator;return value*factor;}
+    volatile double divisor=denominator;return value/divisor;
+}
+inline std::array<Point,3> savedPoses(const Site& site,bool reciprocal=false) {
+    if(!site.active())return {};
+    const Point cart=routePosition(site.pos,poseFraction(site.elapsed,Delivery,reciprocal));
+    const auto a=routePosition(site.pos,poseFraction(site.elapsed-8.,Delivery,reciprocal));
+    const auto b=routePosition(site.pos,poseFraction(site.elapsed+8.,Delivery,reciprocal));
+    const double length=std::hypot(b.x-a.x,b.y-a.y);
+    const Point forward=length>1e-10?Point{(b.x-a.x)/length,(b.y-a.y)/length}:Point{0,side(site.pos)};
+    std::array<Point,3> result{{cart,{},{}}};
+    for(int seat=0;seat<2;++seat) {
+        const double flank=seat?1.:-1.;
+        if(site.elapsed<=Delivery)result[seat+1]={cart.x-flank*.91*forward.y,cart.y+flank*.91*forward.x};
+        else {
+            const Point door=entrance(site.pos);
+            const double f=std::min(1.,poseFraction(site.elapsed-Delivery,3.*Hz,reciprocal));
+            result[seat+1]={door.x-flank*side(site.pos)*(.91+3.89*f),door.y-side(site.pos)*.7*f};
+        }
+    }
+    return result;
+}
+
 struct Rect { double left,low,right,high; };
 inline Rect footprint(Point p) {
     return {p.x-HalfWidth,p.y-HalfDepth,p.x+HalfWidth,p.y+HalfDepth};

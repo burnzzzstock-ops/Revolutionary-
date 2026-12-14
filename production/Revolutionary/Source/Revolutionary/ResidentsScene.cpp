@@ -3,7 +3,7 @@
 #include "Characters/VillageCastComponent.h"
 #include "Interface/RevolutionaryDeskWidget.h"
 #include "Interface/UnrealStorySlots.h"
-#include "Private/Tests/ResidentsSmoke.h"
+#include "Private/Tests/TradesSmoke.h"
 #include "HAL/PlatformMisc.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Guid.h"
@@ -135,5 +135,65 @@ bool ARevolutionaryController::CheckResidentsFrame(int32 Index)
     if (Index==3) Ok=Ok && Member && State.find(Member) && State.find(Member)->name==State.civilianName(Id);
     UE_LOG(LogTemp,Display,TEXT("RV_RESIDENTS view=%d id=%d member=%d tick=%d tag=%d farm=%d hands=%d ok=%d"),
         Index,Id,Member,State.ticks,int(bWorkerVisible),State.handsAt(0),State.workers(),int(Ok));
+    return Ok;
+}
+
+// Also available with the HUD hidden. Keep the camera at a human scale,
+// looking from the open side of the workplace, with room for both hands.
+void ARevolutionaryController::FrameCraft()
+{
+    if (!bFollowWorker || !WatchedCivilian) return;
+    const int32 Job=State.workerLot(WatchedCivilian);
+    const auto Site=Job>=0?State.buildings[Job].pos:Focus;
+    const bool Grain=Job>=0 && State.buildings[Job].kind==rev::Kind::Farm && Site.x< -21.;
+    HomeViewZ=.98;
+    Height=1.35;
+    Obliquity=3.18;
+    const bool East=Focus.x>Site.x;
+    const bool Gable=FMath::Abs(Focus.x-Site.x)>3.6 && FMath::Abs(Focus.y-Site.y)<3.55;
+    Orbit=Grain?46.:Gable?(East?-1.:1.)*(Site.y>0?115.:61.):
+        (Site.y>0?(East?-148.:148.):(East?-30.:30.));
+}
+
+bool ARevolutionaryController::SetupTrade(int32 Index)
+{
+    if(!rev::desk::visitTrade(State,Desk->SmokeDesk(),Index))return false;
+    if(Index>0)
+    {
+        if(!FollowResident(rev::desk::neighbor(State)))return false;
+        FrameCraft();
+        bCleanView=true;
+        Desk->SetVisibility(ESlateVisibility::Hidden);
+    }
+    Desk->UpdateDesk(*this,State,false);
+    return true;
+}
+
+bool ARevolutionaryController::CaptureTrade(int32 Index)
+{
+    const int Id=rev::desk::neighbor(State);
+    const int Lot=State.workerLot(Id);
+    if (Lot!=(Index<2?0:Index))
+    {
+        FinishVillageFrame(41,TEXT("Wrong workplace.")); return false;
+    }
+    bool Active=false;
+    std::vector<rev::cast::Figure> Scene;
+    rev::cast::project(State,Scene,State.occupied(),State.householdWork());
+    for(const auto& Hand:Scene)
+        if (Hand.key==rev::cast::CivilBase+Id && Hand.lot==Lot && Hand.task.active())
+        {
+            Active=Hand.task.job==State.buildings[Lot].kind && Hand.onStation &&
+                Hand.task.weight>.8 && Hand.task.phase>.25 && Hand.task.phase<.65;
+        }
+    // Wait through the breather and take the frame during an actual stroke.
+    if (Index && !Active && FPlatformTime::Seconds()-SampleStarted<12.)return false;
+    rev::Point At{};
+    const bool Ok=VillageCast->FindCivilian(Id,At) && (Index?
+        Active && bCleanView && bFollowWorker && WatchedCivilian==Id && State.residentWorking(Id):
+        Desk->HoldsClock() && !Active && State.enRouteAt(Lot)==1);
+    UE_LOG(LogTemp,Display,TEXT("RV_TRADE view=%d id=%d lot=%d assigned=%d present=%d road=%d active=%d tick=%d ok=%d"),
+        Index,Id,Lot,State.handsAt(Lot),State.presentAt(Lot),State.enRouteAt(Lot),int(Active),State.ticks,int(Ok));
+    if(!Ok)FinishVillageFrame(42,TEXT("Worker, arrival or pose missing."));
     return Ok;
 }

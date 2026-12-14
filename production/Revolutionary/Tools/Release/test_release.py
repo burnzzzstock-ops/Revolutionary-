@@ -130,7 +130,7 @@ class Offline(unittest.TestCase):
             self.opts.action = "package"
             driver = "Content/Revolutionary/Characters/Teamster/"
             inputs = ("Campaign/alder_brook.jpg", "Campaign/company_13_24.jpg",
-                      "Campaign/company_portraits_sheet.jpg", "Campaign/refuge.jpg", "Campaign/doorstep.jpg",
+                      "Campaign/company_portraits_sheet.jpg", "Campaign/refuge.jpg", "Campaign/doorstep.jpg", "Campaign/workday.jpg",
                       driver + "M_RV_Teamster.uasset", driver + "SM_RV_Teamster.uasset",
                       "Content/Revolutionary/Kit/Handcart_Bed/SM_Handcart_Bed.uasset",
                       "Content/Revolutionary/Kit/Handcart_Load/SM_Handcart_Load.uasset",

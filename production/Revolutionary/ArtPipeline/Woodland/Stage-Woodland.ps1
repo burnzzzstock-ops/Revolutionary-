@@ -19,7 +19,7 @@ $env:REV_WOOD_JOB=$Job
 $env:REV_WOOD_RECEIPT=$report
 if ($Job -eq 'Foliage') {
     $env:REV_WOOD_SOURCE=(Resolve-Path -LiteralPath $MeshRoot).Path
-    foreach($file in 'Oak','Maple','Pine','Shrub','Grass','Reed','Stone'){
+    foreach($file in 'Oak','Maple','Pine','Shrub','Grass','Reed','Stone','Greens'){
         if (!(Test-Path -LiteralPath "$MeshRoot/$file.fbx" -PathType Leaf)){throw "Missing $file.fbx"}
     }
 }

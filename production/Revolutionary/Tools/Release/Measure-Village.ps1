@@ -8,7 +8,7 @@ param(
     [switch]$WorkFrames,
     [switch]$TraceFrames,
     [switch]$Ultra,
-    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents')][string]$Journey
+    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Trades')][string]$Journey
 )
 # Measure a freshly started chapter in the cooked Development build.
 $ErrorActionPreference = 'Stop'
@@ -40,6 +40,7 @@ if ($Journey) {
         'Shelter' {@('who-comes-home','shelter','relief','returned')}
         'Care' {@('late-shift','injury','refuge','care')}
         'Site' {@('blocked-plot','home-site','builder-cart','footing')}
+        'Trades' {@('on-the-road','furrows','shavings','at-the-bench')}
         'Residents' {@('at-the-door','new-neighbors','first-shift','in-service')}
         'House' {@('timber-run','foundation','raising','new-home')}
         'Stand' {@('approach','lieutenant','hold','withdrawal')}
@@ -83,6 +84,20 @@ if ($TraceFrames) {
     }
     $brook = $Journey -in @('Shelter','Care','Stand')
     $construction = $Journey -in @('Site','House')
+    if (!($lines -match 'RV_CROPS mesh=SM_RV_Greens count=[1-9]\d+')) {throw 'Field planting missing.'}
+    if ($Journey -eq 'Trades') {
+        $rows = @($lines -match 'RV_TRADE view=')
+        if ($rows.Count -ne 4) {throw 'Expected four shift samples.'}
+        $lots = @(0,0,2,3)
+        for ($i=0;$i -lt 4;$i++) {
+            if ($rows[$i] -notmatch "view=$i id=(\d+) lot=$($lots[$i]) assigned=(\d+) present=(\d+) road=(\d+) active=(\d+) tick=(\d+) ok=1") {
+                throw "Invalid live shift evidence at $i"
+            }
+            if (!$i) {$person=$Matches[1]}
+            if ($person -ne $Matches[1] -or [int]$Matches[2] -ne ([int]$Matches[3]+[int]$Matches[4]) -or
+                [int]$Matches[4] -ne [int](!$i) -or [int]$Matches[5] -ne [int]($i -gt 0)) {throw "Wrong arrival at $i"}
+        }
+    }
     if ($Journey -eq 'Residents') {
         $states = @($lines -match 'RV_RESIDENTS view=')
         if ($states.Count -ne 4) {throw 'Missing resident evidence.'}
@@ -125,8 +140,8 @@ if ($TraceFrames) {
     }
     if (!($lines -match 'RV_SURFACES_READY count=3') -or !($lines -match 'RV_WOODLAND_READY instances=') -or
         @($lines -match 'RV_PLANTED kind=').Count -ne 7 -or
-        !($lines -match 'RV_CAMPAIGN_IMAGES count=5') -or !($lines -match 'RV_TEAMSTER_READY seats=1') -or
-        ($Journey -and $Journey -ne 'Residents' -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
+        !($lines -match 'RV_CAMPAIGN_IMAGES count=6') -or !($lines -match 'RV_TEAMSTER_READY seats=1') -or
+        ($Journey -and $Journey -notin @('Residents','Trades') -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
         ($Journey -eq 'Watch' -and @($lines -match 'RV_PATROL members=7 commander=8 ').Count -ne 2) -or
         ($Journey -eq 'Fare' -and !($lines -match 'RV_JOURNEY view=3 fare=1 jonas=0 bonus=50 .*leader=8 reply=2')) -or
         ($Journey -eq 'Feed' -and !($lines -match 'RV_JOURNEY view=3 fare=2 jonas=2 bonus=40 .*leader=8 reply=3')) -or

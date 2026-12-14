@@ -87,6 +87,11 @@ struct Village {
     int count() const; int workers() const;
     int staffingTarget(int index) const;
     int handsAt(int index) const;
+    int presentAt(int index) const;
+    int enRouteAt(int index) const;
+    int productiveAt(int index) const;
+    bool residentWorking(int id,bool occupied=false,economy::CartHelp help={}) const;
+    economy::Report workReport(bool occupied=false,economy::CartHelp help={},int arrivalTicks=0) const;
     int idleWorkers() const;
     int workerAt(int index,int seat) const;
     int nextVolunteer() const;
@@ -112,8 +117,14 @@ struct Village {
     std::string save() const;
     bool load(const std::string& data,bool migrate=true); // validate before commit
 private:
+    // An accepted legacy arithmetic spelling, valid only for this exact site.
+    // No gameplay clock or extra serialized state is introduced.
+    bool hasSiteEncoding=false;
+    Site encodedSite{};
+    std::array<Point,3> encodedPoses{};
     bool recruitPerson(bool local,int civilian=0);
     bool refreshJourneys();
+    std::vector<int> workPresence(int arrivalTicks=0) const;
     void advanceResidents();
     void advanceHouse();
     void advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp help);

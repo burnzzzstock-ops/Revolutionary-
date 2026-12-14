@@ -3,7 +3,12 @@
 #include <cmath>
 
 namespace rev::cast {
-struct WorkPose { Point at; double yaw; };
+struct WorkPose {
+    Point at;
+    double yaw;
+    int stop=-1, duration=0; // Local ticks on the headland, -1 in transit.
+    double outbound=0;
+};
 
 // Coordinates relative to the lot. Positive depth faces the road on either bank.
 // A seat owns its lane even while idle. The person owns the phase, not the seat.
@@ -48,7 +53,8 @@ inline WorkPose workPath(const Building& b,int seat,int key,int tick,bool workin
     }
     const double dx=z.x-a.x,dy=(z.y-a.y)*front;
     const int leg=int(std::ceil(std::hypot(dx,dy)*Hz/stride));
-    rest+=key%13;
+    // Time to turn, work a few strokes and catch breath before walking back.
+    rest+=62+key%13;
     const int half=leg+rest;
     const int time=working ? (tick%(2*half)+(key%997)*79)%(2*half) : 0;
     const bool back=time>=half;
@@ -56,6 +62,7 @@ inline WorkPose workPath(const Building& b,int seat,int key,int tick,bool workin
     const double f=elapsed>=leg ? 1. : double(elapsed)/leg;
     const double progress=back ? 1.-f : f;
     const double yaw=working ? std::atan2(dy,dx)*57.29577951308232+(back?180.:0.) : -90.*front;
-    return {{b.pos.x+a.x+dx*progress,b.pos.y+front*a.y+dy*progress},yaw};
+    return {{b.pos.x+a.x+dx*progress,b.pos.y+front*a.y+dy*progress},yaw,
+        working && elapsed>=leg ? elapsed-leg : -1,rest,std::atan2(dy,dx)*57.29577951308232};
 }
 }

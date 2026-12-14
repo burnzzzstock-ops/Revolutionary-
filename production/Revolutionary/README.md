@@ -1,4 +1,4 @@
-# Revolutionary 0.12 development | The People Next Door
+# Revolutionary 0.13 development | A Day’s Work
 
 Use **4** from command view to plan one house or find the current crew. Press **Enter** to confirm. Arrows adjust by a metre. Mouse input previews terrain at grade. An unseen pointer position needs a preview before a second click can spend the supplies. **Esc** or right-click cancels. A house uses 30 timber, 15 funds, two idle people and 60 simulation seconds. The cart arrives at 30 seconds and the frame appears at 45. The completed dwelling returns the two builders and adds four new residents. See [the original construction kit](../../art/construction/README.md) and [its import procedure](ArtPipeline/Homestead/README.md).
 
@@ -13,7 +13,7 @@ The [Windows play guide](PLAY-WINDOWS.md) covers the current Unreal controls and
 
 ## Households
 
-Use **L** or click the house to open a register. Select one of the four residents with **1–4**, choose a workplace with **Left / Right** and confirm with **Enter**. **F** leaves the book and follows this person. At the desk, **R** offers the volunteer a place in the company and **Enter** confirms. The old job loses a staffed seat. Use **J** to fill it. Staffing changes immediately. The route is visible and saved, and the resident stops at the work position. Daily routines and distinct task animations remain future work.
+Use **L** or click the house to open a register. Select one of the four residents with **1–4**, choose a workplace with **Left / Right** and confirm with **Enter**. **F** leaves the book and follows this person. At the desk, **R** offers the volunteer a place in the company and **Enter** confirms. The old job loses a staffed seat. Use **J** to fill it. A named resident reserves a job immediately and starts producing on arrival. The Work Book distinguishes on-site workers, reserved places, household food and actual input shortages. Use **End** to move in close and **F10** for a clean view. See [the three trades](PLAY-WINDOWS.md#watch-enochs-first-shift). The animation pauses between strokes. Daily schedules remain future work.
 
 ## Resupply after a long build
 
@@ -88,7 +88,7 @@ python -B ./Schemas/validate.py ./Schemas/interrupted.sav ./Schemas/succession.s
 ./Tests/build/InspectSave.exe $SaveFile
 ```
 
-`Test-Portable.ps1` rebuilds and runs **36 suites**. The new suites cover resident identity, saved commutes, volunteering, v6 household migration, house placement, a resupply order, crew identity, pose replay, shift relief, household input, crossing rules and crossing cast movement. Existing suites cover household economics, family-book actions, allied patrols, wagon turns, woodland, workforce, journals, inventories and recovery. It also builds `InspectSave.exe` and checks the two committed legacy fixtures. The separate clock and family candidate suites do not establish a completed family campaign in the playable host. Use the current [validation record](../../docs/VALIDATION.md) for results.
+`Test-Portable.ps1` rebuilds and runs **41 suites**. The new suites check camera clipping, arrival accounting, the Work Book, task animation, three transfers with saves and a workshop input bonus. Earlier suites cover resident identity, saved commutes, volunteering, v6 household migration, house placement, a resupply order, crew identity, pose replay, shift relief, household input, crossing rules and crossing cast movement. Existing suites cover household economics, family-book actions, allied patrols, wagon turns, woodland, workforce, journals, inventories and recovery. It also builds `InspectSave.exe` and checks the two committed legacy fixtures. The separate clock and family candidate suites do not establish a completed family campaign in the playable host. Use the current [validation record](../../docs/VALIDATION.md) for results.
 
 The **eight Unreal automation tests** cover Residents, Homestead, VillageRoundTrip, IndependentGeneral, ReturnFare, Workforce, SawyerHousehold and BrookWatch. See [validation](../../docs/VALIDATION.md). Automation does not replace packaged play, image inspection or frame measurements.
 
@@ -121,7 +121,7 @@ Complete the art imports in the production project before packaging. Start from 
 
 1. Validate and import the [village kit and ground](ArtPipeline/README.md) with `Stage.ps1` and `Stage-Ground.ps1`. Keep the kit's successful import receipt.
 2. Import the [skeletal cast](ArtPipeline/Characters/README.md) with `Stage-Cast.ps1 -Action Import`, then run its smoke check.
-3. Stage both [woodland jobs](ArtPipeline/Woodland/README.md) with `Stage-Woodland.ps1 -Job Surfaces` and `-Job Foliage`. Keep the seven meshes and three landscape materials in the same project.
+3. Stage both [woodland jobs](ArtPipeline/Woodland/README.md) with `Stage-Woodland.ps1 -Job Surfaces` and `-Job Foliage`. Keep the eight meshes and three landscape materials in the same project.
 4. Generate, validate and import the [seated teamster](ArtPipeline/Teamster/README.md). Set `$TeamsterMeshes` to its generated folder and `$ProjectDir` to this production project.
 
 ```powershell
@@ -130,7 +130,7 @@ Complete the art imports in the production project before packaging. Start from 
 
 Retain each successful receipt and verify the imported assets before packaging. Both `SM_RV_Teamster` and `M_RV_Teamster` must be present under `/Game/Revolutionary/Characters/Teamster`. The teamster is decorative seated art attached to the wagon, without a separate citizen simulation or skeletal animation. Generated Unreal assets, caches and binaries stay out of source control. Primitive fallbacks can keep an incomplete checkout runnable, so a successful launch alone does not establish that the art is present.
 
-Keep the four original campaign images with the project. `Campaign/company_portraits_sheet.jpg` and `company_13_24.jpg` supply the 24 fixed portrait bindings. `alder_brook.jpg` and `refuge.jpg` supply the village and camp illustrations. The module stages these files as runtime dependencies and the widget reads them from `Campaign`. They do not need a separate texture import.
+Keep the six original campaign images with the project. `Campaign/company_portraits_sheet.jpg` and `company_13_24.jpg` supply the 24 fixed portrait bindings. `alder_brook.jpg` and `refuge.jpg` supply the village and camp illustrations. The household register uses `doorstep.jpg` and the Work Book uses `workday.jpg` while there is room below the site list. The module stages these files as runtime dependencies and the widget reads them from `Campaign`. They do not need a separate texture import.
 
 For the release workflow, supply **absolute paths**. `$Run` is a fresh output directory outside the project and engine. `$Kit` contains the Blender manifest, and `$Receipt` is its successful KitImport JSON. Use a distinct run directory for each attempt.
 
@@ -174,6 +174,8 @@ Journey captures write four views with gameplay markers. Residents uses a fresh 
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/stand-1440" -LockPath $Lease -Height 1440 -Journey Stand
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/site-2160" -LockPath $Lease -Height 2160 -Journey Site
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/house-2160" -LockPath $Lease -Height 2160 -Journey House
+./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/trades-1440" -LockPath $Lease -Height 1440 -Journey Trades
+./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/trades-2160" -LockPath $Lease -Height 2160 -Journey Trades -Ultra
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/neighbors-2160" -LockPath $Lease -Height 2160 -Journey Residents -Ultra
 ```
 

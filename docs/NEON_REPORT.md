@@ -1,6 +1,14 @@
-# Neon work report · Revolutionary 0.12
+# Neon work report · Revolutionary 0.13
 
-## The People Next Door
+## A Day’s Work
+
+Gemini 4 Neon High used its built-in Nano Banana generator once to create [the Work Book painting](../production/Revolutionary/Campaign/workday.jpg). The earlier [moving-day painting](../production/Revolutionary/Campaign/doorstep.jpg) guided the palette. The saved 1344 × 756 JPEG is unchanged. The tool did not expose a separate image model version. The Work Book shows this illustration when there are ten or fewer sites. The six campaign images loaded in Unreal. All live workers, tools and plants use separate geometry.
+
+Neon reviewed the packaged 4K Work Book and farm. It read three farm assignments, two people present, Enoch Pike still 42 seconds away, 0.44 food from the plot, village production net of consumption at +0.872 food per second, and household use of 0.228. It flagged a possible overlap of boots and rake with the plants. In a separate geometry check, the rake head passed within 3.56 cm of a nominal root at the sampled station. Plant variation can close that gap. The smallest nominal shoe clearance across six stations was 23.65 cm, or 18.61 cm allowing for the full range of root positions. The test did not measure individual leaf surfaces. The closer view shows the hands and feet. Aligning the stroke down the furrow and refining the wrists remain useful improvements.
+
+In the overhead approach, the reviewer read the new company marker and its count of 25. The right panel still covers part of a British soldier. The formation stays in frame during withdrawal. The badge clears in the close view and after the crossing. The objective deadline and the remaining encounter time need distinct captions. Still images cannot establish continuity or timing. See [the test report](VALIDATION.md) for those checks.
+
+## 0.12 · The People Next Door
 
 Gemini 4 Neon High used its built-in Nano Banana image generator once. The result is the [household front step](../production/Revolutionary/Campaign/doorstep.jpg), an unchanged 1344 × 756 JPEG. The earlier village painting supplied palette guidance. The engine loaded the five runtime images. The household register uses the new one as a shared moving-day scene. The walking characters remain separate 3D rigs.
 

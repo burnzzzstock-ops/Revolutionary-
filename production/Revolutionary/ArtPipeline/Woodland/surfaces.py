@@ -49,6 +49,16 @@ float verge = smoothstep(1.82,2.66,w);
 float scuff = 1.-smoothstep(.044,.195,min(abs(apron-2.16),abs(apron-2.97)));
 clay *= 1.08-.32*rut-.23*verge-.16*scuff*verge;
 clay = lerp(clay,meadow,.23*(1.-smoothstep(.12,.55,across))*smoothstep(.41,.71,tufts));
+// Uneven road aggregate, the loose gravel shoulders and scuffed wheel beds.
+float2 cell = p * float2(10.,14.);
+float2 sampleAt = floor(cell);
+float size = f.hash(sampleAt+39.);
+float2 stone = frac(cell)-.5+.18*float2(f.hash(sampleAt)-.5,f.hash(sampleAt-16.)-.5);
+float chips = (1.-smoothstep(.095,.204,length(stone))) * smoothstep(.54,.88,size);
+float lip = smoothstep(-.08,.064,stone.y+.48*stone.x);
+float sand = f.detail(float2(p.x*9.,p.y*32.));
+clay *= 1. + (.33*(sand-.5) + chips*(lip-.54)*(1.+.85*verge) - rut*.13)*nearFade;
+meadow *= 1. + .22*(f.detail(p*float2(16.,5.))-.5)*nearFade;
 float3 earth = lerp(meadow,float3(.115,.090,.047),shore*(.67+.25*grain));
 float along = abs(p.x-Approach.x-.155*sin(p.y*.67)-.085*sin(p.x));
 float footpath = 1.-smoothstep(.59,1.34,along+.64*(tufts-.5)+.32*(grain-.5));
@@ -69,7 +79,11 @@ float glint=smoothstep(.77,.95,wave+.042*sin(p.y*16.-t));
 float3 brook=lerp(float3(.030,.09,.100),float3(.124,.244,.272),wave);
 brook=lerp(brook,float3(.116,.148,.071),edge*.85);
 float fres=pow(1.-saturate(abs(ViewDir.z)),3.);
-return lerp(brook,float3(.34,.48,.51),fres*.67)+glint*float3(.36,.395,.365);
+float eddy=f.n(float2(6.*p.x+a,19.*p.y-2.1*t-2.*b));
+float white=smoothstep(.65,.91,.6*eddy+.4*wave)*smoothstep(.4,.8,edge);
+float shade=1.-smoothstep(1.4,3.1,abs(p.x-38.)-a*.31);
+brook=lerp(brook,brook*float3(.55,.82,.86),shade);
+return lerp(brook,float3(.34,.48,.51),fres*.67)+glint*float3(.36,.395,.365)+white*.23;
 """
 
 SKY = NOISE + """

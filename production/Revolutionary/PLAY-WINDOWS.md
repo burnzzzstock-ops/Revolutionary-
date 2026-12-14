@@ -1,4 +1,4 @@
-# Revolutionary 0.12 · The People Next Door
+# Revolutionary 0.13 · A Day’s Work
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
@@ -13,14 +13,22 @@ Press **K** to meet the Sawyer household. The family book connects your promise 
 3. Watch the handcart leave the store. The village pays 30 timber and 15 funds up front. Press **4** again to find the crew after panning away. The load reaches the site after 30 seconds of work, the frame goes up at 45 seconds and the roof closes at 60. A defense or occupation can interrupt the job.
 4. Try **F5** in mid-delivery. Reload with **F9**, press **4** to find the same builders, then let them finish. Both hands return to the village. Four new residents join them. Check the available workers in **J**.
 
-One house can be under construction at a time. The village reserves space for work buildings and their access routes. Homes face the road. Farms, timber yards and workshops still open on fixed plots. Saving during a survey keeps only accepted work. A completed home saved in 0.11 gets its household record when loaded. Once you save that household in 0.12, keep using the newer game.
+One house can be under construction at a time. The village reserves space for work buildings and their access routes. Homes face the road. Farms, timber yards and workshops still open on fixed plots. Saving during a survey keeps only accepted work. A completed home saved in 0.11 gets its household record when loaded. A 0.12 save keeps the same people and destinations. Continue playing it with this build.
 
 ## Meet the neighbors
 
 1. Click the finished house or press **L** from overhead. The household register pauses time. Use **Q** and **E** to change homes and **1** through **4** to pick an adult. The illustration is shared across households.
-2. Use **Left** or **Right** to inspect jobs. Read who would leave the shift before you press **Enter**. Assigning a resident to a full workplace exchanges hands. Press **F** to close the book and follow the selected person on foot. The economy changes at assignment time, even as you watch them walk.
+2. Use **Left** or **Right** to inspect jobs. Read who would leave the shift before you press **Enter**. Assigning a resident to a full workplace exchanges hands. Press **F** to close the book and follow the selected person on foot. The site reserves their place immediately. They start producing when they arrive.
 3. Try **F5** during the walk. Return with **F9**, then open the same home and press **F**. The saved journey continues. Pan with **WASD** to take the camera back.
 4. Open the household again. Press **R** and review the price and the workplace that will lose a hand. **Esc** backs out. **Enter** commits the volunteer to the company. Check their name in the roll with **P** and the vacancy in **J**. The remaining crew will need you to raise the staffing target if you want another worker in that place.
+
+## Watch Enoch’s first shift
+
+Start a new village, build the proposed house and press **L** when the roof is complete. Leave Enoch Pike and the first farm selected. **Enter** gives him a place. **F** follows him down the lane. Open **J** to inspect the farm. Its list shows three people and two at work. Enoch is still travelling, so that field supplies 0.44 food each second. **Esc** closes the book and restarts the clock.
+
+When he arrives, the field produces 0.66 food each second. Press **End** while following him, then **F10** to hide the desk. Use the arrow keys to turn or tilt the view and the wheel to zoom. Press **F10** again before opening a book. Reopen **L**, move **Right** twice for timber or three times for the workshop and press **Enter**. Check who will exchange places before confirming. Follow again and press **End** at the new workplace. Watch his hands during each stroke. He takes short rests. Production continues through these short animation breaks.
+
+The next work second is a forecast. Households eat even when workers are walking. A workshop needs both funds and timber. Hauling, one-time payments and camp supplies are separate. Existing villagers without household journeys can start a job immediately. Residents return home after release. A complete daily shift schedule is still in development.
 
 ## Feed the company before you call it back
 
@@ -137,6 +145,7 @@ The keys shown on a book or button apply to that screen. Number keys choose prop
 | 1–4 or Up / Down | Select a resident in the register |
 | Left / Right then Enter | Select a workplace and assign the resident |
 | F in the register | Follow the selected civilian |
+| End while following a worker | Frame their work at close range, including in clean view |
 | R then Enter in the register | Review and confirm enlistment |
 | J / N / I in the family book | Inspect Jonas's shift / open the petition with Daniel selected when eligible / read Daniel's service record |
 | H / U in the family book before danger | Send Jonas home / ask him to work late |
@@ -168,7 +177,7 @@ Choose **Play 4K Ultra.cmd** for 3840 × 2160 with the highest shadow, foliage, 
 
 ## Saves
 
-Version 0.12 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain Jonas's absence, relief hand and remaining recovery time.
+Version 0.13 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain Jonas's absence, relief hand and remaining recovery time.
 
 This build contains one village chapter, six petitions and a recovery branch. You can position homes on open ground. Other buildings use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
 

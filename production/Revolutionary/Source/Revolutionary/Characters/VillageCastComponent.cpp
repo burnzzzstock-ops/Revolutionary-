@@ -3,6 +3,8 @@
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/PoseableMeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
@@ -55,10 +57,14 @@ template <class T> T *NewPart(AActor *Owner) {
 void UVillageCastComponent::Prepare() {
     BodyShape = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     HeadShape = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    BoxShape = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
     if (FParse::Param(FCommandLine::Get(), TEXT("VillageBlockout")))
         return;
     Officer = CharacterAsset<USkeletalMesh>(TEXT("SK_RV_Officer"));
     Civil = CharacterAsset<USkeletalMesh>(TEXT("SK_RV_Militiaman"));
+    WorkTint = LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Revolutionary/Landscape/M_RV_Meadow.M_RV_Meadow"),nullptr,LOAD_NoWarn|LOAD_Quiet);
+    if(WorkTint && !WorkTint->CheckMaterialUsage(MATUSAGE_InstancedStaticMeshes))WorkTint=nullptr;
     Idle = CharacterAsset<UAnimSequence>(TEXT("A_RV_Idle"));
     Walk = CharacterAsset<UAnimSequence>(TEXT("A_RV_Walk"));
     auto *Cloth = CharacterAsset<UMaterialInterface>(TEXT("M_RV_Militia"));
@@ -80,7 +86,9 @@ void UVillageCastComponent::Prepare() {
         // Everyday cloth uses the same atlas tile. Stable IDs keep these
         // dyes and builds when someone transfers from a yard to a house.
         FLinearColor(1.93f, 1.17f, .83f), FLinearColor(.63f, 1.8f, 3.65f),
-        FLinearColor(1.96f, 2.45f, 2.03f), FLinearColor(1.64f, 1.38f, .91f)};
+        FLinearColor(1.96f, 2.45f, 2.03f), FLinearColor(1.64f, 1.38f, .91f),
+        FLinearColor(.77f,1.02f,1.62f),FLinearColor(1.27f,.72f,.71f),
+        FLinearColor(2.85f,2.93f,2.31f),FLinearColor(.86f,1.23f,.93f)};
     for (const auto &Tint : Tints) {
         auto *Dye = UMaterialInstanceDynamic::Create(Cloth, this);
         if (!Dye)
@@ -95,6 +103,8 @@ void UVillageCastComponent::Prepare() {
 }
 
 void UVillageCastComponent::Release(FRVStageFigure &Row) {
+    if (Row.WorkSkin)
+        Row.WorkSkin->DestroyComponent();
     if (Row.Skin)
         Row.Skin->DestroyComponent();
     if (Row.Body)
@@ -116,7 +126,7 @@ void UVillageCastComponent::Bind(FRVStageFigure &Row, const rev::cast::Figure &P
         if (Appearance==Look::Civilian)
         {
             const int32 CivilId=Person.key-rev::cast::CivilBase;
-            const int32 Variants[]={6,7,3,8,9};
+            const int32 Variants[]={6,7,3,8,9,10,11,12,13};
             DyeIndex=Variants[CivilId % UE_ARRAY_COUNT(Variants)];
             const double Stature=.958+.014*double((CivilId*3)%7);
             const double CivilWidth=.96+.02*double((CivilId*7)%5);
@@ -148,8 +158,111 @@ void UVillageCastComponent::ResetPoses() {
         Pair.Value.Motion = {};
 }
 
-void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied) {
-    rev::cast::project(Village, Frame,Occupied);
+// Solve in the imported component frame. Bone distances and the anatomical
+// left/right signs come from the reference skeleton, not an assumed FBX axis.
+static void PoseWorkingArms(UPoseableMeshComponent& Mesh,const FReferenceSkeleton& Rig,
+                            double Front,const rev::craft::Hands& Hands,double Weight) {
+    const auto& Local=Rig.GetRefBonePose();
+    if(Local.Num()!=22)return;
+    const FQuat Basis=FRotator(0,Front,0).Quaternion();
+    const FVector Forward=Basis.GetForwardVector(),Side=Basis.GetRightVector();
+    const int32 Waist=Rig.FindBoneIndex(TEXT("spine_01")),Neck=Rig.FindBoneIndex(TEXT("neck"));
+    FTransform Bones[22];
+    auto Apply=[&](int32 I,const FQuat& Turn) {
+        Bones[I].SetRotation((Turn*Bones[I].GetRotation()).GetNormalized());
+        Mesh.SetBoneTransformByName(Rig.GetBoneName(I),Bones[I],EBoneSpaces::ComponentSpace);
+    };
+    for(int32 I=0;I<22;++I) {
+        const int32 Parent=Rig.GetParentIndex(I);
+        Bones[I]=Parent<0?Local[I]:Local[I]*Bones[Parent];
+        if(I==Waist)Apply(I,FQuat(Side,FMath::DegreesToRadians(Hands.bend*(.82+.18*Weight)))*
+            FQuat(FVector::UpVector,FMath::DegreesToRadians(Hands.twist)));
+        if(I==Neck)Apply(I,FQuat(Side,FMath::DegreesToRadians(Hands.nod-Hands.bend*.26)));
+    }
+    for(const TCHAR* Suffix:{TEXT("_l"),TEXT("_r")}) {
+        const int32 Upper=Rig.FindBoneIndex(FName(*(FString(TEXT("upperarm"))+Suffix)));
+        const int32 Lower=Rig.FindBoneIndex(FName(*(FString(TEXT("lowerarm"))+Suffix)));
+        const int32 Hand=Rig.FindBoneIndex(FName(*(FString(TEXT("hand"))+Suffix)));
+        if(Upper<0 || Lower<0 || Hand<0)continue;
+        const FVector Shoulder=Bones[Upper].GetTranslation();
+        const FVector First=Bones[Lower].GetTranslation()-Shoulder;
+        const FVector Second=Bones[Hand].GetTranslation()-Bones[Lower].GetTranslation();
+        const double A=First.Size(),B=Second.Size();
+        if(A<1. || B<1.)continue;
+        const double Sign=FVector::DotProduct(Shoulder,Side)>0.?1.:-1.;
+        const auto Palm=Sign>0.?Hands.right:Hands.left;
+        const FVector Contact=Basis.RotateVector(FVector(Palm.x,Palm.y,Palm.z)*100.);
+        // The grip is through the fingers, about six cm beyond the wrist.
+        const FVector PalmDirection=(Forward*.54-Side*Sign*.39-FVector::UpVector*.74).GetSafeNormal();
+        const FVector Reach=Contact-PalmDirection*6.-Shoulder;
+        const FVector Direction=Reach.GetSafeNormal();
+        const double D=FMath::Clamp(Reach.Size(),FMath::Abs(A-B)+.1,A+B-.1);
+        const double Along=(A*A-B*B+D*D)/(2.*D);
+        const FVector Pole=Side*Sign*.78-Forward*.81-FVector::UpVector;
+        const FVector Out=FVector::VectorPlaneProject(Pole,Direction).GetSafeNormal();
+        const FVector Elbow=Direction*Along+Out*FMath::Sqrt(FMath::Max(0.,A*A-Along*Along));
+        const FVector Forearm=Direction*D-Elbow;
+        Apply(Upper,FQuat::FindBetweenNormals(First.GetSafeNormal(),Elbow.GetSafeNormal()));
+        Bones[Lower].SetTranslation(Shoulder+Elbow);
+        Apply(Lower,FQuat::FindBetweenNormals(Second.GetSafeNormal(),Forearm.GetSafeNormal()));
+        Bones[Hand].SetTranslation(Shoulder+Direction*D);
+        Apply(Hand,FQuat::FindBetweenNormals((Forward*.29-FVector::UpVector).GetSafeNormal(),PalmDirection));
+    }
+}
+
+void UVillageCastComponent::PoseWorker(FRVStageFigure& Row,const rev::craft::Cue& Cue,
+                                      const FVector& Feet,bool bRefresh) {
+    if(!Row.WorkSkin) {
+        auto* Pose=NewPart<UPoseableMeshComponent>(GetOwner());
+        Pose->SetSkinnedAssetAndUpdate(Civil.Get());
+        Pose->SetMaterial(0,Row.Skin->GetMaterial(0));
+        Pose->RegisterComponent();
+        Row.WorkSkin=Pose;
+    }
+    const auto Hands=rev::craft::sample(Cue);
+    if(bRefresh || !Row.WorkSkin->IsVisible() || Row.Skin->IsVisible()) {
+        Row.WorkSkin->SetWorldTransform(Row.Skin->GetComponentTransform());
+        PoseWorkingArms(*Row.WorkSkin,Civil->GetRefSkeleton(),FrontYaw,Hands,Cue.weight);
+    }
+    Row.Skin->SetVisibility(false);
+    Row.WorkSkin->SetVisibility(true);
+    const FQuat Rotation=FRotator(0,Row.Motion.yaw,0).Quaternion();
+    const FVector Scale3D=Row.Skin->GetComponentScale();
+    rev::craft::pieces(Cue,Hands,[&](const rev::craft::Piece& Part) {
+        const FVector A=FVector(Part.a.x,Part.a.y,Part.a.z)*Scale3D;
+        const FVector B=FVector(Part.b.x,Part.b.y,Part.b.z)*Scale3D;
+        const FVector Axis=B-A;
+        const FVector Cross=FMath::Abs(Axis.Y)>.99*Axis.Size()?FVector::ForwardVector:FVector::RightVector;
+        const FQuat Align=FRotationMatrix::MakeFromZY(Axis,Cross).ToQuat();
+        const auto Mid=Feet+Rotation.RotateVector((A+B)*50.);
+        PropPoses.FindOrAdd((uint32(Part.shape)<<24)|Part.tint).Emplace(
+            Rotation*Align,Mid,FVector(Part.depth,Part.width,Axis.Size()));
+    });
+}
+
+void UVillageCastComponent::UploadProps() {
+    for(auto& Group:PropPoses) {
+        auto& Batch=PropBatches.FindOrAdd(Group.Key);
+        if(!Batch) {
+            Batch=NewPart<UInstancedStaticMeshComponent>(GetOwner());
+            Batch->SetStaticMesh((Group.Key>>24)?BodyShape.Get():BoxShape.Get());
+            if(auto* Dye=Batch->CreateDynamicMaterialInstance(0,WorkTint.Get()))
+                Dye->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(
+                    FColor(uint8(Group.Key>>16),uint8(Group.Key>>8),uint8(Group.Key))));
+            Batch->RegisterComponent();
+        }
+        if(Batch->GetInstanceCount()!=Group.Value.Num()) {
+            Batch->ClearInstances();
+            if(!Group.Value.IsEmpty())Batch->AddInstances(Group.Value,false,true,false);
+        } else if(!Group.Value.IsEmpty()) {
+            Batch->BatchUpdateInstancesTransforms(0,Group.Value,true,true,true);
+        }
+    }
+}
+
+void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,rev::economy::CartHelp Help) {
+    for(auto& Group:PropPoses)Group.Value.Reset();
+    rev::cast::project(Village,Frame,Occupied,Help);
     if(!Occupied)rev::cast::appendPatrols(Village, Frame);
     for (auto &Pair : Figures)
         Pair.Value.bVisibleThisFrame = false;
@@ -174,11 +287,18 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied) {
             // The simulation clock drives every sample, including quarter-speed and modal pauses.
             if (OldTick != M.tick)
                 Row.Skin->SetPosition(static_cast<float>(M.seconds), false);
+            if(Person.task.active() && !M.walk)
+                PoseWorker(Row,Person.task,Feet,OldTick!=M.tick);
+            else if(Row.WorkSkin) {
+                Row.WorkSkin->SetVisibility(false);
+                Row.Skin->SetVisibility(true);
+            }
         } else {
             Row.Body->SetWorldLocation(Feet + FVector(0, 0, 71));
             Row.Head->SetWorldLocation(Feet + FVector(0, 0, 158));
         }
     }
+    UploadProps();
     for (auto It = Figures.CreateIterator(); It; ++It)
         if (!It.Value().bVisibleThisFrame) {
             Release(It.Value());

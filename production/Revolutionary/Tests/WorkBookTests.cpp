@@ -44,7 +44,17 @@ static void forecastMatches(const Story& s) {
     auto town=s.town,army=s.army;
     auto carry=s.carry;
     economy::Report report;
-    CHECK(economy::second(town,army,carry,economy::Population{s.workers(),0},s.count(),s.buildings,s.occupied(),report));
+    if(s.occupied()) {
+        // Occupation skips settlement production and household withdrawals.
+        // Check against an actual second in camp, including fractional stores.
+        Story frozen=s;
+        frozen.step(Hz);
+        CHECK(frozen.ticks==s.ticks+Hz && frozen.occupied());
+        town=frozen.town;
+        carry=frozen.carry;
+    } else {
+        CHECK(economy::second(town,army,carry,economy::Population{s.workers(),0},s.count(),s.buildings,false,report));
+    }
     const long long oldFood=milli(s.town.food,s.carry.food);
     CHECK(milli(town.food,carry.food)==std::max(0LL,oldFood+f.food));
     CHECK(milli(town.timber,carry.timber)==milli(s.town.timber,s.carry.timber)+f.timber);

@@ -725,7 +725,7 @@ bool StoryDesk::residentsKey(Story& s,const Text& k) {
     else if(k=="Enter") {
         notice=s.assignmentProblem(id,residentWork);
         if(notice.empty())notice=s.assignResident(id,residentWork)?
-            s.civilianName(id)+" assigned to "+homes::job(s,residentWork)+". Press F to follow.":
+            s.civilianName(id)+" assigned to "+homes::job(s,residentWork)+". F to follow, End for close view.":
             "The shift could not change. Try another plot or release a hand in the Work Book.";
     } else if(k=="R") {
         notice=s.enlistProblem(id);

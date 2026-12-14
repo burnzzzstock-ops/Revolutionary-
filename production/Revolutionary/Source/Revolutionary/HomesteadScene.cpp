@@ -271,7 +271,7 @@ bool ARevolutionaryController::SetupHome(int32 Index)
     }
     else if (Index==2)
     {
-        Focus={-11.,-12.}; HomeViewZ=2.85; Orbit=15.; Height=14.1; Obliquity=1.24;
+        Focus={-11.,-12.}; HomeViewZ=2.35; Orbit=15.; Height=16.1; Obliquity=1.24;
     }
     else if (Index==3)
     {

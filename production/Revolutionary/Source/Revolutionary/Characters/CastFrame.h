@@ -3,6 +3,7 @@
 #include "Domain/Village.h"
 #include "Domain/Homestead.h"
 #include "WorkPaths.h"
+#include "WorkMotion.h"
 #include "HousePaths.h"
 #include <algorithm>
 #include <cmath>
@@ -20,6 +21,8 @@ struct Figure {
     bool working = true;
     int lot = -1; // Stable worker ID lives in key. The job site can change.
     bool independent = false; // A coat change never creates a second person.
+    craft::Cue task{};
+    bool onStation=false;
     int wardrobe() const {
         if (independent && look == Look::Militia) return 4;
         if (independent && look == Look::Officer) return 5;
@@ -48,7 +51,8 @@ struct Motion {
         }
         // A rank can shift backwards a half-step without an about-face.
         if (person.look == Look::British) yaw = person.initialYaw;
-        if (person.look==Look::Civilian && !person.working && !walk && travel<.001 && now>tick) {
+        if (person.onStation && !walk)yaw=person.initialYaw;
+        if (!person.onStation && person.look==Look::Civilian && !person.working && !walk && travel<.001 && now>tick) {
             // Ease back toward the conversation after the last walking step.
             const double turn=std::remainder(person.initialYaw-yaw,360.);
             yaw+=std::clamp(turn,-7.5,7.5);
@@ -59,23 +63,6 @@ struct Motion {
     }
 };
 
-// Replay the real next-second work calculation on copies through this lot.
-// A later lumber yard can supply a later workshop even when an earlier one stalls.
-struct Prefix {
-    const Building *items;
-    size_t n;
-    const Building *begin() const { return items; }
-    const Building *end() const { return items + n; }
-};
-inline int paidThrough(const Village &v, size_t n) {
-    auto town = v.town, pack = v.pack;
-    auto carry = v.carry;
-    economy::Report production;
-    if (!economy::second(town, pack, carry, {v.workers(), 0}, v.count(), Prefix{v.buildings.data(), n}, false,
-                         production))
-        return 0;
-    return production.workshopSeconds;
-}
 namespace column {
 constexpr int Count = 18;
 inline double ease(double t) {
@@ -117,7 +104,8 @@ inline void append(const Village &v, std::vector<Figure> &out) {
 }
 } // namespace column
 
-inline void project(const Village &v, std::vector<Figure> &out, bool occupied=false) {
+inline void project(const Village &v, std::vector<Figure> &out, bool occupied=false,
+                    economy::CartHelp help={}) {
     out.clear();
     for (const auto &p : v.people) {
         if (p.force || p.health <= 0 || p.id == v.officer)
@@ -138,6 +126,22 @@ inline void project(const Village &v, std::vector<Figure> &out, bool occupied=fa
                 v.defense!=Defense::Approaching,-1});
         }
     }
+    const auto production=v.workReport(false,help);
+    // Match paid seats to people already present. A resident on the road
+    // reserves a position without using up a workshop's paid place.
+    std::array<int,137> stations{};
+    std::array<bool,137> producing{};
+    for(int i=0;i<int(production.lots.size());++i) {
+        int remaining=production.lots[i].productive;
+        for(int j=0;j<v.handsAt(i);++j) {
+            const int id=v.workerAt(i,j);
+            if(id<1 || id>=int(stations.size()))continue;
+            stations[id]=j;
+            const auto* hand=v.resident(id);
+            if(hand && (hand->member || hand->journeyLot!=i || hand->journeyElapsed<hand->journeyDuration))continue;
+            if(remaining>0){producing[id]=true;--remaining;}
+        }
+    }
     for(const auto& resident:v.residents) {
         if(v.site.active() && (v.site.crew[0]==resident.id || v.site.crew[1]==resident.id))continue;
         WorkPose pose{};
@@ -151,31 +155,33 @@ inline void project(const Village &v, std::vector<Figure> &out, bool occupied=fa
             const double facing[]={39.,148.,56.,139.};
             pose.yaw=side*facing[(resident.id-1)%4];
         }
+        const bool arrived=lot>=0 && !walking && resident.journeyLot==lot;
+        craft::Cue task{};
+        if(arrived) {
+            const auto& b=v.buildings[lot];
+            pose.yaw=workPath(b,stations[resident.id],CivilBase+resident.id,0,false).outbound;
+            if(b.kind==Kind::Farm)pose.yaw+=resident.id%2?19.:-19.;
+            if(producing[resident.id])task=craft::station(b.kind,resident.id,v.ticks);
+        }
         out.push_back({CivilBase+resident.id,Look::Civilian,pose.at,pose.yaw,
-            walking,lot>=0?lot:resident.home});
+            walking,lot>=0?lot:resident.home,false,task,arrived});
     }
     economy::Staffing crew{};
     crew.idle = v.workers();
-    int paid = 0;
     for (size_t i = 0; i < v.buildings.size(); ++i) {
         const auto &b = v.buildings[i];
         const int jobs = economy::assign(crew, b.kind, b.target);
         if (jobs <= 0)
             continue;
-        int active = jobs;
-        if (b.kind == Kind::Workshop) {
-            const int total = paidThrough(v, i + 1);
-            active = std::clamp(total - paid, 0, jobs);
-            paid = total;
-        }
         // Identity follows the worker between plots.
         // and travel parallel to its frontage, with a pause at each endpoint.
         for (int j = 0; j < jobs; ++j) {
             const int key = CivilBase + v.laborOrder[crew.employed()-jobs+j];
             if(v.resident(key-CivilBase))continue;
-            const bool working = j < active;
+            const bool working = producing[key-CivilBase];
             const auto path = workPath(b,j,key,v.ticks,working,Stride);
-            out.push_back({key,Look::Civilian,path.at,path.yaw,working,int(i)});
+            out.push_back({key,Look::Civilian,path.at,craft::facing(path,b.kind,key),working,int(i),false,
+                craft::atBench(b.kind,key,path.stop,path.duration),path.stop>=0});
         }
     }
 }

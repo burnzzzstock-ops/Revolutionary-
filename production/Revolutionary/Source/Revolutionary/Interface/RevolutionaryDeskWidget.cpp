@@ -14,7 +14,7 @@ void URevolutionaryDeskWidget::PreparePaintings()
     if (!Paintings.IsEmpty() || !FApp::CanEverRender()) return;
     int32 Verified=0;
     for (const TCHAR* File : {TEXT("company_portraits_sheet.jpg"),TEXT("company_13_24.jpg"),
-                              TEXT("alder_brook.jpg"),TEXT("refuge.jpg"),TEXT("doorstep.jpg")})
+                              TEXT("alder_brook.jpg"),TEXT("refuge.jpg"),TEXT("doorstep.jpg"),TEXT("workday.jpg")})
     {
         UTexture2D* Plate=FImageUtils::ImportFileAsTexture2D(FPaths::Combine(FPaths::ProjectDir(),TEXT("Campaign"),File));
         const bool Sheet=Paintings.Num()<2;
@@ -146,12 +146,14 @@ void URevolutionaryDeskWidget::UpdateDesk(APlayerController &PC, rev::Story &Vil
     bOverPanel = FrameData.covered(X, Y);
 }
 
-bool URevolutionaryDeskWidget::WorkerMarker(const std::string& WorkerName,float X,float Y)
+bool URevolutionaryDeskWidget::WorkerMarker(const std::string& WorkerName,float X,float Y,bool Company)
 {
     if (Tag.items.empty() && WorkerName.empty()) return false;
     Tag.items.clear();
     // These bounds keep the tag between the sidebars, petition strip and watch.
-    if (!WorkerName.empty() && X>=516 && X<=1106 && Y>=300 && Y<=569)
+    const bool Place=Company ? X>=157 && X<=1090 && Y>=274 && Y<=682 :
+        X>=516 && X<=1106 && Y>=300 && Y<=569;
+    if (!WorkerName.empty() && Place)
     {
         auto Block=[this](rev::desk::Bounds Box,unsigned Color)
         {
@@ -161,7 +163,8 @@ bool URevolutionaryDeskWidget::WorkerMarker(const std::string& WorkerName,float 
         Block({X-2,Y-27,4,27},0x163230);
         Block({X-1,Y-26,2,26},0xf9cd79);
         Block({X-W*.5f-1,Y-61,W+2,36},0xe5b866);
-        Block({X-W*.5f,Y-60,W,34},0x163230);
+        Block({X-W*.5f,Y-60,W,34},Company?0x173556:0x163230);
+        if (Company) Block({X-W*.5f,Y-60,5,34},0xffcc73);
         Tag.items.push_back({{X-W*.5f+13,Y-54,W-18,26},0xffedc6,WorkerName,17,true});
     }
     InvalidateLayoutAndVolatility();
@@ -188,7 +191,7 @@ int32 URevolutionaryDeskWidget::NativePaint(const FPaintArgs &Args, const FGeome
                                                              static_cast<uint8>(Item.rgb >> 8),
                                                              static_cast<uint8>(Item.rgb), 255));
         ++Top;
-        if (Item.plate>0 && Item.plate<=27)
+        if (Item.plate>0 && Item.plate<=28)
         {
             const int32 Cell=Item.plate-1;
             const int32 Atlas=Cell<24?Cell/12:Cell-22;

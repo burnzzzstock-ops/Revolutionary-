@@ -1,6 +1,6 @@
 # Original May woodland
 
-`generate.py` builds seven deterministic, original static meshes for the Alder Brook village. Deciduous crowns use overlapping asymmetric, lobed canopy volumes, tapered branching and hundreds of small folded terminal leaves; pine boughs combine dense tapered masses with jagged needle sprays. The palette represents honey-green May foliage, darker olive undersides, pale new growth, weathered bark and subdued stone. Canopy geometry uses irregular rings and closed tapered facets, with no sphere primitives. No downloaded meshes, image textures, external libraries or generated-image geometry are used. These are stylized authored assets, not botanical survey models.
+The 0.13 set covers eight original meshes for Alder Brook. Oak and maple branch into sprays of folded leaves. The pine uses narrower needle fans. Two UV bands distinguish these sprays from solid branches. The shared masked material draws the leaf edges in Unreal. A crop has eleven curled leaves and a raised vein on each leaf. The two farm beds use instanced crops at varied scales. These models are decorative and use no physics collision.
 
 Run from `production/Revolutionary` with Blender 4.5 or later. Set `$Blender` to the executable and `$Output` to a fresh directory outside the repository. On Windows, a background process should use `Start-Process -WindowStyle Hidden` and wait for completion. The generator performs no rendering and needs no GPU.
 
@@ -13,37 +13,32 @@ $Process = Start-Process -FilePath $Blender -ArgumentList $ArgsList -WindowStyle
 if ($Process.ExitCode -ne 0) { throw 'Woodland generation or validation failed.' }
 ```
 
-Existing named FBXs are refused. A successful run writes `WOODLAND_PASS`, seven FBXs, an editable `Woodland.blend`, and `manifest.json` with file hashes, exact bounds and round-trip verification. The blend contains separate objects at their export origins; Oak is initially visible and the others can be shown through the Outliner. Keep generated binaries and manifests outside source control.
+Existing named FBXs are refused. A successful run writes `WOODLAND_PASS`, eight FBXs, an editable `Woodland.blend`, and `manifest.json` with file hashes, exact bounds and round-trip verification. The blend contains separate objects at their export origins; Oak is initially visible and the others can be shown through the Outliner. Keep generated binaries and manifests outside source control.
 
 | ID and FBX | Height | Widest horizontal dimension | Triangles |
 | --- | --- | --- | --- |
-| Oak.fbx | 9.4 m | 6.7 m | 6,070 |
-| Maple.fbx | 9.0 m | 5.9 m | 6,070 |
-| Pine.fbx | 12.0 m | 5.9 m | 6,788 |
-| Shrub.fbx | 1.2 m | 1.65 m | 528 |
-| Grass.fbx | 0.35 m | See manifest | 36 |
-| Reed.fbx | 0.75 m | See manifest | 112 |
+| Oak.fbx | 9.4 m | 6.7 m | 16,734 |
+| Maple.fbx | 9.0 m | 5.9 m | 16,734 |
+| Pine.fbx | 12.0 m | 5.9 m | 14,558 |
+| Shrub.fbx | 1.2 m | 1.65 m | 2,002 |
+| Grass.fbx | 0.35 m | 0.379 m | 112 |
+| Reed.fbx | 0.75 m | 0.39 m | 112 |
 | Stone.fbx | 0.46 m | 0.84 m | 80 |
-
-Grass uses nine closed folded blades in olive and muted gold, with no repeated white flower. Reeds share the warmer olive/gold palette. Stone is an irregular partly faceted volume; bury its base slightly when dressing the ground.
+| Greens.fbx | 0.33 m | 0.59 m | 1,760 |
 
 ## Scale, materials and import contract
 
-- Geometry is authored in metres, with Z up and the base origin at `(0,0,0)`. Objects have identity transforms. The lowest vertex is at ground level; UVs are planar face projections in `UVMap` and may tile beyond 0–1.
+- Geometry is authored in metres, with Z up and the base origin at `(0,0,0)`. Objects have identity transforms. The lowest vertex is at ground level; Solid mesh UVs are planar face projections in `UVMap` and may tile beyond 0–1.
 - FBX export matches the village kit: `global_scale=1`, `apply_unit_scale=True`, `apply_scale_options='FBX_SCALE_NONE'`, `axis_forward='-Y'`, `axis_up='Z'`. Blender scene `scale_length` is 1. Use the normal UE scene/unit conversion with **Import Uniform Scale 1**, not another factor of 100. Oak should be 940 cm tall and Pine 1,200 cm. Verify this in the UE importer.
-- Each object has exactly one material slot, `Woodland_VertexColor`. The `Color` attribute is `FLOAT_COLOR` on Blender's `CORNER` domain, equivalent to per-face-corner colors. Its stored RGB values are linear, derived from the authored sRGB palette; alpha is always 1. FBX exports with `colors_type='SRGB'`. Import vertex colors using **Replace**, and use the UE Vertex Color RGB in the opaque material. Do not add an extra manual sRGB/gamma conversion without checking the import result.
-- Each facet varies subtly in color, with slightly lighter upward growth. Leaves and sprays are geometry, with no opacity masks or texture alpha. No skeleton, animation, wind deformation or LOD chain is supplied. The importer and UE material belong to the integration owner; this generator does not alter them.
+- Each object has exactly one material slot, `Woodland_VertexColor`. The `Color` attribute is `FLOAT_COLOR` on Blender's `CORNER` domain, equivalent to per-face-corner colors. Its stored RGB values are linear, derived from the authored sRGB palette; alpha is always 1. FBX exports with `colors_type='SRGB'`. Import vertex colors using **Replace**, and use the UE Vertex Color RGB in the spring material. Do not add an extra manual sRGB/gamma conversion without checking the import result.
+- Keep UV0 unchanged for the canopy mask. U from 2 to 3 marks deciduous foliage, U from 4 to 5 marks evergreen sprays. Shaded geometry in Blender shows the folded fans. Unreal cuts silhouettes from those fans and varies color per instance. Wind animation and distance-specific meshes remain future work.
 - These meshes are **static decorative art**. Disable automatic collision generation on import, use no collision on placed foliage, and disable navigation relevance. No `UCX` objects or gameplay colliders are exported. Do not use decorative trunks, plants or stone as simulation actors, inventory owners or pathfinding obstacles. Shared static-mesh instancing is appropriate for repeated placements.
 
 ## Verification
 
 The generator normalizes each closed component to outward winding using signed volume and drops zero-area tip faces. It checks finite positions, nonzero triangle areas, explicit triangle budgets, ground-level bounds, UV presence, one material, complete face-corner color data, finite colors in 0–1 and opaque alpha. It then re-imports every exported FBX into a fresh Blender scene and verifies triangle counts, material/UV/color contracts and bounds within 1 mm. The editable blend is saved before this check.
 
-The first verified set was generated with Blender 4.5.17 LTS, in background mode on CPU. All seven exports passed. Geometry and palette are deterministic for the fixed seeds; FBX file metadata may differ between Blender versions or export times. Regenerated exports therefore need their own matching manifest and fresh import receipts.
-
-The verified geometry normalizes every closed component's winding and removes zero-area pine tip faces. The second spring revision responds to the sparse crowns visible in the actual officer camera: each deciduous tree now combines 35 overlapping canopy masses across several heights with small terminal leaves, and Pine has 60 dense tapered bough masses. Darker lobed undercoats cover interior gaps while irregular tips preserve a leafy outline. This adds continuous opaque foliage instead of relying on widely separated leaf triangles. The original tiny flower has been replaced by additional grass blades, retaining 36 triangles.
-
-The current spring set adds 35 overlapping, lobed canopy volumes to each broadleaf tree and 60 tapering bough masses to each pine. Nine olive and gold blades form a grass tuft. The first draft left too much sky visible through the trees. Each current model passed FBX re-import and independent dimension checks.
+Blender 4.5.17 LTS generated and checked this set in background mode on CPU. Fixed seeds determine the geometry and palette. Export timestamps can change FBX hashes. Keep the receipts for each batch together.
 
 The Unreal importer uses the standard FBX path, explicit scene/unit conversion and Replace vertex colors. Its front-axis conversion can exchange X/Y bounds; this is a coordinate conversion, not a reason to multiply the scale again.
 
@@ -56,7 +51,7 @@ Use PowerShell 7 and a built Unreal 5.9 editor project with Python scripting ena
 ./ArtPipeline/Woodland/Stage-Woodland.ps1 -EngineRoot $EngineRoot -LockPath $Lease -ProjectDir $ProjectDir -Job Foliage -MeshRoot $Output
 ```
 
-Staging launches a hidden editor through `Tools/With-GpuLease.ps1`, imports into `/Game/Revolutionary/Landscape/Woodland`, and writes unique job logs and receipts under `$ProjectDir/Saved/Woodland/`. It requires a successful process, the job's `RV_WOOD_PASS` log marker, the receipt and the named `.uasset` files. Surfaces creates `M_RV_Pasture`, `M_RV_Brook` and `M_RV_Daybreak`. Foliage creates `M_RV_Spring` and the seven `SM_RV_<ID>` meshes. The foliage material reads vertex colors, supports instancing and uses opaque geometry; imported meshes have no generated simple collision.
+Staging launches a hidden editor through `Tools/With-GpuLease.ps1`, imports into `/Game/Revolutionary/Landscape/Woodland`, and writes unique job logs and receipts under `$ProjectDir/Saved/Woodland/`. It requires a successful process, the job's `RV_WOOD_PASS` log marker, the receipt and the named `.uasset` files. Surfaces creates `M_RV_Pasture`, `M_RV_Brook` and `M_RV_Daybreak`. Foliage creates `M_RV_Spring` and the eight `SM_RV_<ID>` meshes. The foliage material reads vertex colors, supports instancing and uses a procedural mask. Imported meshes have no generated simple collision.
 
 Both jobs refuse occupied destination names. Reuse a successful receipt when checking unchanged exports; to import another generated set, use a fresh isolated project copy rather than overwrite existing art. A failed job may leave partial content, so a new receipt name alone is not a clean destination. Each successful call prints its exact receipt path.
 
@@ -69,10 +64,10 @@ python -B ./ArtPipeline/Woodland/check_export.py --meshes $Output --foliage $Fol
 if ($LASTEXITCODE -ne 0) { throw 'Woodland export/import receipt check failed.' }
 ```
 
-The checker requires exactly seven manifest identities and exactly seven matching foliage records, regardless of order. It verifies every FBX's binary header and SHA-256 against both its manifest entry and same-ID receipt, exact imported triangle counts, the source material/color/UV/winding/round-trip contract, and all expected surface and foliage object identities. Missing, duplicate, stale, unknown or malformed records fail. JSON duplicate keys, non-finite measurements, wrong units, unsupported manifest schemas and exceeded triangle budgets also fail.
+The checker requires exactly eight manifest identities and exactly eight matching foliage records, regardless of order. It verifies every FBX's binary header and SHA-256 against both its manifest entry and same-ID receipt, exact imported triangle counts, the source material/color/UV/winding/round-trip contract, and all expected surface and foliage object identities. Missing, duplicate, stale, unknown or malformed records fail. JSON duplicate keys, non-finite measurements, wrong units, unsupported manifest schemas and exceeded triangle budgets also fail.
 
-Imported dimensions must match the manifest's metre bounds converted to centimetres. The only permitted conventions are XYZ or YXZ, consistently across every mesh; Z must remain height. Each dimension uses an absolute tolerance of 0.1 cm or relative tolerance of 0.00001, whichever is larger. Success prints seven mesh lines followed by `WOODLAND_EXPORT_PASS meshes=7 surfaces=3 axis=YXZ` (or `XYZ`) and exits 0. Failure prints `WOODLAND_EXPORT_REJECT` and exits 1.
+Imported dimensions must match the manifest's metre bounds converted to centimetres. The only permitted conventions are XYZ or YXZ, consistently across every mesh; Z must remain height. Each dimension uses an absolute tolerance of 0.1 cm or relative tolerance of 0.00001, whichever is larger. Success prints eight mesh lines followed by `WOODLAND_EXPORT_PASS meshes=8 surfaces=3 axis=YXZ` (or `XYZ`) and exits 0. Failure prints `WOODLAND_EXPORT_REJECT` and exits 1.
 
 The original seven-mesh draft and revised spring meshes each passed with their own import receipts. The axis conversion is YXZ. Never mix an older receipt with regenerated exports. The checker passed 55 regression checks on the first set, including changed file bytes, swapped IDs, mixed axes, wrong units, altered JSON and unchanged source files.
 
-Geometry checks run during the Blender round trip. This separate checker compares the identity of the exported FBXs and the recorded Unreal import observations. Run the packaged game and review the images for shading, camera visibility and scene density. The rendering host creates seven instance groups, disables their gameplay collision and navigation effects and checks the counts on registration. Ground cover has distance culling. The trees still use one authored detail level.
+Geometry checks run during the Blender round trip. This separate checker compares the identity of the exported FBXs and the recorded Unreal import observations. Run the packaged game and review the images for shading, camera visibility and scene density. The rendering host creates eight instance groups, disables their gameplay collision and navigation effects and checks the counts on registration. Ground cover has distance culling. The trees still use one authored detail level.

@@ -74,3 +74,7 @@ The validator covers the bundled schema keywords, linked IDs, payments, control 
 `doorstep.jpg` is the shared illustration for the residents book. The four adults moving into a newly built home are fictional, and the scene represents arrival across households. Individual names, assignments and service records come from the simulation. The 3D cast uses separate game meshes.
 
 One original 1344 × 756 JPEG from Nano Banana through Gemini Neon in Antigravity. The existing Alder Brook painting supplied the palette reference. No image edits. SHA-256 `e8eb4f9140ff51c46296b7ae24b79255973a210f0eae2e3975cceecbcf971103`.
+
+## Work Book illustration · 0.13
+
+[workday.jpg](workday.jpg) is an original illustration produced in a single request through the signed-in Neon client and its built-in Nano Banana generator. The existing front-step illustration supplied color guidance. The 1344 × 756 JPEG is unchanged. With ten or fewer sites, the book has room below the site list for a view of field workers in May. The settlement model supplies all names, travel times and production rates.

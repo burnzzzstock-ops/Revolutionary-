@@ -69,6 +69,18 @@ struct Story : Village {
         const auto help=householdWork();
         return lot==help.lot?help.food+help.timber:0;
     }
+    economy::Report workReport() const {return Village::workReport(occupied(),householdWork());}
+    economy::Report nextWorkReport() const {
+        Story next=*this;
+        next.paused=false;
+        next.step(Hz-ticks%Hz-1);
+        return next.Village::workReport(next.occupied(),next.householdWork(),1);
+    }
+    int productiveAt(int lot) const {
+        const auto report=workReport();
+        return lot<0 || lot>=int(report.lots.size())?0:report.lots[lot].productive;
+    }
+    bool residentWorking(int id) const {return Village::residentWorking(id,occupied(),householdWork());}
     int roadTrust(int id) const { return id==Sawyer && fare()==2?85:generals::Trust; }
     int roadLeader() const {
         for(const auto& f:forces) if(f.leader==leader)return f.strategy.leader;

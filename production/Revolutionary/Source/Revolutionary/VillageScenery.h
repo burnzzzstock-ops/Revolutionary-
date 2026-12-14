@@ -12,6 +12,7 @@ class FPlanting
 {
     enum EShape : uint32 { Box, Round, Taper, Crown };
     TMap<uint32,TArray<FTransform>> Groups;
+    TArray<FTransform> Greens;
 
     void Put(EShape Shape,uint32 RGB,FVector P,FVector D,FRotator R=FRotator::ZeroRotator)
     {
@@ -55,6 +56,26 @@ public:
             if (Lots) Lots->Add(Batch);
         }
         Groups.Reset();
+        if (!Greens.IsEmpty())
+        {
+            auto* Model=LoadObject<UStaticMesh>(nullptr,
+                TEXT("/Game/Revolutionary/Landscape/Woodland/SM_RV_Greens.SM_RV_Greens"));
+            if (Model && Model->GetMaterial(0))
+            {
+                auto* Beds=NewObject<UInstancedStaticMeshComponent>(Stage);
+                Beds->SetupAttachment(Stage->GetRootComponent());
+                Beds->SetMobility(EComponentMobility::Movable);
+                Beds->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                Beds->SetCanEverAffectNavigation(false);
+                Beds->SetStaticMesh(Model);
+                Beds->SetCastShadow(true);
+                Beds->AddInstances(Greens,false,false,false);
+                Beds->RegisterComponent();
+                if (Lots) Lots->Add(Beds);
+                UE_LOG(LogTemp,Display,TEXT("RV_CROPS mesh=%s count=%d"),*Model->GetName(),Beds->GetInstanceCount());
+            }
+            Greens.Reset();
+        }
     }
 
     // The occupied strip is inside the house's reserved footprint. Keep the
@@ -112,33 +133,26 @@ public:
     {
         FRandomStream Seed(1775+FMath::RoundToInt(X*31.+Y*73.));
         auto Rand=[&Seed](){return double(Seed.FRand());};
-        const uint32 Leaf[]={0x657438,0x7b873e,0x8e9344};
-        const uint32 Ear[]={0xc8ae58,0xc3b265,0xe0c881};
-        Put(Box,0x725037,{X,Y,.010},{11.8,11.5,.04});
+        Put(Box,0x58402e,{X,Y,.002},{11.8,11.5,.031});
+        constexpr uint32 Earth[]={0x795037,0x67422c,0x73472b};
         for (int32 Row=0;Row<13;++Row)
         {
             const double Bed=X-5.16+Row*.86;
-            Put(Box,Row%2?0x876441:0x906f49,{Bed,Y,.043},{.66,11.09,.053});
-            for (int32 N=0;N<51;++N)
+            Put(Box,Earth[Row%3],{Bed,Y,.037},{.64,11.08,.063});
+            for (int32 N=0;N<19;++N)
             {
-                const double Along=Y-5.35+.214*N;
-                const double Swell=.66+.12*FMath::Sin(.81*Along+.34*Bed);
-                for (int32 Strand=0;Strand<3;++Strand)
+                const double Along=Y-5.01+.555*N+.045*(Rand()-.5);
+                const double Size=.76+.19*Rand()+.063*FMath::Sin(Bed+Along*.92);
+                // Furrows keep the same spacing as the real workers' paths.
+                if (Rand()>.037)
+                    Greens.Emplace(FRotator(Rand()*5.-2.5,Rand()*360.,Rand()*6.-3.),
+                        FVector(Bed+.09*(Rand()-.5),Along,.071)*100.,FVector(Size,Size,Size*(1.+.15*Rand())));
+                for (int K=0;K<3;++K)
                 {
-                    if (Rand()<.032) continue;
-                    const FVector Foot(Bed+(Strand-1)*.196+.08*(Rand()-.5),Along+.16*(Rand()-.5),.066);
-                    const double H=Swell+.20*(Rand()-.42);
-                    const FVector Tip=Foot+FVector(.06+.13*(Rand()-.5),.18*(Rand()-.5),H);
-                    const uint32 Tone=Leaf[Seed.RandRange(0,2)];
-                    Beam(Foot,Tip,.048,Tone,Box);
-                    for (double Sign:{-1.,1.})
-                    {
-                        const FVector End=Foot+FVector(Sign*(.08+.09*Rand()),.22*(Rand()-.5),H*(.46+.36*Rand()));
-                        Put(Taper,Tone,(Foot+End)*.5,{.17,.115,(End-Foot).Size()},
-                            FRotationMatrix::MakeFromZ((End-Foot).GetSafeNormal()).Rotator());
-                    }
-                    const FVector EarTip=Tip+FVector(.038,.05*(Rand()-.5),.125+.08*Rand());
-                    Beam(Tip-FVector(0,0,.025),EarTip,.076,Ear[Seed.RandRange(0,2)],Taper);
+                    const double Tilt=K*137.5+Rand()*40.;
+                    const double R=.08+.12*Rand();
+                    Put(Crown,Earth[(N+K)%3],{Bed+.58*(Rand()-.5),Along+.48*(Rand()-.5),.049},
+                        {R,R*1.6,.071+.03*Rand()},FRotator(0,Tilt,0));
                 }
             }
         }

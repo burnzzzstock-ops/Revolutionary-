@@ -6,12 +6,12 @@ from pathlib import Path
 import bpy, bmesh
 from mathutils import Vector
 
-IDS=('Oak','Maple','Pine','Shrub','Grass','Reed','Stone')
+IDS=('Oak','Maple','Pine','Shrub','Grass','Reed','Stone','Greens')
 BARK=(0x655447,0x766251,0x514a40)
-OAK=(0x657e40,0x768c47,0x8d9b51,0x9da65b)
-MAPLE=(0x6b8644,0x7e944c,0x96a458,0xa5af62)
-NEEDLE=(0x556d41,0x667c46,0x7b8d4d,0x8c9958)
-UNDERCOAT=(0x526b39,0x60733b,0x718044,0x7d8949)
+OAK=(0x48632d,0x557339,0x728441,0x8b9e48)
+MAPLE=(0x557732,0x69923b,0x859f48,0xa5b953)
+NEEDLE=(0x294631,0x3c5e3a,0x557342,0x66854c)
+UNDERCOAT=(0x314c2a,0x40562e,0x536633,0x617b3a)
 
 def rgb(hexcode):return tuple(((hexcode>>shift)&255)/255 for shift in (16,8,0))
 def linear(x):return x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4
@@ -22,7 +22,7 @@ def basis(direction):
     x.normalize();return x,z.cross(x).normalized()
 
 class Mesh:
-    def __init__(self,seed):self.r=random.Random(seed);self.v=[];self.f=[];self.c=[]
+    def __init__(self,seed):self.r=random.Random(seed);self.v=[];self.f=[];self.c=[];self.sprigs={}
     def add(self,verts,faces,palette):
         start=len(self.v);self.v.extend(tuple(v) for v in verts)
         faces=list(faces);origin=Vector(verts[0])
@@ -52,35 +52,34 @@ class Mesh:
         fs=[]
         for i in range(4):fs.extend(((i,(i+1)%4,4),((i+1)%4,i,5)))
         self.add(vs,fs,palette)
-    def cloud(self,center,radius,count,palette):
-        r=self.r;c=Vector(center)
-        for i in range(count):
-            az=r.uniform(0,math.tau);z=r.uniform(-.85,1);rad=math.sqrt(max(0,1-z*z))*r.uniform(.62,1)
-            p=c+Vector((math.cos(az)*rad*radius[0],math.sin(az)*rad*radius[1],z*radius[2]))
-            self.leaf(p,r.uniform(.29,.47),r.uniform(.15,.28),palette)
-    def crown(self,center,radius,palette,segments=12,angle=0):
-        # Closed, lobed leaf masses: four asymmetric tapered rings, never spheres.
-        r=self.r;c=Vector(center);vs=[];fs=[];phase=r.uniform(0,math.tau)
-        levels=((-0.82,.46),(-.33,.90),(.20,1.),(.68,.66))
-        for level,(z,spread) in enumerate(levels):
-            for j in range(segments):
-                a=j*math.tau/segments
-                lobe=1+.14*math.sin(a*3+phase)+.10*math.cos(a*5-phase)+r.uniform(-.055,.055)
-                dx=math.cos(a)*radius[0]*spread*lobe+.09*radius[0]*z
-                dy=math.sin(a)*radius[1]*spread*lobe-.07*radius[1]*z
-                dz=radius[2]*(z+r.uniform(-.085,.085))
-                vs.append(c+Vector((dx*math.cos(angle)-dy*math.sin(angle),dx*math.sin(angle)+dy*math.cos(angle),dz)))
-        vs.extend((c+Vector((-.08*radius[0],.05*radius[1],-radius[2])),c+Vector((.13*radius[0],-.1*radius[1],radius[2]))))
-        for level in range(len(levels)-1):
-            for j in range(segments):
-                a=level*segments+j;b=level*segments+(j+1)%segments;d=b+segments;e=a+segments
-                fs.extend(((a,b,d),(a,d,e)))
-        for j in range(segments):
-            fs.extend(((j,(j+1)%segments,4*segments),(3*segments+(j+1)%segments,3*segments+j,4*segments+1)))
-        first=len(self.c);self.add(vs,fs,palette)
-        for i in range(first,len(self.c)):
-            z=sum(self.v[v][2] for v in self.f[i])/3
-            if z<c.z-radius[2]*.12:self.c[i]=r.choice(UNDERCOAT)
+    def sprig(self,root,axis,width,palette,conifer=False):
+        # Closed, gently folded fans. UV bands [2,3] and [4,5] identify
+        # broadleaf and needle clusters in the shared spring material.
+        along=Vector(axis)
+        side,up=basis(along)
+        twist=self.r.uniform(-.93,.93)
+        spread=(side*math.cos(twist)+up*math.sin(twist))*width*.5
+        fold=along.normalized().cross(spread)
+        center=root+along*.56
+        left=center-spread
+        right=center+spread
+        ridge=center+fold*.22
+        first=len(self.v)
+        self.add([root,left,root+along,right,ridge],
+                 [(0,1,4),(1,2,4),(2,3,4),(3,0,4),(0,3,1),(1,3,2)],(self.r.choice(palette),))
+        band=4 if conifer else 2
+        for j,(x,y) in enumerate(((.5,0),(0,.56),(.5,1),(1,.56),(.5,.56))):
+            self.sprigs[first+j]=(band+x,y)
+    def bouquet(self,point,size,count,palette):
+        # A radial tuft with a dark centre and bright new leaves on top.
+        r=self.r
+        for j in range(count):
+            angle=j*2.39996+r.uniform(-.4,.4)
+            slope=r.uniform(-.72,.94)
+            d=Vector((math.cos(angle),math.sin(angle),slope))
+            d.normalize()
+            arm=size*r.uniform(.80,1.25)
+            self.sprig(point-d*.09,d*arm,arm*r.uniform(.70,1.06),UNDERCOAT if slope<-.24 else palette)
     def scale(self,height,width=None):
         minimum=min(p[2] for p in self.v);span=max(p[2] for p in self.v)-minimum
         xy=1 if width is None else width/max(max(p[k] for p in self.v)-min(p[k] for p in self.v) for k in (0,1))
@@ -92,61 +91,74 @@ def deciduous(name):
     for i in range(7):
         a=i*math.tau/7+r.uniform(-.15,.15);d=Vector((math.cos(a),math.sin(a),0))
         m.tube([(0,0,.25),d*.56+Vector((0,0,.10)),d*1.05+Vector((0,0,.035))],[.17,.095,.018],sides=6)
-    for i in range(8):
-        a=i*2.39996+r.uniform(-.17,.17);d=Vector((math.cos(a),math.sin(a),0));z=2.8+i*.37
-        base=Vector((.05,.08,z));tip=d*r.uniform(2.1,2.8)+Vector((0,0,5.55+i*.32))
-        m.tube([base,base*.45+tip*.55+Vector((0,0,-.25)),tip],[.17-i*.009,.087,.024])
-        m.crown(tip+Vector((0,0,.30)),(1.48,1.23,1.18 if oak else 1.35),palette,angle=a)
-        for j in range(3):
-            b=a+(j-1)*.70;end=tip+Vector((math.cos(b)*r.uniform(.35,.85),math.sin(b)*r.uniform(.35,.85),r.uniform(.2,1.15)))
-            start=tip-d*.48;m.tube([start,(start+end)*.5+Vector((0,0,.10)),end],[.04,.022,.006],sides=5)
-            m.crown(end,(.88,.76,.78 if oak else .94),palette,segments=8,angle=b)
-            m.cloud(end,(.94,.82,.86 if oak else 1.02),11,palette)
-    for i in range(3):
-        m.crown((.1+math.sin(i*2.4)*.3,.1+math.cos(i*2.4)*.3,5.7+i*1.25),(1.65-i*.21,1.60-i*.19,1.15),palette)
-    m.cloud((.1,.1,8.25),(.98,.95,1.01),16,palette)
-    m.scale(9.4 if oak else 9.0,6.7 if oak else 5.9);return m
-
-def spray(m,start,end,width):
-    a=Vector(start);b=Vector(end);axis=(b-a);side=Vector((-axis.y,axis.x,0)).normalized();vs=[]
-    for i in range(6):
-        t=i/5;w=width*math.sin(math.pi*(.1+.9*t))*(1 if i%2 else .68)
-        vs.append(a+axis*t+side*w)
-    for i in reversed(range(6)):
-        t=i/5;w=width*math.sin(math.pi*(.1+.9*t))*(.68 if i%2 else 1)
-        vs.append(a+axis*t-side*w)
-    vs.extend(((a+b)*.5+Vector((0,0,.14)),(a+b)*.5-Vector((0,0,.10))))
-    fs=[]
-    for i in range(12):fs.extend(((i,(i+1)%12,12),((i+1)%12,i,13)))
-    m.add(vs,fs,NEEDLE)
+    for i in range(13):
+        a=i*2.39996+r.uniform(-.24,.24)
+        d=Vector((math.cos(a),math.sin(a),0))
+        lateral=Vector((-d.y,d.x,0))
+        z=2.20+i*.41
+        distance=(2.64 if oak else 2.37)*math.sqrt(1-(i/13)**2)*r.uniform(.79,1.16)
+        base=Vector((.04,.08,z))
+        end=d*distance+Vector((0,0,3.92+i*.337+r.uniform(-.36,.36)))
+        fork=base*.48+end*.52+Vector((0,0,-.28))
+        m.tube([base,fork,end],[.15-i*.008,.082,.019],sides=6)
+        for j in range(7):
+            dx,dy=math.cos(j*2.4),math.sin(j*2.4)
+            start=fork.lerp(end,(j%4)/3)
+            delta=d*(dx*.45+.34)+lateral*dy*r.uniform(.58,1.22)
+            delta.z=r.uniform(.25,1.41)
+            tip=start+delta
+            m.tube([start,tip],[.035,.008],sides=4)
+            m.bouquet(tip,r.uniform(.77,1.21),19,palette)
+            m.bouquet(start+delta*.48,.72,7,UNDERCOAT)
+    for j in range(5):
+        m.bouquet(Vector((.12*math.sin(j),.12*math.cos(j),5.4+j*.803)),1.31,24,palette)
+    m.scale(9.4 if oak else 9.0,6.7 if oak else 5.9)
+    return m
 
 def pine():
-    m=Mesh(177510);r=m.r;m.tube([(0,0,0),(.06,.02,4),(-.08,.03,8),(.05,0,12)],[.27,.19,.10,.007],sides=9)
-    for tier in range(10):
-        z=2.3+tier*.91;radius=2.65*(1-tier/11)**.75
-        for j in range(6):
-            a=j*math.tau/6+tier*1.13+r.uniform(-.16,.16);d=Vector((math.cos(a),math.sin(a),0));start=Vector((0,0,z));end=d*radius+Vector((0,0,z-.20+r.uniform(-.16,.25)))
-            m.tube([start,start+d*radius*.55+Vector((0,0,-.18)),end],[.07*(1-tier/14),.035,.006],sides=5)
-            m.crown(start+d*radius*.48+Vector((0,0,-.02)),(radius*.68,radius*.46,.61-tier*.028),NEEDLE,segments=8,angle=a)
-            b=a+r.uniform(-.16,.16);tip=end+Vector((math.cos(b)*radius*.22,math.sin(b)*radius*.22,.21))
-            spray(m,start+d*radius*.28,tip,max(.08,radius*.26))
-    m.scale(12,5.9);return m
+    m=Mesh(177510)
+    r=m.r
+    m.tube([(0,0,0),(.06,.02,4),(-.08,.03,8),(.05,0,12)],[.27,.19,.10,.007],sides=9)
+    for tier in range(15):
+        z=1.82+tier*.693
+        radius=2.55*(1-tier/15)**.72
+        for j in range(7):
+            a=j*math.tau/7+tier*1.13+r.uniform(-.32,.32)
+            d=Vector((math.cos(a),math.sin(a),0))
+            side=Vector((-d.y,d.x,0))
+            start=Vector((0,0,z+r.uniform(-.28,.28)))
+            axis=d*radius*r.uniform(.77,1.18)+Vector((0,0,-.49+r.uniform(-.18,.27)+.05*tier))
+            end=start+axis
+            m.tube([start,end],[.058,.008],sides=4)
+            for k in range(10):
+                t=.11+.081*k
+                for sign in (-1.,1.):
+                    tip=(.68*d+side*sign*r.uniform(.42,1.1))*(1.2-.57*t)*(.34+radius*.223)
+                    tip.z=r.uniform(-.12,.36)
+                    m.sprig(start+axis*t,tip,tip.length*.88,NEEDLE,True)
+            m.sprig(end-d*.29,d*.64+Vector((0,0,.25)),.51,NEEDLE,True)
+    m.scale(12,5.9)
+    return m
 
 def shrub():
-    m=Mesh(177511);r=m.r
-    for i in range(4):
-        a=i*2.39996;tip=Vector((math.cos(a)*.48,math.sin(a)*.48,.74+r.uniform(-.10,.14)))
+    m=Mesh(177511)
+    r=m.r
+    for i in range(11):
+        a=i*2.39996
+        tip=Vector((math.cos(a)*.56,math.sin(a)*.56,r.uniform(.32,.92)))
         m.tube([(0,0,0),tip*.53,tip],[.035,.020,.006],sides=4)
-        m.crown(tip,(.51,.46,.47),MAPLE,segments=8,angle=a);m.cloud(tip,(.57,.52,.53),6,MAPLE)
-    m.scale(1.2,1.65);return m
+        m.bouquet(tip,.59,21,MAPLE)
+        m.bouquet(tip*.54,.45,6,UNDERCOAT)
+    m.scale(1.2,1.65)
+    return m
 
 def grass():
     m=Mesh(177512);r=m.r
-    for i in range(9):
-        a=i*2.39996;side=Vector((-math.sin(a),math.cos(a),0))*.017;base=Vector((math.cos(a)*.022,math.sin(a)*.022,0));tip=Vector((math.cos(a)*r.uniform(.08,.16),math.sin(a)*r.uniform(.08,.16),r.uniform(.23,.35)))
+    for i in range(28):
+        a=i*2.39996;side=Vector((-math.sin(a),math.cos(a),0))*.007;base=Vector((math.cos(a)*.074,math.sin(a)*.074,0));tip=Vector((math.cos(a)*r.uniform(.08,.16),math.sin(a)*r.uniform(.08,.16),r.uniform(.105,.35)))
         m.add([base-side,base+side,tip,base+Vector((0,0,.07))],[(0,1,2),(0,3,1),(1,3,2),(2,3,0)],(0x85934d,0x9d9e59,0xb0a768,0x7d8a46))
-    # Nine olive/gold folded blades; no repeated white flower carpet.
-    m.scale(.35,.228);m.v=[(x,y*1.10,z) for x,y,z in m.v];return m
+    # A spray of narrow blades with mixed heights.
+    m.scale(.35,.379);m.v=[(x,y*1.10,z) for x,y,z in m.v];return m
 
 def reed():
     m=Mesh(177513);r=m.r
@@ -161,6 +173,44 @@ def stone():
     verts=[(v.co.x*m.r.uniform(.88,1.12),v.co.y*.76*m.r.uniform(.88,1.1),v.co.z*.59*m.r.uniform(.88,1.12)) for v in bm.verts]
     m.add(verts,[tuple(v.index for v in f.verts) for f in bm.faces],(0x8c8c7d,0x9d9b88,0x7a8176,0x989885));bm.free();m.scale(.46,.84);return m
 
+def greens():
+    # Spiral of eleven curled leaves around a pale centre. The folded ribs
+    # and veins catch the low morning light even from the path beside a bed.
+    m=Mesh(177515)
+    for leaf in range(11):
+        r=m.r
+        age=leaf/10.
+        angle=leaf*2.39996+r.uniform(-.2,.2)
+        d=Vector((math.cos(angle),math.sin(angle),0))
+        side=Vector((-d.y,d.x,0))
+        reach=.29-.23*age
+        height=.16+.15*age
+        tone=(0x3b6539,0x486e3b,0x547846) if leaf<5 else (0x658540,0x799b4e,0x8ca653)
+        vs=[]
+        for row in range(6):
+            t=row/5.
+            center=d*(reach*(t**1.25))+Vector((0,0,height*(1.4*t-.48*t*t)+.065*math.sin(t*math.pi)))
+            width=(.008+(.116-.065*age)*math.sin(t*math.pi)**.6)
+            for col in range(-2,3):
+                edge=col*.5
+                curl=.34*edge**2+r.uniform(-.11,.11)
+                vs.append(center+side*width*edge+Vector((0,0,width*curl)))
+        fs=[]
+        for j in range(5):
+            for k in range(4):
+                n=j*5+k
+                fs.extend(((n,n+5,n+6),(n,n+6,n+1)))
+        bottom=[v-Vector((0,0,.003)) for v in vs]
+        shell=fs+[(c+30,b+30,a+30) for a,b,c in fs]
+        rim=list(range(0,30,5))+[26,27,28]+list(range(29,3,-5))+[3,2,1]
+        for a,b in zip(rim,rim[1:]+rim[:1]):
+            shell.extend(((a,b+30,b),(a,a+30,b+30)))
+        m.add(vs+bottom,shell,tone)
+        vein=[vs[k]+Vector((0,0,.002)) for k in range(2,30,5)]
+        m.tube(vein,[.006,.005,.004,.003,.002,.001],(0x96ae6a,0xa3b671),sides=4)
+    m.scale(.33,.59)
+    return m
+
 def create(name,m,material):
     mesh=bpy.data.meshes.new(name);mesh.from_pydata(m.v,[],m.f);mesh.update();obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj);mesh.materials.append(material)
     color=mesh.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='CORNER');uv=mesh.uv_layers.new(name='UVMap')
@@ -170,7 +220,8 @@ def create(name,m,material):
         drop=max(range(3),key=lambda i:abs(polygon.normal[i]));axes=[i for i in range(3) if i!=drop]
         for loop in polygon.loop_indices:
             color.data[loop].color=value;p=mesh.vertices[mesh.loops[loop].vertex_index].co
-            uv.data[loop].uv=(p[axes[0]]*.4,p[axes[1]]*.4)
+            # FBX can flip V on import. The shader accepts both orientations.
+            uv.data[loop].uv=m.sprigs.get(mesh.loops[loop].vertex_index,(p[axes[0]]*.072,p[axes[1]]*.072))
     mesh.color_attributes.active_color=color;mesh.color_attributes.render_color_index=0
     obj['purpose']='Static decorative foliage. No collision, navigation or gameplay ownership.';obj['seed']=177508+IDS.index(name);obj['original_geometry']=True
     return obj
@@ -182,7 +233,7 @@ def stats(obj):
     assert len(mesh.materials)==1 and mesh.uv_layers and all(math.isfinite(c) for p in points for c in p)
     assert all(abs(c.color[3]-1)<1e-6 and all(math.isfinite(v) and 0<=v<=1 for v in c.color) for c in color.data)
     assert abs(bounds[2][0])<.0001 and all(len(p.vertices)==3 and p.area>1e-12 for p in mesh.polygons)
-    cap=8000 if obj.name in ('Oak','Maple','Pine') else 650 if obj.name=='Shrub' else 39 if obj.name=='Grass' else 1000
+    cap=19500 if obj.name in ('Oak','Maple','Pine') else 2200 if obj.name in ('Shrub','Greens') else 125 if obj.name=='Grass' else 1000
     assert len(mesh.loop_triangles)<=cap,(obj.name,len(mesh.loop_triangles),cap)
     return dict(triangles=len(mesh.loop_triangles),vertices=len(mesh.vertices),bounds_m=bounds,materials=1,color_attribute='Color',color_domain='CORNER',alpha=1,uv='UVMap',winding='outward signed-volume-checked components')
 
@@ -193,7 +244,7 @@ def main():
     material=bpy.data.materials.new('Woodland_VertexColor');material.use_nodes=True
     nodes=material.node_tree.nodes;vertex=nodes.new('ShaderNodeVertexColor');vertex.layer_name='Color';principled=nodes.get('Principled BSDF');material.node_tree.links.new(vertex.outputs['Color'],principled.inputs['Base Color']);principled.inputs['Roughness'].default_value=.87
     material.use_backface_culling=True
-    meshes=[deciduous('Oak'),deciduous('Maple'),pine(),shrub(),grass(),reed(),stone()];manifest={'schema':'revolutionary.woodland.1','seed':177508,'units':'metres','fbx_units':'centimetres via Blender metric FBX export','vertex_color':'Color: linear FLOAT_COLOR/CORNER, exported SRGB, alpha=1','assets':{}}
+    meshes=[deciduous('Oak'),deciduous('Maple'),pine(),shrub(),grass(),reed(),stone(),greens()];manifest={'schema':'revolutionary.woodland.1','seed':177508,'units':'metres','fbx_units':'centimetres via Blender metric FBX export','vertex_color':'Color: linear FLOAT_COLOR/CORNER, exported SRGB, alpha=1','assets':{}}
     for name,mesh in zip(IDS,meshes):
         obj=create(name,mesh,material);manifest['assets'][name]=stats(obj)
         bpy.ops.object.select_all(action='DESELECT');obj.select_set(True);bpy.context.view_layer.objects.active=obj

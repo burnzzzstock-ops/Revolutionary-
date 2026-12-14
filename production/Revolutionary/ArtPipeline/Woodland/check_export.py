@@ -8,11 +8,11 @@ import re
 import struct
 import sys
 
-IDS = ("Oak", "Maple", "Pine", "Shrub", "Grass", "Reed", "Stone")
+IDS = ("Oak", "Maple", "Pine", "Shrub", "Grass", "Reed", "Stone", "Greens")
 DESTINATION = "/Game/Revolutionary/Landscape/Woodland"
 SURFACES = {"M_RV_Pasture", "M_RV_Brook", "M_RV_Daybreak"}
 FOLIAGE = {"M_RV_Spring", *("SM_RV_" + name for name in IDS)}
-CAPS = dict(Oak=8000, Maple=8000, Pine=8000, Shrub=650, Grass=39, Reed=1000, Stone=1000)
+CAPS = dict(Oak=19500, Maple=19500, Pine=19500, Shrub=2200, Grass=125, Reed=1000, Stone=1000, Greens=2200)
 FBX_MAGIC = b"Kaydara FBX Binary  \x00\x1a\x00"
 
 
@@ -105,7 +105,7 @@ def validate(meshes, foliage, surfaces):
     require(manifest.get("schema") == "revolutionary.woodland.1", "Unsupported woodland manifest schema")
     require(manifest.get("units") == "metres", "Manifest bounds must use metres")
     assets = manifest.get("assets")
-    require(isinstance(assets, dict) and set(assets) == set(IDS), "Manifest must identify exactly the seven meshes")
+    require(isinstance(assets, dict) and set(assets) == set(IDS), "Manifest must identify exactly the eight meshes")
     imported, ground = read_json(foliage), read_json(surfaces)
     receipt(imported, "Foliage", FOLIAGE)
     receipt(ground, "Surfaces", SURFACES)
@@ -161,7 +161,7 @@ def main(argv=None):
         for item in result["meshes"]:
             dims = " x ".join(f"{v:.4f}" for v in item["dimensions_cm"])
             print(f"PASS {item['id']} triangles={item['triangles']} dimensions_cm={dims}")
-        print(f"WOODLAND_EXPORT_PASS meshes=7 surfaces=3 axis={result['axis_mapping']}")
+        print(f"WOODLAND_EXPORT_PASS meshes=8 surfaces=3 axis={result['axis_mapping']}")
         return 0
     except (OSError, ValueError, KeyError, TypeError, OverflowError, struct.error) as error:
         print("WOODLAND_EXPORT_REJECT", error, file=sys.stderr)

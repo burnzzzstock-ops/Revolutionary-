@@ -1,10 +1,12 @@
 # Revolutionary
 
-**Unreal 0.12 · The People Next Door** is a Windows development build. At Alder Brook, every new home takes two idle villagers away from other duties for a minute. A finished house brings four new residents. Supplies and people come from the same village that must survive the crossing.
+**Unreal 0.13 · A Day’s Work** is a Windows development build. At Alder Brook, every new home takes two idle villagers away from other duties for a minute. A finished house brings four new residents. Supplies and people come from the same village that must survive the crossing.
 
 Start with **Enter**, then **4**. Leave the mouse still and press **Enter** to accept the proposed site. Or move the stakes in one-metre steps and check the road access before committing. The cost is 30 timber and 15 funds. Follow the cart with **4**, save with **F5** and restore with **F9**. The [play guide](production/Revolutionary/PLAY-WINDOWS.md) covers the full chapter.
 
 Click the completed home or press **L**. Select one of its four adults. Use **Left** or **Right**, then **Enter** to put a name on a shift. Press **F** to watch the neighbor walk to work. Reopen the home and press **R** to see the costs of taking that person into the company. **Enter** accepts. The village loses a worker and a staffed job becomes vacant. Check the same name in the company roll and the reduced staffing target in **J**.
+
+In **J**, a farm with two workers on site and one on the road supplies 0.44 food per second. When Enoch arrives the same plot produces 0.66. Press **End** while following him and **F10** to hide the interface. Watch the rake move between the plants. A change of workplace brings a different motion and a fresh walk. Lack of timber or funds can leave a workshop crew waiting. The game preserves these people and journeys across saves.
 
 The [foundation and frame](art/construction/README.md) share the completed dwelling's atlas. The [Unreal import checks](production/Revolutionary/ArtPipeline/Homestead/README.md) verify them independently. Only houses use free placement. Other workplaces still open in sequence on reserved ground.
 

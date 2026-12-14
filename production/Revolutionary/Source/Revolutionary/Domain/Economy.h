@@ -1,5 +1,6 @@
 #pragma once
 #include <climits>
+#include <vector>
 
 // C++17. Stock is the host's five signed int fields, in Village.h order.
 // No globals, transport state, identities, clocks or engine dependencies.
@@ -107,10 +108,20 @@ struct CartHelp {
     int food = 0, timber = 0; // thousandths per second on this lot
     int dependents = 0; // an absent worker and two builders still eat at home
 };
+struct LotYield {
+    int assigned=0, present=0, enRoute=0, productive=0;
+    long long food=0, timber=0, funds=0, arms=0, ammunition=0;
+    bool shortTimber=false, shortFunds=false;
+};
 struct Report {
     Staffing crew;
     int workshopSeconds = 0; // Paid artisan-seconds this tick.
     bool townHungry = false, armyHungry = false;
+    std::vector<LotYield> lots;
+    // Thousandths per simulation second. Food demand includes idle and travelling
+    // civilians. Net rates are before the empty-store clamp and exclude transport.
+    long long foodProduced=0, civilianFood=0, personalFood=0, taxes=0;
+    long long food=0, timber=0, funds=0, arms=0, ammunition=0;
 };
 
 namespace detail {
@@ -129,11 +140,13 @@ inline bool split(long long amount, int& whole, int& fraction) {
 // closes worksites and tax collection, but both groups continue eating.
 template<class Stock, class Lots>
 bool second(Stock& town, Stock& army, Carry& carry, Population pop, int personal,
-            const Lots& lots, bool occupied, Report& report, CartHelp help = {}) {
+            const Lots& lots, bool occupied, Report& report, CartHelp help = {},
+            const std::vector<int>* presence=nullptr) {
     if (&town == &army || !pop.valid() || personal < 0 || !carry.valid()
         || !affordable(town,{}) || !affordable(army,{})) return false;
     Report next{};
     next.crew.idle = pop.workers();
+    Staffing reservations=next.crew;
     long long food = town.food*1000LL + carry.food;
     long long timber = town.timber*1000LL + carry.timber;
     long long funds = town.funds*1000LL + carry.funds;
@@ -145,27 +158,34 @@ bool second(Stock& town, Stock& army, Carry& carry, Population pop, int personal
     for (const auto& lot : lots) {
         ++plot;
         using K = decltype(lot.kind);
-        if (occupied) {
-            if (plan(lot.kind).jobs < 0) return false;
-            continue;
-        }
-        const int hands = assign(next.crew,lot.kind,detail::requested(lot,0));
-        if (hands < 0) return false;
-        if (lot.kind == K::Farm) food += 220LL*hands + (hands && plot == help.lot ? help.food : 0);
-        if (lot.kind == K::Lumber) timber += 120LL*hands + (hands && plot == help.lot ? help.timber : 0);
-        if (lot.kind == K::Workshop) {
-            int paid = hands;
+        const int assigned=assign(reservations,lot.kind,detail::requested(lot,0));
+        if(assigned<0 || (presence && plot>=int(presence->size())))return false;
+        const int hands=presence?(*presence)[plot]:assigned;
+        if(hands<0 || hands>assigned)return false;
+        LotYield output;output.assigned=assigned;output.present=hands;output.enRoute=assigned-hands;
+        output.productive=occupied?0:hands;
+        if (!occupied && lot.kind == K::Farm) output.food=220LL*hands + (hands && plot == help.lot ? help.food : 0);
+        if (!occupied && lot.kind == K::Lumber) output.timber=120LL*hands + (hands && plot == help.lot ? help.timber : 0);
+        if (!occupied && lot.kind == K::Workshop) {
+            output.shortTimber=timber<80LL*hands;output.shortFunds=funds<18LL*hands;
+            int paid=hands;
             while (paid > 0 && (timber < paid*80 || funds < paid*18)) --paid;
-            timber -= paid*80;
-            funds -= paid*18;
-            arms += paid*25;
-            ammo += paid*120;
+            output.productive=paid;output.timber=-80LL*paid;output.funds=-18LL*paid;
+            output.arms=25LL*paid;output.ammunition=120LL*paid;
             next.workshopSeconds += paid;
         }
+        food+=output.food;timber+=output.timber;funds+=output.funds;
+        arms+=output.arms;ammo+=output.ammunition;
+        next.foodProduced+=output.food;next.timber+=output.timber;next.funds+=output.funds;
+        next.arms+=output.arms;next.ammunition+=output.ammunition;
+        next.lots.push_back(output);
     }
-    if (!occupied) funds += pop.workers()*4LL;
-    food -= (pop.workers()+help.dependents)*3LL;
-    armyFood -= personal*4LL;
+    if(presence && int(presence->size())!=plot+1)return false;
+    if(!occupied)next.crew=reservations;
+    next.taxes=occupied?0:pop.workers()*4LL;
+    next.civilianFood=(pop.workers()+help.dependents)*3LL;next.personalFood=personal*4LL;
+    next.food=next.foodProduced-next.civilianFood;next.funds+=next.taxes;
+    funds+=next.taxes;food-=next.civilianFood;armyFood-=next.personalFood;
     next.townHungry = food < 0;
     next.armyHungry = armyFood < 0;
     Stock t = town, a = army;

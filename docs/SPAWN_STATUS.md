@@ -1,37 +1,34 @@
-# Native Spawn prototype — verified development build
+# Revolutionary on Spawn
 
-Play: https://www.spawn.co/@burnzzz0/game-2@dev
+[Enter the development game](https://www.spawn.co/@burnzzz0/revolutionary-the-founders-band@dev)
 
-Final game commit: `138c6776d9dc758ac309df801c2349f639ca0b96`.
-Spawn's development compiler reported **“engine: read it, no error.”** No public publication was performed.
+Development revision `74fb91b8f0b4492f2ced69a40ab378a54e846d06` compiled on Spawn. The camera movement now runs on the owning player’s device. This game remains a separate development project. No public release was made.
 
-Choose one of seven starting regions. Build farms, housing, lumber yards and workshops; recruit local or outside volunteers; protect the physical supply wagon's route; issue depot cartridges; make council decisions; commission a known companion into an independent force; and defend the village against a British raid.
+## The Fiske household
 
-## Controls
+Choose a starting region. Select **Open the working household** to meet Gideon, Martha, Ruth and Joseph. These four already count toward the village population. Choose a resident, a farm, timber yard or workshop, and **Follow this resident**. Their seat is reserved as they leave home. Production starts on arrival. A workshop also needs supplies. Watch the counts for people assigned, on site, travelling and working. The book stays live. Use **P** to pause and **H** to leave the close camera.
 
-- WASD: walk in officer view or move the command camera's focus.
-- V: switch command / officer view. Clicking a living companion selects that officer.
-- Right mouse button: issue a terrain movement order to the personal band, with distance delay.
-- Left mouse button in officer view: musket shot; one cartridge and an 18-second reload.
-- P: pause/resume for planning. H: return the focus to the village. Space: jump; Shift: slow walk.
-- The muster roll shows permanent names, identity numbers, health, ammunition, courage, loyalty, traits and fallen/independent status.
+The household register activates the new fields once, without a population or resource grant. Until that first visit the old production calculation still applies. Individual household enlistment is available in the Windows chapter only.
 
-The personal band is capped at 100 active members. The persistent archive has 512 unique identities and never recycles a fallen person's slot. A commission transfers the companion and six existing soldiers, preserving their wounds, reloads, ammunition and removal from civilian labor. The resulting seven-person force patrols autonomously and cannot be directly ordered or possessed. If its leader dies, the surviving force continues.
+## Other controls
 
-## Verification
+- **WASD** moves the officer or the command camera. **V** changes view. Select a living companion by clicking.
+- Right-click the ground to give a movement order. **H** returns focus to the village.
+- **P** pauses the simulation. **Space** jumps. **Shift** slows walking.
+- The muster shows names, health, loyalty, traits and service. The personal company holds up to 100 active members. Its archive holds 512 identities. A commission moves a companion and six people into a group that acts independently and can outlive its leader.
 
-The final commit passed **20 actual Spawn play checks** across two isolated runs at 1600×900: seven-origin founding; initial 24 members; officer possession, walking, firing, reload and return; council consequences; 100-person cap and cost-free rejection; conservation of 93 personal + 7 independent troops; right-click terrain order; 16-enemy raid spawn; 116 total visual soldier things; visible individual identities; and rejection of possession of the commissioned general.
+## What ran
 
-Pure Node rule checks also passed recruitment costs/labor, promotion conservation, casualty permanence, invalid-input guards, finite depot issuance, interrupted-wagon cargo conservation, council costs, leader-death force survival, all-officer promotion handling, remote-resupply rejection and 512 unique names. Run `node rules-and-checks.mjs` from this folder; it contains the exact pure rule source and checks from this build.
+The updated source passed 54 local workforce checks and the existing company, supply and council regressions. The official Spawn player passed 35 checks in three isolated games at 1600 × 900. The eight resulting captures showed no overlap warnings. No creator campaign was used.
 
-The two `play-*.js` files are official Spawn play scripts. From the connected game checkout, pass their contents to `spawn play --seconds 29 --glass 1600x900`. The cap test deliberately supplies abundant resources inside its isolated fixture. The three JPGs here show the normal starting economy, not that fixture. The final screenshot reports contained no UI overlap warnings.
+| Scenario | Checks | Coverage |
+|---|---:|---|
+| Household | 15 | Opening and reopening, pause and resume, conserved stores, four residents, walking, arrival, work pose and camera exit |
+| Officers and council | 12 | Founding, initial company, officer control and return, movement, council costs, independent commission |
+| Capacity and orders | 8 | Company limit, rejection without a charge, movement orders, raid, visible people and independent command restrictions |
 
-Campaign data is stored on Spawn's `per: player` thing with typed fields and fixed arrays, following the official server/player reference. This provides the platform persistence mechanism; a separate disconnect/reconnect durability test was not performed. The tests ran in isolated worlds and did not alter the creator's live campaign.
+The household test shortened the last part of the trip in its isolated fixture after checking movement. The cap case supplied abundant resources. Local tests cover typed fields and legacy state. Each isolated play starts with a fresh identity. Persistence after reconnecting an existing player remains unverified.
 
-## Current boundaries
+## Scope
 
-This is a playable mechanics prototype with procedural sketch geometry. Seven origins share one continuous terrain space, but the world is not yet a geographically reconstructed map of the thirteen colonies. Only the selected origin's village is instantiated. The game does not yet contain historical campaigns, full founder genealogy, occupied-city retreat/reconquest, diplomacy, mature pathfinding, building obstruction for gunfire, bayonet fighting, weapon/reload animation, sound or production art. Food stockpiles and a movable supply wagon are implemented, while shortages and independent-force resupply need fuller consequences.
-
-The repeatable encounter has **16 British raiders**. Rendering 116 soldiers in the cap fixture is a functional check, not a performance benchmark. **5,000 combined battle participants remains an ambition, not a proven Spawn capability.** The independent Godot/native prototype is a separate implementation and is not automatically imported into Spawn.
-
-`campaign-definitions.json` exports portable names, traits, statuses, scope and region definitions. These are fictional identities and compressed location markers; an engine-specific adapter is still required.
+Seven origins share continuous procedural terrain. Only the selected village is active. The crossing, residents and graphics are distinct from the Unreal chapter. The raid uses 16 opponents. Seeing 116 soldiers in the capacity fixture gives no performance estimate for 5,000. A reconstructed thirteen-colony landscape, sustained regional campaigns, displacement and recapture, more capable navigation, and production characters remain ahead.
