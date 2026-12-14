@@ -59,7 +59,7 @@ This is an initial campaign simulation. Independent armies are records, not visi
 
 ## Production engine gate
 
-The installed Godot engine is the current runnable sandbox. An Unreal production path would require editor/toolchain installation, adequate SSD space, porting/reimplementation, content conversion and fresh verification. Decide using a measured visual slice and full gameplay performance rather than discarding the prototype on a name alone.
+The installed Godot engine is the current runnable sandbox. The user has now selected Unreal for native production and Blender for original 3D assets, with separate Astra 6.3 production threads. The Unreal track must verify editor/toolchain installation, adequate storage, port/reimplement systems, import content and run fresh checks. Preserve the current runnable game until replacement systems work. Evaluate the resulting visual slice with measured gameplay performance.
 
 ## Spawn adaptation gate
 

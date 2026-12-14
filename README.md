@@ -2,13 +2,13 @@
 
 A single-player Revolutionary War game in development: build a colonial village into a city, lead a personal band of familiar people, and support trusted companions as they become independent leaders of the Revolution.
 
-**Current status: version 0.2, a playable Windows/Godot mechanics prototype with temporary procedural art.** This is not the finished AAA game. Unreal Engine remains a proposed production direction; a migration would be deliberate work, not an automatic conversion.
+**Current status: version 0.2, a playable Windows/Godot mechanics prototype with temporary procedural art.** The pinned production goal selects Unreal Engine for the native production build and Blender for original 3D assets. Those production tracks are underway separately; the current verified game remains this Godot prototype. It is not the finished AAA game, and migration requires implementation and fresh verification.
 
 **Current design scope:** Manor Lords-like village and economic management is the main game. Battles take their personal stakes and posse atmosphere from The Patriot, with a Bannerlord-like band of at most **100 members** and a maximum major-battle target of **5,000 soldiers total across all factions**. Version 0.2 implements a named company, appointments, basic council policies and independent commissions. Generals recruit and report autonomously through campaign records; their armies are not yet visible in the world. Richer relationships, negotiation and family succession remain development targets.
 
 The continuous Skyrim-like thirteen-colony world and seven starts remain the world direction. The current prototype provides a compressed continuous scaffold, not the completed historical landscape.
 
-**Second build target:** [Spawn development project](https://www.spawn.co/@burnzzz0/game-2@dev). Its existing editor connection and clean starter checkout have been verified. A separate implementation is being built for the Spawn 7 runtime; the native Godot code is not an automatic import. Dev-room verification and a public Spawn release are distinct steps. Native and Spawn implementation status is reported separately.
+**Second build target:** [Spawn development project](https://www.spawn.co/@burnzzz0/game-2@dev). Its separate Spawn 7 implementation is live in the dev room at commit `138c6776d9dc758ac309df801c2349f639ca0b96`: clean compile, 20 actual gameplay checks and pure-rule conservation checks passed. It includes the basic village, named band, officer control, supplies, council choices, independent commissions and a 16-raider encounter. Public publication has not occurred. [Controls and exact boundaries](docs/SPAWN_STATUS.md).
 
 ## Play the prototype
 
@@ -64,7 +64,10 @@ The prototype intentionally uses compressed geography and simple procedural form
 
 ## Design and Google production handoff
 
+- [Pinned production goal](docs/PINNED_GOAL.md)
+- [Twenty-workstream ownership plan](docs/SWARM_PLAN.md)
 - [Master game prompt](docs/MASTER_PROMPT.md)
+- [Gemini Neon pinned goal](docs/GOOGLE_NEON_GOAL.md)
 - [Gemini Neon + Nano Banana mega prompt](docs/GOOGLE_NEON_MEGA_PROMPT.md)
 - [Scale architecture and migration considerations](docs/SCALE_ARCHITECTURE.md)
 - [Performance measurements](docs/PERFORMANCE.md)

@@ -2,7 +2,7 @@
 
 Read `docs/MASTER_PROMPT.md`, `README.md`, and `docs/ROADMAP.md` before making gameplay changes.
 
-The runnable baseline is Godot 4.7.2 in `prototype/`. Unreal is a proposed future production path, not authorization to discard or silently replace this project. Keep source, data and documentation honest about prototype limitations.
+The runnable baseline is Godot 4.7.2 in `prototype/`. The user's pinned production goal now selects Unreal for the native production build and Blender for original 3D assets. Preserve this working reference until replacement systems are implemented and verified. This is a deliberate migration, not an automatic conversion. Keep source, data and documentation honest about prototype limitations. Read `docs/PINNED_GOAL.md` for the current production directive.
 
 The user explicitly wants parallel agent work. Assign exclusive file ownership and integrate through one coordinator. Run only one GPU benchmark at a time. Additional workers should produce a concrete independent deliverable.
 
