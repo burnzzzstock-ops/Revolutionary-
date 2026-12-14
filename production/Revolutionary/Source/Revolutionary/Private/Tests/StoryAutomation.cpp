@@ -4,6 +4,30 @@
 #include "Misc/Guid.h"
 #include "Interface/UnrealStorySlots.h"
 #include "StorySmoke.h"
+#include "ShiftSmoke.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRevolutionaryWorkforceTest, "Revolutionary.Campaign.Workforce",
+                                 EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FRevolutionaryWorkforceTest::RunTest(const FString &) {
+    using namespace rev::disk;
+    rev::Story Live,Restored;
+    rev::desk::StoryDesk Desk,Replay;
+    UnrealStorySlots Slots(FString(TEXT("RevCrew_")) + FGuid::NewGuid().ToString(EGuidFormats::Digits) + TEXT("_"));
+    if(Slots.read(0).status!=Status::Missing || Slots.read(1).status!=Status::Missing) return false;
+    StoryJournal<UnrealStorySlots> Journal(Slots);
+    TestTrue(TEXT("Roster and work book through the input dispatcher"), rev::desk::shiftSnapshot(Live, Desk));
+    TestTrue(TEXT("Persist a moving load, courier and new recruit"), Journal.save(Live)==Result::Saved);
+    TestTrue(TEXT("Recover named roster and shift"), Journal.restore(Restored)==Result::Loaded && Restored.save()==Live.save());
+    Replay.reset();
+    TestTrue(TEXT("Resume and match the live chapter in officer view"),
+        rev::desk::completeDelivery(Live,Desk) && rev::desk::completeDelivery(Restored,Replay) &&
+        Live.save()==Restored.save() && Restored.workerAt(2,3)==3);
+    for(int I=0;I<2;++I)
+        if(UGameplayStatics::DoesSaveGameExist(Slots.slot(I),0))
+            TestTrue(TEXT("Remove temporary crew slot"),UGameplayStatics::DeleteGameInSlot(Slots.slot(I),0));
+    return !HasAnyErrors();
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRevolutionaryReturnFareTest, "Revolutionary.Campaign.ReturnFare",
                                  EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

@@ -1,4 +1,4 @@
-"""Read-only RVSL v1 inspector: Village 1/3 and the ALDER1 story envelope."""
+"""Read-only RVSL inspector: Village 1/3/4 and ALDER1; ALDER2 needs native validation."""
 from collections import Counter
 from pathlib import Path
 import re
@@ -14,6 +14,17 @@ FIRST = ("Samuel Thomas William Caleb Joseph Benjamin Ephraim Daniel Josiah Pete
 LAST = ("Hale Brooks Reed Carter Bennett Parker Hayes Turner Collins Foster Webb Cole Hughes "
         "Mason Cooper Baker Morris Ellis Porter Cook Fletcher Warren Bishop Price Sawyer").split()
 TOKEN = re.compile(r'"(?:[^"\\]|\\["\\])*"|[^ "\\]+')
+CAPACITY = (3, 4, 4, 0)
+CIVILIAN_FIRST = "Ezra Amos Jonas Isaiah Enoch Caleb Reuben Solomon Elijah Asa Nathan Abel Joseph Jesse Gideon Daniel John".split()
+CIVILIAN_LAST = "Pike Holt Wheeler Munroe Winthrop Avery Fiske Whiting".split()
+
+class NativeValidationRequired(ValueError):
+    """Framing was checked, but no complete validity verdict was made."""
+
+def civilian_name(serial):
+    require(1 <= serial <= 136, "civilian id")
+    n = serial - 1
+    return CIVILIAN_FIRST[n % 17] + " " + CIVILIAN_LAST[(n//17+(n % 17)*3) % 8]
 
 def require(ok, error):
     if not ok:
@@ -64,15 +75,16 @@ def inspect(raw):
     magic, version, gen, size, crc = struct.unpack_from("<4sIQII", raw)
     require(magic==b"RVSL" and version==1 and gen>0, "unknown format or generation")
     require(size==len(raw)-24 and crc==zlib.crc32(raw[:20]+raw[24:]), "length or CRC mismatch")
-    require(not raw[24:].startswith(b"ALDER2 "), "ALDER2 recovery requires the native StoryCodec validator (see SCHEMA.md)")
+    if raw[24:].startswith(b"ALDER2 "):
+        raise NativeValidationRequired("ALDER2 recovery needs native StoryCodec validation; framing only checked, no save-validity verdict (see SCHEMA.md)")
     if raw[24:].startswith(b"ALDER1 "):
         return inspect_story(raw[24:], gen)
     body = raw[24:].decode("ascii")
     require(body.endswith("\n") and not re.search(r'[^\x20-\x7e\n]',body), "invalid text")
     lines = iter(body[:-1].split("\n"))
     header = next(lines,None)
-    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3)}
-    require(header in schemas, "unsupported village schema (reads 1 and 3)")
+    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3,4)}
+    require(header in schemas, "unsupported village schema (reads 1, 3 and 4)")
     schema = schemas[header]
     migrated = 0
 
@@ -104,22 +116,36 @@ def inspect(raw):
     army = ints(600,*stock[1:4],1800)
     cargo = ints(12,0,0,0,80)
     require(bool(sum(cargo)) == (0<wagon<440), "cargo on wrong leg")
-    pack = ints(600,0,0,0,1800) if schema==3 else [0]*5
+    pack = ints(600,0,0,0,1800) if schema!=1 else [0]*5
     ints(*([999]*6))
     homes = farms = 0
+    targets = []
+    labor_order = list(range(1,137))
     buildings = integer(row(1)[0],6,16)
     for i in range(buildings):
-        kind, x, y = row(3)
+        fields = row(4 if schema==4 else 3)
+        kind, x, y = fields[:3]
         k = integer(kind,0,3)
         require((i>=6 or k==(0,0,1,2,3,3)[i]) and point([x,y])==LOTS[i], "building lot")
+        target = -1
+        if schema==4 and fields[3]!="-1":
+            target = integer(fields[3],0,CAPACITY[k]-1)
+        targets.append(target)
         homes += k==3
         farms += k==0
+    if schema==4:
+        labor = row(138)
+        require(labor[0]=="LABOR" and integer(labor[1],136,136)==136, "labor register header")
+        labor_order = [integer(value,1,136) for value in labor[2:]]
+        require(len(set(labor_order))==136, "labor register must be a complete permutation")
+        require(any(value!=-1 for value in targets) or labor_order!=list(range(1,137)),
+                "default workforce must use canonical village version 3")
     people = integer(row(1)[0],24,5000)
     owners, offices, founders = Counter(), {}, set()
     living, membership, health = Counter(), {}, {}
-    locals_count = wounded = fallen = allocated = 0
+    locals_count = local_recruits = wounded = fallen = allocated = 0
     for serial in range(1,people+1):
-        p = row(14 if schema==3 else 13)
+        p = row(14 if schema!=1 else 13)
         require(integer(p[0])==serial, "member id")
         local = integer(p[1],0,1)
         require(serial>24 or local, "starting resident")
@@ -132,12 +158,17 @@ def inspect(raw):
         membership[serial] = owner
         living[owner] += health[serial] > 0
         role = integer(p[5],0,3)
-        issued = integer(p.pop(6),0,12) if schema==3 else 0
+        issued = integer(p.pop(6),0,12) if schema!=1 else 0
         require(not owner or not issued, "independent member has personal allocation")
         allocated += issued
         position(p[6:8])
         name, trade, trait, relation = map(text,p[8:12])
-        require(name==name_for(serial), "member name")
+        allowed_names = {name_for(serial)}
+        if local and serial>24:
+            require(local_recruits<136, "local recruit register overflow")
+            allowed_names.add(civilian_name(labor_order[135-local_recruits]))
+            local_recruits += 1
+        require(name in allowed_names, "member name")
         for _ in range(integer(p[12],1,4096)):
             text(row(1)[0])
         if owner:
@@ -180,7 +211,9 @@ def inspect(raw):
     report = dict(generation=gen,schema=schema,ticks=ticks,people=people,personal=personal,forces=forces,
                 wounded=wounded,fallen=fallen,officer=officer,delay=delay,wagon=wagon,cargo_food=cargo[0],
                 cargo_ammunition=cargo[4],pack_food=pack[0],pack_ammunition=pack[4],issued=allocated,
-                geometry_migrations=migrated,paused=paused,blocked=blocked)
+                geometry_migrations=migrated,paused=paused,blocked=blocked,
+                staffing_overrides=sum(value!=-1 for value in targets),
+                worker_priority_changed=labor_order!=list(range(1,137)),civilian_register=136)
     return report, dict(buildings=buildings,farms=farms,founders=founders,trips=trips,defense=defense)
 
 def inspect_story(body, generation):
@@ -192,13 +225,13 @@ def inspect_story(body, generation):
     page = len(trail)
     hold, leader, reply = integer(h[2],0,240), integer(h[3],0,5000), integer(h[4],0,3)
     inner = body[eol+1:]
-    require(inner[24:].startswith(b'RV-VILLAGE 3 massachusetts founder "Elias Mercer"\n'),
-            "story requires one v3 village record")
+    require(any(inner[24:].startswith(f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"\n'.encode())
+                for v in (3,4)), "story requires one v3 or v4 village record")
     report, context = inspect(inner)
     # Story::load reserializes its whole payload, so a legacy inner Village
     # cannot round-trip through this story reader. Standalone v1 is supported.
-    require(report.get("story_page") is None and report["generation"]==1 and report["schema"]==3,
-            "story requires one generation-1 v3 village record")
+    require(report.get("story_page") is None and report["generation"]==1 and report["schema"] in (3,4),
+            "story requires one generation-1 v3 or v4 village record")
     require(not reply or leader, "story reply without leader")
     require((page==6 and trail[-1:]=="A")==bool(leader), "story commission outcome")
     require(not leader or leader in context["founders"], "story general identity")
@@ -230,6 +263,10 @@ if __name__=="__main__":
             with Path(path).open("rb") as f:
                 report = validate(f.read(LIMIT+25))
             print(path, "PASS", *(f"{k}={v}" for k,v in report.items()))
+        except NativeValidationRequired as error:
+            print(path,"NATIVE VALIDATION REQUIRED",error,file=sys.stderr)
+            if code==0:
+                code=2
         except (OSError,ValueError) as error:
             print(path,"REJECT",error,file=sys.stderr)
             code=1

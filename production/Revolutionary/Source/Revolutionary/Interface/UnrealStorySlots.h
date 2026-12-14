@@ -10,7 +10,7 @@ class UnrealStorySlots {
     FString Prefix;
 
   public:
-    explicit UnrealStorySlots(FString InPrefix = TEXT("Revolutionary_ReturnFare_v1_"))
+    explicit UnrealStorySlots(FString InPrefix = TEXT("Revolutionary_Workforce_v1_"))
         : Prefix(MoveTemp(InPrefix)) {}
     FString slot(int index) const { return Prefix + (index ? TEXT("B") : TEXT("A")); }
     Record read(int index) const {
@@ -42,6 +42,10 @@ inline Result loadStory(Story &state, bool previous) {
     if (!IsInGameThread())
         return Result::IoError;
     UnrealStorySlots slots;
+    if (slots.read(0).status==Status::Missing && slots.read(1).status==Status::Missing) {
+        UnrealStorySlots legacy(TEXT("Revolutionary_ReturnFare_v1_"));
+        return StoryJournal<UnrealStorySlots>(legacy).restore(state, previous);
+    }
     return StoryJournal<UnrealStorySlots>(slots).restore(state, previous);
 }
 } // namespace rev::disk

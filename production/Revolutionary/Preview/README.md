@@ -1,6 +1,6 @@
 # Revolutionary · The Return Fare
 
-Extract the ZIP and run **ReturnFare.exe**. This separate Windows OpenGL preview runs the portable C++ game logic shared with the Unreal project. It has its own controls and saves. The 0.6 preview adds *After the Crossing* to the native story.
+Extract the ZIP and run **ReturnFare.exe**. This separate Windows OpenGL preview runs the portable C++ game logic shared with the Unreal project. It has its own controls and saves. The 0.6 preview adds *After the Crossing* to the native story. Rebuilding this source with the 0.7 domain preserves named civilian identities in a separate save file. The playable Jobs / Work Book interface belongs to the Unreal build. Here **J** still invokes council relief.
 
 ## A first playthrough
 
@@ -42,9 +42,11 @@ Enter the field with **Tab**. **Q** swaps the lieutenant and sergeant when both 
 | F1 | Inspect officers, council cooldown, supplies and the latest allied command. |
 | Space, Z | Tactical pause, quarter speed. |
 | M | Toggle village, cart and movement sounds in a build with embedded audio. |
-| F5, F9 | Save or load one slot at `%LOCALAPPDATA%\Revolutionary\ReturnFare-v2.sav`. |
+| F5, F9 | Save or load one slot at `%LOCALAPPDATA%\Revolutionary\ReturnFare-v3.sav` when built from the 0.7 source. |
 
-If the new slot is absent, F9 tries the original ReturnFare-v1.sav. New saves leave the old file untouched. The recovery journal also accepts F5 and F9. Saving checks a candidate round trip and writes a temporary file before replacing the single slot. Loading checks the full record before applying it and recenters the camera. The world's clock, officer identity, orders and cargo are authoritative. Camera pan, zoom, head orientation, open ledger and audio playback position are local presentation settings. The Godot save format remains separate.
+If the 0.7 slot `ReturnFare-v3.sav` is absent, F9 reads the 0.6 `ReturnFare-v2.sav`. It tries the original `ReturnFare-v1.sav` only when both newer paths are absent. Older files are read-only migration sources. All new saves go to v3 and leave both earlier files untouched. An existing unreadable, corrupt or unsupported newer file blocks fallback to older progress. A newer-format record also blocks overwriting the v3 slot. The shipped 0.6 executable keeps its original v2 behavior.
+
+The recovery journal also accepts F5 and F9. Saving checks a candidate round trip and writes a temporary file before replacing the single slot. Loading checks the full record before applying it and recenters the camera. The world's clock, officer identity, orders, cargo and named civilian workforce are authoritative. Camera pan, zoom, head orientation, open ledger and audio playback position are local presentation settings. Unreal and Godot use separate save locations and host-specific interfaces.
 
 ## Build and check
 
@@ -59,6 +61,21 @@ if ($check.ExitCode -ne 0) { throw "Preview smoke exit $($check.ExitCode)" }
 The refuge painting is embedded as resource 504. Build.ps1 looks first in Campaign, then in prototype/data at the repository root. Pass -Refuge with an explicit JPEG path when building a standalone copy. The optional -Module path selects a compatible Source/Revolutionary module for staging checks. The kit and audio arguments are independent options. Omitting the kit builds with procedural substitutes throughout. Omitting audio gives a silent build. Only the executable is needed to run. Keep generated resources, local paths and binaries outside source control. Respect the shared GPU lease during renderer checks.
 
 Use --cpu-recovery to run the input and persistence checks with no graphics context. Use --smoke-recovery under the shared GPU lease to include the ten baseline captures plus six recovery captures. Exit codes 40-77 cover the recovery checks. The shortage check uses a deliberately empty carried-food fixture.
+
+`SaveCompatibilityTests.cpp` exercises the actual preview save methods without creating a window, graphics context or audio device. It redirects the process save directory into a temporary fixture folder, verifies v3/v2/v1 precedence, keeps legacy files byte-identical, preserves named staffing through save/load and rejects fallback or overwrite for locked and newer-format current records. It also checks corrupt-current and corrupt-legacy behavior. With `$Clang` pointing to LLVM-MinGW, run this CPU check from the Revolutionary directory.
+
+```powershell
+$Module = (Resolve-Path .\Source\Revolutionary).Path
+$Checks = (New-Item -ItemType Directory -Force (Join-Path $env:TEMP 'Revolutionary-save-checks')).FullName
+$SaveCheckExe = Join-Path $Checks 'SaveCompatibilityTests.exe'
+& $Clang -std=c++17 -O2 -Wall -Wextra -Werror -DPREVIEW_BLOCKOUT=1 -I $Module .\Preview\SaveCompatibilityTests.cpp "$Module\Domain\Village.cpp" -static -lopengl32 -lgdi32 -luser32 -lole32 -lwindowscodecs -luuid -o $SaveCheckExe
+if ($LASTEXITCODE -ne 0) { throw 'Save compatibility check did not compile.' }
+Push-Location $Checks
+try {
+    & $SaveCheckExe
+    if ($LASTEXITCODE -ne 0) { throw 'Save compatibility check failed.' }
+} finally { Pop-Location }
+```
 
 The hidden smoke needs desktop OpenGL. It reads the actual 1600 × 900 back buffer for the title, command scene, petition, company, stationary and walking officers, defense, commission, reply and ledger. Each run writes ten BMPs to the working directory. Use a dedicated checks folder. The smoke uses an isolated temporary save there. It exercises click projection, delayed orders, both recruitment types, construction, pause, officer changes, save and reload, defense, commission, replacement appointment, funding, policy and the ledger. It checks embedded samples with a silent in-memory mix when audio is enabled. Actual device output requires a live listening test.
 

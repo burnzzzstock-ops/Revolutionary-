@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory)][string]$GameDir,
     [Parameter(Mandatory)][string]$OutputDir,
     [Parameter(Mandatory)][string]$LockPath,
-    [ValidateSet('2160','1440')][string]$Height='2160'
+    [ValidateSet('2160','1440')][string]$Height='2160',
+    [switch]$WorkFrames
 )
 # Measure a freshly started chapter in the cooked Development build.
 $ErrorActionPreference = 'Stop'
@@ -22,20 +23,32 @@ $log = Join-Path $target 'village.log'
 $profile = Join-Path $target 'TestUser'
 $flags = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Play 4K.cmd') -Raw
 if ($flags -notmatch '-ExecCmds="([A-Za-z0-9., ]+)"') {throw 'Missing expected quality settings.'}
-$options = @('-VillageFrame','-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY=$Height",
+$mode = if ($WorkFrames) {'-WorkFrames'} else {'-VillageFrame'}
+$views = if ($WorkFrames) {@('work-book','timber-yard','delivery','officer')} else {@('overview','village-close','panorama','crossing')}
+$options = @($mode,'-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY=$Height",
     '-ForceRes','-NoSaveConfig','-NoSplash','-nop4','-nosound','-unattended','-NoVSync','-NoLoadingScreen',
     ('-ExecCmds="t.IdleWhenNotForeground 0,'+$Matches[1]+'"'),('-UserDir="'+$profile+'"'),('-abslog="'+$log+'"'))
 & "$PSScriptRoot/../With-GpuLease.ps1" -LockPath $LockPath -Task {
     $launch = Start-Process -FilePath $exe -ArgumentList $options -WorkingDirectory $root -WindowStyle Hidden -PassThru
     $watch = [Diagnostics.Stopwatch]::StartNew()
     $peak = 0L
+    $nextCheck = 0
+    $gpu = Get-Command nvidia-smi -ErrorAction SilentlyContinue
+    $samples = [Collections.Generic.List[string]]::new()
+    $samples.Add('elapsed_ms,used_mib,gpu_busy_percent')
     while (!$launch.WaitForExit(500)) {
         if ($watch.Elapsed.TotalSeconds -gt 360) {
-            $launch.Kill()
+            $launch.Kill($true)
+            $launch.WaitForExit()
             throw 'Frame test exceeded six minutes.'
         }
         $launch.Refresh()
         $peak = [Math]::Max($peak,$launch.PeakWorkingSet64)
+        if ($gpu -and $watch.ElapsedMilliseconds -ge $nextCheck) {
+            $sample = & $gpu.Source --id=0 --query-gpu=memory.used,utilization.gpu --format=csv,noheader,nounits
+            if ($LASTEXITCODE -eq 0) { $samples.Add("$($watch.ElapsedMilliseconds),$sample") }
+            $nextCheck = $watch.ElapsedMilliseconds + 2500
+        }
     }
     if ($launch.ExitCode -ne 0) {throw "Game returned $($launch.ExitCode). See $log"}
     $lines = Get-Content -LiteralPath $log
@@ -44,7 +57,7 @@ $options = @('-VillageFrame','-d3d12','-RenderOffscreen','-windowed',"-ResX=$wid
         throw "Frame or resolution check failed. See $log"
     }
     $results = foreach ($i in 0..3) {
-        $name = @('overview','village-close','panorama','crossing')[$i]
+        $name = $views[$i]
         $frame = @($lines -match "REVOLUTIONARY_FRAME_WRITTEN index=$i width=$width height=$Height ")
         $timing = @($lines -match "REVOLUTIONARY_FRAME_TIMING view=$i ")
         if ($frame.Count -ne 1 -or $timing.Count -ne 1) {throw "Missing result for $name"}
@@ -54,10 +67,12 @@ $options = @('-VillageFrame','-d3d12','-RenderOffscreen','-windowed',"-ResX=$wid
         foreach ($pair in [regex]::Matches($timing[0],'\b(samples|mean_ms|p50_ms|p95_ms|p99_ms|max_ms|fps)=([\d.]+)')) {
             $record[$pair.Groups[1].Value] = [double]::Parse($pair.Groups[2].Value,[Globalization.CultureInfo]::InvariantCulture)
         }
-        if ($record.Count -ne 11 -or $record.samples -lt 96) {throw 'Truncated timing sample.'}
+        if ($record.Count -ne 11 -or $record.samples -lt 96 -or $record.fps -le 0 -or $record.samples/$record.fps -lt 4.99) {throw 'Truncated timing sample.'}
         [pscustomobject]$record
     }
     $results | Export-Csv -LiteralPath "$target/timing.csv"
+    if ($samples.Count -gt 1) { $samples | Set-Content -LiteralPath "$target/device.csv" -Encoding ascii }
+    $peak | Set-Content -LiteralPath "$target/working-set-bytes.txt" -Encoding ascii
     $results | Format-Table view,width,height,samples,mean_ms,p50_ms,p95_ms,p99_ms,max_ms,fps
     Write-Output ("Peak game working set {0:N1} MiB" -f ($peak/1MB))
     Write-Output "Captures saved under $profile/Saved/VillageFrames"

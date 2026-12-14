@@ -57,8 +57,10 @@ struct Staffing {
 
 // Visit once per lot, in stable placement order. A negative result rejects bad input.
 template<class Kind>
-constexpr int assign(Staffing& crew, Kind kind) {
-    const int jobs = plan(kind).jobs;
+constexpr int assign(Staffing& crew, Kind kind, int target = -1) {
+    const int capacity = plan(kind).jobs;
+    if (target < -1 || target > capacity) return -1;
+    const int jobs = target < 0 ? capacity : target;
     if (jobs < 0 || crew.idle < 0) return -1;
     const int count = crew.idle < jobs ? crew.idle : jobs;
     crew.idle -= count;
@@ -106,6 +108,9 @@ struct Report {
 };
 
 namespace detail {
+// Older standalone probes use a minimal lot without a staffing field.
+template<class Lot> constexpr auto requested(const Lot& lot, int) -> decltype(lot.target) { return lot.target; }
+template<class Lot> constexpr int requested(const Lot&, long) { return -1; }
 inline bool split(long long amount, int& whole, int& fraction) {
     if (amount < 0 || amount / 1000 > INT_MAX) return false;
     whole = static_cast<int>(amount / 1000);
@@ -135,7 +140,7 @@ bool second(Stock& town, Stock& army, Carry& carry, Population pop, int personal
             if (plan(lot.kind).jobs < 0) return false;
             continue;
         }
-        const int hands = assign(next.crew,lot.kind);
+        const int hands = assign(next.crew,lot.kind,detail::requested(lot,0));
         if (hands < 0) return false;
         if (lot.kind == K::Farm) food += 220LL*hands;
         if (lot.kind == K::Lumber) timber += 120LL*hands;

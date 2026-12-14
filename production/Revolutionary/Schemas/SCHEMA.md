@@ -1,6 +1,6 @@
-# Revolutionary save format: RVSL 1, Village 3
+# Revolutionary save format: RVSL 1, Village 1/3/4
 
-A slot is one RVSL record. The native Village serializer writes payload version 3 at generation 1 and reads versions 1 and 3. Version 2 is unsupported. The journal unwraps that record, puts the same canonical payload in a record with the next generation number, and reverses the operation before asking Village to load. Do not add another RVSL wrapper at the journal boundary. A generation greater than one must pass through the journal adapter. The optional `ALDER1` story payload has its own intentional inner Village record, described below.
+A slot is one RVSL record. The native Village serializer writes payload version 3 for default staffing and version 4 for managed workforce state, always at generation 1. It reads versions 1, 3 and 4. Version 2 is unsupported. The journal unwraps that record, puts the same canonical payload in a record with the next generation number, and reverses the operation before asking Village to load. Do not add another RVSL wrapper at the journal boundary. A generation greater than one must pass through the journal adapter. The optional `ALDER1` story payload has its own intentional inner Village record, described below.
 
 ## Binary header
 
@@ -21,13 +21,14 @@ Use LF after every row, single spaces between tokens, 0/1 booleans, decimal coun
 
 | Row | Fields in order |
 |---|---|
-| Schema | `RV-VILLAGE 3 massachusetts founder "Elias Mercer"` (legacy reader also accepts 1) |
+| Schema | `RV-VILLAGE 3 massachusetts founder "Elias Mercer"` for defaults, or version 4 for managed staffing; legacy reads accept 1 |
 | Campaign | ticks, paused, slow, officer, support, cooldown, defense, raid, pressure |
 | Movement | band x y, current destination x y, pending target x y, delay |
 | Wagon | wagon tick, blocked, trips, priority |
 | Four stock rows | town, army (stationary camp), cargo (wagon), pack (personal carried aggregate); each with food, timber, funds, arms, ammunition. Version 1 has only the first three. |
 | Carry fractions | town food, timber, funds, arms, ammunition, personal ration fraction in thousandths, each 0–999. The last C++ field retains its historical name `armyFood`. |
-| Buildings | count, then one row per fixed lot with kind, x, y |
+| Buildings | count, then one row per fixed lot with kind, x, y; version 4 adds target as a fourth field |
+| Workforce (version 4 only) | `LABOR 136` followed by exactly 136 civilian IDs on one row, immediately after buildings |
 | People | count, then each person's row followed immediately by their history rows |
 | Person | id, local, health, loyalty, force, role, issuedAmmo, x, y, name, trade, trait, relation, history count. Version 1 omits issuedAmmo. |
 | History | One quoted event per row, 1–4096 events per person |
@@ -49,6 +50,16 @@ Use LF after every row, single spaces between tokens, 0/1 booleans, decimal coun
 - One pending movement order belongs to the personal company. Delay zero means inactive. Preserve target and remaining ticks during pause. Delay is limited to 108 ticks. All band, destination, pending and member positions must be within x −48..86, y −40..40 and satisfy `x <= 32.62 || x >= 43.38 || abs(y) <= 1.12`. This includes the 0.38 m actor radius around the 33..43 m river and 3 m deck. Building lots retain their separate fixed-position check. A stale target with no delay never reissues an order.
 - Defense states 0–3 are quiet, approaching, won and lost. Resolved defenses finish on tick 900 at the 60-point threshold. Buildings retain the seeded lots and their placement order. Stock fractions, force clocks, wagon serial, support and cooldown survive continuation.
 
+## Managed workforce and names
+
+Version 4 is used if any building target is not -1 or the civilian priority register differs from `[1,2,...,136]`. Every building retains the full row, including houses. Target -1 means full original staffing; explicit overrides are 0 through capacity minus one. Farm capacity is 3, lumber and workshop capacity is 4, and house capacity is 0, so houses permit only -1. Full capacity is represented canonically by -1. All-default workforce state must use version 3; a redundant version-4 representation is rejected. Version 1 and 3 reads initialize all targets to -1 and the identity register. The default writer preserves the original version-3 bytes.
+
+The `LABOR` row is a complete permutation of IDs 1..136, including current workers, future households and the retained service tail. These are civilian identities, separate from companion IDs; a companion casualty with the same numeric ID does not remove a civilian. Duplicate, missing or out-of-range entries are rejected. The inspector reports `staffing_overrides`, `worker_priority_changed` and `civilian_register`.
+
+For each local companion after the initial 24, count its zero-based local-only ordinal in roster order, including casualties and independent members. Its reserved civilian ID is `laborOrder[135-ordinal]`. Both the original generated companion name and the permanent civilian name for that ID remain valid. Outside recruits do not consume a civilian ordinal. Loading never renames anyone. The register has 17 given names and eight family names matching `Village::civilianName`; the Python inspector mirrors that exact deterministic mapping.
+
+New Unreal writes use `Revolutionary_Workforce_v1_A/B`. The host may read `Revolutionary_ReturnFare_v1_A/B` only when both workforce slots are absent, and never writes the old prefix. This prevents an older binary from treating a new nested workforce record as damaged and replacing it. A new reader protects both slots when any nested future version is unsupported. If distributing the standalone preview, give its workforce save files the same separation from older releases.
+
 ## Legacy reads and geometry migration
 
 A version-1 read preserves its town, stationary army, wagon cargo, fractional balances, identities and history. It initializes pack and every issued allocation to zero; it never duplicates old army stock into personal inventories. After checking canonical legacy bytes, the native loader validates old map bounds and the old water condition `abs(x-38) >= 3.5 || abs(y) <= 4.5` for every band/order/member point. A point already valid on the current crossing stays unchanged. Otherwise, a point within the old deck has y multiplied by `1.12/4.5`; other eligible old-bank points move to x 32.62 or 43.38 according to their side of x 38. It then validates the entire migrated state. Invalid old water or out-of-bounds positions are rejected, not repaired. The next explicit save writes version 3; loading does not rewrite the old slot.
@@ -59,13 +70,19 @@ Run `python -B Schemas/test_validate.py` from the production project for 35 chec
 
 ## Optional story envelope
 
-An RVSL body may start with `ALDER1 trail hold leader reply` plus LF, followed immediately by one complete generation-1 RVSL Village-3 record. Both checksums and lengths must validate. This is the intentional story container, not extra journal framing. The header is at most 50 bytes before LF. `trail` is `-` for empty or 1–6 A/B choices; its length is the chapter page. Hold is 0–240 ticks, leader is zero or a founding general ID, and reply is 0–3 (nonzero requires a leader). The loader also checks farm/recruit/delivery/defense prerequisites, road closures, the final commission outcome and general identity. The inspector mirrors those relationships. Nested story containers are rejected.
+An RVSL body may start with `ALDER1 trail hold leader reply` plus LF, followed immediately by one complete generation-1 RVSL Village-3 or Village-4 record. Both checksums and lengths must validate. This is the intentional story container, not extra journal framing. The header is at most 50 bytes before LF. `trail` is `-` for empty or 1–6 A/B choices; its length is the chapter page. Hold is 0–240 ticks, leader is zero or a founding general ID, and reply is 0–3 (nonzero requires a leader). The loader also checks farm/recruit/delivery/defense prerequisites, road closures, the final commission outcome and general identity. The inspector mirrors those relationships. Nested story containers are rejected.
 
-The current Story loader requires its canonical version-3 inner record; a legacy Village record is supported as a standalone Village/journal payload, not as an old Story container. The outer RVSL framing remains version 1. The Python inspector accepts journal generations; native direct `Story::load` and `Village::load` require generation 1.
+The current Story loader requires its canonical version-3 or version-4 inner record; a legacy Village record is supported as a standalone Village/journal payload, not as an old Story container. The outer RVSL framing remains version 1. The Python inspector accepts journal generations; native direct `Story::load` and `Village::load` require generation 1.
 
 ## Recovery and changes
 
-The 0.6 native chapter adds an `ALDER2 <recovery-content-sha256>` header, LF, the decimal byte length of the recovery state, LF, that exact state, and one complete generation-1 ALDER1 record. The nested Village remains version 3. A disabled recovery feature still writes ALDER1; new-game hosts enable ALDER2. Its state contains outcome/phase, sequential once-only choices and settlement ticks, occupied time, escaped identities, separate camp goods and issued allocations, work assignments and costs, consecutive recapture progress, and repair time. `Domain/Recovery.h` defines the canonical layout and validates all cross-record relationships. `Story::load` prepares a scratch candidate and commits only after canonical comparison. Unknown ALDER versions or recovery content hashes block journal writes; malformed records under the known hash can recover from an intact alternate slot. The Python inspector below remains scoped to Village 1/3 and ALDER1; use the native `StoryCodec`, `RecoveryTests` and `RecoveryInterface` for ALDER2 validation.
+The 0.6 native chapter adds an `ALDER2 <recovery-content-sha256>` header, LF, the decimal byte length of the recovery state, LF, that exact state, and one complete generation-1 ALDER1 record. The nested Village uses version 3 or 4 according to its workforce state. A disabled recovery feature still writes ALDER1; new-game hosts enable ALDER2. Its state contains outcome/phase, sequential once-only choices and settlement ticks, occupied time, escaped identities, separate camp goods and issued allocations, work assignments and costs, consecutive recapture progress, and repair time. `Domain/Recovery.h` defines the canonical layout and validates all cross-record relationships. `Story::load` prepares a scratch candidate and commits only after canonical comparison. Unknown ALDER versions or recovery content hashes block journal writes; malformed records under the known hash can recover from an intact alternate slot. The Python inspector is scoped to Village 1/3/4 and ALDER1. Recovery introduces cross-record camp inventories, allocations, costs and timers; the inspector does not duplicate those rules or claim partial checks establish validity.
+
+For ALDER2, Python first checks the outer RVSL length, generation and CRC, then reports `NATIVE VALIDATION REQUIRED` and exits 2. This is **not** a valid-save verdict or a corruption verdict. A broken outer record still exits 1. All fully inspected records passing yields exit 0; if a multi-file invocation contains any rejected record, exit 1 takes precedence over delegation. The inspector never edits a file or launches an engine.
+
+Use the production native codec for a complete recovery verdict: unpack the RVSL record, require `Status::Valid`, then call `disk::StoryCodec{}.decode(record.body, scratchStory)`. This also handles an outer journal generation greater than one; direct `Story::load` expects generation 1. Only `Status::Valid` constitutes a pass. `Status::Unsupported` protects newer formats, including future nested village/RVSL versions and different authored recovery hashes. `RecoveryTests`, `RecoveryInterface` and `StaffingCodec` exercise the actual rules; the latter covers occupied camp and recapture with workforce changes. Do not repair or rewrite a save as part of inspection.
+
+After running `Tools/Test-Portable.ps1` with the default output location, run `./Tests/build/InspectSave.exe <first.sav> <second.sav>` from the project root to perform that full native check on one or more journal files. The inspector reads each file independently. Compare generation numbers only after successful validation.
 
 Validate both slots completely, then move one scratch Village into the live world. On save, validate the proposed snapshot, write the alternate slot and read it back. The highest validated generation wins. A sole surviving valid record can restore even if the other slot is unreadable. Writes stop on unreadable slots, incompatible versions, conflicting equal generations, exhausted sequence or two damaged records. If only a damaged record and an unused slot exist, the first new save uses the unused slot.
 

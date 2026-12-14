@@ -1,5 +1,65 @@
 # Measured game performance
 
+## Unreal 0.7 · The Return Fare
+
+The first run at **4K** averaged **76.9–182.1 FPS** across individual views. At p95, 4/4 views met the 16.67 ms frame budget. At p99, 2/4 met it. The highest p99 was 287.55 ms in work-book. The longest single interval was 707.50 ms in officer.
+
+The repeat at **4K** averaged **95.9–127.7 FPS** across individual views. At p95, 2/4 views met the 16.67 ms frame budget. At p99, 0/4 met it. The highest p99 was 58.72 ms in work-book. The longest single interval was 67.22 ms in work-book.
+
+The **1440p** run averaged **187.9–273.9 FPS** across individual views. At p95, 4/4 views met the 16.67 ms frame budget. At p99, 4/4 met it. The highest p99 was 11.90 ms in work-book. The longest single interval was 25.65 ms in timber-yard.
+
+These are short, scripted, offscreen tests on the same PC. Background GPU use varies between runs. Treat the results as samples of this chapter. A sustained, interactive 60 FPS session and large battles need separate testing.
+
+| Pixels | Camera | Frames | Seconds | FPS | Mean ms | p50 ms | p95 ms | p99 ms | Max ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 3840 × 2160 | work-book | 385 | 5.00 | 76.9 | 13.00 | 6.72 | 11.77 | 287.55 | 308.23 |
+| 3840 × 2160 | timber-yard | 911 | 5.00 | 182.1 | 5.49 | 4.95 | 9.32 | 11.99 | 14.27 |
+| 3840 × 2160 | delivery | 907 | 5.00 | 181.3 | 5.51 | 4.96 | 9.04 | 12.18 | 28.50 |
+| 3840 × 2160 | officer | 640 | 5.00 | 127.9 | 7.82 | 5.79 | 10.57 | 42.01 | 707.50 |
+| 2560 × 1440 | work-book | 971 | 5.00 | 194.2 | 5.15 | 4.61 | 8.58 | 11.90 | 17.81 |
+| 2560 × 1440 | timber-yard | 940 | 5.00 | 187.9 | 5.32 | 5.14 | 8.71 | 11.00 | 25.65 |
+| 2560 × 1440 | delivery | 969 | 5.00 | 193.8 | 5.16 | 5.20 | 8.31 | 11.43 | 17.85 |
+| 2560 × 1440 | officer | 1,370 | 5.00 | 273.9 | 3.65 | 2.73 | 7.81 | 9.42 | 21.18 |
+| 3840 × 2160 | work-book (repeat) | 480 | 5.00 | 95.9 | 10.42 | 5.55 | 47.74 | 58.72 | 67.22 |
+| 3840 × 2160 | timber-yard (repeat) | 640 | 5.01 | 127.7 | 7.83 | 7.20 | 15.25 | 19.84 | 26.75 |
+| 3840 × 2160 | delivery (repeat) | 630 | 5.00 | 125.9 | 7.94 | 7.13 | 15.76 | 19.26 | 22.92 |
+| 3840 × 2160 | officer (repeat) | 544 | 5.01 | 108.7 | 9.20 | 8.37 | 17.87 | 21.52 | 22.62 |
+| 3840 × 2160 | overview | 734 | 5.00 | 146.7 | 6.82 | 6.71 | 11.49 | 12.88 | 21.48 |
+| 3840 × 2160 | village-close | 939 | 5.01 | 187.6 | 5.33 | 4.92 | 8.69 | 10.13 | 19.61 |
+| 3840 × 2160 | panorama | 764 | 5.01 | 152.5 | 6.56 | 6.60 | 10.69 | 13.34 | 14.73 |
+| 3840 × 2160 | crossing | 835 | 5.00 | 167.0 | 5.99 | 5.43 | 9.56 | 11.76 | 14.40 |
+
+### What ran
+
+A new chapter starts with six developed plots and 24 company members. The script builds another farm and moves Jonas to the timber yard. The Work Book holds simulation time. The yard view resumes simulation, then the delivery camera follows a loaded wagon with the HUD hidden. The script recruits one local and advances story time between views to reach the crossing for the lieutenant’s first-person view. The defense uses an abstract timer and supply rules. These captures do not measure a simulated enemy army.
+
+The separate village run uses four cameras at the beginning of the chapter with no staffing input. The panorama and crossing views hide the HUD.
+
+The Ryzen 9 9950X3D2 system has 64 GB RAM and a GeForce RTX 5090. The packaged Unreal 5.9.0 Win64 Development game uses offscreen D3D12, fixed native resolution, the bundled ultra preset, 100% screen percentage and VSync off. PNG sizes, hashes and four success markers per run were verified.
+
+Frame intervals use the Windows high-resolution clock between player controller ticks. The first camera warms up for at least five seconds and 30 frames, subsequent cameras for one second and 30 frames. Each camera then samples at least five seconds and 96 intervals. FPS equals samples divided by their total duration. Loading and the PNG write are excluded. Presentation latency, GPU-only time, low-end PCs and prolonged play remain unmeasured.
+
+### Memory and competing load
+
+- The 2160p workforce run reached 2,248 MiB of process working set. Across 14 whole-adapter samples, memory used ranged from 31,078 to 31,940 MiB and GPU utilization from 98% to 100% (median 99%).
+- The 1440p workforce run reached 1,384 MiB of process working set. Across 12 whole-adapter samples, memory used ranged from 29,979 to 31,171 MiB and GPU utilization from 80% to 100% (median 98%).
+- The 2160p workforce repeat run reached 1,653 MiB of process working set. Across 13 whole-adapter samples, memory used ranged from 16,367 to 31,362 MiB and GPU utilization from 63% to 100% (median 99%).
+- The 2160p village run reached 1,225 MiB of process working set. Across 13 whole-adapter samples, memory used ranged from 25,215 to 26,430 MiB and GPU utilization from 98% to 100% (median 99%).
+
+Working set is resident system memory. Adapter samples include all other applications, startup, warm-up and capture. They cannot isolate the game’s VRAM use. No other applications were stopped for this test.
+
+### Reproduce
+
+Use PowerShell 7 from the Unreal project root and the packaged Development folder. Choose a new results directory for each run and the same GPU lock for all runs. Omit `-WorkFrames` for the original village cameras.
+
+```powershell
+foreach ($height in 2160,1440) {
+    ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/crew-$height" -LockPath $Lease -Height $height -WorkFrames
+}
+```
+
+The verified input manifest for this package has SHA-256 `64f23ccbd73586296c961e7e1f252b5da1c3bbe4c8da1851fdc9c2aa808ab8ac`. The two host test scripts subsequently gained timeout cleanup. The only later change to the game source was removal of a trailing blank line.
+
 ## Alder Brook in Unreal 5.9 · Windows Development
 
 These measurements cover a new Return Fare chapter in the actual Windows package. The company has 24 starting members, the settlement has six starting worksites, and the camera visits the command view, village street, farms and crossing. People and clocks run throughout. No input or save operations are dispatched. The two final views hide the HUD. No battle or large army is active.

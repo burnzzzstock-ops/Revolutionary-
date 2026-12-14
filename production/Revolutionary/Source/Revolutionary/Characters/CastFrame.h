@@ -1,6 +1,7 @@
 #pragma once
 // Renderer input only. No simulation mutation, asset pointers or save fields.
 #include "Domain/Village.h"
+#include "WorkPaths.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -15,6 +16,7 @@ struct Figure {
     Point at;
     double initialYaw;
     bool working = true;
+    int lot = -1; // Stable worker ID lives in key. The job site can change.
 };
 struct Motion {
     int tick = -1;
@@ -80,7 +82,7 @@ inline void project(const Village &v, std::vector<Figure> &out, bool occupied=fa
     int paid = 0;
     for (size_t i = 0; i < v.buildings.size(); ++i) {
         const auto &b = v.buildings[i];
-        const int jobs = economy::assign(crew, b.kind);
+        const int jobs = economy::assign(crew, b.kind, b.target);
         if (jobs <= 0)
             continue;
         int active = jobs;
@@ -89,24 +91,13 @@ inline void project(const Village &v, std::vector<Figure> &out, bool occupied=fa
             active = std::clamp(total - paid, 0, jobs);
             paid = total;
         }
-        // One visible worker per staffed seat. Rows stop short of the building
+        // Identity follows the worker between plots.
         // and travel parallel to its frontage, with a pause at each endpoint.
         for (int j = 0; j < jobs; ++j) {
-            const int key = CivilBase + int(i) * 8 + j;
-            const int leg = b.kind == Kind::Farm ? 75 : b.kind == Kind::Lumber ? 60 : 40;
-            const int rest = b.kind == Kind::Workshop ? 56 : 30;
-            const int period = 2 * (leg + rest);
-            const int t = (v.ticks % period + (key * 37) % period) % period;
-            const int forward = t < leg + rest ? std::min(t, leg) : std::max(0, 2 * leg + rest - t);
+            const int key = CivilBase + v.laborOrder[crew.employed()-jobs+j];
             const bool working = j < active;
-            const double distance = ((working ? forward : 0) - .5 * leg) * Stride / Hz;
-            const double side = b.pos.y < 0 ? 1. : -1.;
-            const double y = b.pos.y + side * (4.15 + .83 * j);
-            out.push_back({key,
-                           Look::Civilian,
-                           {b.pos.x + distance, y},
-                           working ? (t < leg + rest ? 0. : 180.) : (-90. * side),
-                           working});
+            const auto path = workPath(b,j,key,v.ticks,working,Stride);
+            out.push_back({key,Look::Civilian,path.at,path.yaw,working,int(i)});
         }
     }
 }

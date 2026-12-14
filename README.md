@@ -1,6 +1,10 @@
 # Revolutionary
 
-**Play the Unreal 5.9 Windows build** with `Revolutionary.exe` or `Play 4K.cmd` on a 4K screen. Enter starts the story. Open a farm with **1**, then use **N** to hear the first petition. The arrow keys orbit and tilt the command camera. **F10** hides the desk and **Home** resets the camera. [Controls](production/Revolutionary/PLAY-WINDOWS.md) · [Build](production/Revolutionary/README.md) · [4K results](docs/PERFORMANCE.md).
+**Unreal 0.7 is the current Windows development build.** Its **J** Work Book shows actual crews, named civilian shifts, available hands and production shortages. Release a worker with **minus**, assign one with **equals**, then press **J** to see the selected site. **Esc** returns without moving the camera. Transferred workers keep their identities through saving, loading and local recruitment. [Work Book walkthrough and controls](production/Revolutionary/PLAY-WINDOWS.md).
+
+An animated two-horse draft team now accompanies the existing supply wagon in Unreal. Movement follows the wagon's journey and simulation clock, including pauses and route holds. The team is a visual representation of the delivery simulation. Animal needs and physical pulling are future work.
+
+Launch the verified Unreal 5.9 Windows package with `Revolutionary.exe`. Choose `Play 1440p.cmd` for steadier frame times on the test PC or `Play 4K.cmd` on a 4K screen. Enter starts the story, **1** opens a farm and **N** opens petitions. Arrow keys orbit and tilt, **F10** hides the desk and **Home** resets the camera. [Build](production/Revolutionary/README.md) · [Verification](docs/VALIDATION.md) · [Measured graphics results](docs/PERFORMANCE.md).
 
 **The village at work in Godot 0.6** brings named officers, working villagers and a two-horse supply wagon to Alder Brook. Press **V** to move workers between sites and **J** to inspect what the village repaired. The [integration decisions](docs/SLICE_DECISIONS.md) cover the founder, succession and regional travel. [Measured performance](docs/PERFORMANCE.md) covers the current 50-person crossing.
 
@@ -10,15 +14,15 @@ A single-player Revolutionary War game in development: build a colonial village 
 
 At the defense journal, **Evacuate to ridge camp** opens *After the Crossing*. Account for what your people carried out, assign scarce labor, retake the bridge and decide whose house gets a roof before winter. Withdrawal offers a shorter recovery. Save before committing to the defense. A company with no survivors needs a reload.
 
-This reference build includes 24 illustrated founding companions, six decisions, an independent command and a reply that can go against your wishes. The packaged Windows build uses twelve original Blender meshes. The [source kit](art/README.md) and [art importer](prototype/assets/README.md) reproduce the village. A fresh checkout uses procedural buildings until you generate the kit. The [Unreal project](production/Revolutionary/README.md) now contains the C++ chapter, village simulation and controller integration. The separate [Windows OpenGL preview](production/Revolutionary/Preview/README.md) runs this logic. The Win64 Unreal editor target compiled on 5.9.0 and in a separate 5.8.4 copy. The 5.9 chapter passed an in-memory test and the cooked Windows Development build produced native 4K gameplay frames. [Unreal controls and first steps](production/Revolutionary/PLAY-WINDOWS.md). See [verification and limitations](docs/VALIDATION.md) for the current engine status.
+The Godot reference includes 24 illustrated founding companions, six decisions, an independent command and a reply that can go against your wishes. Its packaged Windows build uses twelve original Blender meshes. The [source kit](art/README.md) and [art importer](prototype/assets/README.md) reproduce the village. A fresh checkout uses procedural buildings until you generate the kit. The [Unreal project](production/Revolutionary/README.md) contains the C++ chapter, village simulation and controller integration. The separate [Windows OpenGL preview](production/Revolutionary/Preview/README.md) shares the simulation and retains its own controls and saves. Its **J** key invokes relief. The Work Book is available in the Unreal interface.
 
-**Current design scope:** Manor Lords-like village and economic management is the main game. Battles take their personal stakes and posse atmosphere from The Patriot, with a Bannerlord-like band of at most **100 members** and a maximum major-battle target of **5,000 soldiers total across all factions**. Version 0.2 implements a named company, appointments, basic council policies and independent commissions. Generals recruit and report autonomously through campaign records; their armies are not yet visible in the world. Richer relationships, negotiation and family succession remain development targets.
+**Current design scope:** Manor Lords-like village and economic management is the main game. Battles take their personal stakes and posse atmosphere from The Patriot, with a Bannerlord-like band of at most **100 members** and a maximum major-battle target of **5,000 soldiers total across all factions**. Named companies, appointments, council policies and independent commissions are implemented. Generals recruit and report through campaign records. Visible autonomous armies, richer relationships, negotiation and live family succession remain development targets.
 
-The continuous Skyrim-like thirteen-colony world and seven starts remain the world direction. The current prototype provides a compressed continuous scaffold, not the completed historical landscape.
+The continuous Skyrim-like thirteen-colony world and seven starts remain the world direction. Godot supplies seven starts on a compressed continuous scaffold. Unreal 0.7 contains one village and its crossing, with fixed construction plots and a timed abstract defense. First-person play there provides officer movement and command. The larger world and individual battle simulation remain unfinished.
 
 **Second build target:** [Spawn development project](https://www.spawn.co/@burnzzz0/game-2@dev). Its separate Spawn 7 implementation is live in the dev room at commit `138c6776d9dc758ac309df801c2349f639ca0b96`: clean compile, 20 actual gameplay checks and pure-rule conservation checks passed. It includes the basic village, named band, officer control, supplies, council choices, independent commissions and a 16-raider encounter. Public publication has not occurred. [Controls and exact boundaries](docs/SPAWN_STATUS.md).
 
-## Play the prototype
+## Play the Godot 0.6 reference
 
 Use Godot **4.7.2**. Open `prototype/project.godot` and press F6/F5, or on Windows run:
 
@@ -52,7 +56,7 @@ Press **P** for Company & council. Inspect companions, appoint officers, set sup
 
 Extract the Windows ZIP completely and open Revolutionary.exe. The story and sandbox share one 0.6 slot with a previous-save backup. A missing 0.6 slot and backup allow resume from 0.5. Saving in 0.6 leaves the 0.5 file intact. Versions 0.2 and 0.3 share the same save slot and use schema 2. Saving from either replaces the slot. Older schema 1 saves are rejected. Saves normally live in Godot's per-user `app_userdata` directory. Test commands pass an explicit temporary save path.
 
-## Implemented
+## Implemented in the Godot reference
 
 - Seven selectable starts on one continuous **compressed terrain scaffold**, with no region-switch loading. Only the selected home village has detailed gameplay content.
 - Farms, timber and arms production; construction costs; workforce changes; local and outside recruitment.
@@ -66,11 +70,14 @@ Extract the Windows ZIP completely and open Revolutionary.exe. The story and san
 - Save/load including city state, cargo, battle state, officers and pending orders; validated data before applying a save.
 - Archived CPU simulation and GPU instancing stress tests for 15,000 primitive soldiers. These are technical history outside the current 5,000-total product scope, and do not establish full-game performance.
 
-## Still to build
+## Next priorities
 
-The full historical thirteen-colony landscape, terrain streaming, detailed cities and civilians, occupation/retreat/recapture, founder succession, richer relationships and political negotiation, visible autonomous armies and their tactical decision-making, formation selection/facing, authentic ballistics, artillery, cavalry, navigation around obstacles, finished art/animation/audio, and a complete historical/alternate-history campaign. The separately adapted Spawn implementation has its own verification status.
+1. Verify the packaged 0.7 Work Book, named worker transfer, draft team and save continuity at both camera scales.
+2. Make character loyalties and the effects of promises, shortages and wounds easier to read and act on.
+3. Improve battle feedback for orders, supply, pressure, wounds and retreat.
+4. Make people, horses, ground and buildings more realistic while measuring the cost at 1440p and 4K.
 
-The prototype intentionally uses compressed geography and simple procedural forms. It establishes connected systems and testable limits rather than claiming a complete world or finished production art.
+The [roadmap](docs/ROADMAP.md) keeps clock and family integration, adjoining settlements, streaming and the wider historical campaign behind this playable village work. Occupation and recapture already exist in the chapter. Broader resistance campaigns, visible independent armies, advanced tactics and finished art remain future work. Spawn has its own verification status.
 
 ## Design and Google production handoff
 

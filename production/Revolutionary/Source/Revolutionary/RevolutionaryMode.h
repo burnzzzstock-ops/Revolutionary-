@@ -4,6 +4,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerController.h"
 #include "Domain/Story.h"
+#include "Characters/DraftTeam.h"
 #include "RevolutionaryMode.generated.h"
 
 class ACameraActor;
@@ -33,6 +34,7 @@ protected:
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 private:
     rev::Story State;
+    rev::draft::FTeam Team;
     UPROPERTY(Transient) TObjectPtr<ACameraActor> ViewCamera;
     UPROPERTY(Transient) TObjectPtr<URevolutionaryDeskWidget> Desk;
     UPROPERTY(Transient) TObjectPtr<AActor> Stage;
@@ -47,11 +49,11 @@ private:
     bool bPointerMode = false, bCleanView = false;
     double Orbit = 0, Obliquity = .65;
     TArray<double> FrameSamples;
-    double PreviousFrameTime = 0;
+    double PreviousFrameTime = 0, SampleStarted = 0;
     uint32 DisplayMask = 0;
     int32 DisplayCount = -1;
     UPROPERTY(Transient) TObjectPtr<UVillageCastComponent> VillageCast;
-    bool bVillageFrame=false, bVillageFramePending=false, bVillageFrameDone=false;
+    bool bVillageFrame=false, bVillageFramePending=false, bVillageFrameDone=false, bWorkFrames=false;
     int32 VillageFrameIndex=0, VillageFrameWarmup=0, VillageFrameWidth=0, VillageFrameHeight=0;
     double VillageFrameStarted=0, VillageFramePhaseStarted=0;
     FString VillageFrameDirectory, VillageFramePath;

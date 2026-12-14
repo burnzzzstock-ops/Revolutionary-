@@ -9,6 +9,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Interface/UnrealStorySlots.h"
 #include "Private/Tests/StorySmoke.h"
+#include "Private/Tests/ShiftSmoke.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -54,7 +55,8 @@ void ARevolutionaryController::BeginPlay()
 {
     Super::BeginPlay();
     if (!IsLocalController()) return;
-    bVillageFrame=FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
+    bWorkFrames=FParse::Param(FCommandLine::Get(),TEXT("WorkFrames"));
+    bVillageFrame=bWorkFrames || FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
     if (bVillageFrame)
     {
         VillageFrameStarted=VillageFramePhaseStarted=FPlatformTime::Seconds();
@@ -92,12 +94,59 @@ void ARevolutionaryController::BeginPlay()
     SetView(0);
     DrawVillage();
     UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_STAGE_READY members=%d"),State.count());
+    FString TestId;
+    const bool Writing=FParse::Value(FCommandLine::Get(),TEXT("WorkSave="),TestId);
+    if(Writing || FParse::Value(FCommandLine::Get(),TEXT("WorkRestore="),TestId))
+    {
+        // Two separate game processes can exercise a verified round trip. Never address player slots.
+        FGuid Parsed;
+        bool Ok=FGuid::ParseExact(TestId,EGuidFormats::Digits,Parsed) && Parsed.IsValid();
+        if(Ok)
+        {
+            rev::disk::UnrealStorySlots Slots(FString(TEXT("RevShiftTest_"))+Parsed.ToString(EGuidFormats::Digits)+TEXT("_"));
+            rev::disk::StoryJournal<rev::disk::UnrealStorySlots> Journal(Slots);
+            using rev::disk::Result;
+            if(Writing)
+            {
+                Ok=Slots.read(0).status==rev::disk::Status::Missing &&
+                   Slots.read(1).status==rev::disk::Status::Missing &&
+                   Journal.save(State)==Result::Saved && rev::desk::shiftSnapshot(State,Desk->SmokeDesk()) &&
+                   Journal.save(State)==Result::Saved;
+            }
+            else
+            {
+                rev::Story Expected,Older;
+                rev::desk::StoryDesk Script;
+                Ok=Journal.restore(Older,true)==Result::Previous && Older.save()==State.save() &&
+                   Journal.restore(State)==Result::Loaded && rev::desk::shiftSnapshot(Expected,Script) &&
+                   State.save()==Expected.save() && State.workerAt(2,3)==3 &&
+                   State.find(25) && State.find(25)->name==State.civilianName(10) &&
+                   State.wagon>0 && State.cargo.food>0 && State.delay>0;
+                if(Ok)
+                {
+                    Desk->ResetDesk();
+                    Ok=rev::desk::completeDelivery(State,Desk->SmokeDesk()) &&
+                       rev::desk::completeDelivery(Expected,Script) && State.save()==Expected.save();
+                }
+            }
+        }
+        UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_SHIFT_%s_%s hand=%d staff=%d wagon=%d tick=%d"),
+            Writing?TEXT("SAVE"):TEXT("RESTORE"),Ok?TEXT("PASS"):TEXT("FAIL"),State.workerAt(2,3),
+            State.handsAt(0),State.wagon,State.ticks);
+        FPlatformMisc::RequestExitWithStatus(false,Ok?0:1,TEXT("Shift journal test"));
+        return;
+    }
     if (bVillageFrame)
     {
         // Enter the fresh in-memory chapter through the real HUD; never read a save.
         if (!Desk->SmokeDesk().key(State,"Enter") || Desk->AtTitle())
         {
             FinishVillageFrame(13,TEXT("Fresh chapter HUD did not leave its title screen."));
+            return;
+        }
+        if(bWorkFrames && !rev::desk::openShifts(State,Desk->SmokeDesk()))
+        {
+            FinishVillageFrame(21,TEXT("Work book transfer failed."));
             return;
         }
         VillageFrameDirectory=FPaths::ConvertRelativePathToFull(FPaths::Combine(
@@ -253,6 +302,7 @@ void ARevolutionaryController::SetupStage()
     Grove.Commit(Stage.Get(),FieldMaterial.Get());
     DynamicPieces.Add(Piece(TEXT("Cube"),{},.78,{3.4,1.6,1.5},0x754726,0,TEXT("SupplyWagon")));
     DynamicPieces.Add(Piece(TEXT("Cube"),{},.68,{3.4,1.6,1.25},0x98734e,0,TEXT("SupplyWagonEmpty")));
+    Team.Setup(Stage.Get(),FieldMaterial.Get());
     VillageCast=NewObject<UVillageCastComponent>(Stage.Get());
     VillageCast->RegisterComponent();
     VillageCast->Prepare();
@@ -310,6 +360,8 @@ void ARevolutionaryController::DrawVillage()
     const double Heading=State.wagon<rev::Hz*22?0.:180.;
     MovePiece(0,State.wagonPosition(),.78,Loaded,Heading);
     MovePiece(1,State.wagonPosition(),.68,!Loaded,Heading);
+    const auto Cart=State.wagonPosition();
+    Team.Update(Cart.x,Cart.y,Heading,State.ticks,State.wagon);
     VillageCast->Present(State,State.occupied());
 }
 void ARevolutionaryController::ReadActions()
@@ -347,6 +399,16 @@ void ARevolutionaryController::ReadActions()
         return;
     }
     Desk->UpdateDesk(*this,State,true);
+    const int FocusLot=Desk->SmokeDesk().takeFocusLot();
+    if (FocusLot>=0 && FocusLot<int(State.buildings.size()))
+    {
+        if(State.officer) State.control(0);
+        const auto& Lot=State.buildings[FocusLot];
+        Focus=Lot.pos;
+        if(Lot.kind==rev::Kind::Farm && Focus.x < -21.) Focus.x-=10.;
+        else if(Lot.kind!=rev::Kind::House) Focus.y+=Focus.y>0?-2.:2.;
+        Height=16; Orbit=Focus.y>0?165.:-15.; Obliquity=.95;
+    }
     if (Desk->ConsumedDeskInput() || Desk->HoldsClock()) return;
     if (!State.officer && WasInputKeyJustPressed(EKeys::RightMouseButton) && !Desk->BlocksWorldPointer())
     {
@@ -414,6 +476,12 @@ void ARevolutionaryController::SetView(float Seconds)
             if (WasInputKeyJustPressed(EKeys::Home)) { Focus={-3,0}; Height=59; Orbit=0; Obliquity=.65; }
             if (WasInputKeyJustPressed(EKeys::MouseScrollUp)) Height=FMath::Max(12.,Height-5.);
             if (WasInputKeyJustPressed(EKeys::MouseScrollDown)) Height=FMath::Min(90.,Height+5.);
+        }
+        if (bWorkFrames && VillageFrameIndex==2)
+        {
+            Focus=State.wagonPosition();
+            Focus.x+=.9;
+            Height=6.2; Obliquity=1.27; Orbit=-26;
         }
         ViewCamera->GetCameraComponent()->SetFieldOfView(70);
         const FVector Aim=WorldPoint(Focus,0);
@@ -506,7 +574,41 @@ void ARevolutionaryController::TickVillageFrame()
         ++VillageFrameIndex;
         VillageFrameWarmup=0;VillageFramePhaseStarted=Now;
         FrameSamples.Reset();PreviousFrameTime=0;
-        if (VillageFrameIndex==1) { Focus={7,-1}; Height=20; }
+        if(bWorkFrames)
+        {
+            auto& Model=Desk->SmokeDesk();
+            if(VillageFrameIndex==1)
+            {
+                if(!Model.key(State,"J") || Model.takeFocusLot()!=2)
+                {
+                    FinishVillageFrame(22,TEXT("Work site camera not requested."));
+                    return;
+                }
+                Focus={17.,13.}; Height=16; Obliquity=.95; Orbit=165.;
+            }
+            else if(VillageFrameIndex==2)
+            {
+                if(!rev::desk::beginDelivery(State,Model))
+                {
+                    FinishVillageFrame(23,TEXT("Dispatch did not start."));
+                    return;
+                }
+                bCleanView=true;
+                Desk->SetVisibility(ESlateVisibility::Hidden);
+            }
+            else
+            {
+                if(!rev::desk::completeDelivery(State,Model))
+                {
+                    FinishVillageFrame(24,TEXT("Crossing arrival or handoff failed."));
+                    return;
+                }
+                bCleanView=false;
+                Desk->SetVisibility(ESlateVisibility::HitTestInvisible);
+            }
+            Desk->UpdateDesk(*this,State,false);
+        }
+        else if (VillageFrameIndex==1) { Focus={7,-1}; Height=20; }
         else
         {
             bCleanView=true;
@@ -538,8 +640,9 @@ void ARevolutionaryController::TickVillageFrame()
     const double WarmSeconds=VillageFrameIndex==0?5.:1.;
     if (VillageFrameWarmup<30 || Now-VillageFramePhaseStarted<WarmSeconds) return;
     if (PreviousFrameTime>0.) FrameSamples.Add((Now-PreviousFrameTime)*1000.);
+    else SampleStarted=Now;
     PreviousFrameTime=Now;
-    if (FrameSamples.Num()<96 || Now-VillageFramePhaseStarted<WarmSeconds+5.) return;
+    if (FrameSamples.Num()<96 || Now-SampleStarted<5.) return;
     FrameSamples.Sort();
     const int32 Count=FrameSamples.Num();
     double Total=0.;
@@ -548,7 +651,8 @@ void ARevolutionaryController::TickVillageFrame()
         VillageFrameIndex,Count,Total/Count,FrameSamples[(Count-1)/2],FrameSamples[(Count*95-1)/100],
         FrameSamples[(Count*99-1)/100],FrameSamples.Last(),1000.*Count/Total);
     const TCHAR* Names[]={TEXT("overview.png"),TEXT("village-close.png"),TEXT("panorama.png"),TEXT("crossing.png")};
-    VillageFramePath=FPaths::Combine(VillageFrameDirectory,Names[VillageFrameIndex]);
+    const TCHAR* WorkNames[]={TEXT("work-book.png"),TEXT("timber-yard.png"),TEXT("delivery.png"),TEXT("officer.png")};
+    VillageFramePath=FPaths::Combine(VillageFrameDirectory,bWorkFrames?WorkNames[VillageFrameIndex]:Names[VillageFrameIndex]);
     if (IFileManager::Get().FileExists(*VillageFramePath))
     {
         FinishVillageFrame(19,TEXT("Refusing to overwrite an existing capture."));

@@ -1,5 +1,6 @@
 #include "StoryDesk.h"
 #include "FieldStatus.h"
+#include "WorkBook.h"
 #include <sstream>
 #include <utility>
 
@@ -403,6 +404,8 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
     PageArt a{{}, mx, my};
     if (atTitle())
         titlePage(a);
+    else if (panel == Page::Jobs)
+        jobs::paint(a, s, workLot, workSeat);
     else if (panel == Page::Ledger)
         ledger(a, s);
     else if (panel != Page::Village) {
@@ -448,8 +451,9 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
                 a.button({759, y + 8, 137, 34}, "Y", "Ledger");
             a.button({906, y + 8, 147, 34}, "N", current ? "Ledger" : retreat ? "Retreat" : "Petitions");
             a.button({1061, y + 8, 146, 34}, "I", "Records");
+            a.button({1061, y + 62, 146, 34}, "J", "Jobs");
             const auto objective = current ? recoveryHint(s) : s.objective();
-            a.prose(420, y + 50, 787,
+            a.prose(420, y + 50, 618,
                     !objective.empty()     ? objective
                     : s.page < 6           ? "A petition awaits your decision."
                     : s.leader && !s.reply ? "Send a letter to the independent command."
@@ -472,6 +476,44 @@ void StoryDesk::open(const Story &s, Page next) {
         next = Page::Ledger;
     expectedEvent = next == Page::Ledger ? s.recovery.event : -1;
     panel = next;
+}
+bool StoryDesk::jobsKey(Story &s, const Text &k) {
+    const int count = int(s.buildings.size());
+    workLot = count ? std::clamp(workLot, 0, count - 1) : 0;
+    if (k == "J" || k == "Esc") {
+        if (k == "J" && count) focusLot = workLot;
+        open(s, Page::Village);
+        return true;
+    }
+    if (k == "N" || k == "I") {
+        open(s, k == "N" ? Page::Petition : Page::Records);
+        return true;
+    }
+    if (!count) return true;
+    if (k == "Left" || k == "Right") {
+        workLot = std::clamp(workLot + (k == "Left" ? -1 : 1), 0, count - 1);
+        workSeat = std::clamp(workSeat, 0, std::max(0, economy::plan(s.buildings[workLot].kind).jobs - 1));
+    } else if (k == "Up" || k == "Down") {
+        workSeat = std::clamp(workSeat + (k == "Up" ? -1 : 1), 0,
+            std::max(0, economy::plan(s.buildings[workLot].kind).jobs - 1));
+    } else if (k == "Minus" || k == "Equals") {
+        const bool fill = k == "Equals";
+        const auto reason = jobs::refusal(s, workLot, fill);
+        if (!reason.empty()) {
+            notice = reason;
+            return true;
+        }
+        const int hands = s.handsAt(workLot);
+        const int oldId = fill ? s.nextVolunteer() : s.workerAt(workLot, hands - 1);
+        if (s.setStaffing(workLot, hands + (fill ? 1 : -1))) {
+            const int id = fill ? s.workerAt(workLot, hands) : oldId;
+            notice = (id ? s.civilianName(id) : "The worker") +
+                (fill ? " joined this shift." : " was released from this shift.");
+            workSeat = std::clamp(fill ? hands : hands - 2, 0,
+                std::max(0, economy::plan(s.buildings[workLot].kind).jobs - 1));
+        } else notice = s.message.empty() ? "This work assignment is currently locked." : s.message;
+    }
+    return true;
 }
 bool StoryDesk::ledgerKey(Story &s, const Text &k) {
     if (k == "Esc" || k == "N") {
@@ -528,6 +570,13 @@ bool StoryDesk::key(Story &s, const Text &k) {
             s.enableRecovery();
             reset();
         }
+        return true;
+    }
+    if (panel == Page::Jobs)
+        return jobsKey(s, k);
+    if (k == "J" && !field.reviewing()) {
+        focusLot = -1;
+        open(s, Page::Jobs);
         return true;
     }
     if (panel == Page::Ledger)
@@ -655,6 +704,14 @@ bool StoryDesk::key(Story &s, const Text &k) {
 bool StoryDesk::click(Story &s, float x, float y) {
     const auto frame = paint(s, x, y);
     if (const auto *b = frame.hit(x, y)) {
+        if (panel == Page::Jobs && (b->act == Act::JobLot || b->act == Act::JobSeat)) {
+            notice.clear();
+            if (b->act == Act::JobLot) {
+                workLot = b->id;
+                workSeat = std::clamp(workSeat, 0, std::max(0, economy::plan(s.buildings[workLot].kind).jobs - 1));
+            } else workSeat = b->id;
+            return true;
+        }
         if (!b->key.empty())
             return key(s, b->key);
         if (panel == Page::Village && !s.occupied())

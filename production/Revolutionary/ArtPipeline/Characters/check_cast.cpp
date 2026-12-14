@@ -27,7 +27,12 @@ int main() {
     project(v, frame);
     REQUIRE(record == v.save());
     REQUIRE(count(Look::Officer) == 2 && count(Look::Militia) == 22 && count(Look::British) == 0);
-    REQUIRE(count(Look::Civilian) == 14 && has(CivilBase) && !has(CivilBase + 32));
+    REQUIRE(count(Look::Civilian) == 14 && has(CivilBase+1) && !has(CivilBase+15));
+    REQUIRE(v.setStaffing(2,3) && v.setStaffing(0,2) && v.setStaffing(2,4));
+    project(v,frame);
+    REQUIRE(v.workerAt(2,3)==3 && !has(CivilBase+10) && has(CivilBase+3));
+    for(const auto& f:frame) if(f.key==CivilBase+3) REQUIRE(f.lot==2);
+    REQUIRE(v.load(record));
     project(v,frame,true);
     REQUIRE(count(Look::Civilian)==0 && count(Look::Militia)==22 && count(Look::Officer)==2);
     REQUIRE(record==v.save());
@@ -56,7 +61,7 @@ int main() {
     v.carry.funds = 0;
     project(v, frame);
     for (auto &p : frame)
-        if (p.key >= CivilBase + 24 && p.key < CivilBase + 28)
+        if (p.lot==3)
             REQUIRE(!p.working);
     v.town.funds = 9;
     v.town.timber = 0;
@@ -65,7 +70,7 @@ int main() {
     project(v, frame);
     for (auto &p : frame)
         if (p.key >= CivilBase)
-            REQUIRE(p.working == (p.key >= CivilBase + 8));
+            REQUIRE(p.working == (p.lot>0));
     REQUIRE(v.load(record));
     // Compare the display with the next-second economic report over varying job orders, budgets and labor.
     for (int n = 0; n < 96; ++n) {
@@ -88,7 +93,7 @@ int main() {
         for (auto &f : frame) {
             REQUIRE(seen.insert(f.key).second);
             if (f.key >= CivilBase) {
-                size_t lot = (f.key - CivilBase) / 8;
+                const size_t lot = size_t(f.lot);
                 REQUIRE(lot < test.buildings.size() && test.buildings[lot].kind != Kind::House);
                 if (test.buildings[lot].kind == Kind::Workshop && f.working)
                     ++paid;

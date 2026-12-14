@@ -17,6 +17,7 @@
 #undef near // Win32 segmented-pointer macro collides with recovery::near.
 #endif
 #include "Domain/Story.h"
+#include "Interface/StoryJournal.h"
 #include "Scene.h"
 #include "Overlay.h"
 #include "Audio.h"
@@ -55,7 +56,7 @@ struct App {
     string error;
     bool modal() const {return help || journal || records || title;}
     size_t houses=0;
-    wstring path,legacy;
+    wstring path,legacy,original;
     string journalNotice;
     int journalEvent=-1;
     bool history=false;
@@ -82,14 +83,52 @@ struct App {
         if(!n||n>=32768)return false;
         wstring folder=wstring(root)+L"\\Revolutionary";
         if(!CreateDirectoryW(folder.c_str(),nullptr)&&GetLastError()!=ERROR_ALREADY_EXISTS)return false;
-        legacy=folder+L"\\ReturnFare-v1.sav";
-        path=folder+L"\\ReturnFare-v2.sav";
+        original=folder+L"\\ReturnFare-v1.sav";
+        legacy=folder+L"\\ReturnFare-v2.sav";
+        path=folder+L"\\ReturnFare-v3.sav";
         return true;
+    }
+    static bool readFile(const wstring& from,string& data) {
+        HANDLE file=CreateFileW(from.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+        if(file==INVALID_HANDLE_VALUE)return false;
+        LARGE_INTEGER bytes{};DWORD got=0;
+        bool ok=GetFileSizeEx(file,&bytes)&&bytes.QuadPart>0&&bytes.QuadPart<32*1024*1024;
+        if(ok) {
+            data.resize((size_t)bytes.QuadPart);
+            ok=ReadFile(file,data.data(),(DWORD)data.size(),&got,nullptr)&&got==data.size();
+        }
+        CloseHandle(file);
+        return ok;
+    }
+    wstring restorePath() const {
+        if(path.empty())return {};
+        // An existing newer slot is authoritative even when it cannot be read.
+        // Legacy paths are opened read-only, and only genuinely absent paths
+        // allow trying an older generation.
+        for(const auto* slot:{&path,&legacy,&original}) {
+            if(slot->empty())continue;
+            if(GetFileAttributesW(slot->c_str())!=INVALID_FILE_ATTRIBUTES)return *slot;
+            const DWORD error=GetLastError();
+            if(error!=ERROR_FILE_NOT_FOUND&&error!=ERROR_PATH_NOT_FOUND)return *slot;
+        }
+        return {};
     }
     bool persist() {
         if(path.empty())return false;
         string data=g.save(); rev::Story candidate;
         if(data.empty()||!candidate.load(data))return false;
+        const DWORD existing=GetFileAttributesW(path.c_str());
+        if(existing!=INVALID_FILE_ATTRIBUTES) {
+            string previous;
+            if(!readFile(path,previous))return false;
+            const auto record=rev::disk::unpack(previous);
+            if(record.status==rev::disk::Status::Unsupported)return false;
+            if(record.status==rev::disk::Status::Valid &&
+               rev::disk::StoryCodec{}.decode(record.body,candidate)==rev::disk::Status::Unsupported)return false;
+        } else {
+            const DWORD error=GetLastError();
+            if(error!=ERROR_FILE_NOT_FOUND&&error!=ERROR_PATH_NOT_FOUND)return false;
+        }
         wstring temp=path+L"."+std::to_wstring(GetCurrentProcessId())+L".new";
         HANDLE file=CreateFileW(temp.c_str(),GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
         if(file==INVALID_HANDLE_VALUE)return false;
@@ -101,23 +140,13 @@ struct App {
         return ok;
     }
     bool hasSave() const {
-        return GetFileAttributesW(path.c_str())!=INVALID_FILE_ATTRIBUTES ||
-            (!legacy.empty() && GetFileAttributesW(legacy.c_str())!=INVALID_FILE_ATTRIBUTES);
+        return !restorePath().empty();
     }
     bool restore() {
         if(path.empty())return false;
-        const bool old=!legacy.empty() && GetFileAttributesW(path.c_str())==INVALID_FILE_ATTRIBUTES && GetLastError()==ERROR_FILE_NOT_FOUND;
-        HANDLE file=CreateFileW((old?legacy:path).c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
-        if(file==INVALID_HANDLE_VALUE)return false;
-        LARGE_INTEGER bytes{}; DWORD got=0;
-        bool ok=GetFileSizeEx(file,&bytes)&&bytes.QuadPart>0&&bytes.QuadPart<32*1024*1024;
+        const wstring from=restorePath();
         string data;
-        if(ok) {
-            data.resize((size_t)bytes.QuadPart);
-            ok=ReadFile(file,data.data(),(DWORD)data.size(),&got,nullptr)&&got==data.size();
-        }
-        CloseHandle(file);
-        if(!ok||!g.load(data))return false;
+        if(from.empty()||!readFile(from,data)||!g.load(data))return false;
         if(!g.recovery.enabled)g.enableRecovery();
         history=false;journalEvent=g.recovery.event;
         houses=0;remainder=0;resetCamera();

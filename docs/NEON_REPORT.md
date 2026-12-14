@@ -1,6 +1,6 @@
-# Neon work report · Revolutionary 0.6
+# Neon work report · Revolutionary 0.7
 
-Eleven bounded jobs ran through the local Antigravity client using the existing Google allowance. The two portrait sheets, 24 civilian lines, the village painting and the refuge painting are in the Godot reference game. The image tool reported Nano Banana without a more specific image model ID.
+Twelve bounded jobs ran through the local Antigravity client using the existing Google allowance. The two portrait sheets, 24 civilian lines, the village painting and the refuge painting are in the Godot reference game. The image tool reported Nano Banana without a more specific image model ID.
 
 | Job | Review and integration |
 | --- | --- |
@@ -23,10 +23,12 @@ The seventh job compared the three 0.5 images with the journal code and flagged 
 
 11. Gemini 4 Neon High inspected the first three Unreal 4K captures and the Windows guide. It spotted that the guide called the right panel “supply” while the HUD says “Field command”. The revised instructions name the three monitored rows and explain how X changes function when the road opens. The review also flagged the rigid 4-by-6 standing group for a future animation pass.
 
+12. Gemini 4 Neon High reviewed four native 4K images with the Windows guide. It identified an ambiguity in the retreat shortcut. The live desk code confirms that **N** opens a choice, **Esc** resumes defense and either **Y** or **U** commits to a different withdrawal. The packaged guide now explains the distinction. The Work Book shows Jonas as fourth on the shift but only three people are clearly visible in the yard image. A character can walk behind the shed. The guide explains how to rotate the camera and identify the shift. The camera still needs a way to follow the selected worker by name. The wagon still needs a driver, and the officer view needs a clearer indication of the objective time.
+
 ## Antigravity branch
 
 The external mailbox patch reproduced commit f97f0ac locally. GitHub assigned [21ffe54](https://github.com/burnzzzstock-ops/Revolutionary-/commit/21ffe549dcead8e15c0c9e7e24f05a38aa2c28cb) to the same tree and parent on [feat/locked-decisions-v06](https://github.com/burnzzzstock-ops/Revolutionary-/tree/feat/locked-decisions-v06). All eleven portable C++ programs passed, including 68 checks for the proposed rules. Three Windows release tests errored on that snapshot. It lacks the runtime notices, and one new preflight fixture uses a folder before creating it. A private combination with the notices, a created test folder and both test lists passed thirteen portable programs and twenty-one packaging tests. The feature branch remains an exact content reference. Reconcile the overlapping family and time rules before integration. Keep 5.8 in a separate copy.
 
 ## Next assignment
 
-Review the packaged 4K village with the desk open and hidden. Identify a single visible work assignment and follow that person from the house to the job. Compare the work site, company roster and saved assignment. Return one reproducible discrepancy or a tested improvement with before and after frames. Preserve the shared names, membership and existing saves. No additional job is scheduled by this report.
+Review an in-game marker that follows the selected worker through a plot change and clears after recruitment. Check the marker from both sides of the roof, with clean view enabled and after reloading. Separately, compare a personal council promise with its effect on a named household and a companion. Report a reproducible issue or a measured improvement. No job is scheduled by this report.

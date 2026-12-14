@@ -1,4 +1,18 @@
-# Prototype validation
+# Game validation
+
+## Unreal 0.7 · The Return Fare
+
+The Windows Development ZIP contains 47 files, including a launch guide and optional 4K and 1440p launchers. SHA-256 is `e8dd5cbd08f8cd0649ea0683da178a640b367c0cd4c69942b58c7d5b258450b8`. All original archive files matched the final folder. Every compressed entry was read back and compared by SHA-256. The local game and ZIP are development copies.
+
+**Build.** Unreal 5.9.0 validated the project and 13 imported kit assets. Four automation tests passed for independent command, the story, workforce continuity and village round trips. A prior cook failed when the local Zen service returned HTTP 507. A clean run used a different local drive for the build and a process-specific Zen cache. It passed cook, archive inventory and receipt verification. No permanent engine settings changed. A separate copy of the 0.7 editor target also compiled under UE 5.8. Only UE 5.9 ran the package and rendering checks.
+
+**Runtime.** Four separate launches through the packaged Windows bootstrap passed with a temporary profile and rendering disabled. The chapter and cast tests ran first. The third run saved a starting chapter, then a changed chapter with Jonas Fiske assigned to the timber yard, a local recruit, a moving loaded wagon and a pending order. The fourth restored both generations, compared the full state with an independent replay and proceeded to the lieutenant at the crossing. These tests issue desk commands in code. They do not exercise physical keyboard input.
+
+**Rendering.** The packaged D3D12 test recorded the Work Book, staffed yard, moving team and officer at 3840 × 2160 and 2560 × 1440. Each camera has at least five measured seconds after warm-up. See [timings and scope](PERFORMANCE.md) and [reproduction steps](../production/Revolutionary/README.md).
+
+**Portable checks.** All 18 C++17 programs passed, including 238 workforce assertions, 17,680 stress states, 15,340 Work Book checks and 124 work paths over 521 frames each. The compatibility suite reached 288 checks with pre-change fixtures. The standalone inspector accepted six expected records and rejected the deliberately damaged recovery record. Separately, 26 packaging tests and 80 preview save checks passed. Godot and the preview retain their own save locations.
+
+**Limits.** One village, fixed building sites and an economy-driven, timed defense. The camera can enter the officer's view. Detailed enemy encounters, a persistent founding family in the live campaign and intercolonial travel remain future work.
 
 ## Version 0.6 · The village at work
 

@@ -76,6 +76,7 @@ bool playAndRecover() {
     Session first;
     auto& v = first.village;
     CHECK(first.load(store)==Result::Empty && !store.writes);
+    CHECK(disk::unpack(v.save()).body.find("RV-VILLAGE 3 ")==0);
     CHECK(first.click(Act::Farm) && first.key("R") && first.click(Act::Outside));
     CHECK(v.count()==26 && v.workers()==71 && v.buildings.size()==7 && v.town.funds==226);
     CHECK(first.key("V") && v.priority==1);
@@ -87,7 +88,8 @@ bool playAndRecover() {
     CHECK(!v.ticks && v.cooldown==30*Hz && v.forces.empty());
     const auto unsignedState = v.save();
     CHECK(first.save(store)==Result::Saved && store.read(0).generation==1);
-    CHECK(store.read(0).body.find("RV-VILLAGE 3 ")==0); // no nested record header
+    CHECK(store.read(0).body.find("RV-VILLAGE 4 ")==0); // local muster now persists the worker register
+    CHECK(v.find(25) && v.find(25)->name==v.civilianName(v.laborOrder.back()));
     CHECK(first.load(store)==Result::Loaded && !first.desk.holdsClock() && !first.desk.reviewing());
     CHECK(!first.key("Enter") && v.save()==unsignedState); // no stale confirmation
 

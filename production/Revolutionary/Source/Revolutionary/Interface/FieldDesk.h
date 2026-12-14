@@ -25,7 +25,8 @@ struct Ink {
 enum class Act {
     Farm, Lumber, Workshop, House, Local, Outside, Defend, CrossingOrder, Recall,
     Lieutenant, Sergeant, Return, Pause, Slow, Book, Select, Prev, Next,
-    PromoteLt, PromoteSgt, Review, Cancel, Sign, Harvest, Levy, Relief, Fund, ForcePrev, ForceNext, Priority, Reopen, Chapter
+    PromoteLt, PromoteSgt, Review, Cancel, Sign, Harvest, Levy, Relief, Fund, ForcePrev, ForceNext, Priority, Reopen, Chapter,
+    JobLot, JobSeat
 };
 struct Button {
     Bounds box;

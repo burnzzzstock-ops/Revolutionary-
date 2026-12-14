@@ -51,13 +51,13 @@ Invoke-PortableCompiler -Arguments ($flags + @('-c', (Join-Path $source 'Interfa
 $storyObject = Join-Path $build 'StoryDesk.o'
 Invoke-PortableCompiler -Arguments ($flags + @('-c', (Join-Path $source 'Interface\StoryDesk.cpp'), '-o', $storyObject))
 
-foreach ($name in @('VillageTests', 'Stress', 'DeskJournal', 'Generals', 'Continuity', 'StoryTests', 'StoryInterface', 'CarriedInventory', 'RecoveryTests', 'RecoveryInterface', 'ClockTests', 'FamilyTests')) {
+foreach ($name in @('Workforce', 'WorkforceStress', 'StaffingCodec', 'DraftTeamTests', 'WorkPathsTests', 'WorkBookTests', 'VillageTests', 'Stress', 'DeskJournal', 'Generals', 'Continuity', 'StoryTests', 'StoryInterface', 'CarriedInventory', 'RecoveryTests', 'RecoveryInterface', 'ClockTests', 'FamilyTests')) {
     Write-Output "Running $name"
     $exe = Join-Path $build "$name.exe"
     $inputs = @((Join-Path $tests "$name.cpp"))
     # Domain candidates compile independently; they do not enable new runtime rules.
     if ($name -notin @('ClockTests','FamilyTests')) { $inputs += $villageObject }
-    if ($name -in @('StoryInterface','RecoveryInterface')) { $inputs += @($deskObject, $storyObject) }
+    if ($name -in @('StoryInterface','RecoveryInterface','Workforce','WorkBookTests')) { $inputs += @($deskObject, $storyObject) }
     if ($name -eq 'DeskJournal') { $inputs += $deskObject }
     Invoke-PortableCompiler -Arguments ($flags + $inputs + @('-static', '-o', $exe))
     if ($name -eq 'CarriedInventory') {
@@ -67,7 +67,8 @@ foreach ($name in @('VillageTests', 'Stress', 'DeskJournal', 'Generals', 'Contin
     }
     if ($LASTEXITCODE -ne 0) { throw "$name failed with exit code $LASTEXITCODE" }
 }
+$inspector = Join-Path $build 'InspectSave.exe'
+Invoke-PortableCompiler -Arguments ($flags + @((Join-Path $tests 'InspectSave.cpp'), $villageObject, '-static', '-o', $inspector))
+& $inspector (Join-Path $project 'Schemas/interrupted.sav') (Join-Path $project 'Schemas/succession.sav')
+if ($LASTEXITCODE -ne 0) { throw 'Native save inspection failed.' }
 Write-Output 'PASS | All portable test programs completed.'
-
-
-

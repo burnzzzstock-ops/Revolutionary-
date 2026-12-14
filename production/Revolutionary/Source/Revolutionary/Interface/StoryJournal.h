@@ -6,6 +6,35 @@ namespace rev::disk {
 // Only the outer ALDER record gets a rotating generation. Its nested Village
 // record stays byte-identical to the chapter runtime and preview.
 struct StoryCodec {
+    // The outer story version can stay supported while its embedded village
+    // belongs to a newer build. Propagate that status before any slot rotation.
+    Status nestedVillageStatus(const std::string& body) const {
+        std::string chapter=body;
+        if(body.compare(0,7,"ALDER2 ")==0) {
+            const auto first=body.find('\n');
+            if(first==std::string::npos) return Status::Invalid;
+            const auto end=body.find('\n',first+1);
+            if(end==std::string::npos || end-first>8) return Status::Invalid;
+            const auto text=body.substr(first+1,end-first-1);
+            std::istringstream length(text); size_t bytes=0;
+            if(!(length>>bytes) || text!=std::to_string(bytes) || bytes>65536 ||
+                bytes>body.size()-end-1) return Status::Invalid;
+            const auto inner=unpack(body.substr(end+1+bytes));
+            if(inner.status!=Status::Valid) return inner.status;
+            if(inner.generation!=1) return Status::Invalid;
+            chapter=inner.body;
+        }
+        if(chapter.compare(0,5,"ALDER")==0 && chapter.compare(0,7,"ALDER1 ")!=0)
+            return Status::Unsupported;
+        const auto end=chapter.find('\n');
+        if(chapter.compare(0,7,"ALDER1 ")!=0 || end==std::string::npos || end>50)
+            return Status::Invalid;
+        const auto inner=unpack(chapter.substr(end+1));
+        if(inner.status!=Status::Valid) return inner.status;
+        if(inner.generation!=1) return Status::Invalid;
+        Village scratch;
+        return VillageCodec{}.decode(inner.body,scratch);
+    }
     std::string encode(const Story &story) const {
         if (story.page < 0 || story.page > 6 || story.trail.size() != size_t(story.page) ||
             !validVillage(story) || !recovery::valid(story))
@@ -30,6 +59,8 @@ struct StoryCodec {
             if (body.compare(7, newline - 7, recovery::ContentHash) != 0)
                 return Status::Unsupported;
         }
+        const auto nested=nestedVillageStatus(body);
+        if(nested!=Status::Valid) return nested;
         Story fresh;
         if (!fresh.load(pack(1, body)) || !validVillage(fresh))
             return Status::Invalid;

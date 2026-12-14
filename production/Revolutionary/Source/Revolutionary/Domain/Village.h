@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <string>
 #include "Economy.h"
 #include "GeneralStrategy.h"
@@ -13,7 +14,8 @@ enum class Role { Companion, Lieutenant, Sergeant, General };
 enum class Kind { Farm, Lumber, Workshop, House };
 enum class Policy { Harvest, Levy, Relief };
 enum class Defense { Quiet, Approaching, Won, Lost };
-struct Building { Kind kind; Point pos; };
+// A target of -1 means every available position. All overrides are below capacity.
+struct Building { Kind kind; Point pos; int target=-1; };
 struct Member {
     int id=0; std::string name; bool local=true;
     int health=100, loyalty=60, force=0; Role role=Role::Companion;
@@ -26,6 +28,9 @@ struct Village {
     Stock town{200,180,260,60,1200}, army{}, cargo{}; // army is the stationary camp.
     Stock pack{36,0,0,0,288}; // Includes issued balances; never count them twice.
     std::vector<Building> buildings;
+    // The occupied positions are followed by idle hands, then future households.
+    // The back of the register retains people who left the village for service.
+    std::array<int,136> laborOrder{};
     std::vector<Member> people;
     std::vector<Force> forces;
     Point band{12,0}, destination{12,0}, pending{};
@@ -38,6 +43,13 @@ struct Village {
     int raid=0, pressure=0;
     std::string message;
     int count() const; int workers() const;
+    int staffingTarget(int index) const;
+    int handsAt(int index) const;
+    int idleWorkers() const;
+    int workerAt(int index,int seat) const;
+    int nextVolunteer() const;
+    std::string civilianName(int id) const;
+    bool setStaffing(int index,int target);
     const Member* find(int id) const;
     int officerId(Role role) const; // 0 if vacant
     bool control(int id); // 0 = overhead

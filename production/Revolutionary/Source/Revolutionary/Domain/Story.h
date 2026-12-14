@@ -32,6 +32,9 @@ struct Story : Village {
     bool hasFarm() const {
         return std::count_if(buildings.begin(),buildings.end(),[](Building b){return b.kind==Kind::Farm;})>=3;
     }
+    bool setStaffing(int index,int target) {
+        return !occupied() && Village::setStaffing(index,target);
+    }
     bool build(Kind kind) {
         if(occupied())return false;
         if(!page && buildings.size()>=15 && !hasFarm() && kind!=Kind::Farm) {

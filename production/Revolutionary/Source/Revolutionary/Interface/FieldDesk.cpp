@@ -247,7 +247,7 @@ Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool road
     };
     stat("FOOD",number(v.town.food));stat("TIMBER",number(v.town.timber));
     stat("TREASURY",money(v.town.funds));stat("ARMS",number(v.town.arms));
-    stat("ROUNDS",number(v.town.ammunition));stat("WORKERS",number(v.workers()));
+    stat("ROUNDS",number(v.town.ammunition));stat("ASSIGNED",number(v.workers()-v.idleWorkers())+" / "+number(v.workers()));
     stat("COMPANY",strength);
     s.btn(1292,37,264,48,"P",A::Book,book?"Return to village":"Company & council",{}, {},0,true);
     if(!book){

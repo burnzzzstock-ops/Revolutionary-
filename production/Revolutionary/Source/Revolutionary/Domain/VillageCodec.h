@@ -23,6 +23,15 @@ inline bool validStock(const Stock& s) {
 // Validate relationships as a graph, without calling gameplay methods or
 // rebuilding people. Health and force live only on the persistent member.
 inline bool validVillage(const Village& v) {
+    std::array<bool,136> workers{};
+    for(int id:v.laborOrder) {
+        if(id<1 || id>int(workers.size()) || workers[id-1]) return false;
+        workers[id-1]=true;
+    }
+    for(const auto& b:v.buildings) {
+        const int capacity=economy::plan(b.kind).jobs;
+        if(capacity<0 || b.target < -1 || (b.target>=0 && b.target>=capacity)) return false;
+    }
     if (!validStock(v.town) || !validStock(v.army) || !validStock(v.cargo) || !inventory::valid(v) ||
         v.army.food > 600 || v.army.ammunition > 1800 || !v.carry.valid() || v.trips < 0 || (v.wagon && !v.trips) || v.priority < 0 || v.priority > 2 ||
         v.cargo.food > 12 || v.cargo.ammunition > 80 || v.cargo.timber || v.cargo.funds || v.cargo.arms ||
@@ -94,8 +103,11 @@ struct VillageCodec {
         if (bytes.empty() || bytes.size() > MaxBody) return Status::Invalid;
         if (bytes.compare(0,11,"RV-VILLAGE ") == 0 &&
             bytes.compare(0,13,"RV-VILLAGE 1 ") != 0 &&
-            bytes.compare(0,13,"RV-VILLAGE 3 ") != 0) return Status::Unsupported;
-        if (!scratch.load(pack(1,bytes)) || !validVillage(scratch)) return Status::Invalid;
+            bytes.compare(0,13,"RV-VILLAGE 3 ") != 0 &&
+            bytes.compare(0,13,"RV-VILLAGE 4 ") != 0) return Status::Unsupported;
+        Village next;
+        if (!next.load(pack(1,bytes)) || !validVillage(next)) return Status::Invalid;
+        scratch=std::move(next);
         return Status::Valid;
     }
 };
