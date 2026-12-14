@@ -2,6 +2,7 @@
 #include "FieldStatus.h"
 #include "WorkBook.h"
 #include "FieldWatch.h"
+#include "HomesteadPage.h"
 #include <sstream>
 #include <utility>
 
@@ -62,6 +63,9 @@ Text roleLabel(Role r) {
 using Phase = recovery::Phase;
 bool recovering(const Story &s) {
     return s.recovery.active() && (s.recovery.phase != Phase::Complete || s.recovery.repairHold > 0);
+}
+bool campCommand(const Story &s) {
+    return !s.officer && !s.occupied() && !recovering(s) && s.defense!=Defense::Approaching;
 }
 bool openingRaid(const Story &s) {
     return s.page == 4 && s.defense == Defense::Approaching && !s.recovery.active();
@@ -270,6 +274,8 @@ void titlePage(PageArt &a) {
 Text workPlace(const Story& s) {
     if(s.shift.duty==Duty::Shelter)return "At home    /    Away from plot "+number(s.shift.lot+1);
     if(s.shift.duty==Duty::Hurt)return "Injured    /    Resting at home";
+    if(s.site.active() && (s.site.crew[0]==Story::Jonas || s.site.crew[1]==Story::Jonas))
+        return "Homestead crew    /    "+homestead::stage(s);
     const int lot=s.jonasLot();
     if(lot>=0)return jobs::kindName(s.buildings[lot].kind)+"   /   Plot "+number(lot+1);
     if(std::find(s.laborOrder.begin(),s.laborOrder.begin()+s.workers(),Story::Jonas)!=s.laborOrder.begin()+s.workers())
@@ -562,6 +568,10 @@ void petitionPage(PageArt &a, const Story &s, int selected) {
 
 Frame StoryDesk::paint(const Story &s, float mx, float my) const {
     PageArt a{{}, mx, my};
+    if (placing) {
+        homestead::preview(a,s,houseCenter);
+        return std::move(a.f);
+    }
     if (atTitle())
         titlePage(a);
     else if (panel == Page::Jobs)
@@ -583,7 +593,7 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
         if (s.occupied())
             campFrame(a, s);
         else
-            a.f = field.paint(s, mx, my, s.page < 6, s.closed() || current, true, battle);
+            a.f = field.paint(s, mx, my, s.page < 6, s.closed() || current, true, battle, campCommand(s));
         if (battle) {
             const float y = s.officer ? 20.f : 125.f;
             const float x = s.officer ? 194.f : 24.f;
@@ -751,6 +761,18 @@ bool StoryDesk::key(Story &s, const Text &k) {
     if (k.empty())
         return false;
     notice.clear();
+    if (placing) {
+        if (k=="Esc") {
+            placing=houseView=false;
+        } else if (k=="Enter" && homestead::problem(s,houseCenter).empty()) {
+            if (s.startHouse(houseCenter)) {
+                placing=false;
+                houseCenter=s.site.pos;
+                houseView=true;
+            }
+        }
+        return true;
+    }
     if (atTitle()) {
         if (k == "Enter") {
             s.enableRecovery();
@@ -788,6 +810,14 @@ bool StoryDesk::key(Story &s, const Text &k) {
             if(k=="I" || s.present(Story::Sawyer))selected=Story::Sawyer;
             open(s,k=="N"?Page::Petition:Page::Records);
         }
+        return true;
+    }
+    if (k=="4" && (panel==Page::Village || panel==Page::Jobs) &&
+        !field.holdsClock() && !s.officer && !s.occupied() && s.site.active()) {
+        if(panel==Page::Jobs)open(s,Page::Village);
+        focusLot=-1;
+        houseCenter=s.site.pos;
+        houseView=true;
         return true;
     }
     if (panel == Page::Jobs)
@@ -849,6 +879,13 @@ bool StoryDesk::key(Story &s, const Text &k) {
         }
         return true;
     }
+    if (k=="M") {
+        if (campCommand(s)) {
+            if (!s.count()) notice="Recruit volunteers first.";
+            else if (s.order(Camp)) s.message="Courier sent. The company will collect available stores at camp.";
+        }
+        return true;
+    }
     if (k=="O" && !s.officer && s.defense==Defense::Approaching) {
         crossingView=true;
         return true;
@@ -893,8 +930,17 @@ bool StoryDesk::key(Story &s, const Text &k) {
         }
     }
     // Village methods are nonvirtual. Never pass these actions to its base HUD.
-    if (!s.officer && k.size() == 1 && k[0] >= '1' && k[0] <= '4') {
-        constexpr Kind lots[] = {Kind::Farm, Kind::Lumber, Kind::Workshop, Kind::House};
+    if (!s.officer && k=="4") {
+        notice=homestead::locked(s);
+        if(notice.empty()){
+            focusLot=-1;
+            houseCenter=homestead::initial(s);
+            placing=houseView=true;
+        }
+        return true;
+    }
+    if (!s.officer && k.size() == 1 && k[0] >= '1' && k[0] <= '3') {
+        constexpr Kind lots[] = {Kind::Farm, Kind::Lumber, Kind::Workshop};
         if (!s.build(lots[k[0] - '1']))
             notice = s.message;
         return true;
@@ -930,6 +976,18 @@ bool StoryDesk::key(Story &s, const Text &k) {
     }
     return field.key(s, k);
 }
+// Only a footprint already shown to the player can spend village stocks.
+// A click during a pan or a fast cursor jump selects the new location first.
+bool StoryDesk::groundHouse(Story& s,Point terrain,bool click) {
+    if(!placing)return false;
+    const Point snapped{std::round(terrain.x),std::round(terrain.y)};
+    if(!homestead::onGrid(snapped))return click;
+    const bool shown=houseCenter.x==snapped.x && houseCenter.y==snapped.y;
+    aimHouse(snapped);
+    if(click && shown)return key(s,"Enter");
+    return click;
+}
+
 bool StoryDesk::click(Story &s, float x, float y) {
     const auto frame = paint(s, x, y);
     if (const auto *b = frame.hit(x, y)) {
@@ -946,6 +1004,7 @@ bool StoryDesk::click(Story &s, float x, float y) {
         if (panel == Page::Village && !s.occupied())
             return field.click(s, x, y);
     }
-    return holdsClock() || frame.covered(x, y);
+    // During preview the host owns terrain clicks, including invalid positions.
+    return (!placing && holdsClock()) || frame.covered(x, y);
 }
 } // namespace rev::desk

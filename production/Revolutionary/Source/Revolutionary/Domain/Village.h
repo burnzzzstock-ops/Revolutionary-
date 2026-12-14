@@ -22,6 +22,13 @@ struct Shift {
     int lot=-1, seats=0, cover=0, rest=0;
     bool away() const {return duty==Duty::Shelter || duty==Duty::Hurt;}
 };
+struct Site {
+    Point pos{};
+    int elapsed=0;
+    int crew[2]={};
+    bool active() const { return crew[0]!=0; }
+    int stage() const;
+};
 // A target of -1 means every available position. All overrides are below capacity.
 struct Building { Kind kind; Point pos; int target=-1; };
 struct Member {
@@ -50,6 +57,10 @@ struct Village {
     Defense defense=Defense::Quiet;
     int raid=0, pressure=0, heldAt=0;
     Shift shift{};
+    Site site{};
+    std::string houseProblem(Point center) const;
+    bool startHouse(Point center);
+    bool validHomestead() const;
     bool reserveHand(int lot,Duty reason);
     bool coverHand();
     bool releaseHand();
@@ -83,6 +94,7 @@ struct Village {
     std::string save() const;
     bool load(const std::string& data); // validate before commit
 private:
+    void advanceHouse();
     void advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp help);
     std::string saveLayout(bool legacy) const; // Canonical v1 comparison during migration only.
 };

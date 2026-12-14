@@ -1,4 +1,7 @@
-# Revolutionary 0.10.1 development | The Return Fare
+# Revolutionary 0.11 development | A House on the Brook
+
+Use **4** from command view to plan one house or find the current crew. Press **Enter** to confirm. Arrows adjust by a metre. Mouse input previews terrain at grade. An unseen pointer position needs a preview before a second click can spend the supplies. **Esc** or right-click cancels. A house uses 30 timber, 15 funds, two idle people and 60 simulation seconds. The cart arrives at 30 seconds and the frame appears at 45. The completed dwelling returns the two builders and adds four new residents. See [the original construction kit](../../art/construction/README.md) and [its import procedure](ArtPipeline/Homestead/README.md).
+
 
 **Who comes home?** The **K** family book now lets you call Jonas home or ask him to work through the crossing alarm. His actual workplace loses a hand when he is sheltered or hurt. You can appoint a relief worker and see who returns after the village is safe. The earlier fare still adds 0.05 food per simulation second at his farm after cash payment, or 0.04 timber at his yard after feed payment. Both require the first delivery and his actual employment.
 
@@ -7,6 +10,16 @@ The **J** Work Book transfers named workers and forecasts real output. The **F**
 The scenario uses one village, six petitions, a 100-person company limit and a staged abstract defense. The household link covers one authored family. The full family campaign, large battles and intercolonial travel remain development targets. [Validation](../../docs/VALIDATION.md) and [performance](../../docs/PERFORMANCE.md) distinguish completed evidence, older results and the workloads behind each capture.
 
 The [Windows play guide](PLAY-WINDOWS.md) covers the current Unreal controls and chapter. The [OpenGL preview](Preview/README.md) is a separate host with different controls and save files.
+
+## Resupply after a long build
+
+With food waiting at the far-bank camp, close the books and press **M** in overhead view. The courier and the physical march take time. Watch **Carried** change when the company reaches camp. The same people continue to consume food while you build.
+
+For an exhaustive check, run the following from the repository root. It checks every reachable ordering of up to three houses from both opening sequences and exercises near-capacity saves.
+
+~~~powershell
+./tools/Test-Frontage.ps1 -Compiler clang++.exe -OutDir ../frontage-check
+~~~
 
 ## Play the workforce loop
 
@@ -56,6 +69,10 @@ Before 60 progress, shortages or scattered people can lose ground. Reaching 60 s
 
 Book-specific bindings take precedence. Close a book before field commands. Restore the HUD with F10 before saving, issuing orders or changing time controls. First-person play provides officer movement, presence and command. The phase display reports the same morale and progress in both views.
 
+## Construction art
+
+Import the original village kit and then use the separate checks for the [two construction stages](ArtPipeline/Homestead/README.md) and [handcart bed, wheels and timber](ArtPipeline/Handcart/README.md). The full kit package requires all five meshes. The bed and load have a common origin. Two instances of the axle-centred wheel turn with distance. The portable domain owns cargo, contact positions and phase changes.
+
 ## Portable tests and save inspection
 
 Run PowerShell 7 from this project directory. Use 64-bit LLVM-MinGW and **Python 3.11 or later**, including for the release scripts. The portable compiler configuration uses C++17 with warnings as errors.
@@ -67,9 +84,9 @@ python -B ./Schemas/validate.py ./Schemas/interrupted.sav ./Schemas/succession.s
 ./Tests/build/InspectSave.exe $SaveFile
 ```
 
-`Test-Portable.ps1` rebuilds and runs **28 suites**. The new suites cover shift relief, household input, crossing rules and crossing cast movement. Existing suites cover household economics, family-book actions, allied patrols, wagon turns, woodland, workforce, journals, inventories and recovery. It also builds `InspectSave.exe` and checks the two committed legacy fixtures. The separate clock and family candidate suites do not establish a completed family campaign in the playable host. All 28 programs passed on Windows.
+`Test-Portable.ps1` rebuilds and runs **32 suites**. The new suites cover house placement, a resupply order, crew identity, pose replay, shift relief, household input, crossing rules and crossing cast movement. Existing suites cover household economics, family-book actions, allied patrols, wagon turns, woodland, workforce, journals, inventories and recovery. It also builds `InspectSave.exe` and checks the two committed legacy fixtures. The separate clock and family candidate suites do not establish a completed family campaign in the playable host. Use the current [validation record](../../docs/VALIDATION.md) for results.
 
-The **six Unreal automation tests** cover VillageRoundTrip, IndependentGeneral, ReturnFare, Workforce, SawyerHousehold and BrookWatch. All six passed on Unreal 5.9. See [validation](../../docs/VALIDATION.md). Automation does not replace packaged play, image inspection or frame measurements.
+The **seven Unreal automation tests** cover Homestead, VillageRoundTrip, IndependentGeneral, ReturnFare, Workforce, SawyerHousehold and BrookWatch. See [validation](../../docs/VALIDATION.md). Automation does not replace packaged play, image inspection or frame measurements.
 
 Set `$SaveFile` to the save you want to inspect. **InspectSave is read-only** and uses the live native codecs for village 1/3/4/5 and ALDER1/ALDER2, including nested workforce and recovery constraints. Exit 0 means valid, 1 means rejected or unreadable, 2 means unsupported and protected, and 3 means no filename was supplied. It accepts multiple files and reports counts without printing character names or history text.
 
@@ -77,7 +94,7 @@ The Python inspector independently checks village 1/3/4/5 and ALDER1. For ALDER2
 
 ## Build the Unreal candidate
 
-Use Unreal **5.9** for the production project, imports, packaging and visual checks. Use [the isolated-engine procedure](Tools/DUAL-UE.md) only for the separate **5.8 compilation check**. That clone is not the art import or packaged-play project. The 0.10.1 editor target compiled in 5.8. Runtime verification covers 5.9.
+Use Unreal **5.9** for the production project, imports, packaging and visual checks. Use [the isolated-engine procedure](Tools/DUAL-UE.md) only for the separate **5.8 compilation check**. That clone is not the art import or packaged-play project. Runtime verification covers 5.9.
 
 Set `$EngineRoot` to the installed folder containing `Engine`, `$CacheRoot` to writable cache storage, and `$Lease` to the absolute shared `gpu-production.lock` path in an existing directory. The Windows toolchain uses Visual Studio 2022 Build Tools, MSVC, a Windows SDK and the .NET Framework SDK.
 
@@ -141,7 +158,7 @@ Run these **after a successful package and archive verification**. Every output 
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/village-1440" -LockPath $Lease -Height 1440
 ```
 
-Journey captures write four views with gameplay markers. The 0.10 modes cover Jonas's shelter and return, his injury and care offer, and a live crossing encounter. Run each separately from `-WorkFrames`.
+Journey captures write four views with gameplay markers. Site checks a rejected and an accepted site, a cart and a restored foundation at controlled checkpoints. House follows the entire minute in a single live chapter. Use -TraceFrames in a separate diagnostic run to capture an Unreal Insights trace. Instrumentation can change the timings. The 0.10 modes cover Jonas's shelter and return, his injury and care offer, and a live crossing encounter. Run each separately from `-WorkFrames`.
 
 ```powershell
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/fare-1440" -LockPath $Lease -Height 1440 -Journey Fare
@@ -151,6 +168,8 @@ Journey captures write four views with gameplay markers. The 0.10 modes cover Jo
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/shelter-1440" -LockPath $Lease -Height 1440 -Journey Shelter
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/care-1440" -LockPath $Lease -Height 1440 -Journey Care
 ./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/stand-1440" -LockPath $Lease -Height 1440 -Journey Stand
+./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/site-2160" -LockPath $Lease -Height 2160 -Journey Site
+./Tools/Release/Measure-Village.ps1 -GameDir $GameDir -OutputDir "$Run/house-2160" -LockPath $Lease -Height 2160 -Journey House
 ```
 
 `Stand` continues one live defense through approach, lieutenant view, overhead hold and the opposing withdrawal. It samples at least 12 seconds per view and waits for victory before the final capture. `Shelter` and `Care` advance ordinary gameplay through scripted checkpoints, then inspect paused household or work screens. The last `Care` image shows the care offer after recapture. The automation separately exercises paying for care. The older `Haul` and `Watch` modes hold simulation at posed visual checkpoints. Their frame timings describe those views and do not establish live wagon or battle performance.
@@ -169,7 +188,7 @@ To verify compatibility, point `$PriorRun` at the 0.7 `Test-Workforce.ps1` resul
 
 ## Save continuity and the preview
 
-Unchanged workforce defaults keep the original village-3 bytes. Managed targets or a changed civilian priority register use village 4 inside the existing ALDER1/ALDER2 story envelopes. A recorded crossing victory or household shift uses village 5 to retain the victory time, absence, relief worker and remaining recovery time. Existing supported saves remain readable. Earlier builds cannot be assumed to read the new records.
+Unchanged workforce defaults keep the original village-3 bytes. Managed targets or a changed civilian priority register use village 4 inside the existing ALDER1/ALDER2 story envelopes. A recorded crossing victory or household shift uses village 5 to retain the victory time, absence, relief worker and remaining recovery time. Village 6 adds the active site or completed custom plots, including the named crew and canonical cart pose. See [the schema](Schemas/SCHEMA.md) for the native validation step. Existing supported saves remain readable. Earlier builds cannot be assumed to read the new records.
 
 Civilian IDs form their own persistent register. Companion casualties do not erase civilians with the same numeric ID. Original local-recruit names remain readable alongside retained civilian names. The household agreement derives from the saved fare choice. Loading it neither charges the fare again nor resends an answered letter.
 
@@ -185,6 +204,6 @@ Omitting the optional kit and audio inputs builds a silent preview with procedur
 
 ## Scope and original assets
 
-This remains one village chapter with fixed construction plots, six petitions and a recovery branch. The personal company has 100 living places. Commissioned companions take six volunteers and become independent commands. The visible local patrol demonstrates a small command using its existing identities and strategy. It does not establish large autonomous armies or full battles. The larger thirteen-colony world, battles of up to 5,000 total combatants and full family campaign remain development goals. The current defense can wound companions. Tests inject permanent casualties to verify persistence and succession.
+This remains one village chapter with player-sited homes and fixed workplaces, six petitions and a recovery branch. The personal company has 100 living places. Commissioned companions take six volunteers and become independent commands. The visible local patrol demonstrates a small command using its existing identities and strategy. It does not establish large autonomous armies or full battles. The larger thirteen-colony world, battles of up to 5,000 total combatants and full family campaign remain development goals. The current defense can wound companions. Tests inject permanent casualties to verify persistence and succession.
 
 The original fiction, founding profiles and illustrations are in `Campaign`. Validate with `python -B Campaign/validate.py` and regenerate shared content with `python -B Campaign/generate_story.py`. [The Blender village sources](../../art/README.md), [character sources](../../art/characters/README.md), [Unreal import tools](ArtPipeline/README.md), [teamster pipeline](ArtPipeline/Teamster/README.md) and `Audio` generators provide the original asset inputs. Preview illustrations and embedded audio have separate integration paths. Preserve the authoritative simulation in metres at 20 Hz. The Unreal host converts scene positions to centimetres.

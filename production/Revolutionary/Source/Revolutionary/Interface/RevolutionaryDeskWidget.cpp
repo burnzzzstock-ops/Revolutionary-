@@ -58,15 +58,45 @@ void URevolutionaryDeskWidget::UpdateDesk(APlayerController &PC, rev::Story &Vil
     const rev::desk::Bounds WagonKey{1446,140,111,40};
     const bool CanWatch=!Village.officer && !Village.occupied() && !Desk.holdsClock();
     const bool OverWagon=CanWatch && WagonKey.has(X,Y);
+    const bool Survey=Desk.placingHouse();
+    const bool OnMap=PC.bShowMouseCursor && X>=0 && Y>=0 && !FrameData.covered(X,Y);
+    const bool Click=PC.WasInputKeyJustPressed(EKeys::LeftMouseButton);
     if (bReadInput)
     {
+        if (Survey)
+        {
+            const int StepX=int(PC.WasInputKeyJustPressed(EKeys::Right))-int(PC.WasInputKeyJustPressed(EKeys::Left));
+            const int StepY=int(PC.WasInputKeyJustPressed(EKeys::Down))-int(PC.WasInputKeyJustPressed(EKeys::Up));
+            if (PC.WasInputKeyJustPressed(EKeys::RightMouseButton))
+                bConsumed=Desk.key(Village,"Esc");
+            else if (StepX || StepY)
+            {
+                const auto Current=Desk.houseAim();
+                Desk.aimHouse({Current.x+StepX,Current.y+StepY});
+                bConsumed=true;
+            }
+            else if (OnMap && (Click || PointerX!=X || PointerY!=Y))
+            {
+                // Stationary pointers leave keyboard selection alone. Placement is
+                // always measured against the flat meadow, never a roof or a tree.
+                FVector Origin,Ray;
+                if (PC.DeprojectMousePositionToWorld(Origin,Ray) && Ray.Z<-.001)
+                {
+                    const FVector Ground=(Origin-Ray*(Origin.Z/Ray.Z))*.01;
+                    bConsumed=Desk.groundHouse(Village,{Ground.X,Ground.Y},Click);
+                }
+                else if (Click) bConsumed=true;
+            }
+        }
+        PointerX=X;
+        PointerY=Y;
         struct FBinding
         {
             FKey Key;
             const char *Token;
         };
         static const FBinding Bindings[] = {{EKeys::Escape, "Esc"},  {EKeys::P, "P"},
-                                            {EKeys::N, "N"},         {EKeys::Y, "Y"},
+                                            {EKeys::M, "M"},         {EKeys::N, "N"},         {EKeys::Y, "Y"},
                                             {EKeys::E, "E"},         {EKeys::J, "J"},         {EKeys::K, "K"}, {EKeys::O, "O"},
                                             {EKeys::Hyphen, "Minus"}, {EKeys::Equals, "Equals"},
                                             {EKeys::Subtract, "Minus"}, {EKeys::Add, "Equals"},
@@ -86,7 +116,7 @@ void URevolutionaryDeskWidget::UpdateDesk(APlayerController &PC, rev::Story &Vil
                                             {EKeys::PageUp, "PgUp"}, {EKeys::PageDown, "PgDn"}};
         for (const FBinding &Bind : Bindings)
         {
-            if (PC.WasInputKeyJustPressed(Bind.Key) && Desk.key(Village, Bind.Token))
+            if (!bConsumed && PC.WasInputKeyJustPressed(Bind.Key) && Desk.key(Village, Bind.Token))
             {
                 bConsumed = true;
                 break;
@@ -101,7 +131,7 @@ void URevolutionaryDeskWidget::UpdateDesk(APlayerController &PC, rev::Story &Vil
     const auto *Hit = FrameData.hit(X, Y);
     const int32 Hover = OverWagon ? -2 : Hit ? static_cast<int32>(Hit - FrameData.buttons.data()) : -1;
     // bReadInput=false forces a refresh after external state changes even on a paused clock.
-    if (!bReadInput || bConsumed || LastTick != Village.ticks || LastHover != Hover)
+    if (!bReadInput || Survey || bConsumed || LastTick != Village.ticks || LastHover != Hover)
     {
         FrameData = Desk.paint(Village, X, Y);
         if (!Village.officer && !Village.occupied() && !Desk.holdsClock())

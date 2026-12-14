@@ -1,5 +1,6 @@
 #include "FieldDesk.h"
 #include "FieldStatus.h"
+#include "HomesteadPage.h"
 #include "Domain/Company.h"
 #include "Domain/Haul.h"
 #include <algorithm>
@@ -137,7 +138,7 @@ Quote quote(const Village& v,A a,int id=0){
         const auto plan=economy::plan(kinds[int(a)-int(A::Farm)]);
         const Stock cost{0,plan.timber,plan.funds};
         q.cost=priceText(cost);
-        q.reason=v.buildings.size()>=16?"No open lot":shortage(v.town,cost);
+        q.reason=v.buildings.size()+int(v.site.active())>=16?"No open lot":shortage(v.town,cost);
     } else if(a==A::Local||a==A::Outside){
         auto cost=economy::recruitPrice<Stock>(a==A::Local);
         q.cost=priceText(cost);
@@ -197,7 +198,7 @@ bool Frame::covered(float u,float v) const{
     for(auto r:panels)if(r.has(u,v))return true;
     return hit(u,v)!=nullptr;
 }
-Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool roadHeld,bool showRoute,bool battle) const{
+Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool roadHeld,bool showRoute,bool battle,bool visitCamp) const{
     Sheet s{{},mx,my};
     const S pace=v.paused?"Paused":v.slow?"Slow":"Live";
     auto timeButtons=[&](float x,float y){
@@ -274,6 +275,12 @@ Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool road
         const char* keys[]={"1","2","3","4","R","T"};
         S price="Hover for costs  /  R or T recruits";
         for(int n=0;n<6;++n){
+            if(actions[n]==A::House) {
+                const auto why=v.site.active()?"":"Wait for the defense to end.";
+                s.btn(1261+(n%2)*153,492+(n/2)*46,145,39,"4",A::House,v.site.active()?"Find site":"House",{},why);
+                if(s.f.buttons.back().box.has(mx,my))price=v.site.active()?"Building paused during defense.":why;
+                continue;
+            }
             const auto q=quote(v,actions[n]);
             s.btn(1261+(n%2)*153,492+(n/2)*46,145,39,keys[n],actions[n],labels[n],{},q.reason);
             if(s.f.buttons.back().box.has(mx,my))price=q.reason.empty()?q.cost:q.reason;
@@ -291,15 +298,29 @@ Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool road
         return std::move(s.f);
     }
     if(!book){
+        const bool building=v.site.active();
         s.card(24,128,354,510);
         s.line(44,147,318,"Village works",25,paper,true);
-        s.line(44,185,318,number(int(v.buildings.size()))+" buildings   /   Next open lot",16,dim);
+        s.line(44,185,318,number(int(v.buildings.size()))+(building?" buildings   /   1 under way":" buildings   /   Next open lot"),16,dim);
         auto build=[&](int row,A a,S title){
             auto q=quote(v,a);
-            s.btn(42,226+52*row,318,45,number(row+1),a,title+"     "+(q.reason.empty()?q.cost:q.reason),{},q.reason);
+            s.btn(42,building?213+42*row:226+52*row,318,building?36:45,number(row+1),a,
+                  title+"     "+(q.reason.empty()?q.cost:q.reason),{},q.reason);
         };
-        build(0,A::Farm,"Farm");build(1,A::Lumber,"Lumber");build(2,A::Workshop,"Workshop");build(3,A::House,"House");
-        s.line(44,450,318,"RECRUIT ONE",15,gold,true);
+        build(0,A::Farm,"Farm");build(1,A::Lumber,"Lumber");build(2,A::Workshop,"Workshop");
+        if(building) {
+            s.btn(42,339,318,38,"4",A::House,"Find site   /   "+
+                  (home::cargo(v.site)?number(home::cargo(v.site))+" timber on cart":
+                                       number(home::material(v.site))+" timber on site"));
+            s.line(44,386,310,homestead::stage(v)+"   /   "+homestead::remaining(v)+" left",17,gold,true);
+            s.rect(44,415,312,5,dark);
+            if(v.site.elapsed)s.rect(44,415,312.f*v.site.elapsed/home::Duration,5,gold);
+            s.line(44,428,314,homestead::builders(v),15,paper,true);
+            s.line(44,455,318,"RECRUIT ONE",14,gold,true);
+        } else {
+            build(3,A::House,"Place house");
+            s.line(44,450,318,"RECRUIT ONE",15,gold,true);
+        }
         auto hire=[&](float y,S key,A a,S label){
             auto q=quote(v,a);
             s.btn(42,y,318,60,key,a,label,q.reason.empty()?q.cost:q.reason,q.reason);
@@ -314,7 +335,7 @@ Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool road
             int id=v.officerId(r);
             s.btn(42,710+n*44,318,38,n?"Q":"Tab",a,(n?"Sgt.  ":"Lt.  ")+officer(v,r),{},quote(v,a,id).reason,id);
         }
-        s.card(1244,128,332,(v.blocked||chapter||showRoute)?424:374);
+        s.card(1244,128,332,visitCamp?506:(v.blocked||chapter||showRoute)?424:374);
         s.line(1262,146,296,"Field command",24,paper,true);
         s.line(1262,190,296,dispatch(v),18,sea,true);
         s.line(1262,226,296,"Camp   /   "+number(v.army.food)+" food   "+number(v.army.ammunition)+" rounds",16,dim);
@@ -324,6 +345,10 @@ Frame FieldDesk::paint(const Village& v,float mx,float my,bool chapter,bool road
         s.btn(1261,385,298,44,"H",A::Recall,"Return to depot",{},quote(v,A::Recall).reason);
         s.btn(1261,438,298,44,"V",A::Priority,S("Priority   /   ")+(v.priority==1?"Army":v.priority==2?"Reserve":"Balanced"));
         if(v.blocked||chapter||showRoute)s.btn(1261,491,298,44,"X",A::Reopen,roadHeld?"View petition":v.blocked?"Reopen road":"Suspend route");
+        if(visitCamp){
+            s.btn(1261,544,298,44,"M",A::Chapter,"Visit camp",{},quote(v,A::CrossingOrder).reason);
+            s.line(1262,598,296,"Carried   /   "+number(v.pack.food)+" food   "+number(v.pack.ammunition)+" rounds",16,dim);
+        }
         s.card(1244,678,332,128);
         if(v.defense==Defense::Approaching){
             s.card(1244,572,332,90);

@@ -1,9 +1,13 @@
-"""Read-only RVSL inspector: Village 1/3/4/5 and ALDER1. ALDER2 needs native validation."""
+"""Read-only RVSL inspector. Village 6 and ALDER2 require canonical native validation."""
+import argparse
 from collections import Counter
+import os
 from pathlib import Path
 import re
 import struct
+import subprocess
 import sys
+import tempfile
 import zlib
 
 LIMIT = 8 * 1024 * 1024
@@ -84,8 +88,8 @@ def inspect(raw):
     require(body.endswith("\n") and not re.search(r'[^\x20-\x7e\n]',body), "invalid text")
     lines = iter(body[:-1].split("\n"))
     header = next(lines,None)
-    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3,4,5)}
-    require(header in schemas, "unsupported village schema (reads 1, 3, 4 and 5)")
+    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3,4,5,6)}
+    require(header in schemas, "unsupported village schema (reads 1, 3, 4, 5 and 6)")
     schema = schemas[header]
     migrated = 0
 
@@ -107,12 +111,12 @@ def inspect(raw):
              raid==900 and pressure<60)[defense], "defense state")
     held = duty = seats = cover = rest = 0
     lot = -1
-    if schema==5:
+    if schema>=5:
         watch = row(7)
         require(watch[0]=="WATCH", "watch header")
         held = integer(watch[1],0,ticks)
         duty = integer(watch[2],NORMAL,FINISHED)
-        require(held or duty, "redundant village version 5")
+        require(schema==6 or held or duty, "redundant village version 5")
         require(not held or (defense==2 and held>=900), "invalid crossing victory tick")
         lot = -1 if watch[3]=="-1" else integer(watch[3],0,15)
         seats, cover, rest = (integer(token,0,limit) for token,limit in zip(watch[4:],(4,136,900)))
@@ -124,6 +128,28 @@ def inspect(raw):
             require(rest and defense, "invalid injury timer")
         else:
             require(not rest, "unexpected injury timer")
+    home_pos = (0.,0.)
+    home_elapsed = 0
+    home_crew = [0,0]
+    home_pose = [(0.,0.)]*3
+    home_active = False
+    if schema==6:
+        home = row(6)
+        require(home[0]=="HOME", "homestead header")
+        home_pos = point(home[1:3])
+        home_elapsed = integer(home[3],0,min(1199,ticks))
+        home_crew = [integer(value,0,136) for value in home[4:]]
+        home_active = bool(home_crew[0])
+        require(home_active==bool(home_crew[1]), "incomplete homestead crew")
+        pose = row(7)
+        require(pose[0]=="SITEPOSE", "homestead pose header")
+        home_pose = [point(pose[i:i+2]) for i in (1,3,5)]
+        if home_active:
+            require(home_crew[0]!=home_crew[1] and -43<=home_pos[0]<=28 and 11<=abs(home_pos[1])<=35,
+                    "homestead position or crew")
+        else:
+            require(home_pos==(0.,0.) and not home_elapsed and home_pose==[(0.,0.)]*3,
+                    "inactive homestead must be empty")
     movement = row(7)
     position(movement[:2])
     position(movement[2:4])
@@ -138,7 +164,7 @@ def inspect(raw):
     require(bool(sum(cargo)) == (0<wagon<440), "cargo on wrong leg")
     pack = ints(600,0,0,0,1800) if schema!=1 else [0]*5
     ints(*([999]*6))
-    homes = farms = 0
+    homes = farms = custom_homes = 0
     targets, kinds = [], []
     labor_order = list(range(1,137))
     buildings = integer(row(1)[0],6,16)
@@ -147,13 +173,22 @@ def inspect(raw):
         kind, x, y = fields[:3]
         k = integer(kind,0,3)
         kinds.append(k)
-        require((i>=6 or k==(0,0,1,2,3,3)[i]) and point([x,y])==LOTS[i], "building lot")
+        location = point([x,y])
+        custom = location!=LOTS[i]
+        require(i>=6 or k==(0,0,1,2,3,3)[i], "seeded building kind")
+        if custom:
+            require(schema==6 and i>=6 and k==3 and -43<=location[0]<=28 and 11<=abs(location[1])<=35,
+                    "custom house position or kind")
+            custom_homes += 1
         target = -1
         if schema>=4 and fields[3]!="-1":
             target = integer(fields[3],0,CAPACITY[k]-1)
         targets.append(target)
         homes += k==3
         farms += k==0
+    if schema==6:
+        require(home_active or custom_homes, "redundant village version 6")
+        require(not home_active or buildings<16, "homestead beyond housing register")
     if duty:
         require(lot<buildings and seats<=CAPACITY[kinds[lot]], "shift site or original seats")
         if duty in (LATE,FINISHED):
@@ -213,11 +248,15 @@ def inspect(raw):
     require(not officer or officer in offices.values(), "ineligible control")
     require(allocated<=pack[4], "issued balances exceed carried ammunition")
     away = duty in (SHELTER,HURT)
-    workers = 88+4*homes-locals_count-int(away)
+    workers = 88+4*homes-locals_count-int(away)-2*int(home_active)
     require(living[0]<=100 and workers>=0, "company or labor cap")
     if away:
         stop = 135-local_recruits
         require(workers<=stop and labor_order[stop]==3, "missing reserved civilian before local service tail")
+    if home_active:
+        end = 136-local_recruits-int(away)
+        require(2<=end<=136 and workers<=end-2 and labor_order[end-2:end]==home_crew,
+                "homestead crew must occupy its exact reserved register positions")
     owners.pop(0,0)
     personal = living[0]
     forces = integer(row(1)[0],0,people//7)
@@ -245,8 +284,12 @@ def inspect(raw):
                 geometry_migrations=migrated,paused=paused,blocked=blocked,
                 staffing_overrides=sum(value!=-1 for value in targets),
                 worker_priority_changed=labor_order!=list(range(1,137)),civilian_register=136)
-    if schema==5:
+    if schema>=5:
         report.update(held_at=held,duty=duty,shift_lot=lot,shift_seats=seats,shift_cover=cover,shift_rest=rest)
+    if schema==6:
+        report.update(home_active=home_active,home_x=home_pos[0],home_y=home_pos[1],home_elapsed=home_elapsed,
+                      home_crew=home_crew,home_cart=list(home_pose[0]),home_crew_positions=[list(p) for p in home_pose[1:]],
+                      custom_homes=custom_homes,available_civilians=workers)
     return report, dict(buildings=buildings,farms=farms,founders=founders,trips=trips,
                         defense=defense,duty=duty,raid=raid)
 
@@ -260,12 +303,12 @@ def inspect_story(body, generation):
     hold, leader, reply = integer(h[2],0,240), integer(h[3],0,5000), integer(h[4],0,3)
     inner = body[eol+1:]
     require(any(inner[24:].startswith(f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"\n'.encode())
-                for v in (3,4,5)), "story requires one v3, v4 or v5 village record")
+                for v in (3,4,5,6)), "story requires one v3, v4, v5 or v6 village record")
     report, context = inspect(inner)
     # Story::load reserializes its whole payload, so a legacy inner Village
     # cannot round-trip through this story reader. Standalone v1 is supported.
-    require(report.get("story_page") is None and report["generation"]==1 and report["schema"] in (3,4,5),
-            "story requires one generation-1 v3, v4 or v5 village record")
+    require(report.get("story_page") is None and report["generation"]==1 and report["schema"] in (3,4,5,6),
+            "story requires one generation-1 v3, v4, v5 or v6 village record")
     require(not reply or leader, "story reply without leader")
     require((page==6 and trail[-1:]=="A")==bool(leader), "story commission outcome")
     require(not leader or leader in context["founders"], "story general identity")
@@ -295,17 +338,70 @@ def inspect_story(body, generation):
                   story_leader=leader,story_reply=reply)
     return report, context
 
-def validate(raw):
-    return inspect(raw)[0]
+def canonical_check(raw, executable, scratch=None):
+    """Ask the portable live codec about these exact bytes, never the original file."""
+    executable = Path(executable).resolve()
+    if not executable.is_file():
+        raise NativeValidationRequired("Native inspector is missing; no validity verdict")
+    try:
+        with tempfile.TemporaryDirectory(prefix="rv-schema-",dir=scratch) as temporary:
+            candidate = Path(temporary)/"candidate.sav"
+            candidate.write_bytes(raw)
+            result = subprocess.run([str(executable),str(candidate)],capture_output=True,text=True,timeout=20)
+    except (OSError,subprocess.TimeoutExpired) as error:
+        raise NativeValidationRequired("Native inspector could not complete; no validity verdict") from error
+    if result.returncode==2:
+        raise NativeValidationRequired("Native codec reports an unsupported format; preserve the original slot")
+    if result.returncode==1:
+        raise ValueError("native canonical validation rejected the record")
+    if result.returncode!=0 or not result.stdout.startswith("PASS generation="):
+        raise NativeValidationRequired("Unexpected native inspector result; no validity verdict")
+
+
+def recovery_report(raw):
+    """Extract display fields only after the complete native ALDER2 check passes."""
+    body = raw[24:]
+    first = body.find(b"\n")
+    require(0<first<80 and re.fullmatch(rb"ALDER2 [0-9a-f]{64}",body[:first]), "recovery header")
+    end = body.find(b"\n",first+1)
+    require(first<end<=first+8, "recovery length field")
+    length = integer(body[first+1:end].decode("ascii"),0,65536)
+    nested = body[end+1+length:]
+    require(nested[24:].startswith(b"ALDER1 "), "recovery requires one ALDER1 record")
+    report, _ = inspect(nested)
+    require(report["generation"]==1, "recovery inner generation")
+    report.update(generation=struct.unpack_from("<Q",raw,8)[0],story_format="ALDER2",
+                  recovery_content_hash=body[7:first].decode("ascii"),recovery_state_bytes=length)
+    return report
+
+
+def validate(raw, native=None, scratch=None):
+    if native is not None:
+        require(24<len(raw)<=LIMIT+24, "record length")
+        canonical_check(raw,native,scratch)
+    try:
+        report, _ = inspect(raw)
+    except NativeValidationRequired:
+        if native is None:
+            raise
+        report = recovery_report(raw)
+    if report["schema"]==6 and native is None:
+        raise NativeValidationRequired("Village 6 requires --native with the current InspectSave executable for canonical geometry and derived poses; no validity verdict")
+    if native is not None:
+        report["native_canonical"] = True
+    return report
 
 if __name__=="__main__":
-    if len(sys.argv)<2:
-        sys.exit("Usage: python validate.py FILE.sav [FILE.sav ...]")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("files",nargs="+")
+    parser.add_argument("--native",type=Path,default=os.environ.get("REV_INSPECT_SAVE_EXE"))
+    parser.add_argument("--scratch",type=Path,help="Existing folder for disposable native-check candidates")
+    args = parser.parse_args()
     code = 0
-    for path in sys.argv[1:]:
+    for path in args.files:
         try:
             with Path(path).open("rb") as f:
-                report = validate(f.read(LIMIT+25))
+                report = validate(f.read(LIMIT+25),native=args.native,scratch=args.scratch)
             print(path, "PASS", *(f"{k}={v}" for k,v in report.items()))
         except NativeValidationRequired as error:
             print(path,"NATIVE VALIDATION REQUIRED",error,file=sys.stderr)

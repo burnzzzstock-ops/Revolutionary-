@@ -6,7 +6,8 @@ param(
     [Parameter(Mandatory)][string]$LockPath,
     [ValidateSet('2160','1440')][string]$Height='2160',
     [switch]$WorkFrames,
-    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand')][string]$Journey
+    [switch]$TraceFrames,
+    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House')][string]$Journey
 )
 # Measure a freshly started chapter in the cooked Development build.
 $ErrorActionPreference = 'Stop'
@@ -36,12 +37,19 @@ if ($Journey) {
         'Watch' {@('bridge-watch','general','patrol','companion')}
         'Shelter' {@('who-comes-home','shelter','relief','returned')}
         'Care' {@('late-shift','injury','refuge','care')}
+        'Site' {@('blocked-plot','home-site','builder-cart','footing')}
+        'House' {@('timber-run','foundation','raising','new-home')}
         'Stand' {@('approach','lieutenant','hold','withdrawal')}
     }
 }
 $options = @($mode,'-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY=$Height",
     '-ForceRes','-NoSaveConfig','-NoSplash','-nop4','-nosound','-unattended','-NoVSync','-NoLoadingScreen',
     ('-ExecCmds="t.IdleWhenNotForeground 0,'+$Matches[1]+'"'),('-UserDir="'+$profile+'"'),('-abslog="'+$log+'"'))
+if ($TraceFrames) {
+    # Separate diagnostic run. Instrumentation affects frame times.
+    $trace = Join-Path $target 'playback.utrace'
+    $options += @('-trace=frame,cpu,gpu,bookmark', ('-tracefile="'+$trace+'"'))
+}
 & "$PSScriptRoot/../With-GpuLease.ps1" -LockPath $LockPath -Task {
     $launch = Start-Process -FilePath $exe -ArgumentList $options -WorkingDirectory $root -WindowStyle Hidden -PassThru
     $watch = [Diagnostics.Stopwatch]::StartNew()
@@ -67,6 +75,22 @@ $options = @($mode,'-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY
     if ($launch.ExitCode -ne 0) {throw "Game returned $($launch.ExitCode). See $log"}
     $lines = Get-Content -LiteralPath $log
     $brook = $Journey -in @('Shelter','Care','Stand')
+    $construction = $Journey -in @('Site','House')
+    if ($construction) {
+        $states = @($lines -match 'RV_HOME view=')
+        if ($states.Count -ne 4) { throw 'Missing house state.' }
+        for ($i=0;$i -lt 4;$i++) {
+            $phase = if ($Journey -eq 'Site') { $i-2 } else { $i }
+            if ($states[$i] -notmatch "view=$i tick=\d+ phase=$phase .* ok=1") {throw "Missing construction phase $phase"}
+        }
+        if (!($lines -match 'RV_HANDCART bed=SM_Handcart_Bed load=SM_Handcart_Load wheel=SM_Handcart_Wheel wheels=2')) {
+            throw 'Handcart mesh or axle missing.'
+        }
+        if (!($lines -match 'RV_SCAFFOLD phase=1 kit=1 mesh=SM_TimberDwelling_Foundation') -or
+            ($Journey -eq 'House' -and !($lines -match 'RV_SCAFFOLD phase=2 kit=1 mesh=SM_TimberDwelling_Frame'))) {
+            throw 'Construction mesh fallback detected.'
+        }
+    }
     if ($brook) {
         $states = @($lines -match 'RV_BROOK view=')
         if ($states.Count -ne 4) {throw 'Missing household evidence.'}
@@ -85,7 +109,7 @@ $options = @($mode,'-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY
     if (!($lines -match 'RV_SURFACES_READY count=3') -or !($lines -match 'RV_WOODLAND_READY instances=') -or
         @($lines -match 'RV_PLANTED kind=').Count -ne 7 -or
         !($lines -match 'RV_CAMPAIGN_IMAGES count=4') -or !($lines -match 'RV_TEAMSTER_READY seats=1') -or
-        ($Journey -and !$brook -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
+        ($Journey -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
         ($Journey -eq 'Watch' -and @($lines -match 'RV_PATROL members=7 commander=8 ').Count -ne 2) -or
         ($Journey -eq 'Fare' -and !($lines -match 'RV_JOURNEY view=3 fare=1 jonas=0 bonus=50 .*leader=8 reply=2')) -or
         ($Journey -eq 'Feed' -and !($lines -match 'RV_JOURNEY view=3 fare=2 jonas=2 bonus=40 .*leader=8 reply=3')) -or
@@ -115,5 +139,8 @@ $options = @($mode,'-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY
     $peak | Set-Content -LiteralPath "$target/working-set-bytes.txt" -Encoding ascii
     $results | Format-Table view,width,height,samples,mean_ms,p50_ms,p95_ms,p99_ms,max_ms,fps
     Write-Output ("Peak game working set {0:N1} MiB" -f ($peak/1MB))
+    if ($TraceFrames -and (!(Test-Path -LiteralPath $trace) -or (Get-Item -LiteralPath $trace).Length -lt 1024)) {
+        throw 'Requested Unreal Insights trace missing or incomplete.'
+    }
     Write-Output "Captures saved under $profile/Saved/VillageFrames"
 }

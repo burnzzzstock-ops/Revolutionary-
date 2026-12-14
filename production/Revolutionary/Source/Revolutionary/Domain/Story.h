@@ -41,14 +41,16 @@ struct Story : Village {
         return trips>1 || (trips==1 && (wagon==0 || wagon>=haul::Leg));
     }
     economy::CartHelp householdWork() const {
-        if(!fare() || occupied() || !fareDelivered())return {};
+        economy::CartHelp help{};
+        help.dependents=int(shift.away())+2*int(site.active());
+        if(!fare() || occupied() || !fareDelivered())return help;
         const int lot=jonasLot();
-        if(lot<0)return {};
+        if(lot<0)return help;
         const auto work=buildings[lot].kind;
         const bool late=shift.duty==Duty::Late && defense==Defense::Approaching;
-        if(work==Kind::Farm && (fare()==1 || late))return {lot,(fare()==1?50:0)+(late?120:0),0};
-        if(work==Kind::Lumber && (fare()==2 || late))return {lot,0,(fare()==2?40:0)+(late?80:0)};
-        return {};
+        if(work==Kind::Farm && (fare()==1 || late))return {lot,(fare()==1?50:0)+(late?120:0),0,help.dependents};
+        if(work==Kind::Lumber && (fare()==2 || late))return {lot,0,(fare()==2?40:0)+(late?80:0),help.dependents};
+        return help;
     }
     economy::CartHelp nextWorkHelp() const {
         // Production precedes the wagon on a shared tick. If an interrupted first
@@ -86,11 +88,19 @@ struct Story : Village {
     }
     bool build(Kind kind) {
         if(occupied())return false;
-        if(!page && buildings.size()>=15 && !hasFarm() && kind!=Kind::Farm) {
+        if(!page && buildings.size()+int(site.active())>=15 && !hasFarm() && kind!=Kind::Farm) {
             message="The council reserved the last plot for a farm [1].";
             return false;
         }
         return Village::build(kind);
+    }
+    std::string houseProblem(Point center) const {
+        if(occupied())return "The village must be recovered before building a homestead.";
+        if(!page && buildings.size()>=14 && !hasFarm())return "Open the promised farm before using the last household place.";
+        return Village::houseProblem(center);
+    }
+    bool startHouse(Point center) {
+        return houseProblem(center).empty() && Village::startHouse(center);
     }
     std::string objective() const {
         if(recovery.active() && (recovery.phase!=recovery::Phase::Complete || recovery.repairHold))return recoveryObjective();

@@ -1,13 +1,14 @@
-"""Run with python -B Schemas/test_validate.py; requires Tests/build/Continuity.exe."""
+"""Run after portable builds of Continuity, HomesteadTests and InspectSave."""
 import hashlib
 import os
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import tempfile
 import zlib
 
-from validate import line_tokens, name_for, validate
+from validate import NativeValidationRequired, line_tokens, name_for, validate
 
 HERE = Path(__file__).resolve().parent
 FIXTURES = {
@@ -108,6 +109,114 @@ def watch_checks(fresh):
     for duty, defense in ((1,"2 900 80"),(2,"3 900 55"),(6,"0 0 0")):
         reject(pack(b"ALDER1 AAAB 0 0 0\n"+record(f"0 {duty} 0 3 0 0",defense,duty==1)))
 
+
+def mutate_village(raw, change):
+    """Repair every journal CRC while altering only the nested Village text."""
+    body = raw[24:]
+    generation = struct.unpack_from("<Q",raw,8)[0]
+    if body.startswith(b"RV-VILLAGE "):
+        rows = body.decode("ascii").splitlines()
+        change(rows)
+        return pack(("\n".join(rows)+"\n").encode("ascii"),generation)
+    first = body.index(b"\n")
+    if body.startswith(b"ALDER1 "):
+        offset = first+1
+    else:
+        assert body.startswith(b"ALDER2 ")
+        end = body.index(b"\n",first+1)
+        offset = end+1+int(body[first+1:end])
+    return pack(body[:offset]+mutate_village(body[offset:],change),generation)
+
+
+def homestead_checks(binary, native, temporary):
+    directory = Path(temporary)/"live-homesteads"
+    directory.mkdir()
+    subprocess.run([str(binary),str(directory)],check=True)
+    paths = {name:directory/(name+".sav") for name in (
+        "active-village6","foundation-village6","completed-village6","active-alder1-v6","occupied-alder2-v6")}
+    records = {name:path.read_bytes() for name,path in paths.items()}
+    originals = dict(records)
+    for name,raw in records.items():
+        result = validate(raw,native=native,scratch=temporary)
+        check(result["schema"]==6 and result["native_canonical"] is True)
+        check(result["home_active"] == (name!="completed-village6"))
+        try:
+            validate(raw)
+        except NativeValidationRequired:
+            check(True)
+        else:
+            raise AssertionError("v6 returned a verdict without the canonical native check")
+    check(validate(records["completed-village6"],native=native,scratch=temporary)["custom_homes"]==1)
+    check(validate(records["occupied-alder2-v6"],native=native,scratch=temporary)["story_format"]=="ALDER2")
+    check(validate(pack(records["active-village6"][24:],17),native=native,scratch=temporary)["generation"]==17)
+
+    def reject_native(raw):
+        try:
+            validate(raw,native=native,scratch=temporary)
+        except NativeValidationRequired:
+            raise AssertionError("Corruption was treated as unavailable validation")
+        except ValueError:
+            check(True)
+        else:
+            raise AssertionError("Corrupt v6 accepted")
+
+    active = records["active-village6"]
+    home = next(line for line in active[24:].decode("ascii").splitlines() if line.startswith("HOME "))
+    fields = home.split()
+    for field,value in ((0,"WRONG"),(1,"29"),(2,"0"),(3,"1200"),(3,"-1"),(4,"137"),(4,"0"),(5,fields[4])):
+        altered = fields.copy()
+        altered[field] = value
+        reject_native(mutate_village(active,lambda rows,v=" ".join(altered): rows.__setitem__(3,v)))
+    # Equal numeric values with different spellings are not canonical saves.
+    altered = fields.copy()
+    altered[1] += ".0" if "." not in altered[1] else "0"
+    reject_native(mutate_village(active,lambda rows: rows.__setitem__(3," ".join(altered))))
+    def bad_pose(rows):
+        values = rows[4].split()
+        values[1] = str(float(values[1])+.01)
+        rows[4] = " ".join(values)
+    for name in ("active-village6","foundation-village6","active-alder1-v6","occupied-alder2-v6"):
+        reject_native(mutate_village(records[name],bad_pose))
+    def noncanonical_pose(rows):
+        values = rows[4].split()
+        values[1] = "0.0"  # The newly started cart is at the depot's exact zero.
+        rows[4] = " ".join(values)
+    reject_native(mutate_village(active,noncanonical_pose))
+    def switched_crew(rows):
+        index = next(i for i,line in enumerate(rows) if line.startswith("LABOR "))
+        values = rows[index].split()
+        first = values.index(fields[4],2)
+        second = values.index(fields[5],2)
+        values[first],values[second] = values[second],values[first]
+        rows[index] = " ".join(values)
+    reject_native(mutate_village(active,switched_crew))
+    def changed_house(rows):
+        labor = next(i for i,line in enumerate(rows) if line.startswith("LABOR "))
+        values = rows[labor-1].split()
+        values[0] = "0"
+        rows[labor-1] = " ".join(values)
+    reject_native(mutate_village(records["completed-village6"],changed_house))
+    reject_native(mutate_village(records["completed-village6"],bad_pose))
+    damaged = bytearray(active)
+    damaged[-2] ^= 1
+    reject_native(damaged)
+    reject_native(active+b"\n")
+
+    future = mutate_village(active,lambda rows: rows.__setitem__(0,rows[0].replace("VILLAGE 6", "VILLAGE 7")))
+    try:
+        validate(future,native=native,scratch=temporary)
+    except NativeValidationRequired:
+        check(True)
+    else:
+        raise AssertionError("Future schema was not protected")
+    for native_args,expected in (([],2),(["--native",str(native)],0)):
+        result = subprocess.run([sys.executable,"-B",str(HERE/"validate.py"),str(paths["occupied-alder2-v6"]),
+                                 "--scratch",str(temporary),*native_args],capture_output=True,text=True,
+                                env={key:value for key,value in os.environ.items() if key.upper()!="REV_INSPECT_SAVE_EXE"})
+        check(result.returncode==expected)
+    for name,raw in originals.items():
+        check(paths[name].read_bytes()==raw)
+
 def run():
     originals = {name:(HERE/name).read_bytes() for name in FIXTURES}
     for name, raw in originals.items():
@@ -120,7 +229,8 @@ def run():
     reject(edit(old,2,"38 5 34 2 34 2 0"))
 
     binary = Path(os.environ.get("REV_CONTINUITY_EXE",HERE.parent/"Tests/build/Continuity.exe")).resolve()
-    with tempfile.TemporaryDirectory(prefix="schema-check-",dir=binary.parent) as temporary:
+    test_root = Path(os.environ.get("REV_SCHEMA_TEST_ROOT",binary.parent))
+    with tempfile.TemporaryDirectory(prefix="schema-check-",dir=test_root) as temporary:
         path = Path(temporary)/"continuity-v3.sav"
         subprocess.run([str(binary),str(path)],check=True)
         fresh = path.read_bytes()
@@ -163,10 +273,13 @@ def run():
         reject(pack(b"ALDER1 - 0 0 0\n"+damaged))
         reject(fresh+b"\n")
         reject(fresh[:-1])
+        homestead = Path(os.environ.get("REV_HOMESTEAD_EXE",HERE.parent/"Tests/build/HomesteadTests.exe")).resolve()
+        native = Path(os.environ.get("REV_INSPECT_SAVE_EXE",HERE.parent/"Tests/build/InspectSave.exe")).resolve()
+        homestead_checks(homestead,native,temporary)
 
     for name, raw in originals.items():
         check((HERE/name).read_bytes()==raw)
-    print(f"PASS | {checks} schema checks; both legacy fixtures unchanged; temporary v3 removed.")
+    print(f"PASS | {checks} schema checks; legacy fixtures unchanged; live v6 and canonical mutation checks passed; temporary files removed.")
 
 if __name__=="__main__":
     run()

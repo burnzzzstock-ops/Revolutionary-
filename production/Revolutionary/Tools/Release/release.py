@@ -24,6 +24,11 @@ FULL_KIT_INPUTS = {
     "Campaign/company_13_24.jpg",
     "Campaign/company_portraits_sheet.jpg",
     "Campaign/refuge.jpg",
+    "Content/Revolutionary/Kit/Handcart_Bed/SM_Handcart_Bed.uasset",
+    "Content/Revolutionary/Kit/Handcart_Load/SM_Handcart_Load.uasset",
+    "Content/Revolutionary/Kit/Handcart_Wheel/SM_Handcart_Wheel.uasset",
+    "Content/Revolutionary/Kit/TimberDwelling_Foundation/SM_TimberDwelling_Foundation.uasset",
+    "Content/Revolutionary/Kit/TimberDwelling_Frame/SM_TimberDwelling_Frame.uasset",
     "Content/Revolutionary/Characters/Teamster/M_RV_Teamster.uasset",
     "Content/Revolutionary/Characters/Teamster/SM_RV_Teamster.uasset",
 }

@@ -2,6 +2,7 @@
 #include "FieldDesk.h"
 #include "FieldStatus.h"
 #include "Domain/Story.h"
+#include "HomesteadPage.h"
 #include <algorithm>
 
 namespace rev::desk::jobs {
@@ -69,7 +70,7 @@ inline Forecast currentForecast(const Story& s) {
         out.funds += lot.funds;
         out.lots.push_back(lot);
     }
-    out.food -= 3LL * (s.workers()+int(s.shift.away()));
+    out.food -= 3LL * (s.workers()+int(s.shift.away())+(s.site.active()?2:0));
     if (!s.occupied()) out.funds += 4LL * s.workers();
     return out;
 }
@@ -77,7 +78,8 @@ inline Forecast forecast(const Story& s) {
     // An accident, a return from shelter, or the end of rest can change both
     // staffing and the household cart before the next production boundary.
     const int left=Hz-s.ticks%Hz-1;
-    if(left && (s.shift.away() || s.shift.duty==Duty::Late)) {
+    if(left && (s.shift.away() || s.shift.duty==Duty::Late ||
+                (s.site.active() && s.site.elapsed+left>=home::Duration))) {
         Story copy=s;
         copy.paused=false;
         copy.step(left);
@@ -109,7 +111,10 @@ void paint(Art& a, const Story& s, int requested, int focusedSeat) {
     a.block({498,133,1002,713},bookPaper);
     a.block({498,133,4,713},bookRule);
     a.line(138,78,350,"The Work Book",27,bookWhite,true);
-    a.line(540,85,580,"ALDER BROOK    /    CLOCK HELD",17,bookGold,true);
+    const bool site=s.site.active() && !s.officer && !s.occupied();
+    a.line(540,85,site?312:580,"ALDER BROOK    /    CLOCK HELD",17,bookGold,true);
+    if(site)a.button({858,72,288,44},"4","Find site    /    "+
+                     (s.defense==Defense::Approaching?std::string("On hold"):homestead::remaining(s)+" left"));
     a.button({1160,72,168,44},"J","Show site");
     a.button({1340,72,134,44},"Esc","Back");
     a.line(138,153,330,"VILLAGE WORK SITES",16,bookGold,true);

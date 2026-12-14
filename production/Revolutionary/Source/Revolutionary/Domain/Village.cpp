@@ -1,4 +1,5 @@
 #include "Village.h"
+#include "Homestead.h"
 #include "CrossingDefense.h"
 #include "MorrowCrossing.h"
 #include "Company.h"
@@ -13,8 +14,7 @@
 namespace rev {
 namespace {
 constexpr int MaxPeople=5000;
-constexpr Point Lots[]={{-23,-12},{-23,13},{17,15},{15,-12},{-9,12},{4,13},
-    {-34,26},{-20,26},{-6,26},{8,26},{22,26},{-34,-26},{-20,-26},{-6,-26},{8,-26},{22,-26}};
+constexpr auto& Lots=home::Lots;
 constexpr Kind Seed[]={Kind::Farm,Kind::Farm,Kind::Lumber,Kind::Workshop,Kind::House,Kind::House};
 bool pay(Stock& store, Stock price) { return economy::spend(store,price); }
 double distance(Point a,Point b) { return std::hypot(a.x-b.x,a.y-b.y); }
@@ -43,7 +43,7 @@ Village::Village() {
 int Village::workers() const {
     int labor=88;
     for(const auto& b:buildings) if(b.kind==Kind::House) labor+=4;
-    return labor-company::unavailableLocals(*this)-int(shift.away());
+    return labor-company::unavailableLocals(*this)-int(shift.away())-2*int(site.active());
 }
 int Village::staffingTarget(int index) const {
     if(index<0 || index>=int(buildings.size())) return 0;
@@ -134,7 +134,10 @@ bool Village::order(Point target) {
     message="Courier dispatched to the company."; return true;
 }
 bool Village::build(Kind kind) {
-    if(int(kind)<0 || int(kind)>3 || buildings.size()>=16) { message="No open plot."; return false; }
+    if(int(kind)<0 || int(kind)>3 || buildings.size()+int(site.active())>=16) { message="No open plot."; return false; }
+    Village probe=*this;
+    probe.buildings.push_back({kind,Lots[buildings.size()]});
+    if(!probe.validHomestead()) {message="This plot must stay clear for the homestead and its delivery.";return false;}
     if(!economy::construct(town,kind)) { message="More timber and funds needed."; return false; }
     buildings.push_back({kind,Lots[buildings.size()]});
     message="New plot opened. Workers reassigned."; return true;
@@ -328,6 +331,7 @@ bool Village::validShift() const {
     }
     return true;
 }
+#include "Homestead.inl"
 bool Village::defend() {
     if(defense==Defense::Approaching) {message="Defense already underway."; return false;}
     defense=Defense::Approaching; raid=pressure=heldAt=0;
@@ -367,10 +371,11 @@ void Village::advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp
         }
         if(ticks%Hz==0 && !occupied) {
             economy::Report report;
-            help.dependents=int(shift.away());
+            help.dependents=int(shift.away())+2*int(site.active());
             economy::second(town,pack,carry,{workers(),0},personal,buildings,false,report,help);
             if(report.townHungry) message="Stores empty. Build a farm or retain more food.";
         }
+        if(!occupied && defense!=Defense::Approaching)advanceHouse();
         const auto event=occupied?haul::Event::Obstructed:route.step(personal);
         trips=manifest.serial;
         if(!recovering) inventory::pickup(*this,route);
@@ -445,7 +450,8 @@ bool validState(Village& v) {
         v.raid<0 || v.raid>45*Hz || v.pressure<0 || v.pressure>100 ||
         !passable(v.pending) || !passable(v.destination) || !passable(v.band) ||
         !v.carry.valid() || !validStock(v.army) || !validStock(v.town) ||
-        !validStock(v.cargo) || v.workers()<0 || !company::validRoster(v) || !validLabor(v) || !v.validShift()) return false;
+        !validStock(v.cargo) || v.workers()<0 || !company::validRoster(v) || !validLabor(v) ||
+        !v.validShift() || !v.validHomestead()) return false;
     if(v.defense==Defense::Quiet && (v.raid || v.pressure)) return false;
     if(v.defense==Defense::Approaching && v.raid>=45*Hz) return false;
     if(v.defense==Defense::Lost && (v.raid!=45*Hz || v.pressure>=60)) return false;
@@ -454,7 +460,7 @@ bool validState(Village& v) {
     if(!haul::bind(v,manifest).consistent()) return false;
     for(size_t i=0;i<v.buildings.size();++i) {
         const auto& b=v.buildings[i];
-        if(b.pos.x!=Lots[i].x || b.pos.y!=Lots[i].y || (i<6 && b.kind!=Seed[i])) return false;
+        if(i<6 && (b.pos.x!=Lots[i].x || b.pos.y!=Lots[i].y || b.kind!=Seed[i])) return false;
     }
     int next=1, localOrdinal=0;
     for(const auto& p:v.people) {
@@ -491,14 +497,24 @@ bool safeText(const std::string& value) {
 std::string Village::save() const { return saveLayout(false); }
 std::string Village::saveLayout(bool legacy) const {
     std::ostringstream o; o.imbue(std::locale::classic()); o<<std::setprecision(17);
-    const bool expanded=!legacy && (heldAt || shift.duty!=Duty::Normal);
+    bool homes=!legacy && site.active();
+    if(!legacy)for(size_t i=0;i<buildings.size() && i<std::size(Lots);++i)
+        homes=homes || buildings[i].pos.x!=Lots[i].x || buildings[i].pos.y!=Lots[i].y;
+    const bool expanded=!legacy && (homes || heldAt || shift.duty!=Duty::Normal);
     const bool managed=!legacy && (expanded || managedLabor(*this));
-    o<<"RV-VILLAGE "<<(legacy?1:expanded?5:managed?4:3)<<" massachusetts founder "<<std::quoted("Elias Mercer")<<'\n';
+    o<<"RV-VILLAGE "<<(legacy?1:homes?6:expanded?5:managed?4:3)<<" massachusetts founder "<<std::quoted("Elias Mercer")<<'\n';
     auto stock=[&](const Stock& s) {o<<s.food<<' '<<s.timber<<' '<<s.funds<<' '<<s.arms<<' '<<s.ammunition<<'\n';};
     o<<ticks<<' '<<paused<<' '<<slow<<' '<<officer<<' '<<support<<' '<<cooldown<<' '
      <<int(defense)<<' '<<raid<<' '<<pressure<<'\n';
     if(expanded)o<<"WATCH "<<heldAt<<' '<<int(shift.duty)<<' '<<shift.lot<<' '<<shift.seats<<' '
                  <<shift.cover<<' '<<shift.rest<<'\n';
+    if(homes) {
+        o<<"HOME "<<site.pos.x<<' '<<site.pos.y<<' '<<site.elapsed<<' '<<site.crew[0]<<' '<<site.crew[1]<<'\n';
+        o<<"SITEPOSE";
+        for(Point p:{home::cartPosition(site),home::crewPosition(site,0),home::crewPosition(site,1)})
+            o<<' '<<p.x<<' '<<p.y;
+        o<<'\n';
+    }
     for(Point p:{band,destination,pending}) o<<p.x<<' '<<p.y<<' ';
     o<<delay<<'\n'<<wagon<<' '<<blocked<<' '<<trips<<' '<<priority<<'\n';
     stock(town); stock(army); stock(cargo);
@@ -540,7 +556,8 @@ bool Village::load(const std::string& data) {
     std::istringstream in(record.body); in.imbue(std::locale::classic());
     std::string header; std::getline(in,header);
     const bool legacy=header=="RV-VILLAGE 1 massachusetts founder \"Elias Mercer\"";
-    const bool expanded=header=="RV-VILLAGE 5 massachusetts founder \"Elias Mercer\"";
+    const bool homes=header=="RV-VILLAGE 6 massachusetts founder \"Elias Mercer\"";
+    const bool expanded=homes || header=="RV-VILLAGE 5 massachusetts founder \"Elias Mercer\"";
     const bool managed=expanded || header=="RV-VILLAGE 4 massachusetts founder \"Elias Mercer\"";
     if(!legacy && !managed && header!="RV-VILLAGE 3 massachusetts founder \"Elias Mercer\"") return false;
     Village v; v.people.clear(); v.buildings.clear();
@@ -555,6 +572,15 @@ bool Village::load(const std::string& data) {
         if(!(in>>label>>v.heldAt>>duty>>v.shift.lot>>v.shift.seats>>v.shift.cover>>v.shift.rest) ||
             label!="WATCH" || duty<0 || duty>int(Duty::Finished))return false;
         v.shift.duty=static_cast<Duty>(duty);
+    }
+    if(homes) {
+        std::string label;
+        if(!(in>>label>>v.site.pos.x>>v.site.pos.y>>v.site.elapsed>>v.site.crew[0]>>v.site.crew[1]) || label!="HOME")return false;
+        Point pose[3];
+        if(!(in>>label) || label!="SITEPOSE")return false;
+        for(auto& p:pose)if(!(in>>p.x>>p.y) || !std::isfinite(p.x) || !std::isfinite(p.y))return false;
+        // Re-encoding below verifies every derived position against the saved
+        // site and clock. No second mutable source of worker identity or cargo.
     }
     in>>v.band.x>>v.band.y>>v.destination.x>>v.destination.y>>v.pending.x>>v.pending.y>>v.delay;
     in>>v.wagon>>v.blocked>>v.trips>>v.priority;

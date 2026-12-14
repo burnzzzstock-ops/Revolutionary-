@@ -51,6 +51,7 @@ private:
     bool bFollowTeam = false, bFollowWorker = false, bObservedWorker = false;
     bool bWorkerVisible = false;
     rev::Point BeforeTeam{};
+    double HomeViewZ=0.;
     double OldHeight=59.,OldOrbit=0.,OldObliquity=.65;
     void ShowWorkSite(int32 Index);
     void FollowTeam(bool Enable);
@@ -58,6 +59,9 @@ private:
     void FollowPatrol();
     bool bPatrolCamera = false;
     bool bWatchFrames = false;
+    bool bSiteFrames=false, bHouseFrames=false, bFollowBuilders=false;
+    bool SetupHome(int32 Index);
+    bool CheckHomeFrame(int32 Index);
     bool bShiftFrames=false, bCareFrames=false, bStandFrames=false;
     void CenterCrossing();
     bool SetWatchScene(int32 Index);
@@ -66,8 +70,18 @@ private:
     double Orbit = 0, Obliquity = .65;
     TArray<double> FrameSamples;
     double PreviousFrameTime = 0, SampleStarted = 0;
-    uint32 DisplayMask = 0;
-    int32 DisplayCount = -1;
+    TArray<FVector> DisplayLots;
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> SurveyPieces;
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> SitePieces;
+    UPROPERTY(Transient) TObjectPtr<USceneComponent> TimberCart;
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> CartWheels;
+    struct ClearedPlant { TWeakObjectPtr<class UInstancedStaticMeshComponent> Batch; int32 Index; FTransform Pose; };
+    TArray<ClearedPlant> ClearedPlants;
+    rev::Point DisplaySite{}, DisplayAim{};
+    int32 DisplayStage=-1, DisplaySurvey=-1, LastCartTick=-1;
+    void DrawHomestead();
+    void ShowHomestead();
+    void ClearFrontage();
     UPROPERTY(Transient) TObjectPtr<UVillageCastComponent> VillageCast;
     bool bVillageFrame=false, bVillageFramePending=false, bVillageFrameDone=false, bWorkFrames=false;
     bool bFareFrames=false, bFeedFrames=false, bHaulFrames=false;

@@ -38,6 +38,7 @@ private:
     bool bOverPanel = false;
     bool bToggleTeam = false, bTeamCamera = false;
     bool bConsumed = false;
+    float PointerX = -1, PointerY = -1;
     int32 LastTick = -1;
     int32 LastHover = -1;
 };

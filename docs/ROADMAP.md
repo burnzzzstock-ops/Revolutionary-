@@ -1,18 +1,18 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.10.1 for Windows
+## Current milestone · Unreal 0.11 for Windows
 
-In Who comes home? a decision at the Sawyer household changes the working village. Bring Jonas Fiske home, find someone to cover the vacant place or leave him working late. A late shift earns extra output and can leave Jonas injured. Watch the same crossing from above and from Nathaniel’s position. Nearby fit people, leadership, supplies and morale change the result. A later independent patrol can help if it is in place. The first defense takes place before Daniel can receive a commission.
+A House on the Brook connects the first player-sited house to Alder Brook's working population. The road determines where a handcart can arrive. Two named hands bring the wood and raise the house. Four new workers join only after the crew finishes. The six petitions, Sawyer family dilemma, crossing, recovery and independent commission still share the same chapter.
 
 [Play the chapter](../production/Revolutionary/PLAY-WINDOWS.md) · [Validation](VALIDATION.md) · [Performance](PERFORMANCE.md)
 
 ## Next priorities
 
-Repeat the workforce test under controlled background load. The 0.10.1 graphics check varied from roughly 3 FPS to more than 96 FPS on the same settings in a new process. Collect thread and GPU traces on a slow run before changing the quality preset. Keep the entire approach visible when the right panel is open.
+The current art pass still needs a hand grip and task motion for the builders. Fit the approaching column and both feet of the construction crew inside the available screen area. Repeat the timber-frame camera under controlled load and inspect the long frames before adjusting the presets.
 
-1. **Place a house.** Import and verify the [Blender foundation and frame](../art/construction/README.md) with the finished house. Preview a footprint, verify access and show its cost. Use the village crew, a real delivery and visible construction stages. Save a half-built house. Count its occupants only when it is ready.
-2. **See who came home.** Follow a named replacement from a doorway to the workplace and back. Make an absence and a return as legible in the scene as they are in the book. Improve close-up faces and clothing, especially where allies mix with the company.
-3. **Make a second defense matter.** Show when a distant request can arrive in time and when an independent command has competing needs. Expand individual movement and the consequences of abandoning a position. Profile longer sessions with the village running.
+1. **Meet the household.** Let the player select the front door and follow one of the four new workers to a job, into service or back home after an absence. Improve faces and clothing at close range. Preserve home assignments and relationships on reload.
+2. **Expand the village.** Give farms and workshops the same siting feedback. Replace reserved building positions with explicit paths and flexible fields. Handle conflicting cart trips, difficult ground and congested entrances.
+3. **Make a second defense matter.** Show when a distant request can arrive in time and when an independent commander has competing needs. Keep profiling the moving village, patrol and crossing together with the camera at street level and overhead.
 
 Then bring the tested clock and family rules into the live save. Exercise succession and interrupted orders. Connect two settlements by a continuous road with measured travel costs before extending the colonial world.
 
@@ -22,7 +22,7 @@ Then bring the tested clock and family rules into the live save. Exercise succes
 
 The [standalone OpenGL preview](../production/Revolutionary/Preview/README.md) shares portable campaign rules and keeps its own interface. **J** invokes relief there. Its 0.7 source writes a new save filename and reads older files only when newer slots are absent. The Unreal Work Book is not part of that preview interface.
 
-Unreal currently contains one village and crossing, fixed construction plots and a timed defense resolved through presence and supplies. Officer view provides movement and command. Named wounds, real inventories and chapter recovery exist, while full individual combat, richer relationships and active family succession remain unfinished. The camera shows up to 12 living people in each of the first two active independent commands. Their campaign decisions run separately from the player. The horses and some scenery remain procedural art.
+Unreal currently contains one village and crossing, player-sited homes and fixed workplaces and a timed defense resolved through presence and supplies. Officer view provides movement and command. Named wounds, real inventories and chapter recovery exist, while full individual combat, richer relationships and active family succession remain unfinished. The camera shows up to 12 living people in each of the first two active independent commands. Their campaign decisions run separately from the player. The horses and some scenery remain procedural art.
 
 The Godot reference supplies seven starts on a compressed continuous scaffold. The complete historical landscape, streaming cities, larger autonomous armies and wider alternate-history campaign remain future work. The [Spawn development version](SPAWN_STATUS.md) has a separate implementation and verification record. Keep public publication separate from development updates.
 

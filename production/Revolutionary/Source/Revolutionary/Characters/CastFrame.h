@@ -1,6 +1,7 @@
 #pragma once
 // Renderer input only. No simulation mutation, asset pointers or save fields.
 #include "Domain/Village.h"
+#include "Domain/Homestead.h"
 #include "WorkPaths.h"
 #include <algorithm>
 #include <cmath>
@@ -120,6 +121,17 @@ inline void project(const Village &v, std::vector<Figure> &out, bool occupied=fa
     }
     column::append(v, out);
     if(occupied)return; // Closed village worksites do not produce civilian work animations.
+    if (v.site.active()) {
+        for(int seat=0;seat<2;++seat) {
+            const auto at=home::crewPosition(v.site,seat);
+            auto forward=home::cartForward(v.site);
+            if(v.site.elapsed>=home::Delivery)
+                forward={v.site.pos.x-at.x,v.site.pos.y-at.y};
+            out.push_back({CivilBase+v.site.crew[seat],Look::Civilian,at,
+                std::atan2(forward.y,forward.x)*57.29577951308232,
+                v.defense!=Defense::Approaching,-1});
+        }
+    }
     economy::Staffing crew{};
     crew.idle = v.workers();
     int paid = 0;

@@ -1,6 +1,6 @@
-# Neon work report · Revolutionary 0.10.1
+# Neon work report · Revolutionary 0.11
 
-Eighteen bounded jobs ran through the local Antigravity client using the existing Google allowance. The two portrait sheets, 24 civilian lines, the village painting and the refuge painting are in the Godot reference game. The image tool reported Nano Banana without a more specific image model ID.
+Twenty bounded jobs ran through the local Antigravity client using the existing Google allowance. The two portrait sheets, 24 civilian lines, the village painting and the refuge painting are in the Godot reference game. The image tool reported Nano Banana without a more specific image model ID.
 
 | Job | Review and integration |
 | --- | --- |
@@ -36,10 +36,14 @@ The seventh job compared the three 0.5 images with the journal code and flagged 
 17. The 0.10.1 five-frame follow-up in Gemini 4 Neon High timed out after 140 seconds without a usable response. We inspected the package images ourselves. The revised watch sits below the people in the officer view, and the commander can see the full deck and issue orders in the area previously occupied by the left panel. The right panel still hides some of the far approach. The injury screen now explains the loyalty loss and free replacement separately.
 18. A focused retry on the 0.10.1 care image returned all three values correctly. There were 271 village food, 4 needed for immediate care, and 45 seconds left for natural recovery. Only that image was reviewed on the retry.
 
+19. Gemini 4 Neon High read the two packaged survey views in the 0.11 candidate. It identified Gideon Wheeler, Daniel Avery, 60 seconds, 30 timber, 15 funds and four more workers. It flagged the barn overlap that the original fence warning missed. The current check reports the existing building first. The independent frontage sweep tested the actual costs and paths in C++.
+
+20. The final 4K delivery and timber-frame review used the same Neon model. It read the change from 38 to 9 seconds remaining, both names and the decline in carried food from 33 to 31. The frame peak and both builders in the cart shot were clear. The lower strip clipped a builder’s legs at the frame. Neither character grips the cart. The M label alone left the reviewer unsure if visiting camp actually moves the company. The camp order suite tests the real courier, march, inventory transfer and reload.
+
 ## Antigravity branch
 
 The external mailbox patch reproduced commit f97f0ac locally. GitHub assigned [21ffe54](https://github.com/burnzzzstock-ops/Revolutionary-/commit/21ffe549dcead8e15c0c9e7e24f05a38aa2c28cb) to the same tree and parent on [feat/locked-decisions-v06](https://github.com/burnzzzstock-ops/Revolutionary-/tree/feat/locked-decisions-v06). All eleven portable C++ programs passed, including 68 checks for the proposed rules. Three Windows release tests errored on that snapshot. It lacks the runtime notices, and one new preflight fixture uses a folder before creating it. A private combination with the notices, a created test folder and both test lists passed thirteen portable programs and twenty-one packaging tests. The feature branch remains an exact content reference. Reconcile the overlapping family and time rules before integration. Keep 5.8 in a separate copy.
 
 ## Next assignment
 
-Review a valid house placement and a blocked entrance in the live village. Verify that the actual stages align with the Blender study and that a delivery changes the right store exactly once. Check the crossing again when the full column is near the right edge. Keep comparisons to two or three images when larger reviews time out. No job is scheduled by this report.
+Review the first finished household. Follow one named resident from their front door to a staffed plot and compare the worker count and camp provisions before and after enlistment. Use pairs of original frames for legibility checks. No job is scheduled by this report.

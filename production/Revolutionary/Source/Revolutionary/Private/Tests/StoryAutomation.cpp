@@ -5,8 +5,32 @@
 #include "Interface/UnrealStorySlots.h"
 #include "StorySmoke.h"
 #include "ShiftSmoke.h"
+#include "HomesteadSmoke.h"
 #include "FareSmoke.h"
 #include "BrookSmoke.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRevolutionaryHomesteadTest,"Revolutionary.Campaign.Homestead",
+                                 EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FRevolutionaryHomesteadTest::RunTest(const FString &)
+{
+    using namespace rev::disk;
+    rev::Story Live,Restored;
+    rev::desk::StoryDesk Desk;
+    UnrealStorySlots Slots(FString(TEXT("RevHomestead_"))+FGuid::NewGuid().ToString(EGuidFormats::Digits)+TEXT("_"));
+    if(Slots.read(0).status!=Status::Missing || Slots.read(1).status!=Status::Missing)return false;
+    StoryJournal<UnrealStorySlots> Journal(Slots);
+    TestTrue(TEXT("Decline a blocked plot, then pay once and dispatch the crew"),rev::desk::homeSnapshot(Live,Desk));
+    TestTrue(TEXT("Save a moving construction crew"),Journal.save(Live)==Result::Saved);
+    TestTrue(TEXT("Recover both builders and timber"),Journal.restore(Restored)==Result::Loaded && Live.save()==Restored.save());
+    TestTrue(TEXT("Resume and check both phases and the completed house"),
+        rev::desk::finishHome(Live) && rev::desk::finishHome(Restored) && Live.save()==Restored.save());
+    TestTrue(TEXT("Finished home survives another write"),Journal.save(Live)==Result::Saved &&
+        Journal.restore(Restored)==Result::Loaded && Restored.save()==Live.save());
+    for(int I=0;I<2;++I)
+        if(UGameplayStatics::DoesSaveGameExist(Slots.slot(I),0))
+            TestTrue(TEXT("Remove disposable test slot"),UGameplayStatics::DeleteGameInSlot(Slots.slot(I),0));
+    return !HasAnyErrors();
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRevolutionaryBrookTest,"Revolutionary.Campaign.BrookWatch",
                                  EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

@@ -1,6 +1,6 @@
-# The next homestead — future construction art
+# A House on the Brook · construction art
 
-Two original intermediate stages for the existing `TimberDwelling` house. These are future development assets, separate from the 0.10 release. They are not imported into Unreal and do not imply working construction, deliveries, staffing, navigation or collision.
+Two original intermediate stages for the existing dwelling. Unreal 0.11 uses the foundation at 30 seconds and the frame at 45 seconds. See [import and verification](../../production/Revolutionary/ArtPipeline/Homestead/README.md). The original 0.10 study records the assets before integration. Collision and access checks use gameplay bounds.
 
 `SM_RV_TimberDwelling_Foundation` preserves the original irregular stone courses and front steps. Its open underfloor exposes support beams, bridged joists and partially laid boards. Seasoned boards are stacked on spacers beside a small supply of pegs and straps.
 
@@ -46,6 +46,6 @@ blender --background <new-construction-folder>/HomesteadConstruction.blend --thr
 blender --background <new-construction-folder>/HomesteadConstruction.blend --threads 2 --scene Foundation --engine CYCLES --render-output <separate-preview-folder>/foundation- --render-frame 1
 ```
 
-The saved scenes specify Cycles CPU, two threads, 24 samples, and 1600 × 1100 pixels. Preview rendering is optional and was not used to validate geometry. For a future bundle include this directory, its sibling `art/src` dependencies, both FBXs, the editable blend, `manifest.json`, `validation.json` and `Textures`. Preserve the directory layout and run validation again after extraction. Do not replace the completed house or current release assets with these intermediates.
+The saved scenes specify Cycles CPU, two threads, 24 samples, and 1600 × 1100 pixels. Preview rendering is optional and was not used to validate geometry. For a source bundle include this directory, its sibling `art/src` dependencies, both FBXs, the editable blend, `manifest.json`, `validation.json` and `Textures`. Preserve the directory layout and run validation again after extraction. Do not replace the completed house or current release assets with these intermediates.
 
 All additions and the reused atlas are original procedural work for this project. No third-party meshes, scans, photographs or image-generation services are used. Seeds and geometry are deterministic; Blender/FBX timestamps may make binary hashes differ on regeneration. Each run records its own hashes.

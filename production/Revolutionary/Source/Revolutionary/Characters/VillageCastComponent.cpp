@@ -76,7 +76,11 @@ void UVillageCastComponent::Prepare() {
     const FLinearColor Tints[] = {
         FLinearColor::White, FLinearColor::White, FLinearColor(11.f, .38f, .23f),
         FLinearColor(.46f, 1.6f, 1.65f), FLinearColor(2.87f, 2.75f, .68f),
-        FLinearColor(9.4f, 3.5f, .46f)};
+        FLinearColor(9.4f, 3.5f, .46f),
+        // Everyday cloth uses the same atlas tile. Stable IDs keep these
+        // dyes and builds when someone transfers from a yard to a house.
+        FLinearColor(1.93f, 1.17f, .83f), FLinearColor(.63f, 1.8f, 3.65f),
+        FLinearColor(1.96f, 2.45f, 2.03f), FLinearColor(1.64f, 1.38f, .91f)};
     for (const auto &Tint : Tints) {
         auto *Dye = UMaterialInstanceDynamic::Create(Cloth, this);
         if (!Dye)
@@ -108,7 +112,17 @@ void UVillageCastComponent::Bind(FRVStageFigure &Row, const rev::cast::Figure &P
         auto *Skin = NewPart<USkeletalMeshComponent>(GetOwner());
         Skin->SetSkeletalMeshAsset(Appearance == Look::Officer || Appearance == Look::British ? Officer.Get()
                                                                                               : Civil.Get());
-        Skin->SetMaterial(0, Coats[Row.LookId].Get());
+        int32 DyeIndex=Row.LookId;
+        if (Appearance==Look::Civilian)
+        {
+            const int32 CivilId=Person.key-rev::cast::CivilBase;
+            const int32 Variants[]={6,7,3,8,9};
+            DyeIndex=Variants[CivilId % UE_ARRAY_COUNT(Variants)];
+            const double Stature=.958+.014*double((CivilId*3)%7);
+            const double CivilWidth=.96+.02*double((CivilId*7)%5);
+            Skin->SetRelativeScale3D(FVector(CivilWidth,CivilWidth,Stature));
+        }
+        Skin->SetMaterial(0, Coats[DyeIndex].Get());
         Skin->RegisterComponent();
         Row.Skin = Skin;
         return;

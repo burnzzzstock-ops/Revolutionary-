@@ -1,5 +1,31 @@
 # Game validation
 
+## Unreal 0.11 · A House on the Brook
+
+In command view, press **4** to survey a home. A rejected position or a cancelled preview costs nothing. A confirmed home costs 30 timber, 15 funds and two available hands. The cart leaves the depot and unloads at 30 seconds of work. A foundation and then a timber frame occupy the same site. A finished home releases both builders and adds four workers. **M** sends the company to the far-bank camp for supplies.
+
+### Checks run on this PC
+
+| Check | Observed result |
+|---|---|
+| Portable C++17 | 32 programs passed. House input passed 50,291 checks, the cast test followed 2,400 ticks and the camp order passed 808 checks. |
+| Saves | 141 schema checks passed using native inspection, including live village 6, ALDER1 and ALDER2 saves. The homestead fixture run included 4,977 checks. |
+| Site sweep | 160,964 assertions and 50,689 save round trips passed. Both openings had 36 legal first positions, 706 ordered pairs and 3,420 ordered triples. All 42 near-capacity sequences passed. |
+| Supplied campaign | 372 sample chapters completed after a physical camp visit. Immediate rally lost 216 of those comparisons. One three-home example began with 418 village food, 17 carried and 12 in camp. A 20-second trip raised carried food to 27. The comparison changed from 25 progress to 84. |
+| Blender and imports | Two editable Blender files cover the construction stages and the cart assembly. Unreal 5.9 reloaded both building stages, the bed, the wheel and the load in fresh processes. One assembled cart uses 9,440 triangles, including two instances of the wheel mesh. |
+| Unreal 5.9 | Data validation, all seven automation tests, Windows Development packaging, the complete 44-file archive check and 28 release-tool tests passed. |
+| Packaged saves | Six isolated launches exercised the chapter, skeletal cast, workforce and separate construction save and restore processes. The construction save was at tick 467 of 1,200. The restored crew finished with 76 available workers and seven buildings. A separate run restored both disposable 0.10.1 workforce generations and preserved their hashes. |
+| Compatibility | Unreal 5.8 compiled the editor in an isolated copy. All 66 module source files matched the production input. Only 5.9 was packaged and tested at runtime. |
+| Rendering | Sixteen native 3840 × 2160 views and twelve 2560 × 1440 views. Each run verifies its image dimensions and gameplay markers. The Site views use checkpoints. House and Stand follow live time. See the performance report for measured intervals. |
+
+The final input manifest contains 248 files, including 45 imported Unreal assets. Its SHA-256 is 5c6ea95dee411b79a0f8fe1a4d9e31b6453e5462c25ccaee188bf761c816ae48. The verified 47-entry Windows ZIP SHA-256 is 968c16ef67f57a0ea4a85d42d5bbeb48a9cb95732929d1344d39c6685a4e9d2d. The private editor ZIP contains the project, matching source and Content files, the input manifest and the play guide. Source control excludes the imported assets, local saves and binaries.
+
+### Limits
+
+The offline guide contains the original sixteen 4K PNGs, verified by hash. Its desktop and 390-pixel layouts were checked in a separate browser profile. The real-renderer checks use the game’s input dispatcher with scripted actions and camera positions. They do not establish a human playthrough or physical mouse accuracy. The new home survey uses a level plane and one-metre increments. Reservations and fixed approaches limit the current positions. Buildings appear in discrete stages. The two builders travel beside the handcart with ordinary locomotion. Hand contact, individual construction actions, free rotation, flexible farms and general cart collision are unfinished. The four arrivals count as residents in the labor register. Their personal household stories and door-to-work journeys are future work. The raised camera shows both builders during the delivery and the full roof in the completed-house view. The lower message strip can still hide a builder’s feet. The right command panel can cover part of the column approaching the crossing. Pan the camera or use F10 for a clear view.
+
+The crossing remains a small staged encounter. The benchmark cannot establish a stable frame budget throughout an open world or the intended scale of 5,000 people. The Godot prototype was unchanged. No Spawn deployment or public release was made for this milestone.
+
 ## Unreal 0.10.1 · A clearer crossing
 
 The revised HUD leaves the left and center open to world input during the live defense and combines the watch along the bottom. In the 1600 × 900 layout, the overhead center is clear from y 199 to 725 up to x 1243. The first-person center is clear across the width from y 94 to 725. Occupied and ordinary village layouts retain their existing controls. The injury text separates Daniel’s earlier loyalty loss from the free replacement. The care offer now shows village food.

@@ -1,10 +1,25 @@
-# Revolutionary 0.10.1 · The Return Fare
+# Revolutionary 0.11 · A House on the Brook
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
 Extract the whole game folder and open `Revolutionary.exe`. Keep its neighboring folders together. Press **Enter** to begin, or **F9** to continue your saved chapter.
 
 Press **K** to meet the Sawyer household. The family book connects your promise to Daniel Sawyer, the wagon crew and Jonas Fiske's work in the village. It holds the clock while you read.
+
+## Build your first home
+
+1. Press **Enter**, then **4**. The clock stops. Green stakes show an open site. The card lists the cost and the two villagers who will leave the labor pool. The highlighted site already has a path to the road.
+2. Leave the mouse still and press **Enter** to build there. To choose another plot, point and click on the ground. The arrow keys move the plan one metre at a time. Press **Enter** to confirm without moving the mouse. If the pointer jumps to a different site during a click, check the new outline and click it again. Pan with **WASD**, zoom with the wheel and use **Home** to recenter. A red outline means the house or its approach is blocked. **Esc** or right-click cancels for free.
+3. Watch the handcart leave the store. The village pays 30 timber and 15 funds up front. Press **4** again to find the crew after panning away. The load reaches the site after 30 seconds of work, the frame goes up at 45 seconds and the roof closes at 60. A defense or occupation can interrupt the job.
+4. Try **F5** in mid-delivery. Reload with **F9**, press **4** to find the same builders, then let them finish. Both hands return to the village. Four new residents join them. Check the available workers in **J**.
+
+One house can be under construction at a time. The village reserves space for work buildings and their access routes. Homes face the road. Farms, timber yards and workshops still open on fixed plots. Saving during a survey keeps only accepted work. Saves containing a new construction site or a custom home need this build or later.
+
+## Feed the company before you call it back
+
+The company eats while you build. Check what the people travelling with you carry. Food at home or waiting in the far-bank camp can leave them hungry on the road.
+
+After the wagon has delivered food, close the books and press **M** in overhead view. Wait for the order to arrive, the company to reach camp and its carried food to rise. Use **C** to return to the crossing when ready. A trip takes time and draws real provisions from camp.
 
 ## A clearer view at the brook
 
@@ -104,7 +119,9 @@ The keys shown on a book or button apply to that screen. Number keys choose prop
 | Right mouse button | Send the company toward a point on the ground from command view |
 | Tab | Enter the lieutenant’s view or return to command |
 | Q | Enter the sergeant’s view from command, switch officers while in person |
-| 1 / 2 / 3 / 4 | Build farm / lumber works / workshop / house on the next open plot |
+| 1 / 2 / 3 | Build a farm, lumber works or workshop on the next open plot |
+| 4 | Plan a house or follow the active construction crew |
+| Arrows / Enter / Esc | While surveying, move the footprint, confirm or cancel |
 | R / T | Recruit a local / outside volunteer |
 | J | Open the Work Book or show its selected site and person in command view |
 | K | Open or close the Sawyer family book |
@@ -123,6 +140,7 @@ The keys shown on a book or button apply to that screen. Number keys choose prop
 | G on the answered chronicle | Follow the independent command |
 | Esc | Close a book, return from officer view, or clear follow and worker selection in command |
 | C / H | Order the company to the crossing / depot |
+| M | Send the company to the far-bank camp for supplies in ordinary overhead view |
 | V | Cycle the supply priority |
 | X | Open a blocking petition, or suspend/resume an available supply route |
 | B | Begin the available defense or recovery return, or fall back during the return |
@@ -137,9 +155,9 @@ On a 4K display, use **Play 4K.cmd** for the 3840 × 2160 ultra preset. **Play 1
 
 ## Saves
 
-Version 0.10 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain Jonas's absence, relief hand and remaining recovery time.
+Version 0.11 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain Jonas's absence, relief hand and remaining recovery time.
 
-This build contains one village chapter, six petitions and a recovery branch. Construction uses fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
+This build contains one village chapter, six petitions and a recovery branch. You can position homes on open ground. Other buildings use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
 
 ## Follow an independent command
 

@@ -9,7 +9,13 @@ class StoryDesk {
     enum class Page { Title, Village, Petition, Records, Ledger, Jobs, Household };
     Page page() const { return panel; }
     bool atTitle() const { return panel == Page::Title; }
-    bool holdsClock() const { return panel != Page::Village || field.holdsClock(); }
+    bool holdsClock() const { return placing || panel != Page::Village || field.holdsClock(); }
+    // The host projects a one-metre grid cursor. Only confirmation mutates the village.
+    bool placingHouse() const { return placing; }
+    void aimHouse(Point center) { if(placing) houseCenter=center; }
+    Point houseAim() const { return houseCenter; }
+    bool groundHouse(Story& state, Point terrain, bool click);
+    bool takeHouseView() { const bool request=houseView; houseView=false; return request; }
     int selectedId() const { return selected; }
     int selectedLot() const { return workLot; }
     int selectedWorker(const Story& s) const { return s.workerAt(workLot, workSeat); }
@@ -33,6 +39,8 @@ class StoryDesk {
     int workLot = 0, workSeat = 0;
     int focusLot = -1;
     bool roadView = false, crossingView = false;
+    bool placing = false, houseView = false;
+    Point houseCenter{};
     bool ledgerKey(Story &state, const std::string &token);
     bool jobsKey(Story &state, const std::string &token);
     std::string notice;

@@ -105,7 +105,7 @@ struct Carry {
 struct CartHelp {
     int lot = -1;
     int food = 0, timber = 0; // thousandths per second on this lot
-    int dependents = 0; // an absent worker still eats at home
+    int dependents = 0; // an absent worker and two builders still eat at home
 };
 struct Report {
     Staffing crew;
@@ -141,7 +141,7 @@ bool second(Stock& town, Stock& army, Carry& carry, Population pop, int personal
     long long ammo = town.ammunition*1000LL + carry.ammunition;
     long long armyFood = army.food*1000LL + carry.armyFood;
     int plot = -1;
-    if (help.food < 0 || help.timber < 0 || help.dependents<0 || help.dependents>1) return false;
+    if (help.food < 0 || help.timber < 0 || help.dependents<0 || help.dependents>3) return false;
     for (const auto& lot : lots) {
         ++plot;
         using K = decltype(lot.kind);

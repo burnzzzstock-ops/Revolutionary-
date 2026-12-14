@@ -4,6 +4,12 @@
 
 Use [the current decisions](SLICE_DECISIONS.md) and [test results](VALIDATION.md) before interpreting the historic staging paths below. The production project is tracked under production/Revolutionary. The working reference is Godot 0.6. A staged file is eligible for review only after its private checks pass. Only the coordinator merges into shared sources. These lanes describe responsibilities, independent of how many can run concurrently.
 
+## Unreal 0.11 handoff
+
+The coordinator integrated the Unreal camera, terrain pointer, saved-game launches, physical handcart, actor projection and captures. Three specialists worked on the village and crew register, command desk and camp visit, and Blender imports and schema validation. Follow-up tasks checked thousands of parcel sequences, prepared the local guide and verified original 3D source files. The same GPU lease covers one editor or game test at a time.
+
+For the next change, assign one owner each to household identity and work, the doorway and ledger, and the art and movement. The coordinator integrates, checks legacy saves and captures the same named person going to work and coming back. Preserve the four-resident capacity increase and the identity of both builders. Read the [play guide](../production/Revolutionary/PLAY-WINDOWS.md) before changing any key.
+
 ## Unreal 0.10.1 handoff
 
 A coordinator and up to three specialists worked concurrently. New assignments used available slots as work finished. The campaign, character art and independent checks had separate owners. One build process held the shared GPU lock at a time.

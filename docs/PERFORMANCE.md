@@ -1,5 +1,60 @@
 # Measured game performance
 
+## Unreal 0.11 · A House on the Brook
+
+The Windows Development game ran on an RTX 5090 with D3D12 and a fixed 100% screen percentage. The launchers use identical quality settings at both resolutions. There is no dynamic resolution in these captures. The renderer ran offscreen. Each sequence started a separate process and profile. Only one game benchmark ran at a time. Other processes shared the PC and graphics card. A separate CPU-rendered browser check of the field guide ran during the 1440p construction sequence.
+
+House follows a live delivery and construction through move-in. Stand covers a single moving crossing encounter with an officer handoff. Site uses controlled checkpoints, including a saved foundation. Workforce follows the Work Book, timber yard, wagon and officer. The Site and Workforce suites exercise different states rather than a continuous campaign.
+
+| Output | Sequence | Sampled seconds | Weighted FPS | View FPS range | p95 within 16.67 ms | p99 within 16.67 ms | Worst interval | Peak game RAM | Adapter memory range | GPU busy |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2160p | Site | 20.0 | 99.0 | 82.5–113.0 | 1/4 | 0/4 | 27.52 ms | 1,944 MiB | 26,565–31,812 MiB | 97–100% |
+| 2160p | House | 56.8 | 117.3 | 101.7–138.0 | 2/4 | 0/4 | 109.61 ms | 1,620 MiB | 26,405–31,643 MiB | 0–100% |
+| 2160p | Stand | 48.0 | 100.0 | 79.6–114.0 | 0/4 | 0/4 | 40.43 ms | 1,583 MiB | 27,839–29,270 MiB | 98–100% |
+| 2160p | Workforce | 20.0 | 131.7 | 87.4–168.1 | 3/4 | 2/4 | 27.72 ms | 1,302 MiB | 17,183–31,411 MiB | 98–100% |
+| 1440p | House | 56.7 | 143.1 | 111.5–167.4 | 3/4 | 1/4 | 30.91 ms | 1,170 MiB | 22,472–28,776 MiB | 98–100% |
+| 1440p | Stand | 48.0 | 166.8 | 160.6–173.4 | 4/4 | 4/4 | 39.40 ms | 1,185 MiB | 22,469–23,488 MiB | 98–100% |
+| 1440p | Workforce | 20.0 | 252.0 | 179.2–343.9 | 4/4 | 4/4 | 14.33 ms | 1,190 MiB | 17,041–29,305 MiB | 58–100% |
+
+Across the twelve 1440p views, 11 met the 60 FPS frame budget at p95 and 9 at p99. These short windows do not establish sustained 60 FPS, broader world streaming or large encounters.
+
+The separate instrumented 1440p construction session captured a 186.8 MiB local Unreal Insights trace with frame, CPU, GPU and bookmark channels requested. Its timber-frame window measured 21.63 ms at p95 and 26.14 ms at p99. The trace is local diagnostic material. The table below uses the original runs without instrumentation. Neither run isolates the cause of the spikes.
+
+The camera changes and screenshot writes fall outside the sampled windows. Each begins after at least 30 warm-up frames, with at least five seconds on the first view and one on later views. FPS above uses total intervals divided by total measured time. Per-view percentiles and maxima are measured wall intervals. The graphics memory and utilization readings cover the whole adapter, sampled about every 2.5 seconds. Game RAM is the peak sampled working set. These measurements alone cannot assign a particular pause to a background task.
+
+| Output | View | Intervals | Seconds | FPS | Mean ms | p50 ms | p95 ms | p99 ms | Max ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 3840 × 2160 | blocked-plot | 413 | 5.00 | 82.5 | 12.11 | 12.13 | 19.00 | 23.22 | 27.52 |
+| 3840 × 2160 | home-site | 486 | 5.02 | 96.9 | 10.32 | 9.81 | 19.19 | 22.66 | 24.09 |
+| 3840 × 2160 | builder-cart | 519 | 5.01 | 103.6 | 9.66 | 8.77 | 19.39 | 22.83 | 24.38 |
+| 3840 × 2160 | footing | 565 | 5.00 | 113.0 | 8.85 | 8.18 | 16.43 | 20.16 | 23.93 |
+| 3840 × 2160 | timber-run | 2,239 | 18.29 | 122.4 | 8.17 | 7.24 | 16.22 | 21.57 | 28.06 |
+| 3840 × 2160 | foundation | 1,385 | 12.85 | 107.8 | 9.28 | 8.76 | 17.46 | 22.13 | 25.93 |
+| 3840 × 2160 | raising | 1,407 | 13.83 | 101.7 | 9.83 | 9.48 | 19.08 | 23.11 | 32.23 |
+| 3840 × 2160 | new-home | 1,635 | 11.85 | 138.0 | 7.25 | 6.03 | 15.45 | 18.60 | 109.61 |
+| 3840 × 2160 | approach | 1,242 | 12.00 | 103.5 | 9.66 | 8.65 | 21.05 | 30.26 | 36.05 |
+| 3840 × 2160 | lieutenant | 956 | 12.01 | 79.6 | 12.57 | 11.80 | 24.08 | 33.78 | 40.43 |
+| 3840 × 2160 | hold | 1,237 | 12.02 | 103.0 | 9.71 | 8.71 | 21.60 | 27.05 | 34.15 |
+| 3840 × 2160 | withdrawal | 1,369 | 12.00 | 114.0 | 8.77 | 7.70 | 19.91 | 26.31 | 40.14 |
+| 3840 × 2160 | work-book | 438 | 5.01 | 87.4 | 11.44 | 11.18 | 18.57 | 23.11 | 27.72 |
+| 3840 × 2160 | timber-yard | 688 | 5.00 | 137.6 | 7.27 | 6.19 | 14.99 | 22.63 | 26.84 |
+| 3840 × 2160 | delivery | 841 | 5.00 | 168.1 | 5.95 | 5.42 | 9.63 | 13.33 | 14.47 |
+| 3840 × 2160 | officer | 669 | 5.01 | 133.6 | 7.49 | 7.65 | 10.71 | 12.93 | 19.35 |
+| 2560 × 1440 | timber-run | 3,042 | 18.18 | 167.4 | 5.97 | 5.92 | 8.91 | 11.45 | 29.10 |
+| 2560 × 1440 | foundation | 1,629 | 12.85 | 126.7 | 7.89 | 6.52 | 16.31 | 21.12 | 30.69 |
+| 2560 × 1440 | raising | 1,544 | 13.85 | 111.5 | 8.97 | 7.15 | 19.04 | 23.94 | 30.91 |
+| 2560 × 1440 | new-home | 1,902 | 11.84 | 160.7 | 6.22 | 5.96 | 10.35 | 17.62 | 26.51 |
+| 2560 × 1440 | approach | 2,019 | 12.00 | 168.2 | 5.95 | 6.02 | 8.93 | 11.04 | 20.28 |
+| 2560 × 1440 | lieutenant | 1,928 | 12.01 | 160.6 | 6.23 | 6.26 | 9.61 | 11.99 | 23.72 |
+| 2560 × 1440 | hold | 1,979 | 12.00 | 164.9 | 6.06 | 6.02 | 8.91 | 12.32 | 39.40 |
+| 2560 × 1440 | withdrawal | 2,082 | 12.01 | 173.4 | 5.77 | 5.71 | 9.17 | 11.54 | 18.59 |
+| 2560 × 1440 | work-book | 897 | 5.00 | 179.2 | 5.58 | 5.24 | 9.20 | 11.25 | 13.37 |
+| 2560 × 1440 | timber-yard | 1,720 | 5.00 | 343.9 | 2.91 | 2.27 | 6.38 | 7.73 | 11.05 |
+| 2560 × 1440 | delivery | 1,434 | 5.00 | 286.7 | 3.49 | 2.73 | 6.79 | 8.76 | 11.32 |
+| 2560 × 1440 | officer | 991 | 5.00 | 198.2 | 5.05 | 4.58 | 9.16 | 11.92 | 14.33 |
+
+Source input manifest SHA-256 `5c6ea95dee411b79a0f8fe1a4d9e31b6453e5462c25ccaee188bf761c816ae48`. Reproduce with Measure-Village.ps1 using -Journey House, -Journey Stand, -WorkFrames and -Journey Site. Site was captured at 2160p only. Keep instrumented runs separate.
+
 ## Unreal 0.10.1 · A clearer crossing
 
 We tested three sequences at two resolutions after the layout and household changes. Four windows follow a single continuous defense at each resolution. The other windows cover the care branch, Work Book, timber yard, delivery and another officer view. See the 0.10 report for the wider study.

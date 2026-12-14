@@ -40,6 +40,7 @@ inline bool Dress(AActor* Stage)
         Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Group->SetCanEverAffectNavigation(false);
         Group->SetStaticMesh(Models[K]);
+        Group->ComponentTags.Add(TEXT("Woodland"));
         const bool Blade=K==int32(Species::Grass) || K==int32(Species::Reed);
         Group->SetCastShadow(!Blade);
         if (Blade) Group->SetCullDistances(10000,12500);
