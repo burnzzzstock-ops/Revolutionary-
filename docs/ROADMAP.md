@@ -21,6 +21,9 @@
 - Losing a city permits retreat, a camp, resistance, supply raids and recapture.
 - Parallel implementation and a researched Google Neon/Nano Banana production handoff.
 - Two build targets: the runnable native Godot repository and the separately adapted Spawn project at https://www.spawn.co/@burnzzz0/game-2@dev . The existing Spawn editor connection and clean starter checkout are verified; a native Spawn 7 adaptation is in progress. Do not assume Godot import or standalone Spawn export.
+- **Engine & version hierarchy (locked):** **Unreal 5.9** leads native production, with **Unreal 5.8** supported for compatibility. Keep **Godot 0.6** playable for testing and preserve **Godot 0.2** (`811389b`) as a reference baseline.
+- **Founder, succession, casualties & battle takeover (locked):** **Gen. Elias Mercer** stays at headquarters by default; fielding him is voluntary. **Lt. Nathaniel Mercer** is first in succession if available. Named companions can be **wounded, captured, or permanently killed**. **Surviving officers take over during a battle.**
+- **Campaign start, scale & clock (locked):** Start in **May 1775** at **Alder Brook, Massachusetts**. Keep villages and encounters at **1:1 full scale**, start with **10:1 compression** between settlements, and run the campaign clock at **one game hour per five real minutes** (`12×`). **Battles run in real time (`1×`)** with tactical pause and slow motion.
 
 ## Milestone 0.1 — connected mechanics prototype
 
@@ -75,4 +78,4 @@ Use two product budgets: at most 100 members in the direct personal band, and a 
 
 ## Questions still genuinely open
 
-Exact village sites; travel-time compression; starting year and seasonal clock; founder customization/exposure/succession; companion capture/permanent death policy; family responsibilities; political negotiation and independent-general appointment details; naval scope. These should refine working systems, not reopen the continuous world, city-first direction, personal-band cap, revised battle size, or independent commanders' autonomy.
+Exact sites for the other six starting villages (outside locked Alder Brook, Massachusetts); founder customization and specific family responsibilities; deeper political negotiation and independent-general appointment details; naval scope. These should refine working systems, not reopen the continuous world, city-first direction, personal-band cap, revised battle size, independent commanders' autonomy, Unreal 5.9/5.8 + Godot 0.6/0.2 hierarchy, Elias/Nathaniel/casualty/battle-takeover rules, or May 1775 Alder Brook scale and clock.

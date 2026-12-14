@@ -19,7 +19,23 @@ foreach ($required in $build,$version,$editor,$map) {
 }
 if(Test-Path -LiteralPath $version) {
     $info=Get-Content -LiteralPath $version -Raw | ConvertFrom-Json
-    if ($info.MajorVersion -ne 5 -or $info.MinorVersion -ne 9) { $problems+='Expected UE 5.9' }
+    if ($info.MajorVersion -ne 5 -or ($info.MinorVersion -ne 9 -and $info.MinorVersion -ne 8)) {
+        $problems+="Expected UE 5.9 (production) or UE 5.8 (compatibility); found $($info.MajorVersion).$($info.MinorVersion)"
+    } elseif ($info.MinorVersion -eq 8) {
+        Write-Output 'Using UE 5.8 compatibility engine (UE 5.9 leads production).'
+    }
+}
+$refRoot=Join-Path ${env:ProgramFiles(x86)} 'Reference Assemblies\Microsoft\Framework\.NETFramework'
+$netFxFound=$false
+foreach ($ver in @('v4.8.1','v4.8','v4.7.2')) {
+    if (Test-Path -LiteralPath (Join-Path $refRoot "$ver\mscorlib.dll") -PathType Leaf) { $netFxFound=$true; break }
+}
+if (-not $netFxFound) {
+    $problems+='Missing .NET Framework 4.7.2/4.8 Developer Pack (Targeting Pack). Install via Visual Studio Installer -> Individual components -> ".NET Framework 4.8 SDK" and ".NET Framework 4.8 targeting pack" (or winget install Microsoft.DotNet.Framework.DeveloperPack_4).'
+}
+$dotnetCmd=Get-Command dotnet -ErrorAction SilentlyContinue
+if (-not $dotnetCmd) {
+    $problems+='Missing dotnet CLI (.NET 8 SDK recommended for UnrealBuildTool / UAT).'
 }
 if ($Action -eq 'Plan') {
     Write-Output "Project $project"

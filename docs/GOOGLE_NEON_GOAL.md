@@ -8,6 +8,12 @@ Start with [the 0.5.1 reference game](PLAY.md), [validation](VALIDATION.md) and 
 
 Next, make the repair work visible in the village and improve the readability of the retreat and return encounter. For a focused Google assignment use the next task in the Neon work report. Check that the existing paintings and roster stay consistent. Bring tested rules into the production project and verify them in-engine. Earlier handoffs below describe the history. One editor owns shared changes. Validate each contribution in isolation, then test it in the running game.
 
+### Locked creator decisions
+
+1. **Engines & baselines:** **Unreal 5.9** leads native production; use **Unreal 5.8** for compatibility. Keep **Godot 0.6** playable for testing and preserve **Godot 0.2**.
+2. **Founder, succession & casualties:** **Elias Mercer** stays at headquarters by default; fielding him is voluntary. **Nathaniel Mercer** is first in succession if available. Named companions can be **wounded, captured, or permanently killed**. **Surviving officers take over during a battle.**
+3. **Start, scale & clock:** Start in **May 1775** at **Alder Brook, Massachusetts**. Keep villages and encounters at **1:1 full scale**, start with **10:1 compression** between settlements, and use a campaign clock of **one game hour per five real minutes (`12×`)**. Battles run in **real time (`1×`)** with tactical pause and slow motion.
+
 Neon has already supplied the Alder Brook illustration and both portrait sheets with character lines. Reuse their palette, face order and IDs. Work in an assigned folder with only relevant inputs. For each job return the actual filenames, useful checks and known limits. If a run times out, inspect and test any written artifacts before retrying. Use the existing allowance only. Reserve Extra High for difficult logic or review, and use one image generation per requested composition. Keep new work separate from the live game until reviewed.
 
 Move fast: implement a small running or visible increment, play or inspect it, fix the biggest problem, repeat, then polish. Deliver code, game assets and builds. Keep architecture proportional to the immediate playable slice. Use deeper reasoning where a concrete hard problem requires it. Keep the last working build and preserve other owners' changes.

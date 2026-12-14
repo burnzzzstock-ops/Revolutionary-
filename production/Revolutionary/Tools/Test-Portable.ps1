@@ -51,7 +51,7 @@ Invoke-PortableCompiler -Arguments ($flags + @('-c', (Join-Path $source 'Interfa
 $storyObject = Join-Path $build 'StoryDesk.o'
 Invoke-PortableCompiler -Arguments ($flags + @('-c', (Join-Path $source 'Interface\StoryDesk.cpp'), '-o', $storyObject))
 
-foreach ($name in @('VillageTests', 'Stress', 'DeskJournal', 'Generals', 'Continuity', 'StoryTests', 'StoryInterface', 'CarriedInventory', 'RecoveryTests', 'RecoveryInterface')) {
+foreach ($name in @('VillageTests', 'Stress', 'DeskJournal', 'Generals', 'Continuity', 'StoryTests', 'StoryInterface', 'CarriedInventory', 'RecoveryTests', 'RecoveryInterface', 'LockedRules')) {
     Write-Output "Running $name"
     $exe = Join-Path $build "$name.exe"
     $inputs = @((Join-Path $tests "$name.cpp"), $villageObject)

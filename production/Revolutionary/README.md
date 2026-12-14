@@ -4,7 +4,7 @@
 
 Version 0.6 brings the shipped Neon recovery choices into this native simulation: withdrawal, occupation, separate carried camp stores, exhausted-camp work, a timed return to the crossing and paid repairs. Occupied village production and wagon progress stop while independent commands retain their own clocks and stores. Remaining carried goods return once after recapture. The new ALDER2 record preserves recovery, identities, allocations and interrupted timers; ALDER1 remains readable. The Windows preview uses a separate ReturnFare-v2 save and leaves its prior v1 save untouched.
 
-**Unreal source** targets 5.9 for Win64. The engine, MSVC and Windows SDK were unavailable on the build machine. No Unreal compilation, Play In Editor session, editor import, cook or packaged game has been verified. Engine-independent suites and a Windows rendering smoke test passed.
+**Unreal source** targets **5.9** for Win64 production, with **5.8** accepted for compatibility. The engine, MSVC and Windows SDK were unavailable on the build machine. No Unreal compilation, Play In Editor session, editor import, cook or packaged game has been verified. Engine-independent suites and a Windows rendering smoke test passed.
 
 ## Start with the simulation
 
@@ -27,7 +27,7 @@ The playable archive embeds 13 Alder Brook models and 12 original PCM sounds. Th
 
 ## Unreal build path
 
-Set $EngineRoot to the installed directory containing Engine, $CacheRoot to a writable high-capacity folder, and $Lease as above. The intended compiler is Visual Studio 2026 C++ with the Windows 10.0.26100 SDK. Check the [Epic installation guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine) and [Visual Studio setup](https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine) for the chosen engine patch.
+Set $EngineRoot to the installed directory containing Engine (UE 5.9 for production or UE 5.8 for compatibility), $CacheRoot to a writable high-capacity folder, and $Lease as above. Ensure Visual Studio C++ (`Desktop development with C++` + Windows 10/11 SDK) AND the **`.NET Framework 4.8 SDK` / Targeting Pack** (plus `.NET 8+ SDK` for `UnrealBuildTool`) are installed. Check the [Epic installation guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine) and [Visual Studio setup](https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine) for the chosen engine patch.
 
 ```powershell
 $UE = @{ EngineRoot = $EngineRoot; LockPath = $Lease; CacheRoot = $CacheRoot }

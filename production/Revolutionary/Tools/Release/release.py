@@ -83,7 +83,11 @@ def windows_tools():
     versions = [p.name for p in (sdk / "Include").glob("10.*") if (p / "um/Windows.h").is_file()
                 and (sdk / "Lib" / p.name / "um/x64/kernel32.lib").is_file()
                 and (sdk / "bin" / p.name / "x64/rc.exe").is_file()]
-    return {"msvc": cl, "windows_sdk_candidates": sorted(versions)}
+    netfx_root = base / "Reference Assemblies/Microsoft/Framework/.NETFramework"
+    netfx_versions = [v for v in ("v4.8.1", "v4.8", "v4.7.2")
+                      if (netfx_root / v / "mscorlib.dll").is_file()]
+    return {"msvc": cl, "windows_sdk_candidates": sorted(versions),
+            "dotnet_framework_sdk_candidates": netfx_versions}
 
 
 def probe(o, steps):
@@ -94,9 +98,14 @@ def probe(o, steps):
         if not value:
             problems.append(f"Missing {name}")
     tools["python"] = platform.python_version()
-    tools["release_scripts"] = {p: sha(HERE / p) for p in (
-        "release.py", "assets.py", "manifest.py", "Invoke-Release.ps1", "Verify-Release.ps1",
-        "ReleaseSmoke.cpp", "RUNTIME-NOTICES.txt")}
+    tools["release_scripts"] = {}
+    for rel_name in ("release.py", "assets.py", "manifest.py", "Invoke-Release.ps1",
+                     "Verify-Release.ps1", "ReleaseSmoke.cpp", "RUNTIME-NOTICES.txt"):
+        rel_path = HERE / rel_name
+        if rel_path.is_file():
+            tools["release_scripts"][rel_name] = sha(rel_path)
+        else:
+            problems.append(f"Missing release file {rel_path}")
     version = o.engine / "Engine/Build/Build.version"
     ini = root / "Config/DefaultEngine.ini"
     for path in [o.project, ini, root / "Source/Revolutionary.Target.cs",
@@ -107,13 +116,16 @@ def probe(o, steps):
     if version.is_file():
         info = read(version)
         tools["engine"] = info
-        if (info["MajorVersion"], info["MinorVersion"]) != (5, 9):
-            problems.append("Expected Unreal 5.9")
+        pair = (info["MajorVersion"], info["MinorVersion"])
+        if pair not in ((5, 9), (5, 8)):
+            problems.append("Expected Unreal 5.9 (production) or 5.8 (compatibility)")
+        else:
+            tools["engine_mode"] = "production_5.9" if pair == (5, 9) else "compatibility_5.8"
     if o.project.is_file():
         desc = read(o.project)
-        if desc.get("EngineAssociation") != "5.9" or not any(
+        if desc.get("EngineAssociation") not in ("5.9", "5.8") or not any(
                 m["Name"] == GAME and m["Type"] == "Runtime" for m in desc.get("Modules", [])):
-            problems.append("Expected UE 5.9 and Revolutionary runtime module")
+            problems.append("Expected UE 5.9 or 5.8 and Revolutionary runtime module")
     if ini.is_file():
         line = re.search(r'(?im)^[ \t]*GameDefaultMap\s*=\s*"?(/(?:Game|Engine)/[\w/]+)(?:\.\w+)?"?[ \t]*\r?$',
                          ini.read_text(encoding="utf-8-sig"))

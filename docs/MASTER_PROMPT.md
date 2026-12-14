@@ -28,16 +28,17 @@ Keep Manor Lords as the dominant inspiration for village building and economic m
 - Recruit both local residents and outside recruits. Local recruitment removes workers from the economy; outside recruitment requires appropriate funding, equipment, training, and provisions.
 - Physical stores, wagons, depots, and interruptible supply routes. The player sets routes and priorities; workers operate them automatically.
 - Nearby troops under the player's command receive orders quickly; more distant formations within that command receive delayed orders. This does not grant tactical control over independent generals or their armies. Tactical pause remains available.
-- A founder and family anchor the campaign. The founder is an important general and is unlikely to die in ordinary play; exact exposure and succession rules remain to be chosen.
+- A founder and family anchor the campaign. **Gen. Elias Mercer stays at headquarters by default; fielding him is voluntary.** **Lt. Nathaniel Mercer is first in succession if available.**
 - Add a light Crusader Kings-inspired layer of family relationships, officer loyalty, appointments, and succession. Manor Lords-inspired settlement management and the economy remain the main experience.
-- First-person combat focuses on named lieutenants and sergeants whom the player gets to know over time.
+- First-person combat focuses on named lieutenants and sergeants whom the player gets to know over time. **Named companions can be wounded, captured, or permanently killed, and surviving officers take over during a battle.**
 - Losing the city permits retreat with survivors, a new camp, supply raids, and eventual recapture. Losing the original settlement is not automatically the end of the campaign.
 - Switch between overhead command and first-person control of eligible officers or squad leaders. Ordinary soldiers are not directly possessable.
-- Combat continues in real time, with optional tactical pause and slow motion.
+- **Start in May 1775 at Alder Brook, Massachusetts.** Keep villages and encounters at **1:1 full scale**, start with **10:1 compression** between settlements, and run the campaign clock at **one game hour per five real minutes** (`12×`). **Battles run in real time (`1×`)**, with optional tactical pause and slow motion.
+- **Unreal 5.9 leads native production**, with **Unreal 5.8** for compatibility; keep **Godot 0.6** playable for testing and preserve **Godot 0.2**.
 - Prioritize realism in both overhead command and first-person combat. The same combat simulation and consequences apply in both views.
 - Ambitious visual and production quality, with the first playable build delivered as quickly as practical.
 
-Still to confirm: exact locations for the seven starting villages, founder creation and family roles, founder succession and companion casualty rules, details of political influence and independent-general appointments, campaign start date and time progression, and the scope of river and naval systems. Present provisional decisions as proposals, not as preferences I have already chosen.
+Still to confirm: exact locations for the other six starting villages (outside Alder Brook, Massachusetts), founder customization and specific family responsibilities, deeper political negotiation and independent-general appointment details, and the scope of river and naval systems. Present provisional decisions as proposals, not as preferences I have already chosen.
 
 ## The experience and core loop
 

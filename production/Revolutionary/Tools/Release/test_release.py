@@ -59,7 +59,11 @@ class Offline(unittest.TestCase):
         put(self.engine / "Engine/Build/Build.version", dict(MajorVersion=5, MinorVersion=9))
         for cmd in r.commands(self.opts).values():
             put(Path(cmd[0]))
-        fake = patch.object(r, "windows_tools", return_value={"msvc": "fixture", "windows_sdk_candidates": ["test"]})
+        fake = patch.object(r, "windows_tools", return_value={
+            "msvc": "fixture",
+            "windows_sdk_candidates": ["test"],
+            "dotnet_framework_sdk_candidates": ["v4.8"],
+        })
         fake.start()
         self.addCleanup(fake.stop)
         quiet = contextlib.redirect_stdout(io.StringIO())
@@ -207,6 +211,31 @@ class Offline(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         put(self.run_dir / "archive/unexpected.dll")
         self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+
+    def test_engine_compatibility_and_dotnet_sdk_preflight(self):
+        steps = r.commands(self.opts)
+        # 5.9 production lead
+        st59 = r.probe(self.opts, steps)
+        self.assertEqual(st59["problems"], [])
+        self.assertEqual(st59["tools"]["engine_mode"], "production_5.9")
+        # 5.8 compatibility
+        put(self.engine / "Engine/Build/Build.version", dict(MajorVersion=5, MinorVersion=8))
+        st58 = r.probe(self.opts, steps)
+        self.assertEqual(st58["problems"], [])
+        self.assertEqual(st58["tools"]["engine_mode"], "compatibility_5.8")
+        # 5.7 unsupported
+        put(self.engine / "Engine/Build/Build.version", dict(MajorVersion=5, MinorVersion=7))
+        st57 = r.probe(self.opts, steps)
+        self.assertTrue(any("5.9" in p and "5.8" in p for p in st57["problems"]))
+        # Missing .NET Framework SDK flagged
+        put(self.engine / "Engine/Build/Build.version", dict(MajorVersion=5, MinorVersion=9))
+        with patch.object(r, "windows_tools", return_value={
+            "msvc": "fixture",
+            "windows_sdk_candidates": ["test"],
+            "dotnet_framework_sdk_candidates": [],
+        }):
+            st_net = r.probe(self.opts, steps)
+            self.assertIn("Missing dotnet_framework_sdk_candidates", st_net["problems"])
 
 
 if __name__ == "__main__":
