@@ -11,9 +11,21 @@
 - [PromiseEconomy](../production/Revolutionary/Tests/PromiseEconomy.cpp) passed 118 checks. Both the general's consent and refusal were tested. A refusal leaves a local pledge available. Hunger can still prevent a signed deal. The general's answer records his consent and preserves the existing order.
 - [PromiseJournal](../production/Revolutionary/Tests/PromiseJournal.cpp) passed 91 standalone checks and 191 with the 20 previous Windows trial saves. ALDER8 preserves the existing story inside the new ledger. Saves before the meeting keep their earlier version.
 
+### Follow a pledge into September
+
+This sequence uses the second-visit trial. For the first run use **F9, 0, P, 1, Enter**. Repeat on fresh loads with **2** or **G** instead of **1**, or press **X** to withdraw. Do not overwrite your trial saves between runs.
+
+1. **Esc, H** starts the trip home. At Alder Brook press **0, Enter** to unload. Press **Enter** again if the pack has fewer than 40 food.
+2. Press **Esc, 7** to open the War Council. This unlocks regional months. Close with **Esc**.
+3. Press **8, Enter, 9, Q, Enter** to prepare the Mill trip and reserve plot 216. Press **8, E** and let the company walk there.
+4. At Mill Hollow press **8, Enter, 9, Enter, F**. Let the crew finish the field. Open **9**, assign three people with **3** and plant with **Enter**. Advance four months with **Space** four times.
+5. At harvest, press **O, 2, F** to give home deliveries priority and follow Thomas. Watch through the first arrival in Alder Brook.
+
+[TrialReview](../tools/TrialReview.cpp) followed each response with reloads between stages and at 30-second intervals during freight. All four reached September with 36 harvested, 9 donated at Mill Hollow and 10 received on the first home delivery. Nathaniel retained 81 loyalty after his own pledge and 89 otherwise. Village support stayed at 88 after agreement and 84 after withdrawal. Isaac Ward remained independent and agreed to the request in this particular trial. Run this on the original trial files before using F5.
+
 ### Windows build
 
-- The Unreal 5.9 editor and Windows Development package compiled from 370 project inputs, including 55 Unreal assets. The data validator reported zero errors and warnings. All nine editor tests passed. The separate 5.8 preflight passed. The last verified 5.8 editor compile is for 0.21.
+- The Unreal 5.9 editor and Windows Development package compiled from 370 project inputs, including 55 Unreal assets. The data validator reported zero errors and warnings. All nine editor tests passed. The Unreal 5.8 editor target compiled in a separate folder. All 122 files under Source matched. Runtime verification used 5.9.
 - The packaged executable passed 24 isolated headless launches, including both generations of eleven stories. Ten more launches restored the twenty 0.21 slots and the copies kept their original hashes. No player saves were used.
 - The extracted Windows archive matched all 66 source files in the playtest folder. [TrialReview](../tools/TrialReview.cpp) passed all six pairs, including 28 second-visit branches across seven delays. At 240 seconds the households had missed two meals. At 480 seconds the pack was empty and no pledge was charged. The 100-person Orchard replay still brought eight timber home over two trips.
 - Rendering and frame timing for this update remain unverified. See [performance](PERFORMANCE.md). The playable area covers Alder Brook and the adjoining routes. The full thirteen-colony campaign and large battles are still in development.

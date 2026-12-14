@@ -18,6 +18,52 @@ struct Trial {
         return disk::unpack(std::string(std::istreambuf_iterator<char>(f), {}));
     }
 };
+// Carry the actual second-visit saves into September. Use the same dispatcher as the player.
+static bool throughHarvest(disk::StoryJournal<Trial> &letters, const char *choice) {
+    Story s;
+    desk::StoryDesk ui;
+    ui.reset();
+    auto key = [&](const char *token) { return ui.key(s, token); };
+    if (letters.restore(s) != disk::Result::Loaded || !key("0") || !key("P") || !key(choice))
+        return false;
+    const bool withdraw = choice[0] == 'X';
+    const int expectedLoyalty = choice[0] == '1' ? 81 : 89;
+    const int expectedSupport = withdraw ? 84 : 88;
+    if (!withdraw && !key("Enter"))
+        return false;
+    if (choice[0] == 'G' && s.promise.pledge != ridgepromise::Pledge::General)
+        return false;
+    const auto ledger = ridgepromise::encode(s.promise);
+    const int commander = s.roadLeader();
+    auto reload = [&]() {
+        const auto bytes = s.save();
+        Story next;
+        if (bytes.empty() || !next.load(bytes) || next.save() != bytes || !next.find(1) ||
+            next.find(1)->loyalty != expectedLoyalty || next.roadLeader() != commander ||
+            ridgepromise::encode(next.promise) != ledger || next.support != expectedSupport)
+            return false;
+        s = std::move(next);
+        return true;
+    };
+    // Receiving a shipment and refilling the pack use separate presses.
+    if (!key("Esc") || !desk::visit::goHome(s, ui) || !key("Enter") ||
+        (s.pack.food < 40 && !key("Enter")) || !key("Esc") || !key("7") || !s.warActive() ||
+        !key("Esc") || !reload())
+        return false;
+    if (!key("8") || !key("Enter") || !key("9") || !key("Q") || ui.farmSite != 1 ||
+        !desk::startFarm(s, ui) || !reload() || !desk::plantFarm(s, ui) || !reload() ||
+        !desk::toAugust(s, ui) || !key("Space") || s.farm.bin != 36 || !key("O") || !reload() ||
+        !desk::orderHome(s, ui) || !desk::watchThomas(s, ui))
+        return false;
+    for (int tick = 0; tick < 600 * Hz && !desk::homeGrain(s); ++tick) {
+        if (tick % (30 * Hz) == 0 && !reload())
+            return false;
+        s.step();
+    }
+    return s.war.month == 4 && s.farm.produced == 36 && desk::homeGrain(s) == 10 &&
+           s.millBook.donatedFood == 9 && reload();
+}
+
 int main(int argc, char **argv) {
     if (argc < 2 || argc > 7)
         return 1;
@@ -159,6 +205,10 @@ int main(int argc, char **argv) {
                 }
             }
         }
+        for (const char *choice : {"1", "2", "G", "X"})
+            if (!throughHarvest(letters, choice))
+                return 23;
+        std::puts("PASS September. All four responses survived the farm, four council months and grain deliveries.");
         std::printf("PASS Second Visit. Both saves and delayed pledge delivered. Loyalty %d, support %d.\n",
                     late.find(1)->loyalty,late.support);
     }
