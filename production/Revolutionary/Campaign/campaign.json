@@ -1,0 +1,1258 @@
+{
+  "schema_version": "1.0.0",
+  "pack_id": "alder_brook",
+  "status": "proposal",
+  "setting": {
+    "village": "Alder Brook",
+    "region_id": "massachusetts",
+    "date": "1775-05",
+    "location": "West of Boston",
+    "faction": "Patriots",
+    "title": "The Return Fare",
+    "fiction": "All village characters, dialogue, petitions, local encounters and alternate outcomes are original fiction. The village and date are proposed."
+  },
+  "baseline": {
+    "revision": "811389b594d1ce858c50a478be6cae26c1eeca64",
+    "source": "prototype/scripts/campaign_state.gd",
+    "use": "Overlay on matching new-campaign IDs only. Load mutable fields from saves. Never append this cast to the starting band."
+  },
+  "founder": {
+    "id": "founder",
+    "name": "Elias Mercer",
+    "age": 48,
+    "role": "founder",
+    "status": "headquarters",
+    "son": "patriot_00001",
+    "trusted_sergeant": "patriot_00002",
+    "dilemma": "Both signatures say Mercer. Does a son’s promise bind his father’s treasury?"
+  },
+  "companions": [
+    {
+      "id": "patriot_00001",
+      "name": "Nathaniel Mercer",
+      "age": 26,
+      "trade": "merchant",
+      "trait": "ambitious",
+      "role": "lieutenant",
+      "loyalty": 92,
+      "background": "Elias Mercer’s adult son learned accounts on the back of old muster rolls. He now keeps the shop key on a ribbon inside his coat.",
+      "motive": "Make one journey pay for itself before asking his father for a command of his own.",
+      "flaw": "He promises money while the other man is still naming his price.",
+      "tension": "He wants the council to honor an agreement he made on the strength of his surname.",
+      "relationships": [
+        {
+          "target": "founder",
+          "detail": "His father taught him to balance a book and still checks every sum twice."
+        },
+        {
+          "target": "patriot_00008",
+          "detail": "Promised Sawyer pay for the return journey, even if the wagon comes back empty."
+        }
+      ],
+      "voice": "Father, I gave him my word. I thought you’d be glad I gave him mine."
+    },
+    {
+      "id": "patriot_00002",
+      "name": "Isaac Ward",
+      "age": 39,
+      "trade": "hunter",
+      "trait": "steadfast",
+      "role": "sergeant",
+      "loyalty": 86,
+      "background": "Ward, a trusted veteran, knew every recruit by name before the first roll call. He hunts the high ground beyond Alder Brook.",
+      "motive": "Bring home every household that lent the village a pair of hands.",
+      "flaw": "He keeps a promise long after the circumstances have changed.",
+      "tension": "He would give the carpenter authority to close the crossing even if the council wants another load through.",
+      "relationships": [
+        {
+          "target": "founder",
+          "detail": "Elias has trusted him with the roll since Ward returned it with two hired men added in the margin."
+        },
+        {
+          "target": "patriot_00004",
+          "detail": "Swore to stop traffic the moment Warren says the bridge must close."
+        }
+      ],
+      "voice": "Caleb need only shake his head. I gave him that much."
+    },
+    {
+      "id": "patriot_00003",
+      "name": "William Cooper",
+      "age": 25,
+      "trade": "miller",
+      "trait": "compassionate",
+      "role": "companion",
+      "loyalty": 73,
+      "background": "Cooper marks flour lent on credit with a notch under the mill counter. He has had to start a second row.",
+      "motive": "Keep the mill open until his customers can settle after harvest.",
+      "flaw": "He counts doubtful debts as good grain when he gives his figures to the council.",
+      "tension": "He wants the village to buy out the flour debts. Showing the accounts could cost him his neighbors’ confidence.",
+      "relationships": [
+        {
+          "target": "patriot_00010",
+          "detail": "Peter Mason brings him the names of households running short."
+        },
+        {
+          "target": "patriot_00005",
+          "detail": "Carter caught him copying the private tally into a petition for relief."
+        }
+      ],
+      "voice": "I can tell you how much they owe. Must I tell you who?"
+    },
+    {
+      "id": "patriot_00004",
+      "name": "Caleb Warren",
+      "age": 28,
+      "trade": "carpenter",
+      "trait": "cautious",
+      "role": "companion",
+      "loyalty": 82,
+      "background": "Warren grew up hearing the bridge boards knock from his bed. This spring, a new sound sent him down to the water in his stocking feet.",
+      "motive": "Keep a reserve of timber for the crossing before anyone expands the yard.",
+      "flaw": "He adds a margin to every estimate and keeps the reason to himself.",
+      "tension": "He wants a second inspection before the village accepts a bid that saves timber but costs more in wages.",
+      "relationships": [
+        {
+          "target": "patriot_00009",
+          "detail": "His former master, Hayes, put in the lower timber estimate and wants him to sign it."
+        },
+        {
+          "target": "patriot_00002",
+          "detail": "Ward promised to close the crossing on his word. Caleb dreads having to ask."
+        }
+      ],
+      "voice": "That sound used to come at the end of the wagon. Now it comes at the horse."
+    },
+    {
+      "id": "patriot_00005",
+      "name": "Joseph Carter",
+      "age": 31,
+      "trade": "hunter",
+      "trait": "defiant",
+      "role": "companion",
+      "loyalty": 55,
+      "background": "Carter sold pelts to clear his mother’s flour account. Months later, a copy of the debt was still pinned up in the shop.",
+      "motive": "Let people draw relief without seeing their names posted on the door.",
+      "flaw": "He will spoil a useful agreement to catch a clerk breaking his word.",
+      "tension": "He insists the council publish the total it spends on relief while keeping individual accounts private.",
+      "relationships": [
+        {
+          "target": "patriot_00003",
+          "detail": "Challenged Cooper over the names on his petition and offered to witness the sum instead."
+        },
+        {
+          "target": "patriot_00012",
+          "detail": "Reed asked him to stand witness when he claims his wages in public."
+        }
+      ],
+      "voice": "Write down the flour. Leave my mother out of it."
+    },
+    {
+      "id": "patriot_00006",
+      "name": "Benjamin Webb",
+      "age": 34,
+      "trade": "sailor",
+      "trait": "pragmatic",
+      "role": "companion",
+      "loyalty": 64,
+      "background": "Home between voyages, Webb carries a little book of freight charges in a scrap of sailcloth. The last page holds the wages he is owed.",
+      "motive": "Find paid work on the road for the two sailors waiting on their ship’s accounts.",
+      "flaw": "He treats every empty seat as a loss, even when somebody has promised it away.",
+      "tension": "He would charge private merchants for space on the village wagon to cover the crew’s pay.",
+      "relationships": [
+        {
+          "target": "patriot_00008",
+          "detail": "Sawyer lets him reckon what a return load would earn, but has yet to accept a parcel."
+        },
+        {
+          "target": "patriot_00011",
+          "detail": "He put Fletcher’s name beside his own on the wage petition without asking."
+        }
+      ],
+      "voice": "Give me two places on the pay list. I can find you a paying load."
+    },
+    {
+      "id": "patriot_00007",
+      "name": "Ephraim Ellis",
+      "age": 37,
+      "trade": "smith",
+      "trait": "generous",
+      "role": "companion",
+      "loyalty": 73,
+      "background": "Ellis has a drawer full of promises for work already done. This spring he tore up three of them at the kitchen table.",
+      "motive": "Keep the village workshops taking work from families short of coin.",
+      "flaw": "He gives away work for which he still owes another man wages.",
+      "tension": "He wants the village to settle the shop’s bills in a lump sum and leave him to divide it.",
+      "relationships": [
+        {
+          "target": "patriot_00012",
+          "detail": "Owes Reed two weeks’ wages for jobs he chose to forgive."
+        },
+        {
+          "target": "patriot_00009",
+          "detail": "Agreed to wait for payment on Hayes’s ironwork until the bridge contract is settled."
+        }
+      ],
+      "voice": "I thought the kindness was mine to give."
+    },
+    {
+      "id": "patriot_00008",
+      "name": "Daniel Sawyer",
+      "age": 40,
+      "trade": "teamster",
+      "trait": "disciplined",
+      "role": "companion",
+      "loyalty": 82,
+      "background": "Sawyer keeps two tallies on the wagon seat, one for the outward journey and one for the road home. His daughter cuts the marks at dusk.",
+      "motive": "Collect both halves of his hire so the family can keep its team.",
+      "flaw": "He will leave a useful load behind over a single disputed entry.",
+      "tension": "He wants the same public rate for every teamster, including men without a Mercer promise.",
+      "relationships": [
+        {
+          "target": "patriot_00001",
+          "detail": "Has Nathaniel’s word that the village will pay for the return even if he carries air."
+        },
+        {
+          "target": "patriot_00006",
+          "detail": "Keeps Webb’s freight figures under the seat until the council decides who can hire the wagon."
+        }
+      ],
+      "voice": "Do the horses eat on the way home? Then count it."
+    },
+    {
+      "id": "patriot_00009",
+      "name": "Josiah Hayes",
+      "age": 43,
+      "trade": "carpenter",
+      "trait": "ambitious",
+      "role": "companion",
+      "loyalty": 55,
+      "background": "Hayes taught half the joiners in Alder Brook. His own yard has stood quiet for a month, and grass grows through the shavings.",
+      "motive": "Win the bridge contract and reopen his yard under his own name.",
+      "flaw": "He counts on his friends to wait for payment without asking how long they can afford to.",
+      "tension": "He wants an open vote on whether paying a crew more to sort old boards is worth the timber saved.",
+      "relationships": [
+        {
+          "target": "patriot_00004",
+          "detail": "Asks his former apprentice Warren to sign his lower timber estimate as a mark of trust."
+        },
+        {
+          "target": "patriot_00007",
+          "detail": "Ellis is carrying the cost of his ironwork until the council awards the job."
+        }
+      ],
+      "voice": "Let them read both sums aloud. Then let them look me in the eye."
+    },
+    {
+      "id": "patriot_00010",
+      "name": "Peter Mason",
+      "age": 46,
+      "trade": "hunter",
+      "trait": "compassionate",
+      "role": "companion",
+      "loyalty": 64,
+      "background": "Mason takes the long way home from hunting to call on three families across the brook. He knows which doors need a harder knock.",
+      "motive": "Get the far-bank households across while their belongings still fit in one wagon.",
+      "flaw": "He offers other people’s time as freely as his own.",
+      "tension": "He wants the council to give families first claim on the return wagon even if the village loses freight money.",
+      "relationships": [
+        {
+          "target": "patriot_00011",
+          "detail": "Fletcher promised to accompany the families home. Mason has already told them to pack."
+        },
+        {
+          "target": "patriot_00003",
+          "detail": "Gives Cooper a private list of neighbors who need flour and expects him to keep it private."
+        }
+      ],
+      "voice": "They’ve tied up the bedding. What shall I tell them to do with it?"
+    },
+    {
+      "id": "patriot_00011",
+      "name": "Henry Fletcher",
+      "age": 20,
+      "trade": "sailor",
+      "trait": "cautious",
+      "role": "companion",
+      "loyalty": 73,
+      "background": "Fletcher came home with a sea chest and a share of wages still owing. He has packed his things twice this week and unpacked them twice.",
+      "motive": "Earn his keep ashore without breaking his promise to the families across the brook.",
+      "flaw": "He waits for the last possible moment to tell someone he cannot come.",
+      "tension": "He wants the crew to have a say in what the council can promise a paying customer.",
+      "relationships": [
+        {
+          "target": "patriot_00006",
+          "detail": "Webb put him down for paid hauling before Henry could explain where he was needed."
+        },
+        {
+          "target": "patriot_00010",
+          "detail": "Promised Mason he would help the far-bank families bring their things home."
+        }
+      ],
+      "voice": "Did Ben give them my name, or did he give them my whole day?"
+    },
+    {
+      "id": "patriot_00012",
+      "name": "Abel Reed",
+      "age": 23,
+      "trade": "smith",
+      "trait": "defiant",
+      "role": "companion",
+      "loyalty": 82,
+      "background": "Reed still carries the slip for his first week’s unpaid work folded inside the slip for the second. He has begun signing each job himself.",
+      "motive": "Get his wages paid directly before another customer’s debt is forgiven.",
+      "flaw": "He makes a private quarrel public before the other party has a chance to answer.",
+      "tension": "He wants separate receipts for each worker on village contracts, even at the cost of delaying the job.",
+      "relationships": [
+        {
+          "target": "patriot_00007",
+          "detail": "Ellis forgave the customers and left Abel two weeks short."
+        },
+        {
+          "target": "patriot_00005",
+          "detail": "Asked Carter to witness his wage claim and to make sure the clerk records his name."
+        }
+      ],
+      "voice": "Put my name on this one, Joseph. Spell it out."
+    }
+  ],
+  "events": [
+    {
+      "id": "flour_book",
+      "stage": "bread",
+      "venue": "council",
+      "title": "A name in flour",
+      "speaker": "patriot_00005",
+      "line": "A sack leaves a white mark on a coat. Must we put a mark against the family too?",
+      "situation": "A woman from Boston lays her door key on the mill counter as security. The miller has already covered three households. The council wants a count it can defend.",
+      "once": true,
+      "choices": [
+        {
+          "id": "sealed_tally",
+          "label": "Supply the households and seal the names",
+          "store": "village",
+          "cost": {
+            "food": 24
+          },
+          "support": 5,
+          "loyalty": [
+            {
+              "target": "patriot_00005",
+              "delta": 6
+            },
+            {
+              "target": "patriot_00003",
+              "delta": 3
+            },
+            {
+              "target": "patriot_00001",
+              "delta": -3
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "The mill keeps a count in sacks. She takes the key home in her pocket."
+        },
+        {
+          "id": "two_witnesses",
+          "label": "Buy a smaller issue and pay two witnesses to sign for it",
+          "store": "village",
+          "cost": {
+            "food": 12,
+            "funds": 4
+          },
+          "support": 2,
+          "loyalty": [
+            {
+              "target": "patriot_00005",
+              "delta": -3
+            },
+            {
+              "target": "patriot_00003",
+              "delta": -2
+            },
+            {
+              "target": "patriot_00001",
+              "delta": 4
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "The witnesses sign beside each name. One family leaves the line before its turn."
+        }
+      ]
+    },
+    {
+      "id": "forge_book",
+      "stage": "muster",
+      "venue": "council",
+      "title": "The unpaid hand",
+      "speaker": "patriot_00012",
+      "line": "Mr. Ellis can forgive a debt out of his share. He’s been forgiving them out of mine.",
+      "situation": "The smithy repaired farm carts on credit. An unpaid hand has brought his wage marks to the muster. The owners offer to settle in ironwork if the village will stand behind them.",
+      "once": true,
+      "choices": [
+        {
+          "id": "cash_wage",
+          "label": "Pay the hand directly and enter a claim against the shop",
+          "store": "village",
+          "cost": {
+            "funds": 18
+          },
+          "support": 3,
+          "loyalty": [
+            {
+              "target": "patriot_00012",
+              "delta": 5
+            },
+            {
+              "target": "patriot_00007",
+              "delta": -4
+            },
+            {
+              "target": "patriot_00008",
+              "delta": 2
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "The pay clerk crosses off six old marks. A new claim goes against the shop."
+        },
+        {
+          "id": "board_wage",
+          "label": "Settle the agreed board in food and buy the next cart repair",
+          "store": "village",
+          "cost": {
+            "food": 14,
+            "funds": 5
+          },
+          "support": -2,
+          "loyalty": [
+            {
+              "target": "patriot_00007",
+              "delta": 5
+            },
+            {
+              "target": "patriot_00012",
+              "delta": -4
+            },
+            {
+              "target": "patriot_00008",
+              "delta": 3
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "The hand carries supper away in a cloth. Word spreads that the shop got the better bargain."
+        }
+      ]
+    },
+    {
+      "id": "return_fare",
+      "stage": "dispatch",
+      "venue": "council",
+      "title": "His father’s name",
+      "speaker": "patriot_00001",
+      "line": "I told Sawyer the return was paid. I put Mercer on the slip. There was room enough for both our names.",
+      "situation": "The teamster has a signed promise for both halves of the journey. Only the outward fare appears in the public book. The horses are already at the depot.",
+      "once": true,
+      "choices": [
+        {
+          "id": "both_fares",
+          "label": "Honor the return fare and publish the signed slip",
+          "store": "village",
+          "cost": {
+            "funds": 16
+          },
+          "support": 3,
+          "loyalty": [
+            {
+              "target": "patriot_00008",
+              "delta": 5
+            },
+            {
+              "target": "patriot_00001",
+              "delta": -3
+            },
+            {
+              "target": "patriot_00002",
+              "delta": 2
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "The teamster pockets his pay. A copy of the slip hangs by the door, signature and all."
+        },
+        {
+          "id": "fodder_terms",
+          "label": "Renegotiate for feed in lieu of the return fare",
+          "store": "village",
+          "cost": {
+            "food": 16
+          },
+          "support": -3,
+          "loyalty": [
+            {
+              "target": "patriot_00001",
+              "delta": 4
+            },
+            {
+              "target": "patriot_00008",
+              "delta": -5
+            },
+            {
+              "target": "patriot_00006",
+              "delta": -2
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "The teamster accepts grain against the bill. The mark beside the Mercer name stays in his book."
+        }
+      ]
+    },
+    {
+      "id": "last_cart",
+      "stage": "crossing",
+      "venue": "field",
+      "title": "Two blue bundles",
+      "speaker": "patriot_00011",
+      "line": "I counted the bundles twice. There are still only two. That’s all they took from the house.",
+      "situation": "Two families wait on the far bank. The company wagon is empty, but the teamster’s hire covers freight alone. He refuses passengers. A carter offers to take the families if the wagon yields the road.",
+      "once": true,
+      "choices": [
+        {
+          "id": "cart_passage",
+          "label": "Hire a cart and yield the road for 12 seconds",
+          "store": "village",
+          "cost": {
+            "funds": 12
+          },
+          "support": 4,
+          "loyalty": [
+            {
+              "target": "patriot_00011",
+              "delta": 4
+            },
+            {
+              "target": "patriot_00010",
+              "delta": 4
+            },
+            {
+              "target": "patriot_00006",
+              "delta": 3
+            },
+            {
+              "target": "patriot_00008",
+              "delta": -3
+            }
+          ],
+          "effect": "hold_route",
+          "hold_seconds": 12,
+          "receipt": "The two bundles come first. Then a little boy leans down from the cart to count the spokes."
+        },
+        {
+          "id": "walking_party",
+          "label": "Share company food and send the families with the walkers",
+          "store": "army",
+          "cost": {
+            "food": 10
+          },
+          "support": -1,
+          "loyalty": [
+            {
+              "target": "patriot_00008",
+              "delta": 4
+            },
+            {
+              "target": "patriot_00011",
+              "delta": -3
+            },
+            {
+              "target": "patriot_00010",
+              "delta": -4
+            },
+            {
+              "target": "patriot_00006",
+              "delta": -2
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "Bread passes down the line. The smallest bundle changes hands at every bend."
+        }
+      ]
+    },
+    {
+      "id": "span_account",
+      "stage": "repairs",
+      "venue": "council",
+      "title": "Two marks on a plank",
+      "speaker": "patriot_00004",
+      "line": "Hayes chalked his price on the good face. Turn it over.",
+      "situation": "The crossing is back in village hands. Two crews stand by their written estimates. One asks for fresh timber. The other will sort the old boards for a higher wage. A promise to keep the road closed until inspection is on the record.",
+      "once": true,
+      "choices": [
+        {
+          "id": "fresh_boards",
+          "label": "Pay the Warren crew for new boards",
+          "store": "village",
+          "cost": {
+            "timber": 32,
+            "funds": 8
+          },
+          "support": 4,
+          "loyalty": [
+            {
+              "target": "patriot_00004",
+              "delta": 5
+            },
+            {
+              "target": "patriot_00002",
+              "delta": 4
+            },
+            {
+              "target": "patriot_00009",
+              "delta": -4
+            }
+          ],
+          "effect": "repair_route",
+          "hold_seconds": 0,
+          "receipt": "The crew leaves a pale stripe across the bridge. The inspector lifts the closure after the last cart test."
+        },
+        {
+          "id": "salvage_crew",
+          "label": "Pay the Hayes crew to sort boards and hire an inspector",
+          "store": "village",
+          "cost": {
+            "timber": 12,
+            "funds": 22
+          },
+          "support": 2,
+          "loyalty": [
+            {
+              "target": "patriot_00009",
+              "delta": 6
+            },
+            {
+              "target": "patriot_00004",
+              "delta": -3
+            },
+            {
+              "target": "patriot_00002",
+              "delta": -1
+            }
+          ],
+          "effect": "repair_route",
+          "hold_seconds": 0,
+          "receipt": "The painted ends of old boards run down the crossing like the pages of a book. The inspector signs it open."
+        }
+      ]
+    },
+    {
+      "id": "seven_places",
+      "stage": "departure",
+      "venue": "council",
+      "title": "Seven places at supper",
+      "speaker": "patriot_00002",
+      "line": "I’ve set out seven bowls at the far end. Say the word and they’ll take them along.",
+      "situation": "A neighboring committee asks for a separate command. Seven carrying bowls sit at the end of the table. Whoever takes them will answer future letters as an equal.",
+      "once": true,
+      "choices": [
+        {
+          "id": "separate_roll",
+          "label": "Commission a trusted companion with six volunteers",
+          "store": "village",
+          "cost": {
+            "funds": 57,
+            "food": 28,
+            "ammunition": 42
+          },
+          "support": -3,
+          "loyalty": [
+            {
+              "target": "patriot_00001",
+              "delta": 3
+            },
+            {
+              "target": "patriot_00002",
+              "delta": 2
+            },
+            {
+              "target": "patriot_00010",
+              "delta": -3
+            }
+          ],
+          "effect": "commission",
+          "hold_seconds": 0,
+          "receipt": "Seven bowls go into a sack. The clerk starts a second roll and leaves space at the top for a reply."
+        },
+        {
+          "id": "common_table",
+          "label": "Keep the company together and pay for a common meal",
+          "store": "village",
+          "cost": {
+            "food": 18,
+            "funds": 6
+          },
+          "support": 4,
+          "loyalty": [
+            {
+              "target": "patriot_00001",
+              "delta": -4
+            },
+            {
+              "target": "patriot_00002",
+              "delta": 2
+            },
+            {
+              "target": "patriot_00010",
+              "delta": 4
+            }
+          ],
+          "effect": "spend",
+          "hold_seconds": 0,
+          "receipt": "Seven bowls slide back down the bench. A chair beside the door stays empty for the next messenger."
+        }
+      ]
+    }
+  ],
+  "mission": {
+    "entry_stage": "bread",
+    "route_id": "village_army",
+    "stages": [
+      {
+        "id": "bread",
+        "title": "The mill key",
+        "objective": "Walk the barns with Elias. Staff the two farms and depot, add a farm and check the change in food after upkeep. Resolve the petition at the mill.",
+        "advance_when": "new_farm_staffed_and_food_grew_and_event_paid",
+        "if_blocked": "Show missing hands, timber or funds separately. Resume production and save the petition until it can be paid.",
+        "next": "muster",
+        "event_id": "flour_book"
+      },
+      {
+        "id": "muster",
+        "title": "A day away from work",
+        "objective": "Settle the shop account. Muster one person locally or from outside and show the change in the civilian pool. Confirm both offices or appoint a replacement from the living company.",
+        "advance_when": "recruit_or_full_band_then_two_distinct_field_officers_and_event_paid",
+        "if_blocked": "At capacity, credit an existing full muster without another debit. Keep two people at the depot. If short of hands, reassign staff or pay for an outside recruit.",
+        "next": "dispatch",
+        "event_id": "forge_book"
+      },
+      {
+        "id": "dispatch",
+        "title": "The return slip",
+        "objective": "Set the wagon reserve and settle the return fare. Follow a load out of the depot to the company store across the bridge. Check the delivered quantity against the manifest.",
+        "advance_when": "event_paid_and_first_nonempty_delivery",
+        "if_blocked": "No surplus or no demand means no load. Check the reserve, the receiving store and the depot workers. Never reload an outbound wagon.",
+        "next": "crossing",
+        "event_id": "return_fare"
+      },
+      {
+        "id": "crossing",
+        "title": "Room on the road",
+        "objective": "As the empty wagon turns home, count the families on the far bank. Decide who travels first and wait for the wagon to return. The British approach is reported after this trip.",
+        "advance_when": "event_paid_and_wagon_home",
+        "if_blocked": "Keep the cart decision pending at the turn if neither offer is affordable. Allow village management and time to continue until the fare is raised.",
+        "next": "defense",
+        "event_id": "last_cart"
+      },
+      {
+        "id": "defense",
+        "title": "Alder Brook Bridge",
+        "objective": "A British detachment wants the crossing to cut off the company store. Follow the same people in overhead and officer view. Hold the bridge through the encounter or withdraw with the surviving company.",
+        "advance_when": "encounter_resolved",
+        "if_blocked": "A withdrawal suspends deliveries. Carry forward injuries and cargo. If the village is occupied, preserve its inventory behind the occupation flag and record the survivors at camp.",
+        "next": "repairs",
+        "event_id": null
+      },
+      {
+        "id": "repairs",
+        "title": "A board turned over",
+        "objective": "Read the roll of wounded and account for cargo. With village and bridge under friendly control, fund one repair, resume the same wagon and inspect household reserves.",
+        "advance_when": "friendly_village_and_bridge_and_event_paid_and_route_reopened",
+        "if_blocked": "A lost crossing ends this slice with a saved fallback at the village. Occupation ends it at a saved camp. Resume here only after recapture with the original balances.",
+        "next": "departure",
+        "event_id": "span_account"
+      },
+      {
+        "id": "departure",
+        "title": "Letters home",
+        "objective": "Preview seven exact names and the supplies they will take. Choose a commission or keep the company home. With a commission, send an optional request and read the independent reply. Save the final ledger.",
+        "advance_when": "event_paid_and_ledger_saved",
+        "if_blocked": "If fewer than seven qualify, show why and offer the common meal. If poor, rebuild stocks. A request may be declined without blocking completion.",
+        "next": null,
+        "event_id": "seven_places"
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "held",
+        "label": "The crossing holds",
+        "trigger": "friendly_at_encounter_end",
+        "route": "inspection",
+        "result": "Close the damaged span for inspection, preserve the wagon and its progress, then take the two bids."
+      },
+      {
+        "id": "withdrawn",
+        "label": "The company falls back",
+        "trigger": "enemy_bridge_only",
+        "route": "interrupted",
+        "result": "The depot can still feed the village. Cargo stays on the stranded wagon. Save the fallback at the village. If control later returns, inspect and pay for repairs."
+      },
+      {
+        "id": "occupied",
+        "label": "The key goes into a pocket",
+        "trigger": "enemy_village",
+        "route": "interrupted",
+        "result": "Save a camp checkpoint. List only survivors who reached camp and goods they carried. The town and stranded wagon keep separate inventories. Resume at inspection only after regaining both sites."
+      }
+    ]
+  },
+  "rules": {
+    "world": {
+      "colonies": 13,
+      "continuous": true,
+      "starts": 7,
+      "band_cap": 100,
+      "battle_total_target": 5000
+    },
+    "possession": {
+      "roles": [
+        "lieutenant",
+        "sergeant"
+      ],
+      "status": "active",
+      "requires_living": true,
+      "requires_current_appointment": true,
+      "requires_personal_command": true
+    },
+    "opening": {
+      "population": 96,
+      "local_enlisted": 24,
+      "community_support": 65,
+      "village": {
+        "food": 200,
+        "timber": 180,
+        "funds": 260,
+        "arms": 60,
+        "ammunition": 1200
+      },
+      "army": {
+        "food": 36,
+        "ammunition": 288
+      },
+      "staffed": {
+        "farm": 2,
+        "lumber": 1,
+        "workshop": 1,
+        "depot": 1,
+        "house": 2
+      },
+      "workers_each": {
+        "farm": 3,
+        "lumber": 4,
+        "workshop": 4,
+        "depot": 2,
+        "house": 0
+      }
+    },
+    "farm_cost": {
+      "timber": 35,
+      "funds": 20
+    },
+    "recruitment": {
+      "local": {
+        "food": 2,
+        "arms": 1,
+        "ammunition": 6,
+        "funds": 2
+      },
+      "outside": {
+        "food": 2,
+        "arms": 1,
+        "ammunition": 6,
+        "funds": 12
+      }
+    },
+    "route": {
+      "id": "village_army",
+      "origin": "village",
+      "destination": "army",
+      "seconds_per_leg": 22,
+      "max_load": {
+        "food": 12,
+        "ammunition": 80
+      },
+      "reserves": {
+        "balanced": {
+          "food": 40,
+          "ammunition": 120
+        },
+        "army": {
+          "food": 15,
+          "ammunition": 30
+        },
+        "reserve": {
+          "food": 120,
+          "ammunition": 500
+        }
+      },
+      "target_each": {
+        "food": 6,
+        "ammunition": 18
+      },
+      "target_min": {
+        "food": 32,
+        "ammunition": 240
+      },
+      "first_dispatch": "after_return_fare",
+      "block_policy": "retain_cargo_and_progress"
+    },
+    "commission": {
+      "min_loyalty": 60,
+      "volunteers": 6,
+      "cost": {
+        "funds": 57,
+        "food": 28,
+        "ammunition": 42
+      },
+      "status": "independent",
+      "outside_player_control": true,
+      "retain_local_mobilization": true,
+      "retain_identity_and_injuries": true,
+      "commander_role": "commander",
+      "eligibility": "living_active_pre_choice",
+      "payment": "single_choice_debit",
+      "departing_orders": "cancel",
+      "departing_offices": "vacate",
+      "recruit_source": "outside",
+      "recruit_interval_seconds": 60,
+      "reports_every_seconds": 90,
+      "allow_direct_orders": false,
+      "allow_recall": false,
+      "request": {
+        "priority": [
+          "defer",
+          "accept",
+          "decline"
+        ],
+        "short_if_food_below_per_member": 2,
+        "id": "home_road",
+        "text": "Will you put the home road first when you next set out?",
+        "answers": [
+          {
+            "id": "accept",
+            "condition": "guarding_roads_and_supplied",
+            "reply": "I meant to go that way. Tell the miller to leave the latch up."
+          },
+          {
+            "id": "defer",
+            "condition": "short_of_provisions",
+            "reply": "We have a shorter road to walk first, and it ends at a bakehouse."
+          },
+          {
+            "id": "decline",
+            "condition": "other_priority",
+            "reply": "I gave another town my word before your letter came. You shall have news of us there."
+          }
+        ],
+        "sets_orders": false,
+        "grants_resources": false
+      }
+    },
+    "settlement": {
+      "once_scope": "campaign",
+      "bounds": [
+        0,
+        100
+      ],
+      "unavailable_speaker": "situation_only",
+      "unavailable_reaction": "skip_fallen_or_absent",
+      "on_shortfall": "wait_without_effects",
+      "reactions": "living_present_before_transfer",
+      "save_fields": [
+        "stage_id",
+        "resolved_choices",
+        "encounter_outcome",
+        "bridge_owner",
+        "village_owner",
+        "wagon",
+        "hold_remaining",
+        "inventories",
+        "appointments",
+        "member_ids",
+        "wounds",
+        "loyalty",
+        "history",
+        "community_support",
+        "orders",
+        "forces",
+        "request_status",
+        "camp_manifest"
+      ]
+    }
+  },
+  "regions": [
+    {
+      "id": "massachusetts",
+      "title": "Massachusetts · West of Boston",
+      "history": [
+        {
+          "text": "On April 19, 1775, James Barrett directed the removal of stores in Concord. British troops secured the North Bridge on the road to his farm.",
+          "source_id": "ma_concord"
+        },
+        {
+          "text": "On April 19, 1775, women along the Bay Road helped families evacuate and buried the dead.",
+          "source_id": "ma_households"
+        },
+        {
+          "text": "Writing from Boston on May 5, 1775, John Andrews described families trying to leave town and a shortage of fresh provisions.",
+          "source_id": "ma_andrews"
+        }
+      ],
+      "opening": "At fictional Alder Brook, a household offers its last key against a sack of flour. Take the food from village stores or pay witnesses to ration a smaller issue.",
+      "continuity": "Follow the wagon out of the depot, over the brook and onto the east road toward Boston. The last farms and the bridge share the same ledger.",
+      "uncertainty": "May 1775 and the village site are proposals. The British approach here is an invented divergence. The encounter does not recreate Concord or claim a second documented expedition."
+    },
+    {
+      "id": "hudson",
+      "title": "New York · Hudson Highlands",
+      "history": [
+        {
+          "text": "On June 16, 1775, Congress asked New York to seek Connecticut troops, some to keep navigation open on the Hudson.",
+          "source_id": "ny_journal"
+        },
+        {
+          "text": "In 1781 French forces and part of the Continental Army crossed at King’s Ferry on their way to Yorktown.",
+          "source_id": "ny_ferry"
+        }
+      ],
+      "opening": "The ferryman has room for one more cart before dark. Pay to send the miller’s flour across now, or give up the slot to families with their household goods and feed the waiting team overnight.",
+      "continuity": "Follow the same cart from the east bank onto the ferry, then south through New Jersey. A missed crossing leaves the flour on the original bank.",
+      "uncertainty": "The 1781 crossing supplies a later precedent. Verify the landing, fare and capacity independently for an earlier start."
+    },
+    {
+      "id": "pennsylvania",
+      "title": "Southeastern Pennsylvania · Schuylkill and Delaware",
+      "history": [
+        {
+          "text": "By 1750 the Delaware Valley shipped surplus wheat and flour overseas as well as supplying domestic buyers.",
+          "source_id": "pa_flour"
+        },
+        {
+          "text": "By 1777 farms surrounded Valley Forge, where a sawmill, gristmill and store had grown up around the ironworks on Valley Creek.",
+          "source_id": "pa_valley"
+        }
+      ],
+      "opening": "A Philadelphia buyer wants the last sound flour barrels. Sell the full lot for wages and leave the company short, or pay the cooper to set aside a smaller delivery and keep a village reserve.",
+      "continuity": "Track each barrel from the mill along the Schuylkill road to Philadelphia’s Delaware waterfront. Payment waits for delivery.",
+      "uncertainty": "The 1777 account describes a particular industrial village. Verify the mill layout and trading terms before adapting it to another place or year."
+    },
+    {
+      "id": "virginia",
+      "title": "Virginia · James River corridor",
+      "history": [
+        {
+          "text": "On November 7, 1775, Lord Dunmore offered freedom to people enslaved or indentured by rebels who were able and willing to fight and joined British forces.",
+          "source_id": "va_proclamation"
+        },
+        {
+          "text": "In 1781 Cornwallis’s forces took the American supply depot at Point of Fork on the James.",
+          "source_id": "va_james"
+        }
+      ],
+      "opening": "Free boatworkers offer to move stores for a wage. Pay for two landings and split the grain, or keep one store and risk losing the entire reserve if access fails. Enslaved neighbors make their own decisions about flight and family ties.",
+      "continuity": "Walk the upstream road to the second landing or follow a boat downstream toward Richmond. Separate stores keep their own stocks even when out of sight.",
+      "uncertainty": "Dunmore’s offer came in November and had strict conditions. Individual choices and outcomes require separate evidence. The depot loss belongs to 1781."
+    },
+    {
+      "id": "north_carolina",
+      "title": "North Carolina · Piedmont",
+      "history": [
+        {
+          "text": "In 1778 Joseph and Hannah Hoskins traveled from Pennsylvania through Virginia to the Piedmont, where Joseph bought land on both sides of a road in Guilford County.",
+          "source_id": "nc_hoskins"
+        },
+        {
+          "text": "After Guilford Courthouse in March 1781, New Garden Friends cared for wounded people from both armies in homes and at their meetinghouse.",
+          "source_id": "nc_friends"
+        }
+      ],
+      "opening": "Three distant farms offer rooms for the injured. Send the grain wagon to collect bedding and lose a milling day, or hire a second team so the harvest can move while the rooms are prepared.",
+      "continuity": "Ride between scattered farm gates and the New Garden road, then follow the wagon route north into Virginia. A team still away cannot serve the next farm.",
+      "uncertainty": "The Hoskins purchase postdates 1775. A community’s later relief work cannot establish any individual’s allegiance or consent to serve."
+    },
+    {
+      "id": "south_carolina",
+      "title": "South Carolina · Interior crossroads",
+      "history": [
+        {
+          "text": "When Robert Gouedy died in 1775, hundreds of traders and settlers held accounts at his store on the Cherokee Path. His plantation at Ninety Six held 34 Black people in slavery.",
+          "source_id": "sc_accounts"
+        },
+        {
+          "text": "In 1781 Loyalist families sought shelter inside Ninety Six, where supplies of food and water dwindled during the siege.",
+          "source_id": "sc_families"
+        }
+      ],
+      "opening": "Displaced households bring old store receipts to the crossroads. Honor them from village food stocks, or buy a smaller emergency ration while a clerk checks the claims and families wait.",
+      "continuity": "Trace displaced families and unpaid claims along the road toward the Savannah River. If the market reopens, the same households can return with their receipts.",
+      "uncertainty": "A trader’s accounts cannot establish people’s consent or politics. The siege is a later example of displacement. Cherokee communities need their own sources and perspectives."
+    },
+    {
+      "id": "georgia",
+      "title": "Georgia · Inland Savannah River",
+      "history": [
+        {
+          "text": "In July 1775 Georgia’s Second Provincial Congress adopted a ban on trade with Britain and set up local committees to enforce it.",
+          "source_id": "ga_committee"
+        },
+        {
+          "text": "British troops occupied Augusta briefly in 1779 and again from May 1780 to June 1781.",
+          "source_id": "ga_augusta"
+        }
+      ],
+      "opening": "A carrier from the port is overdue. Spend timber on a second store upriver and send half the reserve ahead, or keep the wagon free for evacuation and leave the food at one landing.",
+      "continuity": "Follow the carrier from Savannah toward Augusta and cross into South Carolina. A family that leaves the landing can draw only what arrived at its refuge.",
+      "uncertainty": "The trade ban alone cannot explain a delayed cargo. Check the river reach, season and carrier records before assigning travel times. Occupation remains contingent in play."
+    }
+  ],
+  "sources": [
+    {
+      "id": "ma_concord",
+      "title": "April 19, 1775",
+      "publisher": "National Park Service, Minute Man National Historical Park",
+      "url": "https://www.nps.gov/mima/learn/historyculture/april-19-1775.htm",
+      "locator": "Lexington & Concord, 7:30 am entry on the North Bridge, including the paragraph on Barrett’s stores.",
+      "kind": "institutional",
+      "limit": "The account locates these events at Concord. It gives no evidence for an attack at Alder Brook."
+    },
+    {
+      "id": "ma_households",
+      "title": "Women’s Lives in 1775",
+      "publisher": "National Park Service, Minute Man National Historical Park",
+      "url": "https://www.nps.gov/mima/learn/historyculture/women-s-lives-in-1775.htm",
+      "locator": "Opening paragraph on the Bay Road and the events of April 19.",
+      "kind": "institutional",
+      "limit": "The summary describes varied civilian experience. The blue bundles and their owners are invented."
+    },
+    {
+      "id": "ma_andrews",
+      "title": "John Andrews to William Barrell, May 5, 1775",
+      "publisher": "Massachusetts Historical Society, Andrews–Eliot correspondence, educational document packet",
+      "url": "https://www.masshist.org/2012/juniper/assets/ed-curricula/fernandez_document_packet.pdf#page=10",
+      "locator": "Extracts from letters written by John Andrews, May 5 entry, closing paragraph and postscript on departing families.",
+      "kind": "primary",
+      "limit": "An edited extract of one correspondent’s report from Boston. It cannot establish rural prices, routes, conditions in every household or numbers at this mill."
+    },
+    {
+      "id": "ny_journal",
+      "title": "Journals of the Continental Congress, 1774–1789, vol. II (1775)",
+      "publisher": "Library of Congress",
+      "url": "https://tile.loc.gov/storage-services/service/ll/llscd/lljc002/lljc002.pdf#page=96",
+      "locator": "June 16, 1775, printed p. 95, PDF p. 96, resolution following the letter from New York.",
+      "kind": "primary",
+      "limit": "Congress recorded a request. The entry cannot confirm arrival of troops or uninterrupted navigation."
+    },
+    {
+      "id": "ny_ferry",
+      "title": "Continental Army Along the Hudson",
+      "publisher": "Museum of the American Revolution",
+      "url": "https://www.amrevmuseum.org/virtualexhibits/among-his-troops/pages/continental-army-along-the-hudson",
+      "locator": "West Point and Verplanck’s Point, 1782, second introductory paragraph on King’s Ferry.",
+      "kind": "institutional",
+      "limit": "The 1781 movement gives no schedule or fare for civilian carts."
+    },
+    {
+      "id": "pa_flour",
+      "title": "Flour Milling",
+      "publisher": "The Encyclopedia of Greater Philadelphia",
+      "url": "https://philadelphiaencyclopedia.org/essays/flour-milling/",
+      "locator": "Essay, second paragraph on the 1750 surplus and paragraphs on rural custom mills.",
+      "kind": "institutional",
+      "limit": "Regional export patterns supply no contract price or yield for a particular mill."
+    },
+    {
+      "id": "pa_valley",
+      "title": "What Happened at Valley Forge",
+      "publisher": "National Park Service, Valley Forge National Historical Park",
+      "url": "https://www.nps.gov/vafo/learn/historyculture/valley-forge-history-and-significance.htm",
+      "locator": "Life Before the Encampment, paragraphs on farms, Valley Creek and the forge ruins.",
+      "kind": "institutional",
+      "limit": "The account describes development before the encampment and damage in 1777. It cannot establish the same buildings at a fictional mill."
+    },
+    {
+      "id": "va_proclamation",
+      "title": "Lord Dunmore’s Proclamation (1775)",
+      "publisher": "Encyclopedia Virginia, Virginia Humanities, transcription from the Library of Virginia",
+      "url": "https://encyclopediavirginia.org/primary-documents/lord-dunmores-proclamation-1775/",
+      "locator": "John Murray, November 7, 1775. Full Text, conditional freedom clause just before the tax instructions.",
+      "kind": "primary",
+      "limit": "The proclamation states official terms. It cannot show who heard them, who chose to leave or who obtained freedom."
+    },
+    {
+      "id": "va_james",
+      "title": "Lafayette and the Virginia Campaign 1781",
+      "publisher": "National Park Service, Yorktown Battlefield",
+      "url": "https://www.nps.gov/york/learn/historyculture/lafayette-and-the-virginia-campaign-1781.htm",
+      "locator": "Lafayette vs. Cornwallis, paragraph on Point of Fork and the James River.",
+      "kind": "institutional",
+      "limit": "The 1781 account supplies no 1775 depot inventory, landing map or boat capacity."
+    },
+    {
+      "id": "nc_hoskins",
+      "title": "Hoskins Farmstead",
+      "publisher": "National Park Service, Guilford Courthouse National Military Park",
+      "url": "https://www.nps.gov/places/hoskins-farmstead.htm",
+      "locator": "Paragraph on the Hoskins family’s departure from Chester County and purchase on May 18, 1778.",
+      "kind": "institutional",
+      "limit": "One family’s move cannot establish migration rates or travel times."
+    },
+    {
+      "id": "nc_friends",
+      "title": "Quakers Battle of Guilford Courthouse",
+      "publisher": "National Park Service, Guilford Courthouse National Military Park",
+      "url": "https://www.nps.gov/articles/000/quakers-at-the-battle-of-guilford-courthouse.htm",
+      "locator": "The Battles of New Garden and Guilford Courthouse, paragraphs on Greene’s request and care in homes, notes 21–24.",
+      "kind": "institutional",
+      "limit": "The relief effort documents a local response in 1781. Individual members’ wartime decisions varied."
+    },
+    {
+      "id": "sc_accounts",
+      "title": "Southeast Chronicles: Ninety Six National Historic Site",
+      "publisher": "National Park Service, Southeast Archeological Center",
+      "url": "https://www.nps.gov/orgs/1539/the-southeast-chronicles-ninety-six-national-historic-site.htm",
+      "locator": "Paragraphs on Gouedy’s 1751 trading post and his plantation and outstanding accounts at death in 1775.",
+      "kind": "institutional",
+      "limit": "The figures refer to one estate and store. They reveal little about the lives of the people Gouedy enslaved."
+    },
+    {
+      "id": "sc_families",
+      "title": "Online Tour Stop 13 - Ninety Six",
+      "publisher": "National Park Service, Ninety Six National Historic Site",
+      "url": "https://www.nps.gov/nisi/learn/photosmultimedia/online-tour-stop-13.htm",
+      "locator": "Final paragraphs on families sheltering during the 1781 siege and subsequent evacuation.",
+      "kind": "institutional",
+      "limit": "The page supplies no household ledger or ration scale for displaced families."
+    },
+    {
+      "id": "ga_committee",
+      "title": "Revolutionary War in Georgia",
+      "publisher": "New Georgia Encyclopedia",
+      "url": "https://www.georgiaencyclopedia.org/articles/history-archaeology/revolutionary-war-in-georgia/",
+      "locator": "Edward J. Cashin, paragraph on the July 4, 1775 congress immediately before Violence in the Backcountry.",
+      "kind": "institutional",
+      "limit": "The adoption of a ban does not prove local enforcement in a particular shipment."
+    },
+    {
+      "id": "ga_augusta",
+      "title": "Augusta",
+      "publisher": "New Georgia Encyclopedia",
+      "url": "https://www.georgiaencyclopedia.org/articles/counties-cities-neighborhoods/augusta/",
+      "locator": "Revolutionary Era, opening paragraph on the periods of British occupation.",
+      "kind": "institutional",
+      "limit": "The occupation dates cover Augusta. Control of other landings or roads needs local documentation."
+    }
+  ]
+}

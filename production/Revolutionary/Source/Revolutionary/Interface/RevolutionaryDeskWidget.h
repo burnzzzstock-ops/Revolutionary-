@@ -1,0 +1,35 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Blueprint/UserWidget.h"
+#include "StoryDesk.h"
+#include "RevolutionaryDeskWidget.generated.h"
+
+class APlayerController;
+
+// Single-player, full viewport, polled before world input. No stored simulation pointer.
+UCLASS()
+class URevolutionaryDeskWidget final : public UUserWidget
+{
+    GENERATED_BODY()
+public:
+    void ResetDesk();
+    void UpdateDesk(APlayerController& PC, rev::Story& Village, bool bReadInput = true);
+    bool AtTitle() const { return Desk.atTitle(); }
+    void Notify(const std::string& Text) { Desk.notify(Text); }
+    rev::desk::StoryDesk& SmokeDesk() { return Desk; }
+    bool HoldsClock() const { return Desk.holdsClock(); }
+    bool BlocksWorldPointer() const { return bOverPanel || HoldsClock(); }
+    bool ConsumedDeskInput() const { return bConsumed; }
+protected:
+    virtual int32 NativePaint(const FPaintArgs& Args, const FGeometry& Geometry,
+        const FSlateRect& Culling, FSlateWindowElementList& Elements, int32 Layer,
+        const FWidgetStyle& Style, bool bParentEnabled) const override;
+private:
+    rev::desk::StoryDesk Desk;
+    rev::desk::Frame FrameData;
+    bool bOverPanel = false;
+    bool bConsumed = false;
+    int32 LastTick = -1;
+    int32 LastHover = -1;
+};

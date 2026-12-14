@@ -1,0 +1,1343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Revolutionary | Alder Brook campaign content 1.0.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "pack_id": {
+      "const": "alder_brook"
+    },
+    "status": {
+      "const": "proposal"
+    },
+    "setting": {
+      "$ref": "#/$defs/setting"
+    },
+    "baseline": {
+      "$ref": "#/$defs/baseline"
+    },
+    "founder": {
+      "$ref": "#/$defs/founder"
+    },
+    "companions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/companion"
+      },
+      "minItems": 12,
+      "maxItems": 12
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "mission": {
+      "$ref": "#/$defs/mission"
+    },
+    "rules": {
+      "$ref": "#/$defs/rules"
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/region"
+      },
+      "minItems": 7,
+      "maxItems": 7
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      },
+      "minItems": 7,
+      "maxItems": 40
+    }
+  },
+  "required": [
+    "schema_version",
+    "pack_id",
+    "status",
+    "setting",
+    "baseline",
+    "founder",
+    "companions",
+    "events",
+    "mission",
+    "rules",
+    "regions",
+    "sources"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "member": {
+      "type": "string",
+      "pattern": "^patriot_[0-9]{5}$"
+    },
+    "prose": {
+      "type": "string",
+      "minLength": 2,
+      "pattern": "\\S"
+    },
+    "setting": {
+      "type": "object",
+      "properties": {
+        "village": {
+          "const": "Alder Brook"
+        },
+        "region_id": {
+          "$ref": "#/$defs/id"
+        },
+        "date": {
+          "const": "1775-05"
+        },
+        "location": {
+          "$ref": "#/$defs/prose"
+        },
+        "faction": {
+          "const": "Patriots"
+        },
+        "title": {
+          "$ref": "#/$defs/prose"
+        },
+        "fiction": {
+          "$ref": "#/$defs/prose"
+        }
+      },
+      "required": [
+        "village",
+        "region_id",
+        "date",
+        "location",
+        "faction",
+        "title",
+        "fiction"
+      ],
+      "additionalProperties": false
+    },
+    "baseline": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "source": {
+          "$ref": "#/$defs/prose"
+        },
+        "use": {
+          "$ref": "#/$defs/prose"
+        }
+      },
+      "required": [
+        "revision",
+        "source",
+        "use"
+      ],
+      "additionalProperties": false
+    },
+    "founder": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "const": "founder"
+        },
+        "name": {
+          "const": "Elias Mercer"
+        },
+        "age": {
+          "const": 48
+        },
+        "role": {
+          "const": "founder"
+        },
+        "status": {
+          "const": "headquarters"
+        },
+        "son": {
+          "$ref": "#/$defs/member"
+        },
+        "trusted_sergeant": {
+          "$ref": "#/$defs/member"
+        },
+        "dilemma": {
+          "$ref": "#/$defs/prose"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "age",
+        "role",
+        "status",
+        "son",
+        "trusted_sergeant",
+        "dilemma"
+      ],
+      "additionalProperties": false
+    },
+    "relationship": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "pattern": "^(founder|patriot_[0-9]{5})$"
+        },
+        "detail": {
+          "$ref": "#/$defs/prose"
+        }
+      },
+      "required": [
+        "target",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "companion": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/member"
+        },
+        "name": {
+          "$ref": "#/$defs/prose"
+        },
+        "age": {
+          "type": "integer",
+          "minimum": 18,
+          "maximum": 100
+        },
+        "trade": {
+          "enum": [
+            "farmer",
+            "carpenter",
+            "smith",
+            "merchant",
+            "hunter",
+            "teamster",
+            "miller",
+            "sailor"
+          ]
+        },
+        "trait": {
+          "enum": [
+            "steadfast",
+            "ambitious",
+            "compassionate",
+            "cautious",
+            "defiant",
+            "pragmatic",
+            "generous",
+            "disciplined"
+          ]
+        },
+        "role": {
+          "enum": [
+            "companion",
+            "lieutenant",
+            "sergeant"
+          ]
+        },
+        "loyalty": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "background": {
+          "$ref": "#/$defs/prose"
+        },
+        "motive": {
+          "$ref": "#/$defs/prose"
+        },
+        "flaw": {
+          "$ref": "#/$defs/prose"
+        },
+        "tension": {
+          "$ref": "#/$defs/prose"
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relationship"
+          },
+          "minItems": 2,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "voice": {
+          "$ref": "#/$defs/prose"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "age",
+        "trade",
+        "trait",
+        "role",
+        "loyalty",
+        "background",
+        "motive",
+        "flaw",
+        "tension",
+        "relationships",
+        "voice"
+      ],
+      "additionalProperties": false
+    },
+    "cost": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "food": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "funds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timber": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "arms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ammunition": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "reaction": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/member"
+        },
+        "delta": {
+          "enum": [
+            -10,
+            -9,
+            -8,
+            -7,
+            -6,
+            -5,
+            -4,
+            -3,
+            -2,
+            -1,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      },
+      "required": [
+        "target",
+        "delta"
+      ],
+      "additionalProperties": false
+    },
+    "choice": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/prose"
+        },
+        "store": {
+          "enum": [
+            "army",
+            "village"
+          ]
+        },
+        "cost": {
+          "$ref": "#/$defs/cost"
+        },
+        "support": {
+          "type": "integer",
+          "minimum": -10,
+          "maximum": 10
+        },
+        "loyalty": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reaction"
+          },
+          "minItems": 2,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "effect": {
+          "enum": [
+            "spend",
+            "hold_route",
+            "repair_route",
+            "commission"
+          ]
+        },
+        "hold_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "receipt": {
+          "$ref": "#/$defs/prose"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "store",
+        "cost",
+        "support",
+        "loyalty",
+        "effect",
+        "hold_seconds",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "stage": {
+          "$ref": "#/$defs/id"
+        },
+        "venue": {
+          "enum": [
+            "council",
+            "field"
+          ]
+        },
+        "title": {
+          "$ref": "#/$defs/prose"
+        },
+        "speaker": {
+          "$ref": "#/$defs/member"
+        },
+        "line": {
+          "$ref": "#/$defs/prose"
+        },
+        "situation": {
+          "$ref": "#/$defs/prose"
+        },
+        "once": {
+          "const": true
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/choice"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "id",
+        "stage",
+        "venue",
+        "title",
+        "speaker",
+        "line",
+        "situation",
+        "once",
+        "choices"
+      ],
+      "additionalProperties": false
+    },
+    "stage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/prose"
+        },
+        "objective": {
+          "$ref": "#/$defs/prose"
+        },
+        "advance_when": {
+          "enum": [
+            "new_farm_staffed_and_food_grew_and_event_paid",
+            "recruit_or_full_band_then_two_distinct_field_officers_and_event_paid",
+            "event_paid_and_first_nonempty_delivery",
+            "event_paid_and_wagon_home",
+            "encounter_resolved",
+            "friendly_village_and_bridge_and_event_paid_and_route_reopened",
+            "event_paid_and_ledger_saved"
+          ]
+        },
+        "if_blocked": {
+          "$ref": "#/$defs/prose"
+        },
+        "next": {
+          "enum": [
+            null,
+            "bread",
+            "muster",
+            "dispatch",
+            "crossing",
+            "defense",
+            "repairs",
+            "departure"
+          ]
+        },
+        "event_id": {
+          "enum": [
+            "flour_book",
+            "forge_book",
+            "return_fare",
+            "last_cart",
+            null,
+            "span_account",
+            "seven_places"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "objective",
+        "advance_when",
+        "if_blocked",
+        "next",
+        "event_id"
+      ],
+      "additionalProperties": false
+    },
+    "outcome": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "enum": [
+            "held",
+            "withdrawn",
+            "occupied"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/prose"
+        },
+        "trigger": {
+          "enum": [
+            "friendly_at_encounter_end",
+            "enemy_bridge_only",
+            "enemy_village"
+          ]
+        },
+        "route": {
+          "enum": [
+            "inspection",
+            "interrupted"
+          ]
+        },
+        "result": {
+          "$ref": "#/$defs/prose"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "trigger",
+        "route",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "mission": {
+      "type": "object",
+      "properties": {
+        "entry_stage": {
+          "$ref": "#/$defs/id"
+        },
+        "route_id": {
+          "$ref": "#/$defs/id"
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stage"
+          },
+          "minItems": 7,
+          "maxItems": 7
+        },
+        "outcomes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/outcome"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "entry_stage",
+        "route_id",
+        "stages",
+        "outcomes"
+      ],
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/prose"
+        },
+        "source_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "text",
+        "source_id"
+      ],
+      "additionalProperties": false
+    },
+    "region": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/prose"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim"
+          },
+          "minItems": 1,
+          "maxItems": 5
+        },
+        "opening": {
+          "$ref": "#/$defs/prose"
+        },
+        "continuity": {
+          "$ref": "#/$defs/prose"
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/prose"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "history",
+        "opening",
+        "continuity",
+        "uncertainty"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/prose"
+        },
+        "publisher": {
+          "$ref": "#/$defs/prose"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://[^\\s/]+/\\S+$"
+        },
+        "locator": {
+          "$ref": "#/$defs/prose"
+        },
+        "kind": {
+          "enum": [
+            "primary",
+            "institutional"
+          ]
+        },
+        "limit": {
+          "$ref": "#/$defs/prose"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "publisher",
+        "url",
+        "locator",
+        "kind",
+        "limit"
+      ],
+      "additionalProperties": false
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "world": {
+          "type": "object",
+          "properties": {
+            "colonies": {
+              "const": 13
+            },
+            "continuous": {
+              "const": true
+            },
+            "starts": {
+              "const": 7
+            },
+            "band_cap": {
+              "const": 100
+            },
+            "battle_total_target": {
+              "const": 5000
+            }
+          },
+          "required": [
+            "colonies",
+            "continuous",
+            "starts",
+            "band_cap",
+            "battle_total_target"
+          ],
+          "additionalProperties": false
+        },
+        "possession": {
+          "type": "object",
+          "properties": {
+            "roles": {
+              "const": [
+                "lieutenant",
+                "sergeant"
+              ]
+            },
+            "status": {
+              "const": "active"
+            },
+            "requires_living": {
+              "const": true
+            },
+            "requires_current_appointment": {
+              "const": true
+            },
+            "requires_personal_command": {
+              "const": true
+            }
+          },
+          "required": [
+            "roles",
+            "status",
+            "requires_living",
+            "requires_current_appointment",
+            "requires_personal_command"
+          ],
+          "additionalProperties": false
+        },
+        "opening": {
+          "type": "object",
+          "properties": {
+            "population": {
+              "const": 96
+            },
+            "local_enlisted": {
+              "const": 24
+            },
+            "community_support": {
+              "const": 65
+            },
+            "village": {
+              "type": "object",
+              "properties": {
+                "food": {
+                  "const": 200
+                },
+                "timber": {
+                  "const": 180
+                },
+                "funds": {
+                  "const": 260
+                },
+                "arms": {
+                  "const": 60
+                },
+                "ammunition": {
+                  "const": 1200
+                }
+              },
+              "required": [
+                "food",
+                "timber",
+                "funds",
+                "arms",
+                "ammunition"
+              ],
+              "additionalProperties": false
+            },
+            "army": {
+              "type": "object",
+              "properties": {
+                "food": {
+                  "const": 36
+                },
+                "ammunition": {
+                  "const": 288
+                }
+              },
+              "required": [
+                "food",
+                "ammunition"
+              ],
+              "additionalProperties": false
+            },
+            "staffed": {
+              "type": "object",
+              "properties": {
+                "farm": {
+                  "const": 2
+                },
+                "lumber": {
+                  "const": 1
+                },
+                "workshop": {
+                  "const": 1
+                },
+                "depot": {
+                  "const": 1
+                },
+                "house": {
+                  "const": 2
+                }
+              },
+              "required": [
+                "farm",
+                "lumber",
+                "workshop",
+                "depot",
+                "house"
+              ],
+              "additionalProperties": false
+            },
+            "workers_each": {
+              "type": "object",
+              "properties": {
+                "farm": {
+                  "const": 3
+                },
+                "lumber": {
+                  "const": 4
+                },
+                "workshop": {
+                  "const": 4
+                },
+                "depot": {
+                  "const": 2
+                },
+                "house": {
+                  "const": 0
+                }
+              },
+              "required": [
+                "farm",
+                "lumber",
+                "workshop",
+                "depot",
+                "house"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "population",
+            "local_enlisted",
+            "community_support",
+            "village",
+            "army",
+            "staffed",
+            "workers_each"
+          ],
+          "additionalProperties": false
+        },
+        "farm_cost": {
+          "type": "object",
+          "properties": {
+            "timber": {
+              "const": 35
+            },
+            "funds": {
+              "const": 20
+            }
+          },
+          "required": [
+            "timber",
+            "funds"
+          ],
+          "additionalProperties": false
+        },
+        "recruitment": {
+          "type": "object",
+          "properties": {
+            "local": {
+              "type": "object",
+              "properties": {
+                "food": {
+                  "const": 2
+                },
+                "arms": {
+                  "const": 1
+                },
+                "ammunition": {
+                  "const": 6
+                },
+                "funds": {
+                  "const": 2
+                }
+              },
+              "required": [
+                "food",
+                "arms",
+                "ammunition",
+                "funds"
+              ],
+              "additionalProperties": false
+            },
+            "outside": {
+              "type": "object",
+              "properties": {
+                "food": {
+                  "const": 2
+                },
+                "arms": {
+                  "const": 1
+                },
+                "ammunition": {
+                  "const": 6
+                },
+                "funds": {
+                  "const": 12
+                }
+              },
+              "required": [
+                "food",
+                "arms",
+                "ammunition",
+                "funds"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "local",
+            "outside"
+          ],
+          "additionalProperties": false
+        },
+        "route": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "village_army"
+            },
+            "origin": {
+              "const": "village"
+            },
+            "destination": {
+              "const": "army"
+            },
+            "seconds_per_leg": {
+              "const": 22
+            },
+            "max_load": {
+              "type": "object",
+              "properties": {
+                "food": {
+                  "const": 12
+                },
+                "ammunition": {
+                  "const": 80
+                }
+              },
+              "required": [
+                "food",
+                "ammunition"
+              ],
+              "additionalProperties": false
+            },
+            "reserves": {
+              "type": "object",
+              "properties": {
+                "balanced": {
+                  "type": "object",
+                  "properties": {
+                    "food": {
+                      "const": 40
+                    },
+                    "ammunition": {
+                      "const": 120
+                    }
+                  },
+                  "required": [
+                    "food",
+                    "ammunition"
+                  ],
+                  "additionalProperties": false
+                },
+                "army": {
+                  "type": "object",
+                  "properties": {
+                    "food": {
+                      "const": 15
+                    },
+                    "ammunition": {
+                      "const": 30
+                    }
+                  },
+                  "required": [
+                    "food",
+                    "ammunition"
+                  ],
+                  "additionalProperties": false
+                },
+                "reserve": {
+                  "type": "object",
+                  "properties": {
+                    "food": {
+                      "const": 120
+                    },
+                    "ammunition": {
+                      "const": 500
+                    }
+                  },
+                  "required": [
+                    "food",
+                    "ammunition"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "balanced",
+                "army",
+                "reserve"
+              ],
+              "additionalProperties": false
+            },
+            "target_each": {
+              "type": "object",
+              "properties": {
+                "food": {
+                  "const": 6
+                },
+                "ammunition": {
+                  "const": 18
+                }
+              },
+              "required": [
+                "food",
+                "ammunition"
+              ],
+              "additionalProperties": false
+            },
+            "target_min": {
+              "type": "object",
+              "properties": {
+                "food": {
+                  "const": 32
+                },
+                "ammunition": {
+                  "const": 240
+                }
+              },
+              "required": [
+                "food",
+                "ammunition"
+              ],
+              "additionalProperties": false
+            },
+            "first_dispatch": {
+              "const": "after_return_fare"
+            },
+            "block_policy": {
+              "const": "retain_cargo_and_progress"
+            }
+          },
+          "required": [
+            "id",
+            "origin",
+            "destination",
+            "seconds_per_leg",
+            "max_load",
+            "reserves",
+            "target_each",
+            "target_min",
+            "first_dispatch",
+            "block_policy"
+          ],
+          "additionalProperties": false
+        },
+        "commission": {
+          "type": "object",
+          "properties": {
+            "min_loyalty": {
+              "const": 60
+            },
+            "volunteers": {
+              "const": 6
+            },
+            "cost": {
+              "type": "object",
+              "properties": {
+                "funds": {
+                  "const": 57
+                },
+                "food": {
+                  "const": 28
+                },
+                "ammunition": {
+                  "const": 42
+                }
+              },
+              "required": [
+                "funds",
+                "food",
+                "ammunition"
+              ],
+              "additionalProperties": false
+            },
+            "status": {
+              "const": "independent"
+            },
+            "outside_player_control": {
+              "const": true
+            },
+            "retain_local_mobilization": {
+              "const": true
+            },
+            "retain_identity_and_injuries": {
+              "const": true
+            },
+            "commander_role": {
+              "const": "commander"
+            },
+            "eligibility": {
+              "const": "living_active_pre_choice"
+            },
+            "payment": {
+              "const": "single_choice_debit"
+            },
+            "departing_orders": {
+              "const": "cancel"
+            },
+            "departing_offices": {
+              "const": "vacate"
+            },
+            "recruit_source": {
+              "const": "outside"
+            },
+            "recruit_interval_seconds": {
+              "const": 60
+            },
+            "reports_every_seconds": {
+              "const": 90
+            },
+            "allow_direct_orders": {
+              "const": false
+            },
+            "allow_recall": {
+              "const": false
+            },
+            "request": {
+              "type": "object",
+              "properties": {
+                "priority": {
+                  "const": [
+                    "defer",
+                    "accept",
+                    "decline"
+                  ]
+                },
+                "short_if_food_below_per_member": {
+                  "const": 2
+                },
+                "id": {
+                  "const": "home_road"
+                },
+                "text": {
+                  "const": "Will you put the home road first when you next set out?"
+                },
+                "answers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "enum": [
+                          "accept",
+                          "defer",
+                          "decline"
+                        ]
+                      },
+                      "condition": {
+                        "enum": [
+                          "guarding_roads_and_supplied",
+                          "short_of_provisions",
+                          "other_priority"
+                        ]
+                      },
+                      "reply": {
+                        "$ref": "#/$defs/prose"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "condition",
+                      "reply"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "uniqueItems": true
+                },
+                "sets_orders": {
+                  "const": false
+                },
+                "grants_resources": {
+                  "const": false
+                }
+              },
+              "required": [
+                "priority",
+                "short_if_food_below_per_member",
+                "id",
+                "text",
+                "answers",
+                "sets_orders",
+                "grants_resources"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "min_loyalty",
+            "volunteers",
+            "cost",
+            "status",
+            "outside_player_control",
+            "retain_local_mobilization",
+            "retain_identity_and_injuries",
+            "commander_role",
+            "eligibility",
+            "payment",
+            "departing_orders",
+            "departing_offices",
+            "recruit_source",
+            "recruit_interval_seconds",
+            "reports_every_seconds",
+            "allow_direct_orders",
+            "allow_recall",
+            "request"
+          ],
+          "additionalProperties": false
+        },
+        "settlement": {
+          "type": "object",
+          "properties": {
+            "once_scope": {
+              "const": "campaign"
+            },
+            "bounds": {
+              "const": [
+                0,
+                100
+              ]
+            },
+            "unavailable_speaker": {
+              "const": "situation_only"
+            },
+            "unavailable_reaction": {
+              "const": "skip_fallen_or_absent"
+            },
+            "on_shortfall": {
+              "const": "wait_without_effects"
+            },
+            "reactions": {
+              "const": "living_present_before_transfer"
+            },
+            "save_fields": {
+              "const": [
+                "stage_id",
+                "resolved_choices",
+                "encounter_outcome",
+                "bridge_owner",
+                "village_owner",
+                "wagon",
+                "hold_remaining",
+                "inventories",
+                "appointments",
+                "member_ids",
+                "wounds",
+                "loyalty",
+                "history",
+                "community_support",
+                "orders",
+                "forces",
+                "request_status",
+                "camp_manifest"
+              ]
+            }
+          },
+          "required": [
+            "once_scope",
+            "bounds",
+            "unavailable_speaker",
+            "unavailable_reaction",
+            "on_shortfall",
+            "reactions",
+            "save_fields"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "world",
+        "possession",
+        "opening",
+        "farm_cost",
+        "recruitment",
+        "route",
+        "commission",
+        "settlement"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

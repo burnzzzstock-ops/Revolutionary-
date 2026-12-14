@@ -1,0 +1,17 @@
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+*.sln
+*.slnx
+*.VC.db
+__pycache__/
+*.pyc
+Preview/Generated/
+Tests/build/
+Local/
+*.exe
+*.obj
+*.o
+*.log

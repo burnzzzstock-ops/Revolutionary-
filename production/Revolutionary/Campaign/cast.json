@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "pack_id": "alder_brook",
+  "setting": "Alder Brook, Massachusetts, circa May 1775 (original fiction)",
+  "source_campaign": "campaign.json",
+  "portrait_sheet": {
+    "file": "company_portraits_sheet.jpg",
+    "format": "image/jpeg",
+    "width": 1152,
+    "height": 864,
+    "columns": 4,
+    "rows": 3,
+    "cell_width": 288,
+    "cell_height": 288,
+    "order": "row_major_zero_based",
+    "generation_tool": "Antigravity built-in image-generator (generate_image, powered by Nano Banana)",
+    "generations": 1
+  },
+  "cast": [
+    {
+      "row": 0,
+      "column": 0,
+      "id": "patriot_00001",
+      "name": "Nathaniel Mercer",
+      "age": 26,
+      "trade": "merchant",
+      "role": "lieutenant",
+      "line": "I keep the shop key on a ribbon, though Father still checks my sums twice."
+    },
+    {
+      "row": 0,
+      "column": 1,
+      "id": "patriot_00002",
+      "name": "Isaac Ward",
+      "age": 39,
+      "trade": "hunter",
+      "role": "sergeant",
+      "line": "I hunt the high ground beyond Alder Brook and know every household by name."
+    },
+    {
+      "row": 0,
+      "column": 2,
+      "id": "patriot_00003",
+      "name": "William Cooper",
+      "age": 25,
+      "trade": "miller",
+      "role": "companion",
+      "line": "My mill counter holds two rows of flour notches waiting on the autumn harvest."
+    },
+    {
+      "row": 0,
+      "column": 3,
+      "id": "patriot_00004",
+      "name": "Caleb Warren",
+      "age": 28,
+      "trade": "carpenter",
+      "role": "companion",
+      "line": "From my bed I hear the bridge boards knock and can tell a sound plank by ear."
+    },
+    {
+      "row": 1,
+      "column": 0,
+      "id": "patriot_00005",
+      "name": "Joseph Carter",
+      "age": 31,
+      "trade": "hunter",
+      "role": "companion",
+      "line": "I trapped and sold pelts all winter to clear my mother's debt at the mill."
+    },
+    {
+      "row": 1,
+      "column": 1,
+      "id": "patriot_00006",
+      "name": "Benjamin Webb",
+      "age": 34,
+      "trade": "sailor",
+      "role": "companion",
+      "line": "I keep my freight book in old sailcloth ashore while waiting on my ship's pay."
+    },
+    {
+      "row": 1,
+      "column": 2,
+      "id": "patriot_00007",
+      "name": "Ephraim Ellis",
+      "age": 37,
+      "trade": "smith",
+      "role": "companion",
+      "line": "I mend farm carts on trust; my table drawer holds more promises than coin."
+    },
+    {
+      "row": 1,
+      "column": 3,
+      "id": "patriot_00008",
+      "name": "Daniel Sawyer",
+      "age": 40,
+      "trade": "teamster",
+      "role": "companion",
+      "line": "My daughter notches my wagon tallies at dusk so we keep our team fed."
+    },
+    {
+      "row": 2,
+      "column": 0,
+      "id": "patriot_00009",
+      "name": "Josiah Hayes",
+      "age": 43,
+      "trade": "carpenter",
+      "role": "companion",
+      "line": "Half the joiners here learned at my bench, yet grass grows in my quiet yard."
+    },
+    {
+      "row": 2,
+      "column": 1,
+      "id": "patriot_00010",
+      "name": "Peter Mason",
+      "age": 46,
+      "trade": "hunter",
+      "role": "companion",
+      "line": "Coming home from the woods, I stop by three far-bank doors to see who is short."
+    },
+    {
+      "row": 2,
+      "column": 2,
+      "id": "patriot_00011",
+      "name": "Henry Fletcher",
+      "age": 20,
+      "trade": "sailor",
+      "role": "companion",
+      "line": "My sea chest sits by the door, packed twice this week while I wait on my share."
+    },
+    {
+      "row": 2,
+      "column": 3,
+      "id": "patriot_00012",
+      "name": "Abel Reed",
+      "age": 23,
+      "trade": "smith",
+      "role": "companion",
+      "line": "I fold two unpaid forge slips in my pocket and sign every iron job I finish."
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+#include "RevolutionaryDeskWidget.h"
+#include "GameFramework/PlayerController.h"
+#include "InputCoreTypes.h"
+#include "Layout/Clipping.h"
+#include "Rendering/DrawElementTypes.h"
+#include "Rendering/DrawElements.h"
+#include "Styling/CoreStyle.h"
+
+void URevolutionaryDeskWidget::ResetDesk()
+{
+    Desk.reset();
+    FrameData = {};
+    LastTick = LastHover = -1;
+    bConsumed = bOverPanel = false;
+    InvalidateLayoutAndVolatility();
+}
+
+void URevolutionaryDeskWidget::UpdateDesk(APlayerController &PC, rev::Story &Village, bool bReadInput)
+{
+    int32 W = 0, H = 0;
+    PC.GetViewportSize(W, H);
+    if (W <= 0 || H <= 0) { bConsumed = bOverPanel = true; return; }
+    const rev::desk::Fit Fit(static_cast<float>(W), static_cast<float>(H));
+    float X = -1, Y = -1;
+    if (PC.bShowMouseCursor && PC.GetMousePosition(X, Y))
+    {
+        X = (X - Fit.left) / Fit.scale;
+        Y = (Y - Fit.top) / Fit.scale;
+    }
+    else
+        X = Y = -1;
+
+    // At most one action per frame. A modal cannot accept the input which opened it.
+    bConsumed = false;
+    if (bReadInput)
+    {
+        struct FBinding
+        {
+            FKey Key;
+            const char *Token;
+        };
+        static const FBinding Bindings[] = {{EKeys::Escape, "Esc"},  {EKeys::P, "P"},
+                                            {EKeys::N, "N"},         {EKeys::Y, "Y"},
+                                            {EKeys::E, "E"},
+                                            {EKeys::Tab, "Tab"},     {EKeys::One, "1"},
+                                            {EKeys::Two, "2"},       {EKeys::Three, "3"},
+                                            {EKeys::Four, "4"},      {EKeys::Five, "5"},
+                                            {EKeys::Six, "6"},       {EKeys::SpaceBar, "Space"},
+                                            {EKeys::T, "T"},         {EKeys::C, "C"},
+                                            {EKeys::R, "R"},         {EKeys::B, "B"},
+                                            {EKeys::G, "G"},         {EKeys::L, "L"},
+                                            {EKeys::I, "I"},         {EKeys::U, "U"},
+                                            {EKeys::Q, "Q"},         {EKeys::Z, "Z"},
+                                            {EKeys::H, "H"},         {EKeys::X, "X"},
+                                            {EKeys::V, "V"},         {EKeys::Enter, "Enter"},
+                                            {EKeys::Up, "Up"},       {EKeys::Down, "Down"},
+                                            {EKeys::Left, "Left"},   {EKeys::Right, "Right"},
+                                            {EKeys::PageUp, "PgUp"}, {EKeys::PageDown, "PgDn"}};
+        for (const FBinding &Bind : Bindings)
+        {
+            if (PC.WasInputKeyJustPressed(Bind.Key) && Desk.key(Village, Bind.Token))
+            {
+                bConsumed = true;
+                break;
+            }
+        }
+        if (!bConsumed && PC.bShowMouseCursor && PC.WasInputKeyJustPressed(EKeys::LeftMouseButton))
+            bConsumed = Desk.click(Village, X, Y);
+    }
+    const auto *Hit = FrameData.hit(X, Y);
+    const int32 Hover = Hit ? static_cast<int32>(Hit - FrameData.buttons.data()) : -1;
+    // bReadInput=false forces a refresh after external state changes even on a paused clock.
+    if (!bReadInput || bConsumed || LastTick != Village.ticks || LastHover != Hover)
+    {
+        FrameData = Desk.paint(Village, X, Y);
+        LastTick = Village.ticks;
+        LastHover = Hover;
+        InvalidateLayoutAndVolatility();
+    }
+    bOverPanel = FrameData.covered(X, Y);
+}
+
+int32 URevolutionaryDeskWidget::NativePaint(const FPaintArgs &Args, const FGeometry &Geometry,
+                                            const FSlateRect &Culling, FSlateWindowElementList &Elements,
+                                            int32 Layer, const FWidgetStyle &Style, bool bParentEnabled) const
+{
+    int32 Top = Super::NativePaint(Args, Geometry, Culling, Elements, Layer, Style, bParentEnabled);
+    const auto Local = Geometry.GetLocalSize();
+    const rev::desk::Fit Fit(static_cast<float>(Local.X), static_cast<float>(Local.Y));
+    if (Fit.scale <= 0)
+        return Top;
+    const FSlateBrush *White = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
+    for (const auto &Item : FrameData.items)
+    {
+        const auto Box = Fit.place(Item.box);
+        const auto PaintGeo =
+            Geometry.ToPaintGeometry(FVector2f(Box.w, Box.h), FSlateLayoutTransform(FVector2f(Box.x, Box.y)));
+        const auto Tint = FLinearColor::FromSRGBColor(FColor(static_cast<uint8>(Item.rgb >> 16),
+                                                             static_cast<uint8>(Item.rgb >> 8),
+                                                             static_cast<uint8>(Item.rgb), 255));
+        ++Top;
+        if (Item.text.empty())
+        {
+            FSlateDrawElement::MakeBox(Elements, Top, PaintGeo, White, ESlateDrawEffect::None, Tint);
+            continue;
+        }
+        const auto Font =
+            FCoreStyle::GetDefaultFontStyle(Item.bold ? TEXT("Bold") : TEXT("Regular"),
+                                            FMath::Max(1, FMath::RoundToInt(Item.size * Fit.scale * 0.75f)));
+        const FString Label(UTF8_TO_TCHAR(Item.text.c_str()));
+        Elements.PushClip(FSlateClippingZone(PaintGeo));
+        FSlateDrawElement::MakeText(Elements, Top, PaintGeo, Label, Font, ESlateDrawEffect::None, Tint);
+        Elements.PopClip();
+    }
+    return Top;
+}

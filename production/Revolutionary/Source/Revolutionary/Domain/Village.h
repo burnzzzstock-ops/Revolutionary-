@@ -1,0 +1,61 @@
+#pragma once
+#include <string>
+#include "Economy.h"
+#include "GeneralStrategy.h"
+#include <vector>
+
+namespace rev {
+constexpr int BandCap = 100, BattleTarget = 5000, Hz = 20;
+struct Point { double x=0, y=0; }; // metres. +X along the road, +Y to the right.
+constexpr Point Depot{0,0}, Crossing{38,0}, Camp{56,0};
+struct Stock { int food=0, timber=0, funds=0, arms=0, ammunition=0; };
+enum class Role { Companion, Lieutenant, Sergeant, General };
+enum class Kind { Farm, Lumber, Workshop, House };
+enum class Policy { Harvest, Levy, Relief };
+enum class Defense { Quiet, Approaching, Won, Lost };
+struct Building { Kind kind; Point pos; };
+struct Member {
+    int id=0; std::string name; bool local=true;
+    int health=100, loyalty=60, force=0; Role role=Role::Companion;
+    Point pos; std::string trade, trait, relation; std::vector<std::string> history;
+    int issuedAmmo=0; // Allocation within Village::pack, keyed by this persistent ID.
+};
+struct Force { int leader=0; Stock stores; int founded=0; bool funded=true; std::string objective; generals::State strategy{}; };
+struct Village {
+    Village();
+    Stock town{200,180,260,60,1200}, army{}, cargo{}; // army is the stationary camp.
+    Stock pack{36,0,0,0,288}; // Includes issued balances; never count them twice.
+    std::vector<Building> buildings;
+    std::vector<Member> people;
+    std::vector<Force> forces;
+    Point band{12,0}, destination{12,0}, pending{};
+    int delay=0, ticks=0, officer=0, support=65, cooldown=0;
+    bool paused=false, slow=false, blocked=false;
+    economy::Carry carry{};
+    int trips=0, priority=0;
+    int wagon=0; // ticks since dispatch, 0..879, 22 s each way
+    Defense defense=Defense::Quiet;
+    int raid=0, pressure=0;
+    std::string message;
+    int count() const; int workers() const;
+    const Member* find(int id) const;
+    int officerId(Role role) const; // 0 if vacant
+    bool control(int id); // 0 = overhead
+    bool walk(Point delta); // metres
+    bool order(Point target); // personal band only
+    bool build(Kind kind); // next open village lot
+    bool recruit(bool local);
+    bool appoint(int id,Role role);
+    bool commission(int id); // takes six companions
+    bool fund(int leader,bool enable);
+    bool council(Policy policy);
+    bool defend();
+    void step(int n=1); // simulation ticks, pause respected. caller clocks slow motion
+    Point wagonPosition() const;
+    double enemyX() const;
+    std::string save() const;
+    bool load(const std::string& data); // validate before commit
+private:
+    std::string saveLayout(bool legacy) const; // Canonical v1 comparison during migration only.
+};
+}
