@@ -4,9 +4,9 @@
     bool busy(int id) const { return recovery::busy(recovery,id); }
     bool control(int id) { return !busy(id) && Village::control(id); }
     bool walk(Point delta) { return !busy(officer) && Village::walk(delta); }
-    bool recruit(bool local) { return !occupied() && Village::recruit(local); }
-    bool commission(int id) { return !occupied() && Village::commission(id); }
-    bool council(Policy policy) { return !occupied() && Village::council(policy); }
+    bool recruit(bool local) { return afterWarAction(!occupied() && Village::recruit(local)); }
+    bool commission(int id) { return afterWarAction(!occupied() && Village::commission(id)); }
+    bool council(Policy policy) { return afterWarAction(!occupied() && Village::council(policy)); }
     bool order(Point target) {
         return (!recovery.active() || recovery.recovered || recovery.returning) && Village::order(target);
     }
@@ -145,13 +145,13 @@
             default:return {};
         }
     }
-    std::string save() const {
+    std::string saveChapter() const {
         if(!recovery.enabled)return saveLegacy();
         if(!recovery::valid(*this))return {};
         const auto state=recovery::encode(recovery);
         return disk::pack(1,std::string("ALDER2 ")+recovery::ContentHash+"\n"+std::to_string(state.size())+"\n"+state+saveLegacy());
     }
-    bool load(const std::string& data) {
+    bool loadChapter(const std::string& data) {
         const auto record=disk::unpack(data);
         if(record.status!=disk::Status::Valid || record.generation!=1)return false;
         if(record.body.compare(0,7,"ALDER1 ")==0)return loadLegacy(data);
@@ -164,7 +164,7 @@
         Story next;
         if(!next.loadLegacy(record.body.substr(end+1+bytes),false) ||
            !recovery::decode(record.body.substr(end+1,bytes),next.recovery) || !next.recovery.enabled ||
-           !recovery::valid(next) || next.save()!=data)return false;
+           !recovery::valid(next) || next.saveChapter()!=data)return false;
         next.migrateHouseholds();
         next.recallText();next.message="Campaign and recovery ledger restored.";
         *this=std::move(next);return true;

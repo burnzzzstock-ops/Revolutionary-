@@ -1,5 +1,70 @@
 # Measured game performance
 
+## Unreal 0.17 · The Sixth Wagon
+
+Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Offscreen, uncapped, with audio disabled and one game process at a time with an isolated profile. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine. The War Council holds the local clock. The camera follows the live simulation outdoors.
+
+War Council measures the open book, an outbound consignment and two endings played from the same saved decision. These four views use a held village clock and 18 people in the company. The decision sequence runs between captures and is excluded from its frame intervals. Crossing measures a live approach, the officer view, a stand on the bridge and the withdrawal. Oath tracks a householder through service, movement and restoration. Warmup, launch and PNG writing are excluded.
+
+| Output | Scenario | Seconds | FPS | Views with p95 ≤16.67 ms | p99 ≤16.67 ms | Worst ms | Peak game MiB | Adapter MiB | GPU busy |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4K Ultra | War Council | 20.0 | 75.9 | 0/4 | 0/4 | 25.18 | 1,262 | 7,386–9,073 | 48–99% |
+| 4K Ultra | Crossing | 48.1 | 50.0 | 0/4 | 0/4 | 124.27 | 1,272 | 7,402–31,686 | 55–100% |
+| 4K Ultra | Oath | 20.0 | 56.4 | 0/4 | 0/4 | 305.55 | 2,352 | 30,351–31,721 | 98–100% |
+| 1440p Standard | War Council | 20.0 | 72.4 | 0/4 | 0/4 | 32.53 | 1,153 | 30,110–31,395 | 86–99% |
+| 1440p Standard | Crossing | 48.0 | 79.9 | 0/4 | 0/4 | 89.30 | 1,207 | 30,380–31,473 | 98–99% |
+| 1440p Standard | Oath | 20.0 | 91.1 | 0/4 | 0/4 | 31.61 | 1,187 | 30,445–31,530 | 99–99% |
+| 4K Standard | Crossing | 48.1 | 61.4 | 0/4 | 0/4 | 40.01 | 2,057 | 30,317–31,577 | 98–99% |
+
+FPS uses all sampled frame intervals divided by their total duration. Each p95 and p99 column counts views that met the threshold independently. Whole-adapter observations include other software on the PC. Peak game RAM is the process working set. Frame intervals include CPU scheduling and GPU contention. Runs across presets occurred at different times under shared load. The entire adapter was already using about 30,110 MiB at the first 1440p Council sample and reached over 31,000 MiB on a 32,607 MiB device. Busy samples repeatedly reached 98–99%. The first 4K Council run began nearer 7,550 MiB. These were shared-load measurements. The values cannot establish the game’s own video memory demand or isolate the performance cost of one setting. Repeat when the other workloads have finished before using these intervals for a stable frame budget.
+
+### What the numbers cover
+
+The target was a p99 at or below 16.67 ms. None of the 28 view windows met it. After the final game process exited and the graphics lease was released, a separate adapter sample still reported 30,090 MiB in use and 98% GPU activity. The 1440p runs delivered the best average under this load and still showed long frame intervals. The 4K service register had the longest stall. Recheck with a less busy adapter before treating either resolution as stable.
+
+**4K Ultra** averaged 57.4 FPS across 5,055 frames over 88.1 seconds. The highest per-view p99 was 247.12 ms in enlisted. The slowest frame took 305.55 ms in enlisted.
+
+**1440p Standard** averaged 80.8 FPS across 7,114 frames over 88.1 seconds. The highest per-view p99 was 30.03 ms in lieutenant. The slowest frame took 89.30 ms in withdrawal.
+
+**4K Standard** averaged 61.4 FPS across 2,949 frames over 48.1 seconds in the four crossing views only. The highest per-view p99 was 35.02 ms in lieutenant. The slowest frame took 40.01 ms in withdrawal.
+
+These are short, scripted windows on one PC. The village starts with a 24-member company. The crossing scenario has 25 in the company after recruitment. The crossing exercises officer control and a small group encounter with abstract resolution. These samples do not predict large battles, a full campaign, cold loading or on-screen presentation latency.
+
+### Per-view intervals
+
+| Output | View | Frames | Median ms | p95 ms | p99 ms | Worst ms | FPS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 2160p Ultra | war-council | 376 | 12.92 | 18.34 | 20.75 | 24.11 | 75.0 |
+| 2160p Ultra | sixth-wagon | 379 | 12.83 | 17.85 | 19.50 | 25.18 | 75.7 |
+| 2160p Ultra | crown-victory | 380 | 12.85 | 17.81 | 19.89 | 22.54 | 75.9 |
+| 2160p Ultra | independence | 386 | 12.80 | 16.97 | 18.37 | 20.39 | 77.1 |
+| 2160p Ultra | approach | 995 | 11.80 | 16.89 | 20.42 | 22.66 | 82.8 |
+| 2160p Ultra | lieutenant | 623 | 17.91 | 30.41 | 36.06 | 38.72 | 51.8 |
+| 2160p Ultra | hold | 435 | 12.66 | 75.24 | 93.81 | 124.27 | 36.2 |
+| 2160p Ultra | withdrawal | 351 | 17.24 | 91.53 | 109.81 | 121.25 | 29.2 |
+| 2160p Ultra | enlisted | 209 | 19.87 | 33.67 | 247.12 | 305.55 | 41.8 |
+| 2160p Ultra | rank-and-file | 334 | 14.10 | 24.08 | 27.16 | 28.66 | 66.6 |
+| 2160p Ultra | march-east | 252 | 18.76 | 30.19 | 35.20 | 37.67 | 50.3 |
+| 2160p Ultra | brook-column | 335 | 14.35 | 24.17 | 27.76 | 33.63 | 66.8 |
+| 1440p Standard | war-council | 382 | 13.16 | 22.26 | 24.91 | 28.07 | 76.3 |
+| 1440p Standard | sixth-wagon | 359 | 13.18 | 23.80 | 26.90 | 31.53 | 71.7 |
+| 1440p Standard | crown-victory | 362 | 13.45 | 23.66 | 26.25 | 32.53 | 72.3 |
+| 1440p Standard | independence | 347 | 13.98 | 23.79 | 26.18 | 31.11 | 69.4 |
+| 1440p Standard | approach | 1092 | 11.03 | 21.25 | 24.09 | 26.47 | 90.9 |
+| 1440p Standard | lieutenant | 717 | 15.91 | 26.14 | 30.03 | 34.80 | 59.7 |
+| 1440p Standard | hold | 1178 | 10.21 | 20.72 | 23.59 | 28.91 | 98.1 |
+| 1440p Standard | withdrawal | 852 | 13.51 | 23.30 | 27.03 | 89.30 | 70.9 |
+| 1440p Standard | enlisted | 381 | 13.00 | 20.21 | 28.11 | 31.61 | 76.1 |
+| 1440p Standard | rank-and-file | 561 | 8.87 | 18.15 | 22.27 | 23.95 | 112.0 |
+| 1440p Standard | march-east | 378 | 13.28 | 21.51 | 24.50 | 24.76 | 75.4 |
+| 1440p Standard | brook-column | 505 | 9.93 | 18.94 | 22.27 | 23.63 | 100.9 |
+| 2160p Standard | approach | 818 | 14.15 | 24.06 | 27.91 | 34.64 | 68.2 |
+| 2160p Standard | lieutenant | 576 | 20.51 | 31.55 | 35.02 | 38.99 | 47.9 |
+| 2160p Standard | hold | 883 | 13.39 | 22.93 | 26.15 | 40.00 | 73.5 |
+| 2160p Standard | withdrawal | 672 | 16.33 | 28.27 | 33.88 | 40.01 | 55.9 |
+
+Test with Tools/Release/Measure-Village.ps1, as described in the [Windows project guide](../production/Revolutionary/README.md). Use -Journey War, Oath or Stand. Add -Ultra for the enhanced preset. Source input SHA-256 is `89ef1e116ae7778e8b692dd14bc5a221ce5e4ac44ef53424d972b3f9573ed1c8`.
+
 ## Unreal 0.16 · Faces in the Ranks
 
 Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Offscreen, uncapped, with audio disabled and one game process at a time with an isolated profile. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine. The family book and Work Book hold the clock. The camera follows the live simulation outdoors.

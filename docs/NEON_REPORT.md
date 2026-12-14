@@ -1,4 +1,14 @@
-# Neon work report · Revolutionary 0.16
+# Neon work report · Revolutionary 0.17
+
+## The Sixth Wagon
+
+The first multi-file review timed out. A focused Gemini 4 Neon High review of [WarSmoke.h](../production/Revolutionary/Source/Revolutionary/Private/Tests/WarSmoke.h) identified a missing branch. The automated journal test read both existing decisions and finished each campaign. It never asked the player to reload the earlier slot and send the deciding wagon again.
+
+The extra native test loaded the earlier slot through the journal, reset the interface, pressed **7** and sent a shipment with **F**. The resulting state matched the newer slot. The earlier slot with a fresh dispatch, newer slot with a paid dispatch and uninterrupted play all ended in month 96 with Massachusetts control 64. The three serialized stories matched across all 6,750 bytes. A second test recruited outside the book, ran thirteen seconds of village activity and resumed the campaign in the middle of a month.
+
+A separate read-only review of two final 3840 × 2160 frames identified three secure regions in one and four in the other. Massachusetts moved from 49 to 64 control. The town held 40 less food and 20 fewer funds in the winning branch. The reviewer correctly flagged that the verdict shows the remaining cargo and recent deliveries, which can both be zero. Those are not lifetime totals. Use the sixth-wagon view in the offline guide to see the outstanding consignment and compare the two saved decisions.
+
+This pass used the earlier illustrations. No image generation was needed to bring the Council into the game.
 
 ## Faces in the Ranks
 

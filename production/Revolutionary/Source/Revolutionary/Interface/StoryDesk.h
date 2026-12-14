@@ -6,7 +6,7 @@ namespace rev::desk {
 // No stored campaign pointer. The same code drives keyboard, mouse and CPU tests.
 class StoryDesk {
   public:
-    enum class Page { Title, Village, Petition, Records, Ledger, Jobs, Household, Residents, Call };
+    enum class Page { Title, Village, Petition, Records, Ledger, Jobs, Household, Residents, Call, War };
     Page page() const { return panel; }
     bool atTitle() const { return panel == Page::Title; }
     bool holdsClock() const { return placing || panel != Page::Village || field.holdsClock(); }
@@ -22,6 +22,7 @@ class StoryDesk {
     bool groundHouse(Story& state, Point terrain, bool click);
     bool takeHouseView() { const bool request=houseView; houseView=false; return request; }
     int selectedId() const { return selected; }
+    int selectedRegion() const { return district; }
     int selectedLot() const { return workLot; }
     int selectedWorker(const Story& s) const { return s.workerAt(workLot, workSeat); }
     bool takeCrossingView() { const bool request=crossingView; crossingView=false; return request; }
@@ -43,6 +44,7 @@ class StoryDesk {
     FieldDesk field;
     Page panel = Page::Title;
     int selected = 2;
+    int district = 0, delegation = 0;
     int expectedEvent = -1; // Bound when the ledger opens, before any decision.
     int workLot = 0, workSeat = 0;
     int pendingYardLot=-1;

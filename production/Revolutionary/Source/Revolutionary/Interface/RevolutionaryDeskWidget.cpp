@@ -103,7 +103,7 @@ void URevolutionaryDeskWidget::UpdateDesk(APlayerController &PC, rev::Story &Vil
                                             {EKeys::Tab, "Tab"},     {EKeys::One, "1"},
                                             {EKeys::Two, "2"},       {EKeys::Three, "3"},
                                             {EKeys::Four, "4"},      {EKeys::Five, "5"},
-                                            {EKeys::Six, "6"},       {EKeys::SpaceBar, "Space"},
+                                            {EKeys::Six, "6"},       {EKeys::Seven, "7"}, {EKeys::SpaceBar, "Space"},
                                             {EKeys::T, "T"},         {EKeys::C, "C"},
                                             {EKeys::R, "R"},         {EKeys::B, "B"},
                                             {EKeys::G, "G"},         {EKeys::L, "L"},

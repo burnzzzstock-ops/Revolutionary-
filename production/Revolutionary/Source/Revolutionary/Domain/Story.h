@@ -2,6 +2,8 @@
 
 #include "Company.h"
 #include "StoryContent.h"
+#include "CampaignClock.h"
+#include "WarCampaign.h"
 #include "Haul.h"
 #include "GeneralBridge.h"
 #include "Record.h"
@@ -23,6 +25,23 @@ struct Story : Village {
     Story() { message="Alder Brook. Build one farm, then open the petition with N."; }
 
 #include "StoryRecovery.inl"
+    int warFraction=0; // elapsed game time below one second, in 1/Hz units
+#include "StoryWar.inl"
+#include "WarJournal.inl"
+
+    bool afterWarAction(bool ok) {
+        if(ok && warActive())syncWar();
+        return ok;
+    }
+    void tickWar(Defense previous) {
+        if(!warActive())return;
+        syncWar();
+        if(war.outcome!=war::Outcome::Ongoing)return;
+        // The host already scales the number of simulation ticks for slow motion.
+        const int units=warFraction+(previous==Defense::Approaching?1:int(time::CampaignRate));
+        if(units<Hz || warAdvanceSeconds(units/Hz))
+            warFraction=war.outcome==war::Outcome::Ongoing?units%Hz:0;
+    }
 
     // The signed public slip is the single durable source of this agreement, also in
     // pre-0.9 saves. Never infer it from a mutable loyalty score or a limited history.
@@ -107,12 +126,12 @@ struct Story : Village {
     std::string enlistProblem(int id) const {
         return occupied()?"The village is occupied.":Village::enlistProblem(id);
     }
-    bool enlistResident(int id) {return !occupied() && Village::enlistResident(id);}
+    bool enlistResident(int id) {return afterWarAction(!occupied() && Village::enlistResident(id));}
     int careRequestCandidate() const {return occupied()?0:Village::careRequestCandidate();}
     std::string careRequestProblem(int id) const {return occupied()?"The village is occupied.":Village::careRequestProblem(id);}
     bool requestCare(int id=0) {return !occupied() && Village::requestCare(id);}
     std::string careProblem(care::Choice choice) const {return occupied()?"The village is occupied.":Village::careProblem(choice);}
-    bool chooseCare(care::Choice choice) {return !occupied() && Village::chooseCare(choice);}
+    bool chooseCare(care::Choice choice) {return afterWarAction(!occupied() && Village::chooseCare(choice));}
     bool build(Kind kind) {
         if(occupied())return false;
         if(!page && buildings.size()+int(site.active())>=15 && !hasFarm() && kind!=Kind::Farm) {
@@ -171,7 +190,7 @@ struct Story : Village {
         }
         if(!Village::defend()) return false;
         if(page==4) blocked=true;
-        return true;
+        return afterWarAction(true);
     }
     void toggleRoute() {
         if(closed()) {message="The story has stopped the wagon. See petitions [N].";return;}
@@ -183,7 +202,7 @@ struct Story : Village {
         while(n-->0 && ticks<2000000000) {
             if(recovery.active() && (recovery.phase!=recovery::Phase::Complete || recovery.repairHold)) {
                 const auto oldDefense=defense;
-                tickRecovery();shiftAfterTick(oldDefense);continue;
+                tickRecovery();shiftAfterTick(oldDefense);tickWar(oldDefense);continue;
             }
             const bool pausedByPlayer=blocked;
             const auto previous=defense;
@@ -197,6 +216,7 @@ struct Story : Village {
                 (page==4 && (defense==Defense::Approaching || defense==Defense::Won));
             if(recovery.enabled && !recovery.active() && page==4 && previous==Defense::Approaching && defense==Defense::Lost)
                 beginRecovery(true);
+            tickWar(previous);
         }
     }
     int nextCandidate(int current,int direction) const {
@@ -291,7 +311,7 @@ struct Story : Village {
             if(response==Reply::None || response==Reply::NoSurvivors)return false;
             reply=response==Reply::Shortage?1:response==Reply::Agreed?2:3;
             recallText();
-            return true;
+            return afterWarAction(true);
         }
         return false;
     }

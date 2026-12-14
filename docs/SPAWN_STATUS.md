@@ -2,7 +2,13 @@
 
 [Enter the development game](https://www.spawn.co/@burnzzz0/revolutionary-the-founders-band@dev)
 
-Development revision `9e8d3e3ea676a8a0d5ac483d717e7094ff8adf30` compiled on Spawn. Only the development room was updated. This game uses its own engine, visual assets and saves.
+Development revision `8d5a39b37d8d4f33aa659b213fd4367d033669e0` compiled on Spawn. Only the development room was updated. This game uses its own engine, visual assets and saves.
+
+## The Sixth Wagon · 0.17
+
+Choose a start. Open **K** to choose policies, dispatch aid, help an occupied region or request help from an independent commander. Each monthly turn in Spawn runs 20 seconds of local activity before settling the regional account. **P** pauses. Close with **K** or **Return**. Settle any live raid before advancing.
+
+Both isolated runs used the real player at 1600 × 900. The first built a farm, commissioned a companion, invested in other regions and funded home relief. It switched to broad relief at month four and delivered six consignments. Independence arrived at month 24 after 480 local seconds. The second reached Crown victory in month 25. Together these runs passed 140 checks, including returning to the village. The six CPU suites included 1,305 campaign checks and both outcomes from each origin. Real reconnect with an existing player remains unverified. No public release occurred.
 
 ## Faces in the Ranks · 0.16
 

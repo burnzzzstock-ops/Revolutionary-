@@ -8,7 +8,7 @@ param(
     [switch]$WorkFrames,
     [switch]$TraceFrames,
     [switch]$Ultra,
-    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Oath','Trades','Call','Portrait','Yard','Raising','Sawyer')][string]$Journey
+    [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Oath','Trades','Call','Portrait','Yard','Raising','Sawyer','War')][string]$Journey
 )
 # Measure a freshly started chapter in the cooked Development build.
 $ErrorActionPreference = 'Stop'
@@ -46,6 +46,7 @@ if ($Journey) {
         'Call' {@('a-call-home','homeward','cover-shift','home-again')}
         'Portrait' {@('enoch','beside-the-furrows','taking-over','family-history')}
         'Trades' {@('on-the-road','furrows','shavings','at-the-bench')}
+        'War' {@('war-council','sixth-wagon','crown-victory','independence')}
         'Oath' {@('enlisted','rank-and-file','march-east','brook-column')}
         'Residents' {@('at-the-door','new-neighbors','first-shift','in-service')}
         'House' {@('timber-run','foundation','raising','new-home')}
@@ -153,6 +154,19 @@ if ($TraceFrames) {
                 [int]$Matches[4] -ne [int](!$i) -or [int]$Matches[5] -ne [int]($i -gt 0)) {throw "Wrong arrival at $i"}
         }
     }
+    if ($Journey -eq 'War') {
+        $states = @($lines -match 'RV_WAR view=')
+        if ($states.Count -ne 4) {throw 'Missing council checks.'}
+        $expected = @('month=0 outcome=0 control=76 food=276 funds=143 cargo=0',
+            'month=20 outcome=0 control=\d+ food=36 funds=23 cargo=1',
+            'month=96 outcome=2 control=49 food=76 funds=43 cargo=0',
+            'month=96 outcome=1 control=64 food=36 funds=23 cargo=0')
+        for ($i=0;$i -lt 4;$i++) {
+            if ($states[$i] -notmatch "view=$i tick=(\d+) $($expected[$i]) commander=2 ok=1") {throw "Unexpected council result at $i"}
+            if ($i -eq 0) { $heldTick=$Matches[1] }
+            if ($Matches[1] -ne $heldTick) {throw 'Village clock moved while choosing.'}
+        }
+    }
     if ($Journey -eq 'Oath') {
         $states = @($lines -match 'RV_OATH view=')
         if ($states.Count -ne 4) {throw 'Missing volunteer checks.'}
@@ -212,7 +226,7 @@ if ($TraceFrames) {
         !($lines -match 'RV_PORTRAIT skin=SK_RV_EnochPike lods=2 bones=22') -or
         !($lines -match 'RV_PORTRAIT skin=SK_RV_ReubenFiske lods=2 bones=22') -or
         !($lines -match 'RV_CIVILIAN skin=SK_RV_Civilian lods=2 bones=22') -or !($lines -match 'RV_TEAMSTER_READY seats=1') -or
-        ($Journey -and $Journey -notin @('Residents','Oath','Trades','Call','Portrait') -and !$yard -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
+        ($Journey -and $Journey -notin @('War','Residents','Oath','Trades','Call','Portrait') -and !$yard -and !$brook -and !$construction -and @($lines -match 'RV_JOURNEY view=').Count -ne 4) -or
         ($Journey -eq 'Watch' -and @($lines -match 'RV_PATROL members=7 commander=8 ').Count -ne 2) -or
         ($Journey -eq 'Fare' -and !($lines -match 'RV_JOURNEY view=3 fare=1 jonas=0 bonus=50 .*leader=8 reply=2')) -or
         ($Journey -eq 'Feed' -and !($lines -match 'RV_JOURNEY view=3 fare=2 jonas=2 bonus=40 .*leader=8 reply=3')) -or

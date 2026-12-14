@@ -47,6 +47,24 @@ struct StoryCodec {
     Status decode(const std::string &body, Story &target) const {
         if (body.empty() || body.size() > MaxBody)
             return Status::Invalid;
+        if(body.compare(0,7,"ALDER3 ")==0) {
+            std::string ledger,chapter;
+            int support=0, defense=0, fraction=0;
+            const auto status=Story::splitWar(body,ledger,chapter,support,defense,fraction);
+            if(status!=Status::Valid)return status;
+            // Check nested versions before permitting rotation over either slot.
+            if(chapter.compare(0,7,"ALDER2 ")==0) {
+                const auto end=chapter.find('\n');
+                if(end==std::string::npos)return Status::Invalid;
+                if(chapter.compare(7,end-7,recovery::ContentHash))return Status::Unsupported;
+            }
+            const auto nested=nestedVillageStatus(chapter);
+            if(nested!=Status::Valid)return nested;
+            Story next;
+            if(!next.load(pack(1,body)) || !validVillage(next))return Status::Invalid;
+            target=std::move(next);
+            return Status::Valid;
+        }
         if (body.compare(0, 5, "ALDER") == 0 && body.compare(0, 7, "ALDER1 ") != 0 &&
             body.compare(0, 7, "ALDER2 ") != 0)
             return Status::Unsupported;

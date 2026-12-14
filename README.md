@@ -1,6 +1,10 @@
 # Revolutionary
 
-**Unreal 0.16 · Faces in the Ranks** is a Windows development build. At Alder Brook, every new home takes two idle villagers away from other duties for a minute. A finished house brings four new residents. Supplies and people come from the same village that must survive the crossing.
+**Unreal 0.17 · The Sixth Wagon** is a Windows development build. At Alder Brook, every new home takes two idle villagers away from other duties for a minute. A finished house brings four new residents. Supplies and people come from the same village that must survive the crossing.
+
+## One wagon can change the ending
+
+Press **7** after the six petitions to open the War Council. Feed your allies, fund their farms and ask independent commanders to help. These decisions spend goods from the same village. Close the book to work the fields, fight another defense or reopen a blocked road. **F5** saves the entire campaign. **F9** continues it. The [player guide](production/Revolutionary/PLAY-WINDOWS.md) explains how the final shipment changes the outcome in a close campaign.
 
 ## One neighbor, two jobs
 
@@ -8,9 +12,7 @@ Build the suggested house with **Enter**, **4**, **Enter**. When the family arri
 
 Enlist Enoch through **L**, **R**, **Enter**. Press **F** in the family register to follow him in the company, then **C** to watch the ranks narrow at the brook. His old job is vacant. His place in the household stays. [Controls](production/Revolutionary/PLAY-WINDOWS.md) · [Test evidence](docs/VALIDATION.md) · [Frame timings](docs/PERFORMANCE.md)
 
-## Continue after the petitions
-
-The separate [War Council](production/CampaignLab/README.md) reads a completed Alder Brook chapter or starts from a prepared one. Send relief, invest in other districts and petition your own independent commander. Both sides can win. The Windows companion plays in a console and saves separately. The Unreal village still runs after the sixth petition.
+The earlier [standalone War Council](production/CampaignLab/README.md) remains a separate CPU reference. Its saves are distinct from the Unreal journal.
 
 ## Choose the timber yard
 
@@ -68,7 +70,7 @@ Manor Lords-like village and economic management is the main game. Battles take 
 
 The continuous Skyrim-like thirteen-colony world and seven starts remain the world direction. Godot supplies seven starts on a compressed continuous scaffold. Unreal 0.12 contains one village and its crossing, with player-sited houses, reserved work plots and a staged abstract defense. First-person play provides officer movement and command. One authored family dilemma sits alongside the residents of player-built homes. The larger world, individual battle simulation and full family campaign remain unfinished.
 
-The separate [Spawn development project](https://www.spawn.co/@burnzzz0/game-2@dev) uses Spawn 7 and is live in the dev room at commit `138c6776d9dc758ac309df801c2349f639ca0b96`. Its clean compile, 20 actual gameplay checks and pure-rule conservation checks passed. It includes the basic village, named band, officer control, supplies, council choices, independent commissions and a 16-raider encounter. Public publication has not occurred. [Controls and exact boundaries](docs/SPAWN_STATUS.md).
+The [Spawn development game](https://www.spawn.co/@burnzzz0/revolutionary-the-founders-band@dev) also reaches both endings. It has its own controls, assets and persistence. **K** opens its Council. See [Spawn controls and verification](docs/SPAWN_STATUS.md).
 
 ## Play the Godot 0.6 reference
 

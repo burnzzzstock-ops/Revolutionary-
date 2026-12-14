@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.17 integration checkpoint
+
+Four concurrent roles covered the Unreal controller and durable journal, the regional economy and independent commanders, the playable Council interface, and the separate Spawn implementation. Follow-up work tested replay after occupation, explored safe continuous travel and assembled the offline guide. The integration owner verified the package and serialized rendering runs.
+
 ## 0.16 integration checkpoint
 
 Four concurrent roles covered Unreal identity and follow controls, the Blender cast, company movement and save compatibility. Additional work covered post-commission tests, the separate Spawn implementation, farm placement feasibility and campaign progression. Keep the integration owner responsible for shared code, testing, packaging and the main branch. Complete the game loop through the war outcome before investing in photoreal assets.

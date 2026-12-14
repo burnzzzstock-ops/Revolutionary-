@@ -1,10 +1,47 @@
-# Revolutionary 0.16 · Faces in the Ranks
+# Revolutionary 0.17 · The Sixth Wagon
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
 Extract the whole game folder and open `Revolutionary.exe`. Keep its neighboring folders together. Press **Enter** to begin, or **F9** to continue your saved chapter.
 
 Press **K** to meet the Sawyer household. The family book connects your promise to Daniel Sawyer, the wagon crew and Jonas Fiske's work in the village. It holds the clock while you read.
+
+## Try the deciding shipment immediately
+
+The packaged game includes **Try War Council.cmd**. It runs the game at 1440p with a separate trial profile in the game folder. The trial contains two test saves created by the packaged game. Use the normal launcher for your own story. Keep the trial folder with the launcher.
+
+- Launch the trial and press **Shift + F9** for the earlier save. Press **7**. Massachusetts has received five consignments. Keep the last shipment in the village. Press **Space** 25 times and **Enter** once. The Crown wins.
+- Press **F9** for the later save. Reopen **7**. One last shipment is on the road. Close the same 76 months. Independence wins.
+- Or load the earlier slot again, open **7** and press **F** to send that final consignment yourself. Try another policy or request. Saving with **F5** in the trial will rotate its own slots. Re-extract the trial in a fresh folder if you need both starting decisions again.
+
+## Decide the war
+
+Build a farm with **1** and answer petitions with **N**. Muster a worker with **R** when the village asks. Attend to the first delivery, decide who has the road and settle the defense at the brook. Resolve the last two petitions. A commission sends a named companion and six volunteers out under their own command. The Council also works if you keep everyone at home.
+
+After the sixth petition, press **7** in the village or the finished petition book. A completed local chapter from the earlier Unreal game works too. Finish any live defense first. **Esc** returns to the same village. Its workshops, families and crossing remain playable throughout the war.
+
+| Action | Key |
+|---|---|
+| Choose a region in the Council | **1** to **7** or **Q** and **E** |
+| Hold spending, support relief or invest in farms | **H**, **R** or **I** |
+| Invest in all six outlying regions | **B** |
+| Fund relief in all seven regions | **U** |
+| Send 40 food and 20 funds from Alder Brook | **F** |
+| Send 18 timber and 24 funds to an outlying region | **T** |
+| Choose an independent commander and request help | **G**, then **Y** |
+| Settle one month or three | **Enter** or **Space** |
+| Close the book and resume local play | **Esc** |
+| Save, load the latest or load the earlier slot | **F5**, **F9** or **Shift + F9** |
+
+**Keep food in the village.** A shipment leaves your store immediately. Massachusetts has a separate regional supply. Send goods to region **1** for home relief. Invest in your village by building and staffing it outside the Council. A blocked road holds the cargo. Return to the village and use **X** to reopen it. Occupied regions can also interrupt a route.
+
+**Watch the balance of the war.** At 60 control a region counts as secure. Below 25 it is occupied. Hold five regions for twelve months for independence. If five are occupied for twelve months, the Crown can win. The earliest decision is in month 24. In month 96 you need four secure regions. Press **Esc** to visit your people after the result.
+
+**Try the sixth wagon.** Use a chapter with Isaac Ward commissioned, 18 personal members and at least 240 food and 120 funds. The field guide's exact comparison starts from 276 food and 143 funds after choosing the first option on all six petitions and recruiting a local. Select each of regions **1**, **2**, **3** and **4** and press **R** for relief. Leave the other three on Sustain. Leave Ward free to choose. Select **1**. Repeat **F**, **Space**, **Enter** five times to reach month 20. Press **F5**. Finish with **Space** until a winner appears. Reload the decision with **F9**, return with **7**, select **1**, send one more shipment and finish again. Your starting conditions and independent commanders can change the result.
+
+**How time works.** While the Council is open, local activity holds. Month and season controls settle regional agriculture, expenses, cargo and political support. They never credit the village with a second harvest. Press **Esc** to grow local stocks, move people and answer threats. Once the Council has opened, five minutes of unpaused village activity add an hour to the strategic calendar. Defense runs in real time. Saving records the exact month, cargo, policies and people. Loading returns to the village. Open **7** again to see the saved Council.
+
+These regions currently share one strategic ledger. Only the Alder Brook area is playable in 3D. A shipment beyond the village is tracked as cargo on a route. The strategic ledger is separate from the physical cart that serves your local crossing.
 
 ## Follow a neighbor into the company
 
@@ -218,9 +255,9 @@ Choose **Play 4K Ultra.cmd** for 3840 × 2160 with the highest shadow, foliage, 
 
 ## Saves
 
-Version 0.16 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain the family request, substitute and journeys as well as Jonas's absence, relief hand and remaining recovery time.
+Version 0.17 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain the family request, substitute and journeys as well as Jonas's absence, relief hand and remaining recovery time.
 
-This build contains one village chapter, six petitions and a recovery branch. You can choose sites for homes and timber yards. Farms and workshops use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
+This build contains one village chapter, six petitions, recovery after losing the crossing and a strategic campaign through independence or Crown victory. You can choose sites for homes and timber yards. Farms and workshops use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
 
 ## Follow an independent command
 

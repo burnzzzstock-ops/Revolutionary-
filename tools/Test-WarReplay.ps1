@@ -1,0 +1,35 @@
+#requires -Version 7.0
+# Run from any directory. Replays use a fresh disposable folder, never a player profile.
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$Compiler,
+    [Parameter(Mandatory)][string]$OutDir,
+    [string]$TrialFolder
+)
+$ErrorActionPreference='Stop'
+$compilerPath=(Get-Command $Compiler -CommandType Application -ErrorAction Stop).Source
+$src=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../production/Revolutionary/Source/Revolutionary')).Path
+if ($TrialFolder) { $trial=(Resolve-Path -LiteralPath (Join-Path $TrialFolder 'CouncilTrial/Saved/SaveGames')).Path }
+$out=(New-Item -ItemType Directory -Path $OutDir -ErrorAction Stop).FullName
+$options=@('-std=c++17','-O2','-Wall','-Wextra','-Wpedantic','-Werror','-fno-exceptions','-fno-rtti','-I',$src)
+Push-Location -LiteralPath $out
+try {
+    foreach ($part in 'Domain/Village','Interface/StoryDesk','Interface/FieldDesk') {
+        $name=Split-Path -Path $part -Leaf
+        & $compilerPath @options -c "$src/$part.cpp" -o "$out/$name.o"
+        if ($LASTEXITCODE) {throw "Compilation failed for $name"}
+    }
+    foreach ($name in 'WarReplay','TrialReview') {
+        if ($name -eq 'TrialReview' -and !$TrialFolder) {continue}
+        & $compilerPath @options "$PSScriptRoot/$name.cpp" "$out/Village.o" "$out/StoryDesk.o" "$out/FieldDesk.o" -static -o "$out/$name.exe"
+        if ($LASTEXITCODE) {throw "Link failed for $name"}
+        if ($name -eq 'TrialReview') {
+            & "$out/$name.exe" $trial
+        } else {
+            & "$out/$name.exe"
+        }
+        if ($LASTEXITCODE) {throw "$name check failed"}
+    }
+} finally {
+    Pop-Location
+}

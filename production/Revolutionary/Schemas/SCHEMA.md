@@ -1,5 +1,15 @@
 # Revolutionary save format · RVSL 1, Village 1/3/4/5/6/7/8/9/10
 
+## 0.17 · War Council
+
+Before the Council opens the chapter retains its ALDER1 or ALDER2 format. After the sixth petition and a resolved defense, pressing **7** creates one regional state inside the existing rotating journal. A future format is protected from overwrite, including an unknown inner regional or village version.
+
+The outer RVSL body starts with ASCII ALDER3 COUNCIL-1 and LF. A second line contains the ledger length in bytes, last native support, last native defense and clock fraction separated by single spaces, then LF. The next bytes are a canonical REV-WAR 1 record of at most 128 KiB. The remaining bytes are exactly one generation-one RVSL containing ALDER1 or ALDER2. The regional legacy payload must be empty. No recursive council or standalone WAR-LAB-1 record is accepted.
+
+Each local simulation tick contributes 12 twentieths of a campaign second in peace and one during a live defense. A paused tick contributes nothing. A month comprises 30 days. Explicit Council turns settle only the remaining part of a month and reset the fraction. Native village ticks hold in the book. There is no duplicate local harvest, general recruitment or wage charge during a turn. A regional shipment debits the native store once. A suspended road holds undelivered cargo. Each new settled encounter updates Massachusetts once. An unresolved defense holds the month boundary.
+
+The native reader verifies both checksums, exact lengths, canonical round trip, household and army links, current independent identities, cargo, counters and outcomes. Run WarJournal and the schema suite with a matching InspectSave executable. The Python report requires the native reader for this format.
+
 ## Village 10 · ordered company movement
 
 New chapters set `orderedMarch=true` and write version 10. The next line after the header is exactly `FORMATION 1`. All version-9 sections follow, including empty WATCH, HOME, SITEWORK, SITEPOSE, CARE, LABOR and RESIDENTS records where applicable. Missing, false, unknown or noncanonical formation markers are rejected atomically.

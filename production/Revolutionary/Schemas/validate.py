@@ -1,4 +1,4 @@
-"""Read-only RVSL inspector. Village 6 through 10 and ALDER2 require canonical native validation."""
+"""Read-only RVSL inspector. Village 6 through 10, ALDER2 and ALDER3 require canonical native validation."""
 import argparse
 from collections import Counter
 import os
@@ -80,6 +80,8 @@ def inspect(raw):
     magic, version, gen, size, crc = struct.unpack_from("<4sIQII", raw)
     require(magic==b"RVSL" and version==1 and gen>0, "unknown format or generation")
     require(size==len(raw)-24 and crc==zlib.crc32(raw[:20]+raw[24:]), "length or CRC mismatch")
+    if raw[24:].startswith(b"ALDER3 "):
+        raise NativeValidationRequired("ALDER3 Council needs the native StoryCodec. Only the framing was checked.")
     if raw[24:].startswith(b"ALDER2 "):
         raise NativeValidationRequired("ALDER2 recovery needs native StoryCodec validation; framing only checked, no save-validity verdict (see SCHEMA.md)")
     if raw[24:].startswith(b"ALDER1 "):
@@ -464,6 +466,30 @@ def recovery_report(raw):
     return report
 
 
+def war_report(raw):
+    """Only called after the native codec has validated every nested state."""
+    signature, meta, payload = raw[24:].split(b"\n", 2)
+    require(signature == b"ALDER3 COUNCIL-1", "council header")
+    length, support, defense, fraction = map(int, meta.split())
+    require(0 < length <= 128*1024 and length < len(payload), "council length")
+    fields = payload[:length].split(b"\n", 1)[0].split()
+    require(fields[:2] == [b"REV-WAR", b"1"] and len(fields) == 10, "regional version")
+    home, month, seconds, secure, lost, sent, encounters, outcome = map(int, fields[2:])
+    nested = payload[length:]
+    if nested[24:].startswith(b"ALDER2 "):
+        report = recovery_report(nested)
+    else:
+        require(nested[24:].startswith(b"ALDER1 "), "council needs an ordinary chapter")
+        report, _ = inspect(nested)
+    require(report["generation"] == 1, "council inner generation")
+    report.update(generation=struct.unpack_from("<Q",raw,8)[0],story_format="ALDER3",
+                  campaign_month=month, campaign_seconds=seconds, campaign_fraction=fraction,
+                  secure_streak=secure, occupation_streak=lost, shipments_sent=sent,
+                  resolved_encounters=encounters, home_region=home, campaign_outcome=outcome,
+                  civilian_support=support, local_defense=defense)
+    return report
+
+
 def validate(raw, native=None, scratch=None):
     if native is not None:
         require(24<len(raw)<=LIMIT+24, "record length")
@@ -473,7 +499,7 @@ def validate(raw, native=None, scratch=None):
     except NativeValidationRequired:
         if native is None:
             raise
-        report = recovery_report(raw)
+        report = war_report(raw) if raw[24:].startswith(b"ALDER3 ") else recovery_report(raw)
     if report["schema"]>=6 and native is None:
         raise NativeValidationRequired("Village 6 through 10 requires --native with the current InspectSave executable for canonical geometry and derived poses; no validity verdict")
     if native is not None:

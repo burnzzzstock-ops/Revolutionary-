@@ -5,6 +5,7 @@
 #include "HomesteadPage.h"
 #include "YardPage.h"
 #include "ResidentsPage.h"
+#include "WarPage.h"
 #include <sstream>
 #include <utility>
 
@@ -471,7 +472,9 @@ void recordsPage(PageArt &a, const Story &s, int selected) {
            reason.empty() ? sepia : rust);
 }
 void chronicle(PageArt &a, const Story &s) {
-    a.line(544, 166, 910, "The village record", 32, ink, true);
+    a.line(544, 166, 550, "The village record", 32, ink, true);
+    if (campCommand(s))
+        a.button({1120, 155, 322, 52}, "7", s.warActive() ? "Return to War Council" : "Open War Council");
     for (int j = 0; j < 6; ++j) {
         const auto &scene = story::scenes[j];
         const int choice = s.trail[j] - 'A';
@@ -577,6 +580,10 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
     }
     if (atTitle())
         titlePage(a);
+    else if (panel == Page::War) {
+        council::paint(a, s, district, delegation, notice);
+        return std::move(a.f);
+    }
     else if (panel == Page::Call) {
         homes::callPage(a,s,callHistory,callHistoryPage,notice);
         return std::move(a.f);
@@ -648,7 +655,11 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
             }
             a.panel({398, y, 825, 104}, pine);
             a.block({398, y, 4, 104}, gold);
-            a.line(420, y + 12, history ? 336 : 465,
+            const bool councilOpen = s.page == 6 && campCommand(s);
+            if (councilOpen) {
+                a.line(420, y + 12, 151, council::summary(s), 16, gold, true);
+                a.button({574, y + 8, 175, 34}, "7", "War Council");
+            } else a.line(420, y + 12, history ? 336 : 465,
                    current       ? phaseLabel(s)
                    : retreat     ? "Alder Brook Bridge"
                    : s.page == 6 ? "The village record"
@@ -667,7 +678,12 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
                 a.line(665,y+62,226,s.care.phase==care::Phase::None?"A household asks for help.":
                     "Read the household account.",14,white);
             } else a.prose(420, y + 50, 472,
-                    !objective.empty()     ? objective
+                    councilOpen && !s.warActive() ? "Open the War Council to decide the fate of the seven regions."
+                    : councilOpen && s.war.outcome != war::Outcome::Ongoing
+                        ? "The war is over. Review the final record or keep building."
+                    : councilOpen && s.blocked ? "Reopen the road [X] for regional shipments."
+                    : councilOpen && (!s.leader || s.reply) ? "Open the War Council [7] to settle the next month."
+                    : !objective.empty()     ? objective
                     : s.page < 6           ? "A petition awaits your decision."
                     : s.leader && !s.reply ? "Send a letter to the independent command."
                                            : "Chapter complete. The village continues.",
@@ -915,6 +931,22 @@ bool StoryDesk::key(Story &s, const Text &k) {
         }
         return true;
     }
+    if (panel == Page::War) {
+        if (k == "Esc" || !s.warActive()) open(s, Page::Village);
+        else council::action(s, k, district, delegation, notice);
+        return true;
+    }
+    if (k == "7" && (panel == Page::Village || panel == Page::Petition) &&
+        !field.holdsClock() && campCommand(s) && s.page == 6) {
+        if (!s.warActive() && !s.beginWar()) {
+            notice = s.warProblem();
+            return true;
+        }
+        district = s.war.home;
+        delegation = 0;
+        open(s, Page::War);
+        return true;
+    }
     if(panel==Page::Call)return callKey(s,k);
     if(k=="U" && (panel==Page::Village || panel==Page::Residents || panel==Page::Jobs) &&
         !field.holdsClock() && enlistReview.empty() && jobs::careVisible(s)) {
@@ -981,7 +1013,7 @@ bool StoryDesk::key(Story &s, const Text &k) {
             open(s, Page::Petition);
             return true;
         }
-        return field.key(s, k);
+        return s.afterWarAction(field.key(s, k));
     }
     if (k == "N" || k == "I") {
         const auto dest = k == "N" ? Page::Petition : Page::Records;
@@ -1128,7 +1160,7 @@ bool StoryDesk::key(Story &s, const Text &k) {
             notice = "Appoint both officers first.";
         return true;
     }
-    return field.key(s, k);
+    return s.afterWarAction(field.key(s, k));
 }
 std::string StoryDesk::placementProblem(const Story& s) const {
     return survey==Kind::Lumber?timberyard::problem(s,houseCenter):homestead::problem(s,houseCenter);
@@ -1159,7 +1191,7 @@ bool StoryDesk::click(Story &s, float x, float y) {
         if (!b->key.empty())
             return key(s, b->key);
         if (panel == Page::Village && !s.occupied())
-            return field.click(s, x, y);
+            return s.afterWarAction(field.click(s, x, y));
     }
     // During preview the host owns terrain clicks, including invalid positions.
     return (!placing && holdsClock()) || frame.covered(x, y);

@@ -1,8 +1,8 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.16 for Windows
+## Current milestone · Unreal 0.17 for Windows
 
-Enlist a working resident and follow that same person in the ranks. New chapters keep neighboring files together as the company approaches the brook. A commission removes people from the formation, leaving the others to close the gaps in their own columns. The chapter ends after the six petitions and leaves the village running. A separate [War Council](../production/CampaignLab/README.md) reads that chapter and can reach independence or Crown victory. The Unreal game does not yet play those months.
+In The Sixth Wagon, press **7** after the final petition. A campaign can now end with either side winning inside Unreal. The stores, households, appointed leaders and defense persist through regional decisions. Sending a shipment spends village stock once. Closing the book resumes the live village. The existing 0.16 companion remains available independently.
 
 [Player guide](../production/Revolutionary/PLAY-WINDOWS.md) · [Validation](VALIDATION.md) · [Performance](PERFORMANCE.md) · [Spawn](SPAWN_STATUS.md)
 
@@ -10,8 +10,8 @@ Enlist a working resident and follow that same person in the ranks. New chapters
 
 **Finish the playable campaign before visual polish.** Defer a photoreal character rebuild. Limit art changes to work required for gameplay, legibility and performance.
 
-1. Bring the War Council into the Unreal game. Keep one clock for village production, family events, independent commanders and physical deliveries. Preserve completed and interrupted defenses through saves. Replay each ending after retreat and return.
-2. Open the route beyond the far bank. Connect real settlements and historical campaign pressures to the same 3D space. Extend travel, leadership, vulnerable transport and first-person participation with a small working company before raising numbers. Preserve all seven starting regions and the continuous thirteen-colony goal.
+1. Extend the ground beyond the crossing. Reach a second working settlement with the same people, an officer on foot and physical cargo. Save on the far side and return with no duplicated people or stock. Extend courier range, camera bounds, land, route geometry, world streaming and earlier save support together.
+2. Tie regional commitments to those deliveries, named historical events and the independent commanders. Preserve the 0.17 ending and recovery tests. A connected thirteen-colony world with seven selectable starting points remains the target.
 3. Let the player place a farm with a working delivery route and fields. Keep the jobs and cart path clear of gates, houses, other crops and woodland. Preserve the older town layouts. Prove the next region can depend on this food and labor.
 
 ### Reproduce the site survey

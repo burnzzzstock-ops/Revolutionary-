@@ -4,11 +4,30 @@
 #include "Misc/Guid.h"
 #include "Interface/UnrealStorySlots.h"
 #include "StorySmoke.h"
+#include "WarSmoke.h"
 #include "ShiftSmoke.h"
 #include "HomesteadSmoke.h"
 #include "ResidentsSmoke.h"
 #include "FareSmoke.h"
 #include "BrookSmoke.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRevolutionaryWarTest,"Revolutionary.Campaign.WarCouncil",
+                                 EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FRevolutionaryWarTest::RunTest(const FString &)
+{
+    using namespace rev::disk;
+    rev::Story Live,Restored;
+    rev::desk::StoryDesk Desk,After;
+    UnrealStorySlots Slots(FString(TEXT("RevWar_"))+FGuid::NewGuid().ToString(EGuidFormats::Digits)+TEXT("_"));
+    if(Slots.read(0).status!=Status::Missing || Slots.read(1).status!=Status::Missing)return false;
+    StoryJournal<UnrealStorySlots> Journal(Slots);
+    TestTrue(TEXT("Two real saves on either side of the sixth wagon"),rev::desk::writeWar(Journal,Live,Desk));
+    TestTrue(TEXT("Saved choices lead to different winners"),rev::desk::readWar(Journal,Restored,After));
+    for(int I=0;I<2;++I)
+        if(UGameplayStatics::DoesSaveGameExist(Slots.slot(I),0))
+            TestTrue(TEXT("Remove disposable council slot"),UGameplayStatics::DeleteGameInSlot(Slots.slot(I),0));
+    return !HasAnyErrors();
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRevolutionaryResidentsTest,"Revolutionary.Campaign.Residents",
                                  EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

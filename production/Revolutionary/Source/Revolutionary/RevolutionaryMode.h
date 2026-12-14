@@ -83,6 +83,11 @@ private:
     bool LocateResident(int32 Civilian,rev::Point& At) const;
     bool FollowResident(int32 Civilian);
     bool bOathFrames=false;
+    bool bWarFrames=false;
+    std::string WarChoice;
+    bool TestWar();
+    bool SetupWar(int32 Index);
+    bool CheckWar(int32 Index);
     bool SetupOath(int32 Index);
     bool CheckOath(int32 Index);
     bool TestResidents();

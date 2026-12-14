@@ -1,4 +1,12 @@
-# Revolutionary 0.16 development | Faces in the Ranks
+# Revolutionary 0.17 development | The Sixth Wagon
+
+After the six petitions, **7** opens the War Council in the same Unreal story. An active council lives in [ALDER3](Schemas/SCHEMA.md) with one copy of the local chapter. The regional cargo ledger spends local stocks, the road can hold a shipment, and live encounter results affect Massachusetts. Commander references follow the real independent forces. The book holds the local simulation during discrete regional turns. The strategic ledger does not stream terrain or render regional caravans.
+
+Run WarJournal, WarCampaign and WarInterface with Tools/Test-Portable.ps1. The WarCouncil engine test compares two journal generations. Test-Workforce.ps1 repeats the decision in separate packaged processes. Use Measure-Village.ps1 with **-Journey War** for the opening book, the reservation and both outcomes. Add **-Journey Stand** or **-Journey Oath** in separate runs to measure live gameplay against the same build. [Windows controls](PLAY-WINDOWS.md)
+
+For a longer check, run [Test-WarReplay.ps1](../../tools/Test-WarReplay.ps1) with -Compiler pointing to LLVM-MinGW clang++.exe and -OutDir pointing to a fresh folder. The test covers voluntary withdrawal, forced occupation, the return, a subsequent loss, paid cargo, actual households and both endings. Add -TrialFolder pointing to a fresh extracted game root to verify the two optional trial slots. The replay writes only to its new output directory. Trial inspection is read-only.
+
+## Earlier household and company work
 
 Follow the [Windows guide](PLAY-WINDOWS.md) to assign a household worker, offer permanent service and find the same person on the march. The [cast](ArtPipeline/Characters/README.md) now includes five rigged models. Enoch Pike and Reuben Fiske keep the same facial geometry, build and animation skeleton through work and enlistment. The rendering component checks the resident-to-member link anew when a different save reuses a company number. The Work Book and household illustration remain separate from the live figures.
 
@@ -15,7 +23,7 @@ Use **4** from command view to plan one house or find the current crew. Press **
 
 The **J** Work Book transfers named workers and forecasts real output. The **F** camera follows the supply wagon and seated driver through curved turns. After the commission and letter, **G** on the chronicle follows the small independent command. Its people use their own stores and strategy. **O** frames the active crossing from overhead. Both overhead and officer views show the encounter phase, fit people, morale, officer presence, progress and separate inventories.
 
-The scenario uses one village, six petitions, a 100-person company limit and a staged abstract defense. The household link covers one authored family. The full family campaign, large battles and intercolonial travel remain development targets. [Validation](../../docs/VALIDATION.md) and [performance](../../docs/PERFORMANCE.md) distinguish completed evidence, older results and the workloads behind each capture.
+The scenario uses one village, six petitions, a seven-region strategic campaign, a 100-person company limit and a staged abstract defense. The household link covers one authored family. The full family campaign, large battles and intercolonial travel remain development targets. [Validation](../../docs/VALIDATION.md) and [performance](../../docs/PERFORMANCE.md) distinguish completed evidence, older results and the workloads behind each capture.
 
 The [Windows play guide](PLAY-WINDOWS.md) covers the current Unreal controls and chapter. The [OpenGL preview](Preview/README.md) is a separate host with different controls and save files.
 

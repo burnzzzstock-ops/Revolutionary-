@@ -85,12 +85,13 @@ void ARevolutionaryController::BeginPlay()
     bSawyerFrames=FParse::Param(FCommandLine::Get(),TEXT("SawyerFrames"));
     bSiteFrames=FParse::Param(FCommandLine::Get(),TEXT("SiteFrames"));
     bHouseFrames=FParse::Param(FCommandLine::Get(),TEXT("HouseFrames"));
+    bWarFrames=FParse::Param(FCommandLine::Get(),TEXT("WarFrames"));
     bOathFrames=FParse::Param(FCommandLine::Get(),TEXT("OathFrames"));
     bResidentsFrames=bOathFrames || FParse::Param(FCommandLine::Get(),TEXT("ResidentsFrames"));
     bTradesFrames=FParse::Param(FCommandLine::Get(),TEXT("TradesFrames"));
     bCallFrames=FParse::Param(FCommandLine::Get(),TEXT("CallFrames"));
     bPortraitFrames=FParse::Param(FCommandLine::Get(),TEXT("PortraitFrames"));
-    bVillageFrame=bYardFrames || bRaisingFrames || bSawyerFrames || bCallFrames || bPortraitFrames || bTradesFrames || bResidentsFrames || bSiteFrames || bHouseFrames || bShiftFrames || bStandFrames || bWatchFrames || bFareFrames || bHaulFrames || bWorkFrames || FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
+    bVillageFrame=bWarFrames || bYardFrames || bRaisingFrames || bSawyerFrames || bCallFrames || bPortraitFrames || bTradesFrames || bResidentsFrames || bSiteFrames || bHouseFrames || bShiftFrames || bStandFrames || bWatchFrames || bFareFrames || bHaulFrames || bWorkFrames || FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
     if (bVillageFrame)
     {
         VillageFrameStarted=VillageFramePhaseStarted=FPlatformTime::Seconds();
@@ -128,7 +129,7 @@ void ARevolutionaryController::BeginPlay()
     SetView(0);
     DrawVillage();
     UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_STAGE_READY members=%d"),State.count());
-    if (TestYard() || TestCall() || TestResidents()) return;
+    if (TestWar() || TestYard() || TestCall() || TestResidents()) return;
     FString TestId;
     const bool Laying=FParse::Value(FCommandLine::Get(),TEXT("HomeSave="),TestId);
     if (Laying || FParse::Value(FCommandLine::Get(),TEXT("HomeRestore="),TestId))
@@ -208,7 +209,11 @@ void ARevolutionaryController::BeginPlay()
     if (bVillageFrame)
     {
         // Enter the fresh in-memory chapter through the real HUD; never read a save.
-        if (bYardFrames || bRaisingFrames || bSawyerFrames)
+        if (bWarFrames)
+        {
+            if (!SetupWar(0)) { FinishVillageFrame(49,TEXT("Council opening failed.")); return; }
+        }
+        else if (bYardFrames || bRaisingFrames || bSawyerFrames)
         {
             if(!SetupYard(VillageFrameIndex)){ FinishVillageFrame(46,TEXT("Yard preparation failed.")); return; }
         }
@@ -1126,7 +1131,11 @@ void ARevolutionaryController::TickVillageFrame()
         ++VillageFrameIndex;
         VillageFrameWarmup=0;VillageFramePhaseStarted=Now;
         FrameSamples.Reset();PreviousFrameTime=0;
-        if (bYardFrames || bRaisingFrames || bSawyerFrames)
+        if (bWarFrames)
+        {
+            if (!SetupWar(VillageFrameIndex)) { FinishVillageFrame(50,TEXT("Council control failed.")); return; }
+        }
+        else if (bYardFrames || bRaisingFrames || bSawyerFrames)
         {
             if(!SetupYard(VillageFrameIndex)){ FinishVillageFrame(46,TEXT("Yard preparation failed.")); return; }
         }
@@ -1320,6 +1329,9 @@ void ARevolutionaryController::TickVillageFrame()
         FinishVillageFrame(38,TEXT("Household identity or presentation failed."));
         return;
     }
+    if (bWarFrames && !CheckWar(VillageFrameIndex))
+    { FinishVillageFrame(51,TEXT("Unexpected War Council state.")); return; }
+    const TCHAR* WarViews[]={TEXT("war-council.png"),TEXT("sixth-wagon.png"),TEXT("crown-victory.png"),TEXT("independence.png")};
     const TCHAR* OathViews[]={TEXT("enlisted.png"),TEXT("rank-and-file.png"),TEXT("march-east.png"),TEXT("brook-column.png")};
     const TCHAR* ResidentsViews[]={TEXT("at-the-door.png"),TEXT("new-neighbors.png"),TEXT("first-shift.png"),TEXT("in-service.png")};
     const TCHAR* TradeViews[]={TEXT("on-the-road.png"),TEXT("furrows.png"),TEXT("shavings.png"),TEXT("at-the-bench.png")};
@@ -1328,7 +1340,7 @@ void ARevolutionaryController::TickVillageFrame()
     const TCHAR* YardViews[]={TEXT("held-ground.png"),TEXT("timber-survey.png"),TEXT("from-stores.png"),TEXT("stone-feet.png")};
     const TCHAR* BuildViews[]={TEXT("last-turn.png"),TEXT("sleepers.png"),TEXT("raising-bents.png"),TEXT("timber-shed.png")};
     const TCHAR* SawViews[]={TEXT("yard-register.png"),TEXT("first-boards.png"),TEXT("relief-hand.png"),TEXT("back-on-shift.png")};
-    const auto* Views=bYardFrames?YardViews:bRaisingFrames?BuildViews:bSawyerFrames?SawViews:bCallFrames?CallViews:bPortraitFrames?PortraitViews:bTradesFrames?TradeViews:bOathFrames?OathViews:bResidentsFrames?ResidentsViews:bSiteFrames?SiteViews:bHouseFrames?HouseViews:bStandFrames?Stand:bShiftFrames?(bCareFrames?Injury:Shelter):bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
+    const auto* Views=bWarFrames?WarViews:bYardFrames?YardViews:bRaisingFrames?BuildViews:bSawyerFrames?SawViews:bCallFrames?CallViews:bPortraitFrames?PortraitViews:bTradesFrames?TradeViews:bOathFrames?OathViews:bResidentsFrames?ResidentsViews:bSiteFrames?SiteViews:bHouseFrames?HouseViews:bStandFrames?Stand:bShiftFrames?(bCareFrames?Injury:Shelter):bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
     if (bFareFrames || bHaulFrames || bWatchFrames)
         UE_LOG(LogTemp,Display,TEXT("RV_JOURNEY view=%d fare=%d jonas=%d bonus=%d wagon=%d leader=%d reply=%d"),
             VillageFrameIndex,State.fare(),State.jonasLot(),State.fareBonus(State.jonasLot()),State.wagon,State.leader,State.reply);

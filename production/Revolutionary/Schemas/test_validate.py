@@ -295,6 +295,31 @@ def run():
         homestead = Path(os.environ.get("REV_HOMESTEAD_EXE",HERE.parent/"Tests/build/HomesteadTests.exe")).resolve()
         native = Path(os.environ.get("REV_INSPECT_SAVE_EXE",HERE.parent/"Tests/build/InspectSave.exe")).resolve()
         homestead_checks(homestead,native,temporary)
+        war = binary.parent/"WarJournal.exe"
+        target = Path(temporary)/"council.sav"
+        subprocess.run([str(war),str(target)],check=True)
+        record = target.read_bytes()
+        try:
+            validate(record)
+        except NativeValidationRequired:
+            check(True)
+        else:
+            raise AssertionError("ALDER3 accepted without native validation")
+        info = validate(record,native=native,scratch=temporary)
+        check(info["story_format"]=="ALDER3" and info["campaign_month"]==20)
+        check(info["shipments_sent"]==6 and info["resolved_encounters"]==1)
+        check(info["native_canonical"] and info["campaign_outcome"]==0)
+        sig, meta, tail = record[24:].split(b"\n",2)
+        damaged = pack(sig+b"\n"+meta[:-1]+b"20\n"+tail)
+        try:
+            validate(damaged,native=native,scratch=temporary)
+        except NativeValidationRequired:
+            raise AssertionError("Malformed council mistaken for a future version")
+        except ValueError:
+            check(True)
+        else:
+            raise AssertionError("Impossible subsecond remainder accepted")
+        check(record==target.read_bytes())
         calls = Path(os.environ.get("REV_CALL_EXE",binary.parent/"CallJourney.exe")).resolve()
         files = [Path(temporary)/f"call-{index}.sav" for index in (0,1)]
         subprocess.run([str(calls), *map(str,files)],check=True)
