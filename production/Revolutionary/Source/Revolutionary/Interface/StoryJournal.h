@@ -47,6 +47,19 @@ struct StoryCodec {
     Status decode(const std::string &body, Story &target) const {
         if (body.empty() || body.size() > MaxBody)
             return Status::Invalid;
+        if(body.compare(0,7,"ALDER4 ")==0) {
+            std::string manifest,inner;
+            const auto framing=Story::splitRoad(body,manifest,inner);
+            if(framing!=Status::Valid)return framing;
+            Story next;
+            // splitRoad allows only an ordinary chapter or the Council as payload.
+            const auto core=decode(inner,next);
+            if(core!=Status::Valid)return core;
+            if(!milltrade::decode(manifest,next.millBook,next.ticks) || !next.millBook.active() ||
+               next.save()!=pack(1,body))return Status::Invalid;
+            target=std::move(next);
+            return Status::Valid;
+        }
         if(body.compare(0,7,"ALDER3 ")==0) {
             std::string ledger,chapter;
             int support=0, defense=0, fraction=0;

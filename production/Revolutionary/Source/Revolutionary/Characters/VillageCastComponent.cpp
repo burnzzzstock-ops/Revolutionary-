@@ -4,6 +4,7 @@
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/PoseableMeshComponent.h"
+#include "Domain/MillTrade.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -305,10 +306,21 @@ void UVillageCastComponent::UploadProps() {
     }
 }
 
-void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,rev::economy::CartHelp Help) {
+void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,rev::economy::CartHelp Help,bool MillOpen,double Fraction) {
     for(auto& Group:PropPoses)Group.Value.Reset();
     rev::cast::project(Village,Frame,Occupied,Help);
     if(!Occupied)rev::cast::appendPatrols(Village, Frame);
+    if(MillOpen) {
+        // Separate character namespace. Local civilian keys already occupy 20001+.
+        constexpr rev::Point Posts[]={{233.1,-3.43},{206.,-6.16},{237.,6.12},{224.,5.}};
+        for(int Index=0;Index<4;++Index) {
+            const auto& Resident=rev::milltrade::Residents[Index];
+            auto At=Posts[Index];
+            const bool Walking=Index>0;
+            if(Walking)At.x+=(Index==3?4.:1.3)*std::sin((Village.ticks+Index*60)*.017);
+            Frame.push_back({10000+Resident.id,rev::cast::Look::Civilian,At,At.y<0?90.:-90.,Walking});
+        }
+    }
     for (auto &Pair : Figures)
         Pair.Value.bVisibleThisFrame = false;
     for (const auto &Person : Frame) {
@@ -319,11 +331,22 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,re
         Row.bVisibleThisFrame = true;
         auto &M = Row.Motion;
         const int32 OldTick = M.tick;
+        if(OldTick!=Village.ticks) {
+            Row.From=M.at;
+            Row.OldYaw=M.yaw;
+        }
         M.update(Person, Village.ticks);
-        const bool Deck = FMath::Abs(M.at.x - rev::Crossing.x) <= 5. && FMath::Abs(M.at.y) <= 4.4;
-        const FVector Feet(M.at.x * 100., M.at.y * 100., Deck ? 7. : FMath::Abs(M.at.y) < 2.5 ? 1.5 : 0.);
+        if(OldTick<0 || OldTick>Village.ticks || Village.ticks-OldTick>3 ||
+           std::hypot(M.at.x-Row.From.x,M.at.y-Row.From.y)>1.) {
+            Row.From=M.at;Row.OldYaw=M.yaw;
+        }
+        const double Blend=M.at.x>45.?FMath::Clamp(Fraction,0.,1.):1.;
+        Row.Display={FMath::Lerp(Row.From.x,M.at.x,Blend),FMath::Lerp(Row.From.y,M.at.y,Blend)};
+        Row.DisplayYaw=Row.OldYaw+std::remainder(M.yaw-Row.OldYaw,360.)*Blend;
+        const auto& Position=Row.Display;
+        const FVector Feet(Position.x*100.,Position.y*100.,100.*rev::mill::height(Position.x,Position.y));
         if (Row.Skin) {
-            Row.Skin->SetWorldLocationAndRotation(Feet, FRotator(0, M.yaw - FrontYaw, 0));
+            Row.Skin->SetWorldLocationAndRotation(Feet, FRotator(0, Row.DisplayYaw - FrontYaw, 0));
             const int32 Clip = M.walk ? 1 : 0;
             if (Row.LastClip != Clip) {
                 Row.Skin->PlayAnimation(M.walk ? Walk.Get() : Idle.Get(), true);

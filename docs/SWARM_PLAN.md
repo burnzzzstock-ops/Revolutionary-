@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.18 integration checkpoint
+
+Four roles worked concurrently on local movement and collision, Mill Hollow production and trade, the separate private Spawn game, and native controller, scenery, persistence and delivery. Follow-up checks covered detached officers, the calendar, earlier snapshots and an offline guide. One person owns the live source snapshot, build and validation. Run the real renderer on this PC one process at a time.
+
 ## 0.17 integration checkpoint
 
 Four concurrent roles covered the Unreal controller and durable journal, the regional economy and independent commanders, the playable Council interface, and the separate Spawn implementation. Follow-up work tested replay after occupation, explored safe continuous travel and assembled the offline guide. The integration owner verified the package and serialized rendering runs.

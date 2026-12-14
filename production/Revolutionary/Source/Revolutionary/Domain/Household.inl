@@ -205,6 +205,7 @@ std::string Village::enlistProblem(int id) const {
     const auto* r=resident(id);
     if(!r || r->age<18)return "Choose an adult household member.";
     if(r->member)return "This resident has already volunteered.";
+    if(away())return "Recall the company and its officers from Mill Road before enlisting.";
     if(careBusy(id))return "This resident is reserved for home care.";
     if(defense==Defense::Approaching)return "Wait until the crossing defense ends.";
     if(std::find(laborOrder.begin(),laborOrder.begin()+workers(),id)==laborOrder.begin()+workers())return "This resident is reserved for another duty.";

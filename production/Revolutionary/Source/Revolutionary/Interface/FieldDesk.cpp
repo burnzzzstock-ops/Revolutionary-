@@ -103,6 +103,7 @@ Quote quote(const Village& v,A a,int id=0){
         const auto plan=company::preview(v,id);
         q.cost=priceText(company::Grant);
         switch(plan.reason){
+            case Why::Away:q.reason="Return to Alder Brook first.";break;
             case Why::DefenseActive:q.reason="Wait for the defense to end.";break;
             case Why::Trust:q.reason="Requires "+number(company::MinTrust)+" loyalty";break;
             case Why::Size:q.reason="Needs six other volunteers";break;
@@ -130,7 +131,8 @@ Quote quote(const Village& v,A a,int id=0){
     } else if(a==A::Lieutenant||a==A::Sergeant){
         if(!company::canPossess(v,id))q.reason="Appoint an officer in Company first.";
     } else if(a==A::Defend){
-        if(v.defense==Defense::Approaching)q.reason="Defense already underway.";
+        if(v.away())q.reason="Bring the company home first.";
+        else if(v.defense==Defense::Approaching)q.reason="Defense already underway.";
     } else if(a==A::Recall||a==A::CrossingOrder){
         if(!v.count())q.reason="Recruit volunteers first.";
     } else if(a>=A::Farm && a<=A::House){
@@ -142,7 +144,8 @@ Quote quote(const Village& v,A a,int id=0){
     } else if(a==A::Local||a==A::Outside){
         auto cost=economy::recruitPrice<Stock>(a==A::Local);
         q.cost=priceText(cost);
-        if(v.count()>=BandCap)q.reason="Company full";
+        if(v.away())q.reason="Return to Alder Brook first.";
+        else if(v.count()>=BandCap)q.reason="Company full";
         else if(v.people.size()>=BattleTarget)q.reason="Roster full";
         else if(a==A::Local&&!v.workers())q.reason="No local workers";
         else if(v.army.food>haul::CampLimit.food-cost.food||v.army.ammunition>haul::CampLimit.ammunition-cost.ammunition)

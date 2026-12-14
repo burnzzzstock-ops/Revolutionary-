@@ -22,6 +22,8 @@ struct FRVStageFigure {
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Body;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Head;
     rev::cast::Motion Motion;
+    rev::Point From, Display;
+    double OldYaw=0., DisplayYaw=0.;
     int32 PortraitId = 0;
     int32 LookId = -1;
     int32 LastClip = -1;
@@ -33,7 +35,13 @@ class UVillageCastComponent final : public UActorComponent {
     GENERATED_BODY()
   public:
     void Prepare();
-    void Present(const rev::Village &Village,bool Occupied=false,rev::economy::CartHelp Help={});
+    void Present(const rev::Village &Village,bool Occupied=false,rev::economy::CartHelp Help={},bool MillOpen=false,double Fraction=1.);
+    bool Carrier(int32 Id,rev::Point& At,double& Yaw) const {
+        const auto* Person=Figures.Find(Id);
+        if(!Person || !Person->bVisibleThisFrame)return false;
+        At=Person->Display;Yaw=Person->DisplayYaw;
+        return true;
+    }
     void ResetPoses();
     bool Ready() const { return bReady; }
     bool FindMember(int32 Id,rev::Point& Location) const

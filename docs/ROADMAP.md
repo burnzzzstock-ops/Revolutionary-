@@ -1,8 +1,8 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.17 for Windows
+## Current milestone · Unreal 0.18 for Windows
 
-In The Sixth Wagon, press **7** after the final petition. A campaign can now end with either side winning inside Unreal. The stores, households, appointed leaders and defense persist through regional decisions. Sending a shipment spends village stock once. Closing the book resumes the live village. The existing 0.16 companion remains available independently.
+The same company can now travel east from the village, carry its real provisions across the bridge, support Mill Hollow and bring supplies home. Press **8** for the road and **7** for the wider war after the petitions. Both accounts survive closing the game. The first settlement can still be lost and recovered. The second has a working store and a shared household economy.
 
 [Player guide](../production/Revolutionary/PLAY-WINDOWS.md) · [Validation](VALIDATION.md) · [Performance](PERFORMANCE.md) · [Spawn](SPAWN_STATUS.md)
 
@@ -10,9 +10,9 @@ In The Sixth Wagon, press **7** after the final petition. A campaign can now end
 
 **Finish the playable campaign before visual polish.** Defer a photoreal character rebuild. Limit art changes to work required for gameplay, legibility and performance.
 
-1. Extend the ground beyond the crossing. Reach a second working settlement with the same people, an officer on foot and physical cargo. Save on the far side and return with no duplicated people or stock. Extend courier range, camera bounds, land, route geometry, world streaming and earlier save support together.
-2. Tie regional commitments to those deliveries, named historical events and the independent commanders. Preserve the 0.17 ending and recovery tests. A connected thirteen-colony world with seven selectable starting points remains the target.
-3. Let the player place a farm with a working delivery route and fields. Keep the jobs and cart path clear of gates, houses, other crops and woodland. Preserve the older town layouts. Prove the next region can depend on this food and labor.
+1. Choose the site of a working farm. Charge labor and building costs, bring in a first harvest and take that food down Mill Road. Keep the route clear of existing fields, yards, households and the forest.
+2. Give the Mill Hollow households real jobs, hunger choices and stakes in the next shipment. Extend the single physical road into a network with costs, interruptions and branches.
+3. Tie requests from independent commands and the seven strategic districts to these deliveries and historical events. Progress toward seven starting communities in a connected thirteen-colony world. Keep the existing Council verdict and recovery tests.
 
 ### Reproduce the site survey
 

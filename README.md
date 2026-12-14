@@ -1,6 +1,10 @@
 # Revolutionary
 
-**Unreal 0.17 · The Sixth Wagon** is a Windows development build. At Alder Brook, every new home takes two idle villagers away from other duties for a minute. A finished house brings four new residents. Supplies and people come from the same village that must survive the crossing.
+**Unreal 0.18 · Mill Road** is a Windows development build. Press **Enter**, **8**, **E** to set out for Mill Hollow. Cross the brook with your company. Carry four food to Ruth Bell and bring home timber and funds. The [player guide](production/Revolutionary/PLAY-WINDOWS.md) explains trade, first-person movement and the return order. [Verification](docs/VALIDATION.md) · [Performance](docs/PERFORMANCE.md)
+
+## The village behind the company
+
+Alder Brook is the seat of the campaign. At Alder Brook, every new home takes two idle villagers away from other duties for a minute. A finished house brings four new residents. Supplies and people come from the same village that must survive the crossing.
 
 ## One wagon can change the ending
 

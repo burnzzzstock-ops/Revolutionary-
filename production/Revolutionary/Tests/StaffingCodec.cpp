@@ -89,7 +89,7 @@ int main(int argc,char** argv){
     CHECK(oldLocals.recruit(true));roundtrip(oldLocals);CHECK(oldLocals.people[24].name!=oldLocals.people.back().name);
     for(bool recovery:{false,true}){
         Story s;s.orderedMarch=false;if(recovery)s.enableRecovery();CHECK(s.setStaffing(0,1));roundtrip(s);
-        const auto known=s.save();const auto futureBody=edit(disk::unpack(s.Village::save()).body,"RV-VILLAGE 4 ","RV-VILLAGE 11 ");
+        const auto known=s.save();const auto futureBody=edit(disk::unpack(s.Village::save()).body,"RV-VILLAGE 4 ","RV-VILLAGE 12 ");
         const auto future=nested(s,disk::pack(1,futureBody));
         disk::StoryCodec codec;Story live;live.orderedMarch=false;const auto before=live.save();
         CHECK(codec.decode(disk::unpack(future).body,live)==disk::Status::Unsupported);CHECK(live.save()==before);
@@ -102,7 +102,7 @@ int main(int argc,char** argv){
         slots.bytes[1]=disk::pack(9,disk::unpack(known).body);CHECK(journal.restore(live)==disk::Result::Loaded&&live.save()==s.save());
     }
     disk::VillageCodec villageCodec;Village unchanged;unchanged.orderedMarch=false;const auto before=unchanged.save();
-    CHECK(villageCodec.decode(edit(raw,"RV-VILLAGE 4 ","RV-VILLAGE 11 "),unchanged)==disk::Status::Unsupported&&unchanged.save()==before);
+    CHECK(villageCodec.decode(edit(raw,"RV-VILLAGE 4 ","RV-VILLAGE 12 "),unchanged)==disk::Status::Unsupported&&unchanged.save()==before);
     // Staffing and the priority permutation persist through an occupied camp and recapture.
     Story camp;camp.orderedMarch=false;camp.town.food=camp.town.funds=2000;CHECK(camp.setStaffing(0,2));CHECK(camp.build(Kind::Farm));CHECK(camp.choose(0,0));CHECK(camp.recruit(false));CHECK(camp.choose(1,0));CHECK(camp.choose(2,0));
     camp.step(haul::Leg+1);CHECK(camp.choose(3,0));camp.step(camp.hold);camp.step(haul::Leg+56);camp.enableRecovery();CHECK(camp.defend());CHECK(camp.retreat(true));roundtrip(camp);

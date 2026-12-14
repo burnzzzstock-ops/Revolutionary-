@@ -1,4 +1,16 @@
-# Revolutionary 0.17 development | The Sixth Wagon
+# Revolutionary 0.18 development | Mill Road
+
+Press **Enter, 8, E** for a continuous march to Mill Hollow. Use **8, Enter** in the square, then **H** in the same book to return and **8, Enter** at home to unload. [Detailed controls](PLAY-WINDOWS.md)
+
+Run **Tools/Test-Portable.ps1** to reproduce MillRoad, MillTrade, MillInterface and MillTimeline. These cover the officer and the far boundary, full ranks, turn geometry, stock conservation, the two exchange methods, active cargo and the campaign calendar. The engine extends the existing terrain with a continuous rising lane. It culls buildings and residents according to the view. Both economies run in one simulation independent of these meshes.
+
+**Tools/Release/Test-Workforce.ps1** writes a pair of saves under a fresh GUID and restores them in a separate Windows process. **Measure-Village.ps1 -Journey Mill** follows the company up the road, enters first person, checks the square and verifies payment in the ledger. It advances native ticks between measured windows. The older Council and crossing checks remain separate.
+
+### Save layout
+
+RV-VILLAGE 11 permits positions up to the Mill Hollow boundary and delayed couriers up to 274 ticks. Once positions and orders fit at home, ordinary ordered formations can again use 10. ALDER4 MILL-ROAD-1 wraps exactly one account line followed by one RVSL chapter, potentially including ALDER3. The account records consumed and produced goods, issued and completed returns, native time and provisions taken from home. The manifest is the difference between issue and receipt counts. Neither changing camera nor loading can duplicate it. Before the first transaction, the old chapter or Council envelope remains sufficient. Keep the native inspector with the Python schema reader.
+
+## The Sixth Wagon
 
 After the six petitions, **7** opens the War Council in the same Unreal story. An active council lives in [ALDER3](Schemas/SCHEMA.md) with one copy of the local chapter. The regional cargo ledger spends local stocks, the road can hold a shipment, and live encounter results affect Massachusetts. Commander references follow the real independent forces. The book holds the local simulation during discrete regional turns. The strategic ledger does not stream terrain or render regional caravans.
 

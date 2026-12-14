@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Characters/WoodlandPlan.h"
+#include "Domain/MillRoad.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Actor.h"
@@ -29,9 +30,26 @@ inline bool Dress(AActor* Stage)
         if (!Models[K] || !Models[K]->GetMaterial(0) || Models[K]->GetMaterial(0)->GetName()!=TEXT("M_RV_Spring"))
             return false;
     }
-    const auto Plants=plant();
-    for(const auto& P:Plants)
-        Poses[int32(P.kind)].Emplace(FRotator(0,P.yaw,0),FVector(P.x*100.,P.y*100.,P.z*100.),FVector(P.sx,P.sy,P.sz));
+    auto Plants=plant();
+    // Continue the same stand of trees beyond the original east bank. Generated
+    // once from a separate seed so existing fields and surveyed sites never move.
+    plan::Seed Stream{17750602};
+    for(int32 I=0;I<18000;++I) {
+        const double X=Stream.range(132.,337.),Y=Stream.range(-90.,90.);
+        const bool Town=X>189. && X<251.;
+        const double Edge=Town?20.:4.;
+        if(std::abs(Y)<Edge)continue;
+        const double Size=Stream.range(.72,1.33);
+        Species Kind=Species::Grass;
+        if(I<650 && std::abs(Y)>Edge+(Y>0.?13.:6.)) {
+            Kind=I%4==0?Species::Oak:I%4==1?Species::Maple:Species::Pine;
+        } else if(I<1450 && std::abs(Y)>Edge+1.)Kind=I%3?Species::Shrub:Species::Stone;
+        Plants.push_back({Kind,X,Y,-.01,Stream.range(0,360),Size,Size,Size});
+    }
+    for(const auto& P:Plants) {
+        const double Ground=P.x>rev::mill::Join?rev::mill::height(P.x,10.):0.;
+        Poses[int32(P.kind)].Emplace(FRotator(0,P.yaw,0),FVector(P.x*100.,P.y*100.,(P.z+Ground)*100.),FVector(P.sx,P.sy,P.sz));
+    }
     for(int32 K=0;K<Kinds;++K)
     {
         auto* Group=NewObject<UInstancedStaticMeshComponent>(Stage);

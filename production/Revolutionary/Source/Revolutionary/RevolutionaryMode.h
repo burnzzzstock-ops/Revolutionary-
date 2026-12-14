@@ -84,6 +84,15 @@ private:
     bool FollowResident(int32 Civilian);
     bool bOathFrames=false;
     bool bWarFrames=false;
+    bool bMillFrames=false, bFollowCompany=false, bMillVisible=false;
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> MillPieces;
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> MillCargo;
+    void PlaceMill();
+    void DrawMill();
+    void TrackCompany();
+    bool TestMill();
+    bool SetupMill(int32 Index);
+    bool CheckMill(int32 Index);
     std::string WarChoice;
     bool TestWar();
     bool SetupWar(int32 Index);

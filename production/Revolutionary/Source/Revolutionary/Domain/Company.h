@@ -160,7 +160,7 @@ inline bool startCompany(Village& v) {
 // civilian capacity after excluding all local recruits, including allied forces.
 inline bool recruit(Village& v, bool local, int availableWorkers, bool occupied = false) {
     const int price = local ? 2 : 12;
-    if (occupied || v.people.size() >= 5000 || (local && availableWorkers < 1) || activeCount(v) >= BandCap ||
+    if (occupied || v.away() || v.people.size() >= 5000 || (local && availableWorkers < 1) || activeCount(v) >= BandCap ||
         v.town.funds < price || v.town.arms < 1 || v.town.food < 2 ||
         v.town.ammunition < 6 || v.pack.food > inventory::PackLimit.food - 2 ||
         v.pack.ammunition > inventory::PackLimit.ammunition - 6 ||
@@ -217,7 +217,7 @@ inline bool appoint(Village& v, int id, Role role) {
     return true;
 }
 
-enum class Refusal { None, Occupied, DefenseActive, InvalidRoster, Ineligible, Trust, Size, Stores };
+enum class Refusal { None, Occupied, DefenseActive, InvalidRoster, Ineligible, Trust, Size, Stores, Away };
 
 struct CommissionPreview {
     Refusal reason = Refusal::Ineligible;
@@ -227,6 +227,7 @@ struct CommissionPreview {
 
 inline CommissionPreview preview(const Village& v, int id, bool occupied = false) {
     if (occupied) return {Refusal::Occupied};
+    if (v.away()) return {Refusal::Away};
     if (v.defense == Defense::Approaching) return {Refusal::DefenseActive};
     if (!validRoster(v)) return {Refusal::InvalidRoster};
     const auto leader = std::find_if(v.people.begin(), v.people.end(),

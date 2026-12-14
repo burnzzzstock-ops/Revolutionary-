@@ -2,7 +2,13 @@
 
 [Enter the development game](https://www.spawn.co/@burnzzz0/revolutionary-the-founders-band@dev)
 
-Development revision `8d5a39b37d8d4f33aa659b213fd4367d033669e0` compiled on Spawn. Only the development room was updated. This game uses its own engine, visual assets and saves.
+The Spawn edition uses its own engine, artwork and saves. Development and public releases stay separate.
+
+## Mill Road · 0.18
+
+The private development version is **f00c6c117ab94a8606bded57d26f760f345ed588**. After choosing a region, press **M**. Pack four food at home, take the company across the bridge, trade at Mill Hollow, return home and unload twelve timber and eight funds. If the person carrying the pack falls, another survivor can pick it up. The road panel runs in live time. Native Unreal uses a different layout and controls.
+
+The isolated Spawn player completed 28 checks over 151.8 simulated seconds in Massachusetts. Four captures came from 41425c9, before the final price and display name edits. The final text compiled and passed interface checks. CPU checks covered all seven origins, 24 and 100 people, and route and trade recovery. Existing-player reconnection still requires a real two-session trial. The public game remains unchanged.
 
 ## The Sixth Wagon · 0.17
 

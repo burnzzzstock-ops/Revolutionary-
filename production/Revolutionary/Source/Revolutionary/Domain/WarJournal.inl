@@ -31,7 +31,7 @@
         chapter=nested.body;
         return Status::Valid;
     }
-    std::string save() const {
+    std::string saveCore() const {
         if(!warActive())return warFraction==0 && validWar()?saveChapter():std::string{};
         if(!validWar() || warFraction<0 || warFraction>=Hz ||
            (war.outcome!=war::Outcome::Ongoing && warFraction))return {};
@@ -41,7 +41,7 @@
         return disk::pack(1,WarTag+std::to_string(regional.size())+" "+std::to_string(warLastSupport)+" "+
             std::to_string(int(warLastDefense))+" "+std::to_string(warFraction)+"\n"+regional+chapter);
     }
-    bool load(const std::string& data) {
+    bool loadCore(const std::string& data) {
         const auto top=disk::unpack(data);
         if(top.status!=disk::Status::Valid || top.generation!=1)return false;
         if(top.body.compare(0,7,"ALDER3 "))return loadChapter(data);
@@ -54,7 +54,7 @@
         candidate.warLastSupport=supportMark;
         candidate.warLastDefense=Defense(battle);
         candidate.warFraction=clock;
-        if(!candidate.warActive() || !candidate.validWar() || candidate.save()!=data)return false;
+        if(!candidate.warActive() || !candidate.validWar() || candidate.saveCore()!=data)return false;
         candidate.message="Village and War Council restored. Press 7 to review the campaign.";
         *this=std::move(candidate);
         return true;

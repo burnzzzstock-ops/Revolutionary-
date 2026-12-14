@@ -3,11 +3,18 @@
     bool occupied() const { return recovery.occupied(); }
     bool busy(int id) const { return recovery::busy(recovery,id); }
     bool control(int id) { return !busy(id) && Village::control(id); }
-    bool walk(Point delta) { return !busy(officer) && Village::walk(delta); }
+    bool walk(Point delta) {
+        if(occupied() && officer && find(officer) && find(officer)->pos.x+delta.x>mill::Join)return false;
+        return !busy(officer) && Village::walk(delta);
+    }
     bool recruit(bool local) { return afterWarAction(!occupied() && Village::recruit(local)); }
     bool commission(int id) { return afterWarAction(!occupied() && Village::commission(id)); }
     bool council(Policy policy) { return afterWarAction(!occupied() && Village::council(policy)); }
     bool order(Point target) {
+        if(occupied() && target.x>mill::Join) {
+            message="Recover Alder Brook before crossing the high road.";
+            return false;
+        }
         return (!recovery.active() || recovery.recovered || recovery.returning) && Village::order(target);
     }
     bool retreat(bool occupation=false) {
@@ -19,6 +26,7 @@
         *this=std::move(next);return true;
     }
     bool beginRecovery(bool occupation) {
+        if(away())return false;
         if(!recovery.enabled || recovery.active() || page!=4 || hold || defense!=Defense::Lost)return false;
         Story next=*this;auto& r=next.recovery;
         next.shiftAccident();

@@ -24,7 +24,12 @@ try {
         & $compilerPath @options "$PSScriptRoot/$name.cpp" "$out/Village.o" "$out/StoryDesk.o" "$out/FieldDesk.o" -static -o "$out/$name.exe"
         if ($LASTEXITCODE) {throw "Link failed for $name"}
         if ($name -eq 'TrialReview') {
-            & "$out/$name.exe" $trial
+            $mill=Join-Path $TrialFolder 'MillTrial/Saved/SaveGames'
+            if (Test-Path -LiteralPath $mill -PathType Container) {
+                & "$out/$name.exe" $trial (Resolve-Path -LiteralPath $mill).Path
+            } else {
+                & "$out/$name.exe" $trial
+            }
         } else {
             & "$out/$name.exe"
         }

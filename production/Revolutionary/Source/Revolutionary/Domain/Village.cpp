@@ -28,7 +28,7 @@ static_assert(Crossing.x==(Span::West+Span::East)/2 && Crossing.y==0);
 bool passable(Point p) { return Span::permits(p.x,p.y); }
 bool clearStep(Point p,Point q) { return Span::segment(p.x,p.y,q.x,q.y); }
 Point slot(Point center, int index) {
-    Point goal{std::clamp(center.x-1.45*(index/6),-48.,86.),
+    Point goal{std::clamp(center.x-1.45*(index/6),-48.,mill::End),
                std::clamp(center.y+((index%6)-2.5)*1.24,-40.,40.)};
     // Split each rank of six into two staggered rows of three at the deck.
     if(goal.x>Span::Left && goal.x<Span::Right) {
@@ -126,12 +126,21 @@ bool Village::control(int id) {
     if(company::control(*this,id)) return true;
     message="Choose a serving lieutenant or sergeant."; return false;
 }
+bool Village::away() const {
+    if(band.x>mill::Join || destination.x>mill::Join || (delay && pending.x>mill::Join))return true;
+    for(const auto& p:people)if(company::personal(p) && p.pos.x>mill::Join)return true;
+    return false;
+}
 bool Village::walk(Point delta) {
     if(paused || !officer || !(distance({},delta)<=1.25)) return false;
     auto& p=people[officer-1].pos;
     Point next{p.x+delta.x,p.y+delta.y};
     if(orderedMarch)next=march::slideOfficer(*this,p,next);
-    if(!clearStep(p,next)) return false;
+    if(!clearStep(p,next) || !mill::clearRoadside(p,next))return false;
+    if(next.x>mill::Join && defense==Defense::Approaching) {
+        message="Finish the defense before taking Mill Road.";return false;
+    }
+    if(next.x>mill::Join)orderedMarch=true;
     for(const auto& b:buildings)
         if(std::abs(next.x-b.pos.x)<4.1 && std::abs(next.y-b.pos.y)<4.1) return false;
     if(std::abs(next.x)<4 && std::abs(next.y+6)<3.5) return false;
@@ -139,6 +148,14 @@ bool Village::walk(Point delta) {
 }
 bool Village::order(Point target) {
     if(!passable(target)||count()==0) { message="Choose dry ground or the bridge."; return false; }
+    for(const auto& b:mill::Roadside)if(mill::inside(b,target.x,target.y,.23)) {
+        message="Choose open ground beside the store.";return false;
+    }
+    // The first file stands 45 cm ahead of its marker.
+    if(target.x>mill::Join-.45 && defense==Defense::Approaching) {
+        message="Finish the defense before taking Mill Road.";return false;
+    }
+    if(target.x>mill::Join)orderedMarch=true;
     pending=target; delay=3+int(distance(Depot,band)*Hz/18);
     message="Courier dispatched to the company."; return true;
 }
@@ -157,6 +174,9 @@ bool Village::recruit(bool local) { return recruitPerson(local); }
 bool Village::recruitPerson(bool local,int namedCivilian) {
     if(count()>=BandCap || people.size()>=MaxPeople) { message="Roster full."; return false; }
     if(local && !workers()) { message="No local workers available."; return false; }
+    if(away()) {
+        message="Bring the company back to Alder Brook to recruit.";return false;
+    }
     if(pack.food>inventory::PackLimit.food-2 || pack.ammunition>inventory::PackLimit.ammunition-6) {
         message="Carried stores full."; return false;
     }
@@ -194,15 +214,17 @@ bool Village::recruitPerson(bool local,int namedCivilian) {
         // Keep departed residents out of the active prefix even after building houses.
         std::rotate(laborOrder.begin()+post,laborOrder.begin()+post+1,laborOrder.begin()+end);
     }
-    const int preferred=count()-1;
-    // A casualty can leave a gap before the formation settles. Use a clear seat
-    // immediately rather than materializing on top of a returning companion.
-    people.back().pos=slot(band,preferred);
-    for(int k=0;k<BandCap;++k) {
-        const Point candidate=slot(band,(preferred+k)%BandCap);
-        if(passable(candidate) && std::none_of(people.begin(),people.end()-1,[&](const Member& m){
-            return company::personal(m) && distance(m.pos,candidate)<.75;
-        })) {people.back().pos=candidate;break;}
+    if(!orderedMarch) {
+        const int preferred=count()-1;
+        // A casualty can leave a gap before the formation settles. Use a clear seat
+        // immediately rather than materializing on top of a returning companion.
+        people.back().pos=slot(band,preferred);
+        for(int k=0;k<BandCap;++k) {
+            const Point candidate=slot(band,(preferred+k)%BandCap);
+            if(passable(candidate) && std::none_of(people.begin(),people.end()-1,[&](const Member& m){
+                return company::personal(m) && distance(m.pos,candidate)<.75;
+            })) {people.back().pos=candidate;break;}
+        }
     }
     if(!refreshJourneys()) {*this=previousState;return false;}
     message=people.back().name+(local?" left civilian work.":" joined from outside."); return true;
@@ -212,6 +234,7 @@ bool Village::appoint(int id,Role role) {
     message=find(id)->name+" now serves as an officer."; return true;
 }
 bool Village::commission(int id) {
+    if(away()) {message="Recall the company and its officers before commissioning.";return false;}
     if(!company::commission(*this,id)) {
         message=defense==Defense::Approaching?"Finish the defense first.":"Need 60 loyalty, six volunteers, 57 funds, 28 food, 42 supply.";
         return false;
@@ -251,7 +274,8 @@ bool Village::council(Policy policy) {
 namespace rev {
 namespace {
 void approach(Point& pos,Point goal,double amount) {
-    if(!clearStep(pos,goal)) {
+    if(pos.x>mill::Join || goal.x>mill::Join)goal=terrain::roadWaypoint(pos,goal);
+    else if(!clearStep(pos,goal)) {
         // Line up on this bank, then reach the opposite lip before turning.
         const bool enter=std::abs(pos.y)>Span::Limit;
         const double bank=enter?pos.x:goal.x;
@@ -373,6 +397,9 @@ bool Village::validShift() const {
 #include "Care.inl"
 #include "Homestead.inl"
 bool Village::defend() {
+    if(away() || (orderedMarch && (destination.x>mill::Join-.45 || (delay && pending.x>mill::Join-.45)))) {
+        message="Recall the company and its officers from Mill Road before defending.";return false;
+    }
     if(defense==Defense::Approaching) {message="Defense already underway."; return false;}
     defense=Defense::Approaching; raid=pressure=heldAt=0;
     message="British column approaching. Hold the bridge for 60 points."; return true;
@@ -487,7 +514,7 @@ bool managedLabor(const Village& v) {
     return false;
 }
 bool validState(Village& v) {
-    if(v.ticks<0 || v.ticks>=2000000000 || v.delay<0 || v.delay>108 ||
+    if(v.ticks<0 || v.ticks>=2000000000 || v.delay<0 || v.delay>mill::Courier || (!v.orderedMarch && mill::extended(v)) ||
         v.cooldown<0 || v.cooldown>30*Hz || v.support<0 || v.support>100 ||
         v.priority<0 || v.priority>2 || v.trips<0 || v.trips>v.ticks ||
         v.raid<0 || v.raid>45*Hz || v.pressure<0 || v.pressure>100 ||
@@ -541,6 +568,8 @@ std::string Village::save() const { return saveLayout(false); }
 std::string Village::saveLayout(bool legacy) const {
     std::ostringstream o; o.imbue(std::locale::classic()); o<<std::setprecision(17);
     const bool formation=!legacy && orderedMarch;
+    const bool distant=mill::extended(*this);
+    if(!formation && distant)return {};
     bool worksites=!legacy && (formation || (site.active() && site.kind==Kind::Lumber));
     if(!legacy)for(size_t i=6;i<buildings.size() && i<std::size(Lots);++i)
         worksites=worksites || (buildings[i].kind==Kind::Lumber &&
@@ -552,7 +581,7 @@ std::string Village::saveLayout(bool legacy) const {
     const bool expanded=!legacy && (homes || heldAt || shift.duty!=Duty::Normal);
     const bool managed=!legacy && (expanded || managedLabor(*this));
     const bool caring=!legacy && (worksites || care.phase!=care::Phase::None);
-    o<<"RV-VILLAGE "<<(legacy?1:formation?10:worksites?9:caring?8:households?7:homes?6:expanded?5:managed?4:3)<<" massachusetts founder "<<std::quoted("Elias Mercer")<<'\n';
+    o<<"RV-VILLAGE "<<(legacy?1:formation?(distant?11:10):worksites?9:caring?8:households?7:homes?6:expanded?5:managed?4:3)<<" massachusetts founder "<<std::quoted("Elias Mercer")<<'\n';
     if(formation)o<<"FORMATION 1\n";
     auto stock=[&](const Stock& s) {o<<s.food<<' '<<s.timber<<' '<<s.funds<<' '<<s.arms<<' '<<s.ammunition<<'\n';};
     o<<ticks<<' '<<paused<<' '<<slow<<' '<<officer<<' '<<support<<' '<<cooldown<<' '
@@ -628,7 +657,8 @@ bool Village::load(const std::string& data,bool migrate) {
     std::istringstream in(record.body); in.imbue(std::locale::classic());
     std::string header; std::getline(in,header);
     const bool legacy=header=="RV-VILLAGE 1 massachusetts founder \"Elias Mercer\"";
-    const bool formation=header=="RV-VILLAGE 10 massachusetts founder \"Elias Mercer\"";
+    const bool formation=header=="RV-VILLAGE 11 massachusetts founder \"Elias Mercer\"" ||
+        header=="RV-VILLAGE 10 massachusetts founder \"Elias Mercer\"";
     const bool worksites=formation || header=="RV-VILLAGE 9 massachusetts founder \"Elias Mercer\"";
     const bool caring=worksites || header=="RV-VILLAGE 8 massachusetts founder \"Elias Mercer\"";
     const bool households=caring || header=="RV-VILLAGE 7 massachusetts founder \"Elias Mercer\"";

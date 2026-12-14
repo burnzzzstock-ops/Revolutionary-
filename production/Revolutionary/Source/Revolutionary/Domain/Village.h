@@ -117,6 +117,7 @@ struct Village {
     bool setStaffing(int index,int target);
     const Member* find(int id) const;
     int officerId(Role role) const; // 0 if vacant
+    bool away() const; // A Mill Road order, company, or detached personal officer is still east.
     bool control(int id); // 0 = overhead
     bool walk(Point delta); // metres
     bool order(Point target); // personal band only

@@ -1,4 +1,4 @@
-"""Read-only RVSL inspector. Village 6 through 10, ALDER2 and ALDER3 require canonical native validation."""
+"""Read-only RVSL inspector. Village 6 through 11, ALDER2, ALDER3 and ALDER4 require canonical native validation."""
 import argparse
 from collections import Counter
 import os
@@ -63,7 +63,7 @@ def point(tokens, geometry=None):
     require(len(tokens)==2 and all(len(t)<=32 and re.fullmatch(r'-?[0-9]+(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?', t)
                 for t in tokens), "invalid coordinate")
     x, y = map(float,tokens)
-    require(-48 <= x <= 86 and -40 <= y <= 40, "off map")
+    require(-48 <= x <= (244 if geometry==11 else 86) and -40 <= y <= 40, "off map")
     if geometry==1:
         require(abs(x-38)>=3.5 or abs(y)<=4.5, "legacy position in water")
         if not (x<=32.62 or x>=43.38 or abs(y)<=1.12):
@@ -80,6 +80,8 @@ def inspect(raw):
     magic, version, gen, size, crc = struct.unpack_from("<4sIQII", raw)
     require(magic==b"RVSL" and version==1 and gen>0, "unknown format or generation")
     require(size==len(raw)-24 and crc==zlib.crc32(raw[:20]+raw[24:]), "length or CRC mismatch")
+    if raw[24:].startswith(b"ALDER4 "):
+        raise NativeValidationRequired("ALDER4 Mill Road needs the native StoryCodec.")
     if raw[24:].startswith(b"ALDER3 "):
         raise NativeValidationRequired("ALDER3 Council needs the native StoryCodec. Only the framing was checked.")
     if raw[24:].startswith(b"ALDER2 "):
@@ -90,14 +92,14 @@ def inspect(raw):
     require(body.endswith("\n") and not re.search(r'[^\x20-\x7e\n]',body), "invalid text")
     lines = iter(body[:-1].split("\n"))
     header = next(lines,None)
-    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3,4,5,6,7,8,9,10)}
-    require(header in schemas, "unsupported village schema (reads 1, 3, 4, 5, 6, 7, 8, 9 and 10)")
+    schemas = {f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"':v for v in (1,3,4,5,6,7,8,9,10,11)}
+    require(header in schemas, "unsupported village schema (reads 1, 3, 4, 5, 6, 7, 8, 9, 10 and 11)")
     schema = schemas[header]
     migrated = 0
 
     def position(tokens):
         nonlocal migrated
-        migrated += point(tokens, schema) != point(tokens)
+        migrated += point(tokens, schema) != (tuple(map(float,tokens)) if schema==11 else point(tokens))
 
     def row(n):
         tokens = line_tokens(next(lines,""))
@@ -107,7 +109,7 @@ def inspect(raw):
     def ints(*limits):
         return [integer(t,0,m) for t,m in zip(row(len(limits)), limits)]
 
-    ordered_march = schema==10
+    ordered_march = schema>=10
     if ordered_march:
         require(row(2)==["FORMATION","1"], "formation mode")
     ticks, paused, slow, officer, support, cooldown, defense, raid, pressure = ints(
@@ -194,7 +196,7 @@ def inspect(raw):
     position(movement[:2])
     position(movement[2:4])
     position(movement[4:6])
-    delay = integer(movement[6],0,108)
+    delay = integer(movement[6],0,274 if schema>=11 else 108)
     wagon, blocked, trips, priority = ints(879,1,ticks,2)
     require(not wagon or trips, "unrecorded wagon trip")
     stock = [1_000_000_000]*5
@@ -228,7 +230,7 @@ def inspect(raw):
         homes += k==3
         farms += k==0
     if schema>=6:
-        require(schema==10 or home_active or custom_homes or custom_yards, "redundant construction schema")
+        require(schema>=10 or home_active or custom_homes or custom_yards, "redundant construction schema")
         if schema==9:
             require(site_kind==1 or custom_yards, "redundant village version 9")
         require(not home_active or buildings<16, "homestead beyond housing register")
@@ -394,12 +396,12 @@ def inspect_story(body, generation):
     hold, leader, reply = integer(h[2],0,240), integer(h[3],0,5000), integer(h[4],0,3)
     inner = body[eol+1:]
     require(any(inner[24:].startswith(f'RV-VILLAGE {v} massachusetts founder "Elias Mercer"\n'.encode())
-                for v in (3,4,5,6,7,8,9,10)), "story requires one v3, v4, v5, v6, v7, v8, v9 or v10 village record")
+                for v in (3,4,5,6,7,8,9,10,11)), "story requires one v3, v4, v5, v6, v7, v8, v9, v10 or v11 village record")
     report, context = inspect(inner)
     # Story::load reserializes its whole payload, so a legacy inner Village
     # cannot round-trip through this story reader. Standalone v1 is supported.
-    require(report.get("story_page") is None and report["generation"]==1 and report["schema"] in (3,4,5,6,7,8,9,10),
-            "story requires one generation-1 v3, v4, v5, v6, v7, v8, v9 or v10 village record")
+    require(report.get("story_page") is None and report["generation"]==1 and report["schema"] in (3,4,5,6,7,8,9,10,11),
+            "story requires one generation-1 v3, v4, v5, v6, v7, v8, v9, v10 or v11 village record")
     require(not reply or leader, "story reply without leader")
     require((page==6 and trail[-1:]=="A")==bool(leader), "story commission outcome")
     require(not leader or leader in context["founders"], "story general identity")
@@ -490,6 +492,21 @@ def war_report(raw):
     return report
 
 
+def road_report(raw):
+    """Called only after canonical validation, including return load and clock."""
+    header, trail, nested = raw[24:].split(b"\n", 2)
+    require(header==b"ALDER4 MILL-ROAD-1" and trail.startswith(b"MILL 1 "), "road account")
+    if nested[24:].startswith(b"ALDER3 "):
+        report = war_report(nested)
+    elif nested[24:].startswith(b"ALDER2 "):
+        report = recovery_report(nested)
+    else:
+        report, _ = inspect(nested)
+    report.update(generation=struct.unpack_from("<Q",raw,8)[0],story_format="ALDER4",
+                  mill_account_bytes=len(trail))
+    return report
+
+
 def validate(raw, native=None, scratch=None):
     if native is not None:
         require(24<len(raw)<=LIMIT+24, "record length")
@@ -499,9 +516,9 @@ def validate(raw, native=None, scratch=None):
     except NativeValidationRequired:
         if native is None:
             raise
-        report = war_report(raw) if raw[24:].startswith(b"ALDER3 ") else recovery_report(raw)
+        report = road_report(raw) if raw[24:].startswith(b"ALDER4 ") else war_report(raw) if raw[24:].startswith(b"ALDER3 ") else recovery_report(raw)
     if report["schema"]>=6 and native is None:
-        raise NativeValidationRequired("Village 6 through 10 requires --native with the current InspectSave executable for canonical geometry and derived poses; no validity verdict")
+        raise NativeValidationRequired("Village 6 through 11 requires --native with the current InspectSave executable for canonical geometry and derived poses; no validity verdict")
     if native is not None:
         report["native_canonical"] = True
     return report

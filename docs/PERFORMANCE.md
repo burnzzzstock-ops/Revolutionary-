@@ -1,5 +1,69 @@
 # Measured game performance
 
+## Unreal 0.18 · Mill Road
+
+Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Offscreen, uncapped, one game process at a time with an isolated profile. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine. The War Council holds the local clock. The camera follows the live simulation outdoors.
+
+War Council measures the open book, an outbound consignment and two endings played from the same saved decision. These four views use a held village clock and 18 people in the company. The decision sequence runs between captures and is excluded from its frame intervals. Crossing measures a live approach, the officer view, a stand on the bridge and the withdrawal. Mill Road follows 24 people up the rise, a walk into town as their lieutenant, the trade square and an account held open on return. Movement between sampled stretches runs in accelerated native ticks and is excluded from measurement. Warmup, launch and PNG writing are excluded.
+
+| Output | Scenario | Seconds | FPS | Views with p95 ≤16.67 ms | p99 ≤16.67 ms | Worst ms | Peak game MiB | Adapter MiB | GPU busy |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4K Ultra | Mill Road | 20.0 | 164.2 | 4/4 | 4/4 | 9.76 | 1,317 | 26,076–27,590 | 1–99% |
+| 4K Ultra | Crossing | 48.0 | 80.3 | 2/4 | 1/4 | 336.75 | 2,635 | 30,449–31,753 | 99–100% |
+| 4K Ultra | War Council | 20.0 | 74.8 | 3/4 | 0/4 | 91.36 | 2,351 | 30,207–31,716 | 99–100% |
+| 1440p Standard | Mill Road | 33.0 | 123.5 | 3/4 | 3/4 | 317.36 | 1,818 | 26,639–31,757 | 2–100% |
+| 1440p Standard | Crossing | 48.0 | 111.7 | 2/4 | 1/4 | 34.51 | 1,201 | 17,076–31,630 | 27–100% |
+| 1440p Standard | War Council | 20.0 | 122.6 | 4/4 | 4/4 | 14.55 | 1,206 | 30,073–31,177 | 99–100% |
+| 4K Standard | Crossing | 48.0 | 94.6 | 3/4 | 3/4 | 30.08 | 1,798 | 30,175–31,489 | 99–100% |
+| 1440p Standard | Mill Road repeat | 20.0 | 208.8 | 3/4 | 3/4 | 24.24 | 1,229 | 2,576–27,151 | 1–100% |
+
+FPS uses all sampled frame intervals divided by their total duration. Each p95 and p99 column counts views that met the threshold independently. Whole-adapter observations include other software on the PC. Peak game RAM is the process working set. Frame intervals include CPU scheduling and GPU contention. Runs across presets occurred at different times under shared load. Use the readings below for this machine under the measured load. They do not isolate the game’s own video memory or the cost of each setting.
+
+### Per-view intervals
+
+| Output | View | Frames | Median ms | p95 ms | p99 ms | Worst ms | FPS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 2160p Ultra | mill-road | 802 | 6.19 | 7.08 | 7.51 | 8.20 | 160.3 |
+| 2160p Ultra | mill-approach | 627 | 7.96 | 8.92 | 9.24 | 9.76 | 125.3 |
+| 2160p Ultra | mill-square | 846 | 5.86 | 6.75 | 7.17 | 7.52 | 169.2 |
+| 2160p Ultra | return-account | 1010 | 4.91 | 5.58 | 5.91 | 6.15 | 201.8 |
+| 2160p Ultra | approach | 957 | 11.44 | 15.59 | 33.77 | 336.75 | 79.7 |
+| 2160p Ultra | lieutenant | 671 | 17.46 | 20.58 | 21.78 | 23.84 | 55.9 |
+| 2160p Ultra | hold | 1311 | 9.09 | 11.93 | 13.71 | 15.87 | 109.2 |
+| 2160p Ultra | withdrawal | 918 | 12.80 | 17.38 | 18.37 | 131.22 | 76.4 |
+| 2160p Ultra | war-council | 349 | 13.16 | 16.77 | 73.91 | 91.36 | 69.7 |
+| 2160p Ultra | sixth-wagon | 380 | 13.08 | 16.35 | 17.78 | 19.14 | 75.9 |
+| 2160p Ultra | crown-victory | 386 | 13.06 | 16.24 | 17.56 | 18.26 | 77.2 |
+| 2160p Ultra | independence | 384 | 12.96 | 16.50 | 17.83 | 18.55 | 76.6 |
+| 1440p Standard | mill-road | 96 | 209.39 | 273.02 | 317.36 | 317.36 | 5.3 |
+| 1440p Standard | mill-approach | 903 | 5.51 | 6.26 | 6.67 | 7.22 | 180.5 |
+| 1440p Standard | mill-square | 1402 | 3.55 | 4.16 | 4.53 | 5.17 | 280.2 |
+| 1440p Standard | return-account | 1673 | 2.61 | 5.24 | 7.66 | 21.18 | 334.5 |
+| 1440p Standard | approach | 2128 | 5.20 | 9.76 | 12.12 | 18.33 | 177.3 |
+| 1440p Standard | lieutenant | 771 | 16.05 | 21.51 | 24.36 | 26.06 | 64.2 |
+| 1440p Standard | hold | 1458 | 7.29 | 14.75 | 17.03 | 24.42 | 121.4 |
+| 1440p Standard | withdrawal | 1005 | 12.15 | 17.65 | 20.97 | 34.51 | 83.8 |
+| 1440p Standard | war-council | 614 | 8.39 | 10.86 | 12.38 | 14.55 | 122.7 |
+| 1440p Standard | sixth-wagon | 614 | 8.42 | 10.86 | 11.83 | 14.26 | 122.7 |
+| 1440p Standard | crown-victory | 611 | 8.34 | 10.72 | 11.59 | 14.30 | 122.2 |
+| 1440p Standard | independence | 614 | 8.32 | 10.75 | 11.67 | 13.68 | 122.7 |
+| 2160p Standard | approach | 1307 | 9.04 | 11.38 | 13.44 | 15.54 | 108.9 |
+| 2160p Standard | lieutenant | 660 | 18.24 | 20.94 | 23.63 | 30.08 | 55.0 |
+| 2160p Standard | hold | 1457 | 8.31 | 10.75 | 12.16 | 13.62 | 121.4 |
+| 2160p Standard | withdrawal | 1120 | 10.41 | 14.42 | 15.83 | 16.99 | 93.3 |
+| 1440p Standard | mill-road | 1492 | 3.33 | 3.99 | 4.38 | 5.14 | 298.3 |
+| 1440p Standard | mill-approach | 880 | 5.65 | 6.44 | 7.00 | 8.39 | 176.0 |
+| 1440p Standard | mill-square | 533 | 8.70 | 17.61 | 19.01 | 24.24 | 106.5 |
+| 1440p Standard | return-account | 1274 | 3.07 | 7.74 | 9.64 | 13.29 | 254.6 |
+
+Test with Tools/Release/Measure-Village.ps1, as described in the [Windows project guide](../production/Revolutionary/README.md). Use -Journey Mill, War or Stand. Add -Ultra for the enhanced preset. Source input SHA-256 is `043cc7491658856963b2290c344887de52c424645cedbc5abca5031247501d28`.
+
+### Repeat and variation
+
+The same 1440p road segment measured 5.34 FPS at first and 298.32 FPS on repeat. During the first launch whole-adapter use peaked at 31,757 MiB of 32,607 MiB. It fell below 27,000 MiB during that run. No separate program was stopped to improve this score. Those counters cover all graphics workloads, so they cannot identify the cause of a particular frame. Both measurements are included.
+
+The 1440p crossing run averaged 111.7 FPS. Its lieutenant view reached 24.36 ms at p99. The 4K Ultra Mill Road run averaged 164.2 FPS in its four sampled views with 24 members, including a held ledger. Only 19 of 32 windows met the 16.67 ms p99 target across 29,253 measured intervals. These measurements do not establish steady 60 FPS in the whole game or performance with 100 rendered people or a major battle. Recheck with a consistent system load and profile the slowest live encounters before increasing crowd counts.
+
 ## Unreal 0.17 · The Sixth Wagon
 
 Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Offscreen, uncapped, with audio disabled and one game process at a time with an isolated profile. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine. The War Council holds the local clock. The camera follows the live simulation outdoors.

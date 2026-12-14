@@ -47,7 +47,7 @@ inline bool validVillage(const Village& v) {
         (v.defense == Defense::Won && (v.raid != 45*Hz || v.pressure < 60)) ||
         (v.defense == Defense::Lost && (v.raid != 45*Hz || v.pressure >= 60))) return false;
     if (!validTarget(v.band) || !validTarget(v.destination) || !validTarget(v.pending) ||
-        v.delay < 0 || v.delay > 108 || v.ticks < 0 || v.support < 0 || v.support > 100 || v.cooldown < 0 || v.cooldown > 30*Hz ||
+        v.delay < 0 || v.delay > mill::Courier || (!v.orderedMarch && mill::extended(v)) || v.ticks < 0 || v.support < 0 || v.support > 100 || v.cooldown < 0 || v.cooldown > 30*Hz ||
         v.defense < Defense::Quiet || v.defense > Defense::Lost) return false;
     for (const auto& b : v.buildings)
         if (b.kind < Kind::Farm || b.kind > Kind::House || !validPosition(b.pos)) return false;
@@ -111,7 +111,8 @@ struct VillageCodec {
             bytes.compare(0,13,"RV-VILLAGE 7 ") != 0 &&
             bytes.compare(0,13,"RV-VILLAGE 8 ") != 0 &&
             bytes.compare(0,13,"RV-VILLAGE 9 ") != 0 &&
-            bytes.compare(0,14,"RV-VILLAGE 10 ") != 0) return Status::Unsupported;
+            bytes.compare(0,14,"RV-VILLAGE 10 ") != 0 &&
+            bytes.compare(0,14,"RV-VILLAGE 11 ") != 0) return Status::Unsupported;
         Village next;
         if (!next.load(pack(1,bytes)) || !validVillage(next)) return Status::Invalid;
         scratch=std::move(next);

@@ -1,4 +1,11 @@
-# Neon work report · Revolutionary 0.17
+# Neon work report · Revolutionary 0.18
+
+## Mill Road
+
+Automatic approval review declined an external source review because it would send game code to Gemini. No source was transferred through that request. Gemini Neon instead received a general testing question in an empty directory. Its three suggestions were to pause on arrival, cross a calendar boundary in officer view, and restore an earlier journey after trade.
+
+[MillTimeline.cpp](../production/Revolutionary/Tests/MillTimeline.cpp) turns those ideas into a native test. The run passed 3,088 checks and ten disk reopens. It verified a pending shipment from a Council save, resumed an officer walk through a calendar change, rolled back the exchange and replayed it. A strategic month passed without producing extra goods in Mill Hollow. Existing Blender assets support the route. This milestone adds no generated concept images.
+
 
 ## The Sixth Wagon
 

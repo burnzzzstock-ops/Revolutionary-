@@ -29,7 +29,7 @@ int main(int argc,char** argv){
  }
  for(bool recovery:{false,true}){
   Story s;if(recovery)s.enableRecovery();Story live;live.orderedMarch=false;const auto prior=live.save();
-  const auto known=s.save();auto future=replace(disk::unpack(s.Village::save()).body,"RV-VILLAGE 10 ","RV-VILLAGE 11 ");
+  const auto known=s.save();auto future=replace(disk::unpack(s.Village::save()).body,"RV-VILLAGE 10 ","RV-VILLAGE 12 ");
   // Rebuild every nested envelope, so unsupported detection reaches the schema.
   auto body=disk::unpack(known).body;
   if(!recovery)body=body.substr(0,body.find('\n')+1)+disk::pack(1,future);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Company.h"
+#include "MillTrade.h"
 #include "StoryContent.h"
 #include "CampaignClock.h"
 #include "WarCampaign.h"
@@ -22,18 +23,21 @@ struct Story : Village {
     int page=0, hold=0, leader=0, reply=0;
     std::string trail, receipt, answer;
     recovery::State recovery{};
+    milltrade::State millBook{};
     Story() { message="Alder Brook. Build one farm, then open the petition with N."; }
 
 #include "StoryRecovery.inl"
     int warFraction=0; // elapsed game time below one second, in 1/Hz units
 #include "StoryWar.inl"
 #include "WarJournal.inl"
+#include "MillJournal.inl"
 
     bool afterWarAction(bool ok) {
         if(ok && warActive())syncWar();
         return ok;
     }
     void tickWar(Defense previous) {
+        if(millBook.active())milltrade::advance(millBook,*this);
         if(!warActive())return;
         syncWar();
         if(war.outcome!=war::Outcome::Ongoing)return;
@@ -250,7 +254,8 @@ struct Story : Village {
             const auto plan=company::preview(*this,selected);
             o.members=plan.ids;
             if(!plan.ready() && o.reason.empty())
-                o.reason=plan.reason==company::Refusal::Trust?"Leader needs 60 loyalty":"Choose a leader with six volunteers";
+                o.reason=plan.reason==company::Refusal::Away?"Recall your company before granting a commission.":
+                    plan.reason==company::Refusal::Trust?"Leader needs 60 loyalty":"Choose a leader with six volunteers";
             for(int id:o.members) if(auto* m=present(id)) {
                 if(!o.group.empty())o.group+=", ";
                 o.group+=m->name;

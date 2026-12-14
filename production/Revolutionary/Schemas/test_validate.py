@@ -221,7 +221,7 @@ def homestead_checks(binary, native, temporary):
     reject_native(damaged)
     reject_native(active+b"\n")
 
-    future = mutate_village(active,lambda rows: rows.__setitem__(0,rows[0].replace("VILLAGE 6", "VILLAGE 11")))
+    future = mutate_village(active,lambda rows: rows.__setitem__(0,rows[0].replace("VILLAGE 6", "VILLAGE 12")))
     try:
         validate(future,native=native,scratch=temporary)
     except NativeValidationRequired:

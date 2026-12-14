@@ -1,5 +1,32 @@
 # Game validation
 
+## Unreal 0.18 · Mill Road
+
+The Windows Development game starts at Alder Brook. Press **Enter, 8, E**. The camera follows the same company across Morrow Crossing and into Mill Hollow. Press **8, Enter** with the band at Ruth’s store. Choose **H** while the book is open, wait for the return courier and march, then **8, Enter** at the home receiving yard. A trade takes four carried food. The twelve timber and eight funds become village property only once the load comes home. The [controls](../production/Revolutionary/PLAY-WINDOWS.md) cover both trial profiles.
+
+### Reproduction and observations
+
+- The 5.9 editor compiled and validation reported zero errors. Nine automation cases passed. Win64 Development produced 44 original package files. The editable archive has the 328 original inputs, including 55 imported assets. Its check compared both the isolated project and local source with the build manifest. The separate 5.8 editor target compiled from matching source. This build did not exercise the 5.8 runtime.
+- [Test-Workforce.ps1](../production/Revolutionary/Tools/Release/Test-Workforce.ps1) ran 16 package processes under one isolated profile. Two smoke checks and seven write/restore pairs included both council and travel. Six additional restores used copied 0.17 saves. All twelve older files retained their original hashes.
+- [Test-Portable.ps1](../production/Revolutionary/Tools/Test-Portable.ps1) ran 59 C++17 suites. MillRoad passed 13,567,996 checks over 25 and 100 people, including the bridge, off-axis orders, a blocked doorway and a detached officer. These are CPU movement tests. MillTrade passed 15,635 checks. MillTimeline passed 3,088 checks and ten disk reopens, including a calendar change on foot, a paused arrival and a rollback. MillInterface took two completed deliveries through the same keys used in the player.
+- The Python inspector and canonical native decoder passed 251 reference checks and nine road and Council checkpoints. The release tools passed all 28 tests with the Blender kit present. [Test-WarReplay.ps1](../tools/Test-WarReplay.ps1) covers 1,897 campaign checks and 122 disk reopens. TrialReview read both extracted pairs, compared the first exchange with the later paid slot, delayed a trade an additional fifteen seconds and completed the return. The two War Council trials reached 49 and 64 Massachusetts control.
+- The [performance report](PERFORMANCE.md) covers 29,253 frames in eight offscreen D3D12 runs including the slow first road sample. In the Unreal capture, 24 members travel on one map, a lieutenant walks in first person, three visible pack models change with the load and the book shows one receipt. The 25-person crossing is a separate live sequence. Screenshot, model and log checks verify the outcomes of automated input. They do not establish long unscripted play or a manual keyboard test.
+- [Private Spawn](SPAWN_STATUS.md) uses M. The prior graphical revision passed 28 checks over 151.8 simulated seconds. The last wording changes passed remote compilation and CPU checks. No public version changed.
+
+### Scope
+
+The eastern settlement has five buildings, four named residents and shared food, timber and cash. Its jobs are fixed and it has no placement tools yet. One narrow road connects two communities. The geometry and camera share a grade and the distant residents appear by proximity. There is no continent-scale streaming system yet. A trade load belongs to the company. Visible packs illustrate the ledger, without simulating separate dropped parcels in Unreal. The regular village wagon still serves the original camp. Regional war turns are strategic. The wider world, full family progression, individual combat, large battles and realistic final art remain unfinished.
+
+### Build identity
+
+| Artifact | SHA-256 |
+|---|---|
+| Original project input | `043cc7491658856963b2290c344887de52c424645cedbc5abca5031247501d28` |
+| Release receipt | `ffedafbea56e22602f49316f113127bd2a581b959aff9160248f9390fd70f08b` |
+| Windows ZIP, 54 verified files | `fa794caaee25ede1d5e9c46db229decd2e4054d9ef34debcb49688f6fbe1aff7` |
+| Unreal editor project ZIP | `69a262eb8ae2c972b4db2963f804faf0ead5cad6d4d9ae11d69b56bbc5f6d938` |
+| Offline field guide | `5987bfc3aa11dc349ea4a0fe56698bd0326375022dd6ebc978beaaa732b8f983` |
+
 ## Unreal 0.17 · The Sixth Wagon
 
 **Playable in the Windows game.** Resolve all six petitions and press **7** to call the War Council. Village labor, supplies, political decisions and the people entrusted to independent command affect the regional outcome. **Esc** returns to the same village. Both outcomes leave the village playable. See the [player guide](../production/Revolutionary/PLAY-WINDOWS.md) and [frame measurements](PERFORMANCE.md).

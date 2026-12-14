@@ -51,16 +51,19 @@ Invoke-PortableCompiler -Arguments ($flags + @('-c', (Join-Path $source 'Interfa
 $storyObject = Join-Path $build 'StoryDesk.o'
 Invoke-PortableCompiler -Arguments ($flags + @('-c', (Join-Path $source 'Interface\StoryDesk.cpp'), '-o', $storyObject))
 
-foreach ($name in @('WarJournal','WarCampaign','WarInterface','CompanyMarch','FormationCodec','ServiceIdentity','YardTraffic','CombinedYard','YardJourney','YardTests','YardInterface','CareTests','CallPage','CallJourney','LensTests','ShiftYield','ShiftPage','WorkMotion','OnSiteTests','HouseholdPaths','ResidentsInterface','HomesteadTests','HomesteadCast','HomesteadInterface','CampVisit','ShiftInterfaceTests','ShiftReliefTests','CrossingDefenseTests','CrossingCastTests','AlliedPatrolTests','HouseholdTests', 'FamilyBook', 'CartPathTests', 'WoodlandTests', 'FieldWatch', 'Workforce', 'WorkforceStress', 'StaffingCodec', 'DraftTeamTests', 'WorkPathsTests', 'WorkBookTests', 'VillageTests', 'Stress', 'DeskJournal', 'Generals', 'Continuity', 'StoryTests', 'StoryInterface', 'CarriedInventory', 'RecoveryTests', 'RecoveryInterface', 'HouseholdRoster', 'HouseholdUpgrade', 'ClockTests', 'FamilyTests')) {
+foreach ($name in @('MillTimeline','MillInterface','WarJournal','WarCampaign','WarInterface','MillRoad','MillTrade','CompanyMarch','FormationCodec','ServiceIdentity','YardTraffic','CombinedYard','YardJourney','YardTests','YardInterface','CareTests','CallPage','CallJourney','LensTests','ShiftYield','ShiftPage','WorkMotion','OnSiteTests','HouseholdPaths','ResidentsInterface','HomesteadTests','HomesteadCast','HomesteadInterface','CampVisit','ShiftInterfaceTests','ShiftReliefTests','CrossingDefenseTests','CrossingCastTests','AlliedPatrolTests','HouseholdTests', 'FamilyBook', 'CartPathTests', 'WoodlandTests', 'FieldWatch', 'Workforce', 'WorkforceStress', 'StaffingCodec', 'DraftTeamTests', 'WorkPathsTests', 'WorkBookTests', 'VillageTests', 'Stress', 'DeskJournal', 'Generals', 'Continuity', 'StoryTests', 'StoryInterface', 'CarriedInventory', 'RecoveryTests', 'RecoveryInterface', 'HouseholdRoster', 'HouseholdUpgrade', 'ClockTests', 'FamilyTests')) {
     Write-Output "Running $name"
     $exe = Join-Path $build "$name.exe"
     $inputs = @((Join-Path $tests "$name.cpp"))
     # Domain candidates compile independently; they do not enable new runtime rules.
     if ($name -notin @('ClockTests','FamilyTests')) { $inputs += $villageObject }
-    if ($name -in @('WarJournal','WarCampaign','WarInterface','ServiceIdentity','CombinedYard','YardJourney','YardInterface','CallPage','CallJourney','ShiftPage','OnSiteTests','ResidentsInterface','HomesteadInterface','CampVisit','ShiftInterfaceTests','StoryInterface','RecoveryInterface','Workforce','WorkBookTests','FieldWatch','FamilyBook')) { $inputs += @($deskObject, $storyObject) }
+    if ($name -in @('MillTimeline','MillInterface','WarJournal','WarCampaign','WarInterface','ServiceIdentity','CombinedYard','YardJourney','YardInterface','CallPage','CallJourney','ShiftPage','OnSiteTests','ResidentsInterface','HomesteadInterface','CampVisit','ShiftInterfaceTests','StoryInterface','RecoveryInterface','Workforce','WorkBookTests','FieldWatch','FamilyBook')) { $inputs += @($deskObject, $storyObject) }
     if ($name -eq 'DeskJournal') { $inputs += $deskObject }
     Invoke-PortableCompiler -Arguments ($flags + $inputs + @('-static', '-o', $exe))
-    if ($name -eq 'HouseholdUpgrade') {
+    if ($name -eq 'MillTimeline') {
+        $journey = New-Item -ItemType Directory -Path (Join-Path $build ('Mill-' + [guid]::NewGuid().ToString('N')))
+        & $exe $journey.FullName
+    } elseif ($name -eq 'HouseholdUpgrade') {
         & $exe (Join-Path $project 'Schemas')
     } elseif ($name -eq 'ShiftYield') {
         & $exe (Join-Path $project 'Schemas/completed-alder1-v6.sav') (Join-Path $project 'Schemas/completed-alder2-v6.sav')

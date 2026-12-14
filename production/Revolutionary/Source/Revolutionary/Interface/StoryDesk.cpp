@@ -6,6 +6,7 @@
 #include "YardPage.h"
 #include "ResidentsPage.h"
 #include "WarPage.h"
+#include "MillPage.h"
 #include <sstream>
 #include <utility>
 
@@ -580,6 +581,10 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
     }
     if (atTitle())
         titlePage(a);
+    else if (panel == Page::Mill) {
+        road::book(a,s,notice);
+        return std::move(a.f);
+    }
     else if (panel == Page::War) {
         council::paint(a, s, district, delegation, notice);
         return std::move(a.f);
@@ -637,6 +642,7 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
             if(campCommand(s) && homes::latest(s)>=0)
                 a.button({210,140,150,37},"L","Residents");
             watch::paint(a.f, s);
+            if(!current && !s.occupied())road::strip(a,s);
             const float y = s.officer && !s.occupied() ? 21.f : 125.f;
             const bool history = s.recovery.active() && !current;
             // Keep the existing right-hand controls in the friendly village.
@@ -931,6 +937,31 @@ bool StoryDesk::key(Story &s, const Text &k) {
         }
         return true;
     }
+    if (panel == Page::Mill) {
+        if(k=="Esc" || k=="8")open(s,Page::Village);
+        else if(k=="F" || k=="H" || k=="E") {
+            if(k!="F" && s.officer)notice="Return to command before sending a courier.";
+            else if(k=="F" && s.officer)notice="Return to command to follow the company.";
+            else if(k=="F" || s.order(k=="H"?milltrade::HomeSquare:mill::Square)) {
+                companyView=true;
+                open(s,Page::Village);
+            } else notice=s.message;
+        } else if(k=="Enter") {
+            const bool home=road::west(s);
+            notice=milltrade::problem(s.millBook,s,home,s.occupied());
+            if(notice.empty()) {
+                const bool done=home?milltrade::home(s.millBook,s,s.occupied()):
+                                     milltrade::exchange(s.millBook,s,s.occupied());
+                notice=done?s.message:"No trade made. Recheck the company and the stores.";
+            }
+        }
+        return true;
+    }
+    if(k=="8" && panel==Page::Village && !field.holdsClock() && !s.occupied() &&
+       !recovering(s) && s.defense!=Defense::Approaching) {
+        open(s,Page::Mill);
+        return true;
+    }
     if (panel == Page::War) {
         if (k == "Esc" || !s.warActive()) open(s, Page::Village);
         else council::action(s, k, district, delegation, notice);
@@ -1132,7 +1163,8 @@ bool StoryDesk::key(Story &s, const Text &k) {
         return true;
     }
     if (k == "B") {
-        if (!s.defend() && s.defense != Defense::Approaching)
+        if(s.away())notice="Recall your company from Mill Road before defending the brook.";
+        else if (!s.defend() && s.defense != Defense::Approaching)
             open(s, Page::Petition);
         return true;
     }

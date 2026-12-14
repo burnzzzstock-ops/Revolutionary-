@@ -1,10 +1,24 @@
-# Revolutionary 0.17 · The Sixth Wagon
+# Revolutionary 0.18 · Mill Road
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
 Extract the whole game folder and open `Revolutionary.exe`. Keep its neighboring folders together. Press **Enter** to begin, or **F9** to continue your saved chapter.
 
 Press **K** to meet the Sawyer household. The family book connects your promise to Daniel Sawyer, the wagon crew and Jonas Fiske's work in the village. It holds the clock while you read.
+
+## Take the company to Mill Hollow
+
+1. In a new story, press **Enter**, **8**, **E**. The camera follows the company over Morrow Crossing into the woods. Give the courier time to reach the column. The first trip takes a little over a minute. You already carry enough food.
+2. Press **Tab** to take the lieutenant on foot. Walk with **WASD**, turn with the mouse and use **Tab** again to let the officer rejoin the ranks. In overhead view, **8**, **F** picks up the company camera. Pan to release it.
+3. At the eastern square, let the ranks gather. Press **8**, **Enter** to hand Ruth Bell four food. You take twelve timber and eight funds from her store. The goods stay with the company. In officer view, walk to the store door north of the square to trade in person.
+4. In command, press **H** while the Mill Road book is open. The long return order takes about thirteen seconds to arrive. In ordinary village view **H** orders the original depot instead. Use **8**, **H** for the receiving yard.
+5. When the company reaches the yard, press **8**, **Enter**. Only then do the timber and funds appear in village stores. A second **Enter** buys no second reward. It loads provisions from the town if the pack is short. Close with **Esc**.
+
+**Start at Ruth's store.** Open **Try Mill Road.cmd**, then press **Shift + F9**, **8**, **Enter** for the first trade. Alternatively **F9** loads the company with its return load already aboard. Open **8** to inspect the transaction or give the return order. **F5** rotates this trial's own saves. Keep the trial folders with the launchers. The normal campaign and Council trial use separate profiles.
+
+**A reason to go back.** After the first transaction, Ruth's household eats one food every sixty seconds of active local time. While food remains, the neighbors produce timber and earn funds. Give them at least two minutes between trades. For everyday work at home, let the band and any officer you control return before recruiting, commissioning a general or starting a defense.
+
+**Save on the road.** Use **F5** while walking, waiting for a courier, or carrying goods. **F9** restores the latest save. Use **8**, **F** to follow the company again. Tactical pause and the Mill Road book stop local production. Closing a War Council month cannot advance the company or grow another harvest.
 
 ## Try the deciding shipment immediately
 
@@ -255,9 +269,9 @@ Choose **Play 4K Ultra.cmd** for 3840 × 2160 with the highest shadow, foliage, 
 
 ## Saves
 
-Version 0.17 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain the family request, substitute and journeys as well as Jonas's absence, relief hand and remaining recovery time.
+Version 0.18 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain the family request, substitute and journeys as well as Jonas's absence, relief hand and remaining recovery time.
 
-This build contains one village chapter, six petitions, recovery after losing the crossing and a strategic campaign through independence or Crown victory. You can choose sites for homes and timber yards. Farms and workshops use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
+This build connects Alder Brook to a second trade settlement over one traversable road. It contains one village chapter, six petitions, recovery after losing the crossing and a strategic campaign through independence or Crown victory. You can choose sites for homes and timber yards. Farms and workshops use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
 
 ## Follow an independent command
 
