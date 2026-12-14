@@ -9,6 +9,7 @@ param(
 $ErrorActionPreference='Stop'
 $compilerPath=(Get-Command $Compiler -CommandType Application -ErrorAction Stop).Source
 $src=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../production/Revolutionary/Source/Revolutionary')).Path
+if ($TrialFolder) { $TrialFolder=(Resolve-Path -LiteralPath $TrialFolder).Path }
 if ($TrialFolder) { $trial=(Resolve-Path -LiteralPath (Join-Path $TrialFolder 'CouncilTrial/Saved/SaveGames')).Path }
 $out=(New-Item -ItemType Directory -Path $OutDir -ErrorAction Stop).FullName
 $options=@('-std=c++17','-O2','-Wall','-Wextra','-Wpedantic','-Werror','-fno-exceptions','-fno-rtti','-I',$src)
@@ -30,7 +31,22 @@ try {
             $ridge=Join-Path $TrialFolder 'RidgeTrial/Saved/SaveGames'
             $promise=Join-Path $TrialFolder 'PromiseTrial/Saved/SaveGames'
             if (Test-Path -LiteralPath $promise -PathType Container) {
-                & "$out/$name.exe" $trial (Resolve-Path $mill).Path (Resolve-Path $harvest).Path (Resolve-Path $orders).Path (Resolve-Path $ridge).Path (Resolve-Path $promise).Path
+                $extra=(New-Item -ItemType Directory -Path "$out/Bonus/FifthTrial/Saved").FullName
+                & "$out/$name.exe" $trial (Resolve-Path $mill).Path (Resolve-Path $harvest).Path (Resolve-Path $orders).Path (Resolve-Path $ridge).Path (Resolve-Path $promise).Path "$extra/SaveGames"
+                if ($LASTEXITCODE) {throw 'Fifth Wagon replay failed'}
+                $original=Join-Path $TrialFolder 'FifthTrial/Saved/SaveGames'
+                if (Test-Path -LiteralPath $original -PathType Container) {
+                    foreach ($slot in Get-ChildItem -LiteralPath "$extra/SaveGames" -Filter '*.sav') {
+                        $previous=Join-Path $original $slot.Name
+                        if ((Get-FileHash -LiteralPath $previous).Hash -ne (Get-FileHash -LiteralPath $slot.FullName).Hash) {
+                            throw 'The Fifth Wagon save differs from the original trial. Use a fresh extraction.'
+                        }
+                    }
+                }
+                $launcher=[IO.File]::ReadAllText((Join-Path $TrialFolder 'Try The Second Visit.cmd'))
+                if ([regex]::Matches($launcher,'PromiseTrial').Count -ne 2) {throw 'Unexpected trial launcher'}
+                [IO.File]::WriteAllText("$out/Bonus/Try The Fifth Wagon.cmd",$launcher.Replace('PromiseTrial','FifthTrial'),[Text.Encoding]::ASCII)
+                Copy-Item -LiteralPath "$PSScriptRoot/../docs/FIFTH_WAGON.md" -Destination "$out/Bonus/The Fifth Wagon.md"
             } elseif (Test-Path -LiteralPath $ridge -PathType Container) {
                 & "$out/$name.exe" $trial (Resolve-Path $mill).Path (Resolve-Path $harvest).Path (Resolve-Path $orders).Path (Resolve-Path $ridge).Path
             } elseif (Test-Path -LiteralPath $orders -PathType Container) {

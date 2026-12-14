@@ -19,7 +19,7 @@ struct Trial {
     }
 };
 // Carry the actual second-visit saves into September. Use the same dispatcher as the player.
-static bool throughHarvest(disk::StoryJournal<Trial> &letters, const char *choice) {
+static bool throughHarvest(disk::StoryJournal<Trial> &letters, const char *choice, Story *result = nullptr) {
     Story s;
     desk::StoryDesk ui;
     ui.reset();
@@ -60,12 +60,90 @@ static bool throughHarvest(disk::StoryJournal<Trial> &letters, const char *choic
             return false;
         s.step();
     }
-    return s.war.month == 4 && s.farm.produced == 36 && desk::homeGrain(s) == 10 &&
-           s.millBook.donatedFood == 9 && reload();
+    if (s.war.month != 4 || s.farm.produced != 36 || desk::homeGrain(s) != 10 ||
+        s.millBook.donatedFood != 9 || !reload())
+        return false;
+    if (result)
+        *result = std::move(s);
+    return true;
+}
+
+// Build a disposable pair in the replay output only. Never save over the trial input.
+struct NewTrial : Trial {
+    bool write(int slot, const std::string &bytes) {
+        const auto path = root / (slot ? "Revolutionary_Workforce_v1_B.sav" : "Revolutionary_Workforce_v1_A.sav");
+        if (fs::exists(path))
+            return false;
+        std::ofstream out(path, std::ios::binary);
+        out.write(bytes.data(), std::streamsize(bytes.size()));
+        out.close();
+        return bool(out);
+    }
+};
+
+static bool fifthWagon(disk::StoryJournal<Trial> &letters, const fs::path &folder) {
+    if (!fs::create_directory(folder))
+        return false;
+    NewTrial files{{folder}};
+    disk::StoryJournal<NewTrial> journal(files);
+    Story s;
+    desk::StoryDesk ui;
+    ui.reset();
+    auto key = [&](const char *token) { return ui.key(s, token); };
+    if (!throughHarvest(letters, "1", &s) || !key("7"))
+        return false;
+    const auto promise = ridgepromise::encode(s.promise);
+    for (const char *k : {"1", "R", "2", "R", "3", "R", "4", "R", "1"})
+        if (!key(k))
+            return false;
+    for (int n = 0; n < 4; ++n)
+        if (!key("F") || !key("Space") || !key("Enter"))
+            return false;
+    if (s.war.month != 20 || s.war.lastShipment != 4 || journal.save(s) != disk::Result::Saved)
+        return false;
+    for (int m = 20; m < 91; ++m)
+        if (!key("Enter") || s.war.month != m + 1)
+            return false;
+    if (journal.save(s) != disk::Result::Saved)
+        return false;
+
+    enum class Decision { Now, NextMonth, Keep };
+    for (bool early : {false, true}) {
+        for (auto choice : {Decision::Now, Decision::NextMonth, Decision::Keep}) {
+            for (int wait : {0, 10, 60}) {
+                ui.reset();
+                if (journal.restore(s, early) != (early ? disk::Result::Previous : disk::Result::Loaded) ||
+                    s.war.month != (early ? 20 : 91))
+                    return false;
+                s.step(wait * Hz);
+                if (!key("7") || !key("1"))
+                    return false;
+                if (early)
+                    for (int m = 20; m < 91; ++m)
+                        if (!key("Enter") || s.war.month != m + 1)
+                            return false;
+                if (choice == Decision::NextMonth && !key("Enter"))
+                    return false;
+                if (choice != Decision::Keep && (!key("F") || s.war.lastShipment != 5))
+                    return false;
+                const auto result = choice == Decision::Now ? war::Outcome::Independence : war::Outcome::CrownVictory;
+                const int control = choice == Decision::Now ? 64 : choice == Decision::NextMonth ? 58 : 49;
+                if (!key("Space") || !key("Space") || s.war.month != 96 || s.war.outcome != result ||
+                    s.war.regions[0].control != control || ridgepromise::encode(s.promise) != promise)
+                    return false;
+                Story finalState;
+                const auto ending = s.save();
+                if (ending.empty() || !finalState.load(ending) || finalState.save() != ending)
+                    return false;
+            }
+        }
+    }
+    std::puts("PASS Fifth Wagon. Both starts, three timing choices, three delays and 18 ending reloads.");
+    return true;
 }
 
 int main(int argc, char **argv) {
-    if (argc < 2 || argc > 7)
+    if (argc < 2 || argc > 8)
         return 1;
     Trial demo{fs::path(argv[1])};
     disk::StoryJournal<Trial> journal(demo);
@@ -159,7 +237,7 @@ int main(int argc, char **argv) {
             return 14;
         std::printf("PASS Ridge trial. Both saves, alternate agreement, crew, trade and receipt after ten seconds.\n");
     }
-    if (argc == 7) {
+    if (argc >= 7) {
         Trial visit{fs::path(argv[6])};
         disk::StoryJournal<Trial> letters(visit);
         Story home, late;
@@ -209,6 +287,8 @@ int main(int argc, char **argv) {
             if (!throughHarvest(letters, choice))
                 return 23;
         std::puts("PASS September. All four responses survived the farm, four council months and grain deliveries.");
+        if (argc == 8 && !fifthWagon(letters, fs::path(argv[7])))
+            return 24;
         std::printf("PASS Second Visit. Both saves and delayed pledge delivered. Loyalty %d, support %d.\n",
                     late.find(1)->loyalty,late.support);
     }

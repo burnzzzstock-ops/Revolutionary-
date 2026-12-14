@@ -4,6 +4,8 @@
 
 Open **Try The Second Visit.cmd**. Press **F9, 0, P** to hear why the Vale household won't sign. Back the offer with a companion's loyalty (**1**), village funds (**2**) or a request to an independent general (**G**). Confirm with **Enter**. Bring the proceeds home with **Esc, H**, then **0, Enter** at the square. The [player guide](production/Revolutionary/PLAY-WINDOWS.md) covers six separate trials.
 
+For a short campaign ending, open **Try The Fifth Wagon.cmd** in the seven-trial beta. Press **F9, 7, 1**. Send relief with **F**, wait a month with **Enter** before sending, or keep the shipment. Press **Space** twice. The [trial guide](docs/FIFTH_WAGON.md) includes the earlier starting point.
+
 **First trip to Orchard Ridge**
 
 Open **Try Orchard Ridge.cmd** in the Windows development build. Press **Shift + F9** and **0** to meet two families on the far side of a washout. Decide whether to feed them, repair the road or buy their surplus. Press **F9, 0, R** to follow Amos and Esther Reed during repairs.

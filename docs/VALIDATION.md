@@ -23,6 +23,12 @@ This sequence uses the second-visit trial. For the first run use **F9, 0, P, 1, 
 
 [TrialReview](../tools/TrialReview.cpp) followed each response with reloads between stages and at 30-second intervals during freight. All four reached September with 36 harvested, 9 donated at Mill Hollow and 10 received on the first home delivery. Nathaniel retained 81 loyalty after his own pledge and 89 otherwise. Village support stayed at 88 after agreement and 84 after withdrawal. Isaac Ward remained independent and agreed to the request in this particular trial. Run this on the original trial files before using F5.
 
+### The Fifth Wagon
+
+[The seventh trial](FIFTH_WAGON.md) continues straight from Nathaniel's September branch. It saves the same campaign after four shipments in month 20 and again in month 91. With the first region selected, sending the fifth consignment immediately ended in independence and 64 control. A one-month delay ended in Crown victory and 58 control. Keeping the goods left 49 control. Both save generations passed all three choices after zero, ten and sixty seconds in the field. Each ending reloaded at month 96.
+
+To reproduce the beta from a completed Unreal package, use **tools/assemble_playtest.py** for the six core trials. Run **tools/Test-WarReplay.ps1** with **-Compiler**, a fresh **-OutDir** and the untouched game directory as **-TrialFolder**. Copy the contents of **Bonus** from that new test directory into the assembled game folder. The bonus contains the launcher, instructions and two saves created through the story journal. Running the same test on the seven-trial beta compares both existing saves with the replay. Trial inputs are read-only. The ZIP containing the bonus has 70 files.
+
 ### Windows build
 
 - The Unreal 5.9 editor and Windows Development package compiled from 370 project inputs, including 55 Unreal assets. The data validator reported zero errors and warnings. All nine editor tests passed. The Unreal 5.8 editor target compiled in a separate folder. All 122 files under Source matched. Runtime verification used 5.9.
