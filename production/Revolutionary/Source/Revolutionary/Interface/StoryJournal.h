@@ -47,6 +47,25 @@ struct StoryCodec {
     Status decode(const std::string &body, Story &target) const {
         if (body.empty() || body.size() > MaxBody)
             return Status::Invalid;
+        if (body.compare(0, 7, "ALDER8 ") == 0) {
+            std::string ledger, inner;
+            const auto framing = Story::splitPromise(body, ledger, inner);
+            if (framing != Status::Valid)
+                return framing;
+            // Restrict recursion to one older Orchard story. Future nested
+            // records must protect both slots, even if their ledger looks valid.
+            if (inner.compare(0, 7, "ALDER7 ") != 0)
+                return Status::Invalid;
+            Story next;
+            const auto core = decode(inner, next);
+            if (core != Status::Valid)
+                return core;
+            if (!ridgepromise::decode(ledger, next.promise, next) || !next.promise.active() ||
+                next.save() != pack(1, body))
+                return Status::Invalid;
+            target = std::move(next);
+            return Status::Valid;
+        }
         if(body.compare(0,7,"ALDER7 ")==0) {
             std::string ledger,inner;
             const auto framing=Story::splitRidge(body,ledger,inner);

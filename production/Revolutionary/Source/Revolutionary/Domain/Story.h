@@ -5,6 +5,7 @@
 #include "SeasonFarm.h"
 #include "HarvestContracts.h"
 #include "OrchardEconomy.h"
+#include "RidgePromise.h"
 #include "StoryContent.h"
 #include "CampaignClock.h"
 #include "WarCampaign.h"
@@ -30,6 +31,7 @@ struct Story : Village {
     regionalfarm::State farm{};
     harvestcontract::State contracts{};
     orchardeconomy::State ridgeBook{};
+    ridgepromise::State promise{};
     int barnSite() const { return farm.stage ? farm.site : 0; }
     bool clearFarmSite() const {
         const auto barn=mill::farmBarn(farm.site);
@@ -47,6 +49,7 @@ struct Story : Village {
 #include "FarmJournal.inl"
 #include "OrdersJournal.inl"
 #include "OrchardEconomyJournal.h"
+#include "RidgePromise.inl"
 
     bool afterWarAction(bool ok) {
         if(ok && warActive())syncWar();

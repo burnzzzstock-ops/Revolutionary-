@@ -10,6 +10,7 @@
 #include "FarmPage.h"
 #include "GrainPage.h"
 #include "RidgePage.h"
+#include "PromisePage.h"
 #include <sstream>
 #include <utility>
 
@@ -584,6 +585,10 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
     }
     if (atTitle())
         titlePage(a);
+    else if (panel == Page::Promise) {
+        appeal::paint(a,s,guarantor,petitioner,notice);
+        return std::move(a.f);
+    }
     else if (panel == Page::Ridge) {
         hills::paint(a,s,notice);
         return std::move(a.f);
@@ -718,6 +723,29 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
     }
     return std::move(a.f);
 }
+bool StoryDesk::promiseKey(Story& s,const std::string& k){
+    using namespace ridgepromise;
+    auto& p=s.promise;
+    if(k=="Esc" || k=="0" || k=="P"){open(s,Page::Ridge);return true;}
+    if(!campCommand(s) || p.outcome==Outcome::Delivered || p.outcome==Outcome::Declined || p.attempts==2)return true;
+    if(k=="X")decline(p);
+    else if(k=="Enter"){
+        if(!attempt(p,s)){
+            notice=appeal::need(s);
+            if(notice.empty())notice=p.pledge==Pledge::None?"The families need someone to vouch for you.":"Your witness is no longer available.";
+        }
+    }else if(p.attempts && p.pledge==Pledge::None){
+        if(k=="Q" || k=="E")guarantor=s.nextCandidate(guarantor,k=="Q"?-1:1);
+        else if(k=="1" || k=="2" || k=="G"){
+            const auto kind=k=="G"?Pledge::General:k=="1"?Pledge::Personal:Pledge::Treasury;
+            if(!vouch(p,s,k=="G"?petitioner:guarantor,kind)){
+                notice=k=="G"?"No new answer from an independent general.":appeal::witness(s,guarantor);
+                if(notice.empty())notice="The village needs six funds.";
+            }else if(p.pledge==Pledge::None)notice="The general declined. You can still make a local pledge.";
+        }
+    }
+    return true;
+}
 bool StoryDesk::ridgeKey(Story& s,const std::string& k) {
     const auto& r=s.ridgeBook;
     if(k=="Esc" || k=="0")open(s,Page::Village);
@@ -748,6 +776,12 @@ bool StoryDesk::ridgeKey(Story& s,const std::string& k) {
             ridgeView=true;
             open(s,Page::Village);
         }else notice=s.ridgeStatus();
+    }else if(k=="P"){
+        if(s.promise.active() || ridgepromise::open(s.promise,s)){
+            guarantor=s.nextCandidate(0,1);
+            petitioner=s.roadLeader();
+            open(s,Page::Promise);
+        }else notice="Unload at home, then return to Orchard Ridge once the Reeds finish the repairs.";
     }else if(k=="T" && r.choice){
         s.tradeRidge();
         notice=s.message;
@@ -988,6 +1022,7 @@ bool StoryDesk::key(Story &s, const Text &k) {
         }
         return true;
     }
+    if(panel==Page::Promise)return promiseKey(s,k);
     if(panel==Page::Ridge)return ridgeKey(s,k);
     if(k=="0" && (panel==Page::Village || panel==Page::Mill) && !field.holdsClock() &&
        !s.occupied() && !recovering(s) && s.defense!=Defense::Approaching) {

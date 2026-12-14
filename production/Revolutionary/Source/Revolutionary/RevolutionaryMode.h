@@ -106,6 +106,10 @@ private:
     void DrawRidge();
     void WatchRidge();
     bool bWatchRidge=false, bRidgeFrames=false;
+    bool bPromiseFrames=false;
+    bool TestPromise();
+    bool SetupPromise(int32 Index);
+    bool CheckPromise(int32 Index);
     bool TestRidge();
     bool SetupRidge(int32 Index);
     bool CheckRidge(int32 Index);

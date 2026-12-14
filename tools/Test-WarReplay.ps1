@@ -28,7 +28,10 @@ try {
             $harvest=Join-Path $TrialFolder 'HarvestTrial/Saved/SaveGames'
             $orders=Join-Path $TrialFolder 'OrdersTrial/Saved/SaveGames'
             $ridge=Join-Path $TrialFolder 'RidgeTrial/Saved/SaveGames'
-            if (Test-Path -LiteralPath $ridge -PathType Container) {
+            $promise=Join-Path $TrialFolder 'PromiseTrial/Saved/SaveGames'
+            if (Test-Path -LiteralPath $promise -PathType Container) {
+                & "$out/$name.exe" $trial (Resolve-Path $mill).Path (Resolve-Path $harvest).Path (Resolve-Path $orders).Path (Resolve-Path $ridge).Path (Resolve-Path $promise).Path
+            } elseif (Test-Path -LiteralPath $ridge -PathType Container) {
                 & "$out/$name.exe" $trial (Resolve-Path $mill).Path (Resolve-Path $harvest).Path (Resolve-Path $orders).Path (Resolve-Path $ridge).Path
             } elseif (Test-Path -LiteralPath $orders -PathType Container) {
                 & "$out/$name.exe" $trial (Resolve-Path $mill).Path (Resolve-Path $harvest).Path (Resolve-Path $orders).Path

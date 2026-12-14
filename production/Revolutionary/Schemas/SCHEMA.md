@@ -1,5 +1,20 @@
 # Revolutionary save format · RVSL 1, Village 1/3/4/5/6/7/8/9/10/11/12
 
+## 0.22 · The second visit
+
+Opening the second request at Orchard Ridge adds a single outer `ALDER8 PROMISE-1`
+line. The next line gives the decimal byte length of the `RIDGE-PROMISE 1` ledger
+(up to 2,048 bytes). Exactly one generation-one RVSL record containing ALDER7
+follows the ledger immediately. Only the outer generation rotates. Earlier
+stories retain their original encoding until the request opens.
+
+The ledger preserves the opening tick, attempts, companion ID, hunger at opening,
+Reed and Vale responses, outcome, pledge, baseline and receipt trade counts,
+prior support, award, funds and loyalty paid, and the general's ID, force,
+request serial and reply. Use `--native` with the current InspectSave build for
+a verdict. Future versions protect both slots. A damaged copy can be recovered
+from its verified companion without applying a partial ledger.
+
 ## 0.21 · Orchard Ridge
 
 Village 12 preserves travel on the branch road. Immediately after the formation

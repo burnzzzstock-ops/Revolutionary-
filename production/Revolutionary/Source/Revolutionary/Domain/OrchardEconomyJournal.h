@@ -218,7 +218,7 @@ static disk::Status splitRidge(const std::string &body, std::string &ledger, std
     inner = nested.body;
     return Status::Valid;
 }
-std::string save() const {
+std::string saveRidge() const {
     if (!orchardeconomy::valid(ridgeBook, *this))
         return {};
     const auto native = saveOrders();
@@ -227,7 +227,7 @@ std::string save() const {
     const auto book = orchardeconomy::encode(ridgeBook);
     return disk::pack(1, OrchardTag + std::to_string(book.size()) + "\n" + book + native);
 }
-bool load(const std::string &data) {
+bool loadRidge(const std::string &data) {
     const auto record = disk::unpack(data);
     if (record.status != disk::Status::Valid || record.generation != 1)
         return false;
@@ -242,7 +242,7 @@ bool load(const std::string &data) {
     std::string book, inner;
     if (splitRidge(record.body, book, inner) != disk::Status::Valid ||
         !next.loadOrders(disk::pack(1, inner)) || !orchardeconomy::decode(book, next.ridgeBook, next) ||
-        !next.ridgeBook.active() || next.save() != data)
+        !next.ridgeBook.active() || next.saveRidge() != data)
         return false;
     next.message = "Orchard households, road works and carried cargo restored.";
     *this = std::move(next);

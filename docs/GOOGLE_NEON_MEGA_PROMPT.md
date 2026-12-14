@@ -2,13 +2,13 @@
 
 Prepared December 13, 2026, using current official Google documentation. Native repository: <https://github.com/burnzzzstock-ops/Revolutionary->. Second build target: <https://www.spawn.co/@burnzzz0/revolutionary-the-founders-band@dev>.
 
-## Active handoff · Orchard Ridge
+## Active handoff · The Second Visit
 
 Build the playable campaign before cosmetic polish. **Unreal 5.9** leads native Windows production. Compile the same sources separately under 5.8 and preserve the playable Godot reference. Review the [controls](../production/Revolutionary/PLAY-WINDOWS.md), [validation](VALIDATION.md), [timings](PERFORMANCE.md), [Spawn edition](SPAWN_STATUS.md) and [Neon report](NEON_REPORT.md) before changing shared code.
 
-Reproduce the 0.21 Orchard Ridge trial. **Shift + F9, 0** opens the meeting. Play each agreement. **F9, 0, R** follows the last 24 seconds of road work. Use **0, T, H** to trade and return when the road opens, then **0, Enter** after reaching home. From a fresh village, **Enter, 0, Enter, E** starts the whole trip. Maintain officer handoff, individual positions, assigned local labor and two generations of the saved chapter. Check the empty-pack escape and actual cargo at home. Preserve 0.20 standing grain orders on their current routes. The diverging cart is a test fixture.
+Reproduce the 0.22 return visit. In **Try The Second Visit.cmd** use **F9, 0, P**. Check who will stand behind the offer after the Reeds reopen the road. Try a personal pledge, village funds, an independent general's reply and withdrawal on separate loads. Follow the goods back to Alder Brook. Verify that the same household trust, missed meals, loyalty, money, cargo and support survive a reload. Ordinary trade must stay available without duplicating support. **Try Orchard Ridge.cmd** still opens the earlier meeting with **Shift + F9, 0**.
 
-**Next, let the two families remember.** Make their trust scores change one later decision the player can see. Connect a shortage or request for transport to a named company member. Let an independent leader decide whether to help. Keep the cost in real people, provisions and time. Test a refusal, return visit, lost supply, paid recovery and reload. Show the work in the same game world. Avoid expanding batched rendering tests into claims about simulated battles.
+**Next, follow one promise through a season.** Let Nathaniel or another sponsor remember what the player did. Give a village household and the sponsor different interests in the next harvest. Make the player see the cost of diverting food. Test a lean harvest, voluntary refusal, a kept promise, loss and recovery across two saves. Keep existing Mill freight routes working. Show the response in the same world.
 
 Keep the personal company capped at 100. Continue toward seven starting communities in the thirteen colonies. A list of regions cannot establish traversable geography. The joint battle goal remains 5,000. Measure actual gameplay at 1440p and 4K on this PC before proposing a scale increase.
 

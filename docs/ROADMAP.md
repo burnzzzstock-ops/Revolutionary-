@@ -1,6 +1,8 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.21 for Windows
+## Current milestone · Unreal 0.22 for Windows
+
+The Second Visit brings the company back to the same households. What you paid for, who went hungry and who will vouch for you can change the terms. The next hearing can spend loyalty or village funds. A general can answer independently. Each trial has its own saves.
 
 Orchard Ridge sits on the new north branch of Mill Road. The company can visit two households, fund a repair, collect timber and return home without changing maps. The two Reeds walk to the work and back. Their day away from the yard costs local production. Revisit the store to supply households and trade again.
 
@@ -12,7 +14,7 @@ The Mill cart now runs under standing orders. One trip can prevent missed meals,
 
 **Finish the playable campaign before visual polish.**
 
-1. Make household trust matter after the first meeting. Let a partner respond to a shortage on the strength of your earlier choices. Keep room for quiet refusals, competing loyalties and a second chance.
+1. Follow the sponsor through the next harvest. Track which household pays when food goes elsewhere, including a missed delivery and a chance to make good.
 2. Let the founders' family and trusted companions respond to supply choices over multiple seasons. Keep the commander's decision distinct from the player's request.
 3. Connect these regional stakes to historical campaigns and expand toward seven playable starting communities in the thirteen colonies.
 

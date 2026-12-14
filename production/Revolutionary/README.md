@@ -1,6 +1,8 @@
-# Revolutionary 0.21 development | Orchard Ridge
+# Revolutionary 0.22 development | The Second Visit
 
-Press **0** in command view. At the home square, **Enter** loads four timber and twelve funds. **E** sends the company to the ridge. The [player guide](PLAY-WINDOWS.md) covers the five Windows trials, including a choice on arrival and a repair in progress.
+The ridge agreement, missed meals and a chosen sponsor decide the follow-up exchange. Use **0, P** at the ridge after unloading the first return at home. The ALDER8 journal wraps ALDER7 only once the meeting opens. The general's consent uses current force needs and keeps the existing field order. Use **Tools/Release/Measure-Village.ps1 -Journey Promise** for the approach, first offer, refusal and receipt.
+
+Press **0** in command view. At the home square, **Enter** loads four timber and twelve funds. **E** sends the company to the ridge. The [player guide](PLAY-WINDOWS.md) covers the six Windows trials, including a choice on arrival and a repair in progress.
 
 Orchard movement keeps individual world positions on the adjoining road. The existing Village journal advances to version 12 when the route needs it. The ALDER7 envelope holds the Orchard household economy and the existing story record. A player can still travel to the ridge without a manifest. The road closes only on a provisioned meeting. The company carries the loads. The Mill cart stays on its established routes.
 

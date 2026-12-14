@@ -1,5 +1,9 @@
 # Measured game performance
 
+## Unreal 0.22 · The Second Visit
+
+The Windows tests ran headless. Before a rendering pass, the RTX 5090 showed 100 percent utilization with about 700 MiB free and system commit was at 96 percent. A new render run was deferred to keep the machine available. No 0.22 FPS result is claimed. When resources are free, run [Measure-Village.ps1](../production/Revolutionary/Tools/Release/Measure-Village.ps1) with **-Journey Promise -Height 1440** and then **-Height 2160** in separate output folders. Check the return march, both household answers and the receipt. Only the march advances the clock.
+
 ## Unreal 0.21 · Orchard Ridge
 
 At 1440p Standard, 8 of 16 views stayed at or below the 16.67 ms p99 budget. At native 4K Standard, 8 of 12 did. The initial 1440p Ridge pass averaged 8.70 FPS. After the game renderer exited, a separate device sample still showed 99 percent utilization and 30,307 MiB in use. The 1440p repeat averaged 107.46 FPS. Both passes are included. The 4K pass ran under different background load and cannot be used to conclude that raising resolution improves performance.

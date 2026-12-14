@@ -1,5 +1,5 @@
 #include "Private/Tests/OrdersSmoke.h"
-#include "Private/Tests/RidgeSmoke.h"
+#include "Private/Tests/PromiseSmoke.h"
 #include "Private/Tests/WarSmoke.h"
 #include "Private/Tests/MillSmoke.h"
 #include <filesystem>
@@ -19,7 +19,7 @@ struct Trial {
     }
 };
 int main(int argc, char **argv) {
-    if (argc < 2 || argc > 6)
+    if (argc < 2 || argc > 7)
         return 1;
     Trial demo{fs::path(argv[1])};
     disk::StoryJournal<Trial> journal(demo);
@@ -91,7 +91,7 @@ int main(int argc, char **argv) {
         std::printf("PASS Orders trial. Mill received %d, home %d. Following ten seconds later works.\n",
                     later.millBook.donatedFood, desk::homeGrain(later));
     }
-    if (argc == 6) {
+    if (argc >= 6) {
         Trial ridge{fs::path(argv[5])};
         disk::StoryJournal<Trial> hill(ridge);
         Story replay, arrival, crew;
@@ -112,5 +112,54 @@ int main(int argc, char **argv) {
             crew.save()!=replay.save())
             return 14;
         std::printf("PASS Ridge trial. Both saves, alternate agreement, crew, trade and receipt after ten seconds.\n");
+    }
+    if (argc == 7) {
+        Trial visit{fs::path(argv[6])};
+        disk::StoryJournal<Trial> letters(visit);
+        Story home, late;
+        desk::StoryDesk ui, wait;
+        if (!desk::visit::readPromise(letters, home, ui) ||
+            letters.restore(late) != disk::Result::Loaded)
+            return 15;
+        late.step(10 * Hz);
+        wait.reset();
+        if (!wait.key(late,"0") || !wait.key(late,"P") || !desk::visit::deliver(late,wait))
+            return 16;
+        // Let meals and pack use advance in the actual trial, then reload each possible response.
+        for (int seconds : {0, 10, 30, 60, 120, 240, 480}) {
+            Story base;
+            if (letters.restore(base) != disk::Result::Loaded)
+                return 17;
+            base.step(seconds * Hz);
+            for (const char* key : {"1", "2", "G", "X"}) {
+                Story branch = base;
+                desk::StoryDesk panel;
+                panel.reset();
+                if (!panel.key(branch,"0") || !panel.key(branch,"P") || !panel.key(branch,key))
+                    return 18;
+                if (branch.promise.general && !branch.promise.companion)
+                    panel.key(branch,"2");
+                if (branch.promise.pledge != ridgepromise::Pledge::None)
+                    panel.key(branch,"Enter");
+                const auto result = branch.promise.outcome;
+                const auto bytes = branch.save();
+                Story loaded;
+                if (bytes.empty() || !loaded.load(bytes) || loaded.save() != bytes)
+                    return 19;
+                if (key[0] == 'X') {
+                    if (result != ridgepromise::Outcome::Declined || branch.support != base.support)
+                        return 20;
+                } else if (seconds == 480) {
+                    if (base.pack.food || branch.promise.attempts != 1 || branch.promise.companion ||
+                        branch.support != base.support || branch.town.funds != base.town.funds)
+                        return 21;
+                } else if (result != ridgepromise::Outcome::Delivered || branch.ridgeBook.trades != 1 ||
+                           branch.promise.supportAward != 4) {
+                    return 22;
+                }
+            }
+        }
+        std::printf("PASS Second Visit. Both saves and delayed pledge delivered. Loyalty %d, support %d.\n",
+                    late.find(1)->loyalty,late.support);
     }
 }

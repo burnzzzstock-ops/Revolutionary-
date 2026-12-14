@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.22 integration checkpoint
+
+The household economy and save migration ran as two independent assignments. The integrator connected both to the existing story desk, controller, launchers and package tests. The trial follows a company returning after its first successful delivery. Verify both saves, the no-cost exit and the return of real goods. Keep the single GPU available for one job at a time.
+
 ## 0.21 integration checkpoint
 
 Movement and save migration, local household economics and landscape assembly were developed in parallel. One integrator owns the controls, presentation, build snapshot, replay coverage and development push. The new Orchard trial checks two saved decisions in the native project. No public release is part of this milestone. Reference and private web editions keep their independent version histories.

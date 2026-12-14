@@ -1,5 +1,23 @@
 # Game validation
 
+## Unreal 0.22 · The Second Visit
+
+**Try The Second Visit.cmd** opens a separate profile. Use **Shift + F9, 0, P, Enter** to make the offer, or **F9, 0, P** for the first refusal. Choose **1, Enter** to ask Nathaniel to stand behind the delivery. Use **Esc, H** to take the timber and funds to Alder Brook. Unload with **0, Enter**. See the [player guide](../production/Revolutionary/PLAY-WINDOWS.md) for the other choices.
+
+### Local tests
+
+- All 72 portable test programs passed. The initial meeting, first unloading, second journey and trust checks reuse the campaign simulation. The fixture has a commissioned leader and an 18-person company.
+- [PromiseInterface](../production/Revolutionary/Tests/PromiseInterface.cpp) passed 741 checks covering the button targets, keys, receipts, all three original agreements, withdrawal with ordinary trade and one return of goods. Nathaniel's personal backing takes his loyalty from 89 to 81 and the town's support from 84 to 88 after delivery.
+- [PromiseEconomy](../production/Revolutionary/Tests/PromiseEconomy.cpp) passed 118 checks. Both the general's consent and refusal were tested. A refusal leaves a local pledge available. Hunger can still prevent a signed deal. The general's answer records his consent and preserves the existing order.
+- [PromiseJournal](../production/Revolutionary/Tests/PromiseJournal.cpp) passed 91 standalone checks and 191 with the 20 previous Windows trial saves. ALDER8 preserves the existing story inside the new ledger. Saves before the meeting keep their earlier version.
+
+### Windows build
+
+- The Unreal 5.9 editor and Windows Development package compiled from 370 project inputs, including 55 Unreal assets. The data validator reported zero errors and warnings. All nine editor tests passed. The separate 5.8 preflight passed. The last verified 5.8 editor compile is for 0.21.
+- The packaged executable passed 24 isolated headless launches, including both generations of eleven stories. Ten more launches restored the twenty 0.21 slots and the copies kept their original hashes. No player saves were used.
+- The extracted Windows archive matched all 66 source files in the playtest folder. [TrialReview](../tools/TrialReview.cpp) passed all six pairs, including 28 second-visit branches across seven delays. At 240 seconds the households had missed two meals. At 480 seconds the pack was empty and no pledge was charged. The 100-person Orchard replay still brought eight timber home over two trips.
+- Rendering and frame timing for this update remain unverified. See [performance](PERFORMANCE.md). The playable area covers Alder Brook and the adjoining routes. The full thirteen-colony campaign and large battles are still in development.
+
 ## Unreal 0.21 · Orchard Ridge
 
 Open **Try Orchard Ridge.cmd**. Choose **Shift + F9, 0** for the meeting or **F9, 0, R** to follow repairs. For a full approach from a new chapter, press **Enter, 0, Enter, E** in **Revolutionary.exe**. See the [player guide](../production/Revolutionary/PLAY-WINDOWS.md).

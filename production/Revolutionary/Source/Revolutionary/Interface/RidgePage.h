@@ -80,8 +80,9 @@ template<class Art> void paint(Art& a,const Story& s,const std::string& notice){
         a.button({670,587,289,48},"T","Trade 4 pack food",there?"":"Assemble at the ridge.");
         a.line(978,599,504,"Receive 4 timber and 2 funds to carry home.",17,ridgeInk);
         const int wait=r.lastTrade<0?0:std::max(0,orchardeconomy::Interval-r.elapsed+r.lastTrade);
-        a.line(670,670,813,"Exchanges   "+number(r.trades)+"      /      Missed meals   "+number(r.hungry)+
-            (wait?"      /      Next trade in "+number((wait+Hz-1)/Hz)+" s":""),18,ridgeWalnut,true);
+        if(r.unloaded || s.promise.active())a.button({1194,652,289,48},"P","Second visit",s.promise.active() || ridgepromise::present(s)?"":"Reassemble at the ridge after repairs.");
+        a.line(670,670,514,"Exchanges  "+number(r.trades)+"   /   Missed meals  "+number(r.hungry)+
+            (wait?"   /   Wait "+number((wait+Hz-1)/Hz)+" s":""),16,ridgeWalnut,true);
     }
     a.prose(109,770,1382,!notice.empty()?notice:
         !r.visited && there && s.pack.food<2?"Take the open road home for provisions. Bring at least two food.":s.ridgeStatus(),18,ridgeGold);

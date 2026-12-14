@@ -1,10 +1,22 @@
-# Revolutionary 0.21 · Orchard Ridge
+# Revolutionary 0.22 · The Second Visit
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
 Extract the whole game folder and open `Revolutionary.exe`. Keep its neighboring folders together. Press **Enter** to begin, or **F9** to continue your saved chapter.
 
 Press **K** to meet the Sawyer household. The family book connects your promise to Daniel Sawyer, the wagon crew and Jonas Fiske's work in the village. It holds the clock while you read.
+
+## Return to Orchard Ridge
+
+Open **Try The Second Visit.cmd**. It uses a separate profile. **F9** loads the moment after Hannah Vale refuses your first offer. Press **0** on the top row and **P** to meet the two households. To hear their first answer yourself, start with **Shift + F9, 0, P, Enter**. Time stops in the book.
+
+- **1** asks Nathaniel Mercer to stake 8 loyalty for 12 more trust with each household. Use **Q** and **E** to pick another serving companion. They need 70 loyalty and have to be present.
+- **2** guarantees the offer with 6 village funds for 20 trust instead. **G** asks an independent general to stand behind you. A refusal leaves both local choices open.
+- **Enter** makes the final offer. A pledge is spent even if the offer fails. **X** withdraws. You can also close the meeting with **Esc** and trade normally with **T**.
+- Both families need 60 trust. Each missed meal costs 2 trust, up to 12. A successful offer gives them 4 pack food. You receive 4 timber and 2 funds to carry home, plus up to 4 village support once.
+- Press **Esc, H** to head home. Once the company assembles in Alder Brook, press **0, Enter** to unload. Press **F5** to save your own progress in the trial. This rotates the two starting saves.
+
+To reach the meeting from scratch, finish the first agreement below, reopen the road and return home. Use **0, Enter** to unload and **Enter** again for food if needed. Press **E** for the trip back. Once the Reeds have finished and the company is in the square, press **0, P**.
 
 ## Take the north road
 
@@ -28,7 +40,7 @@ Every repair uses two local timber. The Reeds take 44 seconds to walk out, 30 to
 
 At the ridge, **0, T** offers four pack food for four timber and two funds. The store needs stock and space. Allow 120 seconds between exchanges. Press **H** in the book once the road opens. When the company reaches Alder Brook, press **0, Enter** to unload proceeds and unspent supplies. A second Enter can provision the company.
 
-The agreement persists. You can make more visits and trade again. In the field, **F5** rotates the current profile's two saves. Each of the five trials has its own profile. Re-extract the ZIP to a different folder for fresh trial saves. The company carries Orchard goods itself. Thomas keeps his existing grain route.
+The agreement persists. You can make more visits and trade again. In the field, **F5** rotates the current profile's two saves. Each of the six trials has its own profile. Re-extract the ZIP to a different folder for fresh trial saves. The company carries Orchard goods itself. Thomas keeps his existing grain route.
 
 ## Give Thomas a standing order
 
