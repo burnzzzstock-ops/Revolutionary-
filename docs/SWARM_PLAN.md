@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.20 integration checkpoint
+
+The integration owner maintained the Windows controls, interactive trial, builds and measurement. Independent owners worked on the household and carrier simulation, the cart and patrol scene, and save inspection followed by Spawn. Two-season replay and the Orchard Ridge experiments were isolated from the release. The latter still need production integration.
+
 ## 0.19 integration checkpoint
 
 Four concurrent roles covered the Unreal controller and journal, seasonal labor and production, field movement and construction, and the separate private Spawn implementation. Follow-up work covered economic commitments, early chapter play, an offline guide and save replay. The integration owner coordinates packaging and graphics runs. Workstreams describe responsibilities, and concurrency follows the PC's available memory and tools.

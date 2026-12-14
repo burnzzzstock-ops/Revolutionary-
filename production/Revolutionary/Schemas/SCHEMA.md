@@ -1,4 +1,22 @@
-# Revolutionary save format · RVSL 1, Village 1/3/4/5/6/7/8/9/10
+# Revolutionary save format · RVSL 1, Village 1/3/4/5/6/7/8/9/10/11
+
+## 0.20 · Standing grain orders and household aid
+
+An active standing agreement adds one `ALDER6 HARVEST-CONTRACTS-1` wrapper. Before activation, earlier chapter and harvest saves retain their existing wrappers. The RVSL binary framing and rotating journal generation remain unchanged.
+
+The outer body contains the header and LF, a canonical decimal ledger byte length and LF, exactly that many `HARVEST-CONTRACT 2` bytes, then one complete generation-one RVSL containing `ALDER5 HARVEST-1`. There is no separator between the ledger and the binary child. The ledger limit is 24,000 bytes. Recursive order wrappers, missing farms, stale clocks, invalid receipts and noncanonical encodings are rejected by the native codec. Future outer, ledger and nested versions remain unsupported rather than eligible for overwrite.
+
+Real relief credited to Mill Hollow uses `MILL 2`. It contains every `MILL 1` field in the same order, followed by `donatedFood`. Its food balance includes seed food, four food per trade and donated food, less household consumption. `MILL 1` remains the exact encoding while donated food is zero. The contracts, physical courier, receipts and Mill aid must be decoded together by the live native domain. The Python tool does not implement a second accounting system.
+
+`validate.py` requires the current `InspectSave` for all ALDER6 and MILL 2 verdicts. It checks these exact input bytes in a disposable file, then unwraps only for read-only reporting. The report retains the nested personal pack fields and exposes the Mill version and donated food. A checksum alone does not certify a receipt or prove the player earned its goods.
+
+Run the dedicated suite after the native `OrdersJournal` program has emitted real fixtures into a disposable directory. Supply an inspector compiled from the same source.
+
+```powershell
+python -B Schemas/test_orders.py --native <InspectSave.exe> --fixtures <OrdersJournal-fixture-directory> --scratch <temporary-directory> --legacy Schemas/interrupted.sav Schemas/succession.sav <prior-harvest.sav>
+```
+
+The suite verifies actual positive records, journal generations, the native-validation requirement, old journals, packed inventory reporting, repaired-checksum receipt and aid mutations, recursive/truncated payloads and future nested versions. It rechecks every input's original bytes afterward. `Schemas/test_validate.py` remains the broader Village and earlier-journal suite. Neither suite rewrites the committed `.sav` fixtures.
 
 ## 0.17 · War Council
 

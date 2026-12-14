@@ -1,4 +1,12 @@
-# Revolutionary 0.19 development | The First Harvest
+# Revolutionary 0.20 development | A Cart for Two Towns
+
+Open the grain register with **9, O** after building at Mill Hollow. Compare household, home and independent priorities from **Try Orders.cmd**. The [player guide](PLAY-WINDOWS.md) covers all four trials and the full approach from the opening village.
+
+The production Story now drives both legs of Thomas Voss's trip. The ALDER6 envelope preserves the order and receipt ledger around ALDER5. A MILL 2 account reconciles donated food against native household meals. Earlier saves stay on their existing format until a new feature requires a newer record. Every save must decode and re-encode exactly before rotation.
+
+Use **Tools/Test-Portable.ps1** for the CPU suite, **Tools/Release/Test-Workforce.ps1** for package replays, and **Tools/Release/Measure-Village.ps1 -Journey Orders** for the visible trip. The repository-level **tools/Test-WarReplay.ps1** checks both harvest years and the extracted trials.
+
+## The first harvest
 
 Open **9** at the home receiving yard to survey five connected parcels. The two saves in **Try Harvest.cmd** let you change the crew in May or resume the first cart in September. See the [player guide](PLAY-WINDOWS.md).
 

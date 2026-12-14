@@ -86,7 +86,8 @@ int main(int argc,char** argv) {
     reject(trial,manifest.substr(0,manifest.find('\n',18)+1)+saved);
     const auto off=manifest.find('\n',18)+1;
     const auto inner=disk::unpack(manifest.substr(off));
-    reject(trial,manifest.substr(0,off)+disk::pack(1,alter(inner.body,"MILL 1 ","MILL 2 ")),disk::Status::Unsupported);
+    reject(trial,manifest.substr(0,off)+disk::pack(1,alter(inner.body,"MILL 1 ","MILL 2 ")));
+    reject(trial,manifest.substr(0,off)+disk::pack(1,alter(inner.body,"MILL 1 ","MILL 3 ")),disk::Status::Unsupported);
     if(argc==2)for(int k=0;k<2;++k){
         std::ofstream file(std::string(argv[1])+(k?"/harvestB.sav":"/harvestA.sav"),std::ios::binary);
         CHECK(file.write(slots.slots[k].data(),std::streamsize(slots.slots[k].size())));

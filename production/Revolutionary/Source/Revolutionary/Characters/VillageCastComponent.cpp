@@ -1,6 +1,7 @@
 #include "VillageCastComponent.h"
 #include "AlliedPatrol.h"
 #include "FarmTraffic.h"
+#include "GrainConvoy.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -308,15 +309,19 @@ void UVillageCastComponent::UploadProps() {
 }
 
 void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,rev::economy::CartHelp Help,bool MillOpen,double Fraction,
-                                    const rev::regionalfarm::State* Farm) {
+                                    const rev::regionalfarm::State* Farm,const rev::harvestcontract::State* Contracts) {
     for(auto& Group:PropPoses)Group.Value.Reset();
     rev::cast::project(Village,Frame,Occupied,Help);
     if(!Occupied)rev::cast::appendPatrols(Village, Frame);
-    if(MillOpen) {
+    const auto Freight=Contracts && Farm?rev::convoy::sample(*Contracts,*Farm):rev::convoy::Pose{};
+    if(Contracts && Contracts->active())rev::convoy::reserveLane(Frame);
+    if(MillOpen || Freight.visible) {
         // Separate character namespace. Local civilian keys already occupy 20001+.
         const rev::regionalfarm::State EmptyPlot{};
         for(int Index=0;Index<4;++Index) {
-            auto Guest=rev::farmtraffic::resident(Farm?*Farm:EmptyPlot,Index,Village.ticks);
+            if(!MillOpen && Index!=3)continue;
+            auto Guest=Index==3 && Freight.visible?rev::convoy::teamster(Freight):
+                rev::farmtraffic::resident(Farm?*Farm:EmptyPlot,Index,Village.ticks);
             if(Occupied || Village.defense==rev::Defense::Approaching)Guest.task={};
             Frame.push_back(Guest);
         }
@@ -340,7 +345,10 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,re
            std::hypot(M.at.x-Row.From.x,M.at.y-Row.From.y)>1.) {
             Row.From=M.at;Row.OldYaw=M.yaw;
         }
-        const double Blend=M.at.x>45.?FMath::Clamp(Fraction,0.,1.):1.;
+        // The grips and wheel spokes share the very same saved sample.
+        const bool CarrierOnTrip=Freight.visible && Person.key==10000+Freight.worker;
+        if(CarrierOnTrip)M.yaw=Freight.workerYaw;
+        const double Blend=M.at.x>45. && !CarrierOnTrip?FMath::Clamp(Fraction,0.,1.):1.;
         Row.Display={FMath::Lerp(Row.From.x,M.at.x,Blend),FMath::Lerp(Row.From.y,M.at.y,Blend)};
         Row.DisplayYaw=Row.OldYaw+std::remainder(M.yaw-Row.OldYaw,360.)*Blend;
         const auto& Position=Row.Display;

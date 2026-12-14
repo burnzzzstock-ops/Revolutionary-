@@ -259,17 +259,19 @@ inline bool season(State &state, const milltrade::State &mill, int nextMonth) {
     state = s;
     return true;
 }
-inline bool haulHarvest(State &s, const Village &v, bool blocked = false) {
-    if (!access(s, v, false, blocked).empty() || s.lastTick != v.ticks || s.stage != 2 || s.cart ||
-        s.bin <= 0)
+inline bool dispatchHarvest(State &s, int ticks) {
+    if (!valid(s, ticks) || s.lastTick != ticks || s.stage != 2 || s.cart || s.bin <= 0)
         return false;
     s.transit = std::min(CartCapacity, s.bin);
     s.bin -= s.transit;
     s.cart = plan(s.site).deliveryTicks;
-    s.haulTick = v.ticks;
+    s.haulTick = ticks;
     s.arrivedTick = -1;
     s.monthCrew = std::min(s.monthCrew, 2);
     return true;
+}
+inline bool haulHarvest(State &s, const Village &v, bool blocked = false) {
+    return access(s, v, false, blocked).empty() && dispatchHarvest(s, v.ticks);
 }
 inline int collect(State &s, Village &v, int requested, bool blocked = false) {
     if (!access(s, v, false, blocked).empty() || s.lastTick != v.ticks || s.stage != 2 || requested <= 0)

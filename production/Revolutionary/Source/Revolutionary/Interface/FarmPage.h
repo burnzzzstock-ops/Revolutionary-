@@ -45,10 +45,14 @@ inline Copy problem(const Story& s,int site,const Copy& k) {
         if(s.pack.food<2)return "Bring two food in the pack for seed.";
     }
     if(k=="T") {
+        if(s.ordersBusy() || s.contracts.priority!=harvestcontract::Priority::Off)
+            return "Thomas is assigned to standing orders.";
         if(f.cart)return "Thomas is already on the road.";
         if(!f.bin)return "The field bin is empty.";
     }
     if(k=="C") {
+        if(s.ordersBusy() || s.contracts.priority!=harvestcontract::Priority::Off)
+            return "End standing orders and wait for Thomas to return.";
         if(!f.depot)return "The depot is empty.";
         if(s.pack.food>=inventory::PackLimit.food)return "Make room in the company pack.";
     }
@@ -59,7 +63,10 @@ inline void action(Story& s,const Copy& k,int& index,Copy& note) {
     if(!f.active() && (k=="Q" || k=="E")){index=(index+(k=="Q"?4:1))%5;return;}
     if(f.stage==2 && (k=="1" || k=="2" || k=="3" || k=="R")) {
         const int count=k=="R"?0:k[0]-'0';
-        if(regionalfarm::assign(f,count))
+        if(count==3 && (s.ordersBusy() || s.contracts.priority!=harvestcontract::Priority::Off)) {
+            note="Thomas is on freight duty. End orders and wait for his return.";return;
+        }
+        if(s.assignFarm(count))
             note=count?"New hands count from the next full month.":"Gideon is back at the sawmill.";
         return;
     }
@@ -77,9 +84,9 @@ inline void action(Story& s,const Copy& k,int& index,Copy& note) {
         s.pack.food-=amount;s.town.food+=amount;
         note=n(amount)+" food moved from the pack to Alder Brook.";
     } else if(k=="T") {
-        if(regionalfarm::haulHarvest(f,s))note="Thomas has the cart. Press F to watch the delivery.";
+        if(s.haulFarm())note="Thomas has the cart. Press F to watch the delivery.";
     } else if(k=="C") {
-        const int amount=regionalfarm::collect(f,s,12);
+        const int amount=s.collectFarm(12);
         note=n(amount)+" food collected. Trade with Ruth or carry it home.";
     } else if(!f.active()) {
         if(regionalfarm::purchase(f,s,index+215,s.war.month))
@@ -128,7 +135,9 @@ void paint(Art& a,const Story& s,int index,const Copy& notice) {
         row(171,n(f.crew)+" of 3 hands    /    "+(f.crew?"Sawmill idle":"Sawyer available"));
         hint(207,!f.crew?"Crew released":f.crew==1?"Gideon Hale":f.crew==2?"Gideon Hale and Mercy Bell":
             f.cart?"Gideon and Mercy    /    Thomas hauling":"Gideon Hale, Mercy Bell and Thomas Voss");
-        for(int j=0;j<4;++j)a.button({1051.f+125*j,244,111,43},j?n(j):"R",j==0?"Rest":j==1?"Solo":j==2?"Pair":"All");
+        const bool reserved=s.ordersBusy() || s.contracts.priority!=harvestcontract::Priority::Off;
+        for(int j=0;j<4;++j)a.button({1051.f+125*j,244,111,43},j?n(j):"R",
+            j==0?"Rest":j==1?"Solo":j==2?"Pair":"All",j==3 && reserved?"Thomas is driving.":"");
         row(312,planted(s)?"Growing    /    "+n(f.growth*4)+" food earned":
             f.harvestYear==s.war.year()?"September yield    /    "+n(f.yields[size_t(s.war.year()-1775)])+" food":"Sow from March to May");
         hint(348,"Mill food   "+n(s.millBook.food)+"     /     Pack   "+n(s.pack.food)+"     /     Seed   2");
@@ -141,9 +150,12 @@ void paint(Art& a,const Story& s,int index,const Copy& notice) {
         a.button({1051,538,232,46},"T","Send cart",trial("T"));
         a.button({1294,538,243,46},"C","Take up to 12",trial("C"));
         const bool home=milltrade::assembled(s,milltrade::HomeSquare);
-        if(home)a.button({1051,600,486,46},"B","Store up to 12 food at home",trial("B"));
-        else hint(608,"All harvests    "+n(f.produced)+"    /    Collected    "+n(f.collected));
-        help=!s.warActive()?"Finish six petitions and open the Council with 7 to advance months.":
+        a.button({1051,600,232,46},"O","Grain orders");
+        if(home)a.button({1294,600,243,46},"B","Store at home",trial("B"));
+        else a.line(1294,610,243,"All harvests   "+n(f.produced),17,farmMist);
+        if(s.contracts.active() && (s.ordersBusy() || s.contracts.priority!=harvestcontract::Priority::Off))
+            help=s.ordersStatus();
+        else help=!s.warActive()?"Finish six petitions and open the Council with 7 to advance months.":
             f.depot?"Collect at Mill Hollow. At Alder Brook, B moves pack food to the town.":
             f.cart?"Press F and let the cart reach the store.":f.bin?"Send the handcart from Mill Hollow, twelve food at a time.":
             planted(s)?"Space settles a real Council month. Keep the Mill fed and staffed from June through August.":

@@ -1,5 +1,25 @@
 # Measured game performance
 
+## Unreal 0.20 · A Cart for Two Towns
+
+Use **1440p Standard** for the trial. The new journey held a 16.67 ms 99th percentile budget in all four views at 1440p. Across the farm, road, crossing and order sequences, 11 of 16 Standard 1440p views cleared that bar. The first Mill Road view fell to 6.1 FPS. The grain register reached only 24.08 FPS in the 4K run. Neither setting sustained 60 FPS throughout.
+
+The packaged Windows development build ran offscreen in D3D12 at 100 percent screen resolution on the RTX 5090. The seven runs used the same game source and Standard preset. They measured 20,430 frame intervals. Memory in the last column includes other processes on the adapter. Shared load varied between runs, with some 1440p results slower than 4K. The runs cannot isolate the cost of resolution.
+
+| Journey | Height | Seconds | Mean FPS | Views within p99 budget | Worst ms | Peak game MiB | Adapter MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Harvest | 1440 | 20.0 | 139.0 | 3/4 | 26.36 | 1,453 | 30,335–31,144 |
+| Harvest | 2160 | 20.0 | 130.7 | 4/4 | 16.41 | 1,805 | 30,329–31,718 |
+| Mill Road | 1440 | 45.7 | 33.7 | 1/4 | 272.36 | 1,712 | 30,946–31,746 |
+| Mill Road | 2160 | 20.0 | 147.5 | 3/4 | 32.14 | 1,936 | 30,310–31,901 |
+| Orders | 1440 | 20.0 | 173.3 | 4/4 | 14.95 | 1,205 | 21,311–31,699 |
+| Orders | 2160 | 20.0 | 56.2 | 0/4 | 68.87 | 2,344 | 31,038–31,822 |
+| Crossing | 1440 | 48.0 | 123.8 | 3/4 | 30.28 | 1,448 | 30,300–31,180 |
+
+The order journey uses 18 company members and one independent force. It shows the paused register, live local and westbound carts, and the receipt after delivery. The harvest covers a site survey, construction, three workers, the crop and the first loaded cart. Mill Road covers 24 people, officer travel and two trading states. The crossing includes live command, an officer and the end of the defense. Warmup, accelerated transitions and screenshot writes are outside the timing windows. Each checkpoint collected at least 96 intervals over five seconds or more, with twelve seconds or more in the crossing scenes.
+
+Reproduce with [Measure-Village.ps1](../production/Revolutionary/Tools/Release/Measure-Village.ps1). Run one GPU job at a time with a new output folder per journey. Select Orders, Harvest, Mill or Stand with height 1440, then Orders, Harvest or Mill at 2160. This build has no verified 4K Ultra result or large-battle benchmark.
+
 ## Unreal 0.19 · The First Harvest
 
 Windows 11, Unreal Engine 5.9 Development, D3D12, Ryzen 9 9950X3D2 and GeForce RTX 5090. Offscreen, uncapped, one game process at a time with an isolated profile. Each game requested 100% screen percentage at 3840 × 2160 or 2560 × 1440. Dynamic resolution and motion blur were off. Ultra adds five directional shadow cascades, contact shadows and higher quality groups. The runs checked the Ultra shadow preset, shadow resolution and screen percentage in the engine. The survey holds the local clock. The camera follows the live simulation outdoors.

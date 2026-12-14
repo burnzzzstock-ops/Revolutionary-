@@ -30,7 +30,8 @@ int main(int argc,char** argv) {
     CHECK(desk::loadMill(s,ui));
     CHECK(journal.save(s)==disk::Result::Saved);
     const auto manifest=disk::unpack(s.save()).body;
-    reject(s,alter(manifest,"MILL 1 ","MILL 2 "),disk::Status::Unsupported);
+    reject(s,alter(manifest,"MILL 1 ","MILL 2 "));
+    reject(s,alter(manifest,"MILL 1 ","MILL 3 "),disk::Status::Unsupported);
     reject(s,alter(manifest,"MILL 1 ","MILL 1 -3 "));
     reject(s,alter(manifest,"MILL-ROAD-1","MILL-ROAD-2"),disk::Status::Unsupported);
     reject(s,manifest.substr(0,manifest.find('\n',20)+1)+s.save());

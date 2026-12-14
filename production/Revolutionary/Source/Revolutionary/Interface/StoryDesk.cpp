@@ -8,6 +8,7 @@
 #include "WarPage.h"
 #include "MillPage.h"
 #include "FarmPage.h"
+#include "GrainPage.h"
 #include <sstream>
 #include <utility>
 
@@ -582,6 +583,10 @@ Frame StoryDesk::paint(const Story &s, float mx, float my) const {
     }
     if (atTitle())
         titlePage(a);
+    else if (panel == Page::Orders) {
+        grain::paint(a,s,grainLeader,receiptPage,notice);
+        return std::move(a.f);
+    }
     else if (panel == Page::Farm) {
         harvest::paint(a,s,farmSite,notice);
         return std::move(a.f);
@@ -942,7 +947,20 @@ bool StoryDesk::key(Story &s, const Text &k) {
         }
         return true;
     }
+    if(panel==Page::Orders) {
+        if(k=="Esc" || k=="O" || k=="9")open(s,Page::Farm);
+        else if(k=="F") { freightView=true;open(s,Page::Village); }
+        else if(!s.occupied() && !recovering(s) && s.defense!=Defense::Approaching && !s.officer)
+            grain::action(s,k,grainLeader,receiptPage,notice);
+        return true;
+    }
     if(panel==Page::Farm) {
+        if(k=="O" && s.farm.stage==2 && !s.occupied() && !s.officer) {
+            receiptPage=0;
+            grainLeader=grain::preferred(s);
+            open(s,Page::Orders);
+            return true;
+        }
         if(k=="Esc" || k=="9" || k=="F") {
             companyView=k!="F" && (!s.farm.active() || !s.farm.stage || road::west(s));
             open(s,Page::Village);

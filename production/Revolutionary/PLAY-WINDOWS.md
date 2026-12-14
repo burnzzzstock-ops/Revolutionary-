@@ -1,10 +1,31 @@
-# Revolutionary 0.19 · The First Harvest
+# Revolutionary 0.20 · A Cart for Two Towns
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
 Extract the whole game folder and open `Revolutionary.exe`. Keep its neighboring folders together. Press **Enter** to begin, or **F9** to continue your saved chapter.
 
 Press **K** to meet the Sawyer household. The family book connects your promise to Daniel Sawyer, the wagon crew and Jonas Fiske's work in the village. It holds the clock while you read.
+
+## Give Thomas a standing order
+
+Open **Try Orders.cmd** in the Windows folder. Both trial saves put you in September 1775 after a full harvest. They use a separate profile. Press **9**, then the letter **O** to open the cart register. The book holds local time.
+
+**Shift + F9** starts with 36 food in the field. Open the register, choose **1**, **2** or **3** and press **F**. Watch Thomas Voss take an empty handcart to the field and bring a load to the depot. He makes repeated runs as long as there is grain to carry and money to pay for the trip. He leaves the third field job when you give him freight duty.
+
+| Priority | What Thomas does |
+| --- | --- |
+| **1** Mill families | He tries to fill the local store to 24. Surplus goes to Alder Brook. |
+| **2** Alder Brook | He checks Mill food before every dispatch. Below eight, families get the next load. Otherwise he heads west. |
+| **3** Independent company | After checking Mill food, he offers the selected commander up to 12 food per harvest year. If more than one commander serves, use **Q** and **E** to select one first. Surplus goes west. |
+| **R** End standing orders | He finishes the current trip, including the return. Then you can assign a full crew again or haul by hand. |
+
+The eight-food threshold is checked when leaving. A family still eats while Thomas travels. An onward load holds up to twelve food. A local trip uses one food in travel provisions, a long trip uses two. Each costs two town funds. Watch deliveries and hauling costs in the register. **PgUp** and **PgDn** turn its pages when you have more than four entries.
+
+**F9** starts with 25 seconds left on the first westbound trip. Press **9, O, F** right away to follow four food across Morrow Crossing. Open **9, O** again after arrival. Thomas will return empty. Movement keys or **Home** release the camera. You can change priority on the road. The new instruction applies to the next dispatch.
+
+A closed road holds freight. Independent leaders need at least 60 loyalty to accept an offer. The cart waits at the receiving depot for up to a minute. If the commander cannot take the load, Thomas brings back the grain. The fare and his provisions stay spent. Check the named recipient after a change of command. Choose **3** again to renew a refused offer. A receipt can carry a request to support the Hudson Valley. The general makes the decision.
+
+Saving with **F5** rotates the current pair of trial saves. Keep the ZIP if you want to start that trial again. The regular game and each trial keep separate profiles.
 
 ## Try the first harvest
 

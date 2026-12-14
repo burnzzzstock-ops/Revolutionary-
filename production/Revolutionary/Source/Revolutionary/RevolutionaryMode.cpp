@@ -85,6 +85,7 @@ void ARevolutionaryController::BeginPlay()
     bSawyerFrames=FParse::Param(FCommandLine::Get(),TEXT("SawyerFrames"));
     bSiteFrames=FParse::Param(FCommandLine::Get(),TEXT("SiteFrames"));
     bHouseFrames=FParse::Param(FCommandLine::Get(),TEXT("HouseFrames"));
+    bOrdersFrames=FParse::Param(FCommandLine::Get(),TEXT("OrdersFrames"));
     bHarvestFrames=FParse::Param(FCommandLine::Get(),TEXT("HarvestFrames"));
     bMillFrames=FParse::Param(FCommandLine::Get(),TEXT("MillFrames"));
     bWarFrames=FParse::Param(FCommandLine::Get(),TEXT("WarFrames"));
@@ -93,7 +94,7 @@ void ARevolutionaryController::BeginPlay()
     bTradesFrames=FParse::Param(FCommandLine::Get(),TEXT("TradesFrames"));
     bCallFrames=FParse::Param(FCommandLine::Get(),TEXT("CallFrames"));
     bPortraitFrames=FParse::Param(FCommandLine::Get(),TEXT("PortraitFrames"));
-    bVillageFrame=bHarvestFrames || bMillFrames || bWarFrames || bYardFrames || bRaisingFrames || bSawyerFrames || bCallFrames || bPortraitFrames || bTradesFrames || bResidentsFrames || bSiteFrames || bHouseFrames || bShiftFrames || bStandFrames || bWatchFrames || bFareFrames || bHaulFrames || bWorkFrames || FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
+    bVillageFrame=bOrdersFrames || bHarvestFrames || bMillFrames || bWarFrames || bYardFrames || bRaisingFrames || bSawyerFrames || bCallFrames || bPortraitFrames || bTradesFrames || bResidentsFrames || bSiteFrames || bHouseFrames || bShiftFrames || bStandFrames || bWatchFrames || bFareFrames || bHaulFrames || bWorkFrames || FParse::Param(FCommandLine::Get(),TEXT("VillageFrame"));
     if (bVillageFrame)
     {
         VillageFrameStarted=VillageFramePhaseStarted=FPlatformTime::Seconds();
@@ -131,7 +132,7 @@ void ARevolutionaryController::BeginPlay()
     SetView(0);
     DrawVillage();
     UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_STAGE_READY members=%d"),State.count());
-    if (TestHarvest() || TestMill() || TestWar() || TestYard() || TestCall() || TestResidents()) return;
+    if (TestOrders() || TestHarvest() || TestMill() || TestWar() || TestYard() || TestCall() || TestResidents()) return;
     FString TestId;
     const bool Laying=FParse::Value(FCommandLine::Get(),TEXT("HomeSave="),TestId);
     if (Laying || FParse::Value(FCommandLine::Get(),TEXT("HomeRestore="),TestId))
@@ -211,7 +212,10 @@ void ARevolutionaryController::BeginPlay()
     if (bVillageFrame)
     {
         // Enter the fresh in-memory chapter through the real HUD; never read a save.
-        if(bHarvestFrames) {
+        if(bOrdersFrames) {
+            if(!SetupOrders(0)) { FinishVillageFrame(59,TEXT("Grain orders failed."));return; }
+        }
+        else if(bHarvestFrames) {
             if(!SetupHarvest(0)) { FinishVillageFrame(56,TEXT("Farm survey failed."));return; }
         }
         else if(bMillFrames) {
@@ -605,12 +609,13 @@ void ARevolutionaryController::DrawVillage()
     const double LookX=State.officer?State.find(State.officer)->pos.x:Focus.x;
     bMillVisible=Desk->SmokeDesk().page()==rev::desk::StoryDesk::Page::Farm || LookX>(bMillVisible?83.:96.) || Height>64.;
     VillageCast->Present(State,State.occupied(),State.householdWork(),bMillVisible,
-        Desk->HoldsClock() || State.paused?1.:Accumulated,&State.farm);
+        Desk->HoldsClock() || State.paused?1.:Accumulated,&State.farm,&State.contracts);
     DrawMill();
 }
 void ARevolutionaryController::FollowTeam(bool Enable)
 {
     bFollowCompany=false;
+    bFollowFreight=false;
     bFollowBuilders=false;
     HomeViewZ=0.;
     if (bFollowTeam==Enable) return;
@@ -746,7 +751,7 @@ void ARevolutionaryController::ReadActions()
     if (!Desk->AtTitle() && WasInputKeyJustPressed(EKeys::F5))
     {
         const Result Saved=rev::disk::saveStory(State);
-        Desk->Notify(Saved==Result::Saved?"Return Fare saved.":Saved==Result::Unsupported?
+        Desk->Notify(Saved==Result::Saved?"Chapter saved.":Saved==Result::Unsupported?
             "Newer chapter format. Slots protected.":"Could not verify the save. Previous copy preserved.");
         Desk->UpdateDesk(*this,State,false);
         return;
@@ -765,7 +770,7 @@ void ARevolutionaryController::ReadActions()
             Team.Reset();
             bPatrolCamera=false;
             Desk->ResetDesk();
-            Desk->Notify(Loaded==Result::Loaded?(State.farm.active()?"Mill Hollow farm restored. Press 9 to inspect.":"Chapter restored."):Loaded==Result::Previous?
+            Desk->Notify(Loaded==Result::Loaded?(State.contracts.active()?"Grain orders restored. Press 9, then O.":State.farm.active()?"Mill Hollow farm restored. Press 9 to inspect.":"Chapter restored."):Loaded==Result::Previous?
                 "Restored previous chapter save.":"Recovered chapter from intact save.");
         }
         else Desk->Notify(Loaded==Result::NoPrevious?"No earlier chapter save.":Loaded==Result::Unsupported?
@@ -776,6 +781,7 @@ void ARevolutionaryController::ReadActions()
     const bool WasFarm=Desk->SmokeDesk().page()==rev::desk::StoryDesk::Page::Farm;
     Desk->UpdateDesk(*this,State,true);
     const auto CurrentBook=Desk->SmokeDesk().page();
+    if(Desk->SmokeDesk().takeFreightView()) { FollowFreight(); return; }
     if(CurrentBook==rev::desk::StoryDesk::Page::Farm) { ViewFarm(true); return; }
     if(WasFarm && CurrentBook==rev::desk::StoryDesk::Page::Village)ViewFarm(false);
     const int32 Resident=Desk->SmokeDesk().takeFollowResident();
@@ -927,11 +933,12 @@ void ARevolutionaryController::SetView(float Seconds)
             Focus.y=FMath::Clamp(Focus.y+Pan.Y,-40.,40.);
             if (WasInputKeyJustPressed(EKeys::Home) && Surveying) ShowHomestead();
             else if (WasInputKeyJustPressed(EKeys::Home)) { Focus={-3,0}; Height=59; Orbit=0; Obliquity=.65; }
-            const bool Close=bFollowBuilders || bFollowTeam || bFollowWorker;
+            const bool Close=bFollowFreight || bFollowBuilders || bFollowTeam || bFollowWorker;
             const double Step=bFollowWorker && Height<4.?.25:Close?1.:5.;
             if (WasInputKeyJustPressed(EKeys::MouseScrollUp)) Height=FMath::Max(bFollowWorker?1.:Close?4.:12.,Height-Step);
             if (WasInputKeyJustPressed(EKeys::MouseScrollDown)) Height=FMath::Min(90.,Height+Step);
         }
+        if(bFollowFreight)PositionFreight();
         if(bFollowCompany) {
             const double Weight=1.-FMath::Exp(-12.*Seconds);
             Focus.x+=(State.band.x-Focus.x)*Weight;
@@ -1017,7 +1024,7 @@ void ARevolutionaryController::SetView(float Seconds)
             }
             else Boom*=Fraction;
         }
-        else if(bFollowCompany || bFollowTeam || bFollowBuilders || bPatrolCamera || (bFollowWorker && State.resident(WatchedCivilian)))
+        else if(bFollowFreight || bFollowCompany || bFollowTeam || bFollowBuilders || bPatrolCamera || (bFollowWorker && State.resident(WatchedCivilian)))
         {
             // Non-colliding art still occludes the lens. Shorten only the view-side
             // part of the boom, easing toward an overhead shot near each roof.
@@ -1174,7 +1181,10 @@ void ARevolutionaryController::TickVillageFrame()
         ++VillageFrameIndex;
         VillageFrameWarmup=0;VillageFramePhaseStarted=Now;
         FrameSamples.Reset();PreviousFrameTime=0;
-        if(bHarvestFrames) {
+        if(bOrdersFrames) {
+            if(!SetupOrders(VillageFrameIndex)) { FinishVillageFrame(60,TEXT("Freight route failed."));return; }
+        }
+        else if(bHarvestFrames) {
             if(!SetupHarvest(VillageFrameIndex)) { FinishVillageFrame(57,TEXT("Farm season failed."));return; }
         }
         else if(bMillFrames) {
@@ -1378,6 +1388,10 @@ void ARevolutionaryController::TickVillageFrame()
         FinishVillageFrame(38,TEXT("Household identity or presentation failed."));
         return;
     }
+    if(bOrdersFrames && !CheckOrders(VillageFrameIndex)) {
+        FinishVillageFrame(61,TEXT("Grain receipt or visible freight failed."));return;
+    }
+    const TCHAR* OrdersViews[]={TEXT("grain-orders.png"),TEXT("mill-relief.png"),TEXT("freight-road.png"),TEXT("home-receipt.png")};
     if(bHarvestFrames && !CheckHarvest(VillageFrameIndex)) {
         FinishVillageFrame(58,TEXT("Harvest state failed."));return;
     }
@@ -1397,7 +1411,7 @@ void ARevolutionaryController::TickVillageFrame()
     const TCHAR* YardViews[]={TEXT("held-ground.png"),TEXT("timber-survey.png"),TEXT("from-stores.png"),TEXT("stone-feet.png")};
     const TCHAR* BuildViews[]={TEXT("last-turn.png"),TEXT("sleepers.png"),TEXT("raising-bents.png"),TEXT("timber-shed.png")};
     const TCHAR* SawViews[]={TEXT("yard-register.png"),TEXT("first-boards.png"),TEXT("relief-hand.png"),TEXT("back-on-shift.png")};
-    const auto* Views=bHarvestFrames?HarvestViews:bMillFrames?MillViews:bWarFrames?WarViews:bYardFrames?YardViews:bRaisingFrames?BuildViews:bSawyerFrames?SawViews:bCallFrames?CallViews:bPortraitFrames?PortraitViews:bTradesFrames?TradeViews:bOathFrames?OathViews:bResidentsFrames?ResidentsViews:bSiteFrames?SiteViews:bHouseFrames?HouseViews:bStandFrames?Stand:bShiftFrames?(bCareFrames?Injury:Shelter):bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
+    const auto* Views=bOrdersFrames?OrdersViews:bHarvestFrames?HarvestViews:bMillFrames?MillViews:bWarFrames?WarViews:bYardFrames?YardViews:bRaisingFrames?BuildViews:bSawyerFrames?SawViews:bCallFrames?CallViews:bPortraitFrames?PortraitViews:bTradesFrames?TradeViews:bOathFrames?OathViews:bResidentsFrames?ResidentsViews:bSiteFrames?SiteViews:bHouseFrames?HouseViews:bStandFrames?Stand:bShiftFrames?(bCareFrames?Injury:Shelter):bWatchFrames?Watch:bHaulFrames?Route:bFeedFrames?Feed:bFareFrames?Cash:bWorkFrames?WorkNames:Names;
     if (bFareFrames || bHaulFrames || bWatchFrames)
         UE_LOG(LogTemp,Display,TEXT("RV_JOURNEY view=%d fare=%d jonas=%d bonus=%d wagon=%d leader=%d reply=%d"),
             VillageFrameIndex,State.fare(),State.jonasLot(),State.fareBonus(State.jonasLot()),State.wagon,State.leader,State.reply);

@@ -1,5 +1,21 @@
 # Game validation
 
+## Unreal 0.20 · A Cart for Two Towns
+
+Extract the Windows game folder and open **Try Orders.cmd**. Press **F9, 9, O, F** to follow Thomas across the brook during the final 25 seconds of his westbound run. Use **Shift + F9** for the earlier September save and **9, O** to pick a priority. The [guide](../production/Revolutionary/PLAY-WINDOWS.md) covers the four trials and manual delivery.
+
+### Verified in this milestone
+
+- Unreal 5.9 compiled the editor and Windows development package. Data validation finished with zero errors or warnings and nine editor automation cases passed. All 349 original inputs matched both the isolated snapshot and the editor archive, including 55 imported assets. The matching 5.8 editor module compiled separately. The runtime checks used 5.9.
+- The package passed 20 isolated process launches including nine two-slot pairs. Eight more launches restored copies of 16 earlier 0.19 saves with no byte changes. The extracted Windows ZIP contained 60 entries. The read-only [trial reader](../tools/TrialReview.cpp) reopened all eight trial slots from that archive. Both orders slots reached the same account after five food arrived locally and four at Alder Brook.
+- All 66 portable suites passed. The 60,488-check economic test split 36 grain into 14 for the town, 14 for Mill families and eight travel rations. The Mill missed no meals during the run, against nine without orders. A refusal returned the payload and suspended repeat offers. The journal suite passed 21,289 checks with four replays. The inspector passed 435 order checks across 14 fixtures and 251 legacy checks. The release harness passed 28 tests with the Blender kit.
+- [OrdersSeasons](../tools/OrdersSeasons.cpp) passed 81,889 checks with five disk reopens. Isaac Ward received four food in the first year and eleven in the second. Changing priorities after departure preserved the original recipient. Advancing the Council with a loaded cart retained the year credited on arrival. Loading the earlier season removed future inventory and receipts. The previous campaign and route tests passed 1,897 and 790 checks respectively.
+- Four rendered freight checkpoints verified the held book, five food for families, four food on the bridge and an empty return. The [performance record](PERFORMANCE.md) includes all seven runs. The [private Spawn version](SPAWN_STATUS.md) has separate controls and acceptance evidence.
+
+### Limits
+
+Thomas moves to the depot immediately when reserved. His walking pose does not always grip the handles. Arbitrary player positions can overlap freight. The register column headings are slightly offset. The eight-food threshold is checked at departure and local meals continue in transit. A small remainder can make the next delivery inefficient. These are prototype visuals and a local campaign. The full thirteen-colony terrain, historical campaigns, family progression, individual encounters and 5,000-person battles remain unfinished. Orchard Ridge experiments are outside this build.
+
 ## Unreal 0.19 · The First Harvest
 
 In the extracted Windows folder, **Try Harvest.cmd** starts an isolated trial. **Shift + F9** loads May with two food already spent on seed. Press **9**, choose one or three hands, then use **Space** four times to reach September. A full, fed summer produces 12 or 36 food. **F9** resumes a different moment with the first 12 food already rolling toward the depot. Use **9** to check the stores, **F** to watch and **9**, **C** to collect when it arrives. The [player guide](../production/Revolutionary/PLAY-WINDOWS.md) covers the full story, returning food, the earlier trials and the risk of saving over a trial.

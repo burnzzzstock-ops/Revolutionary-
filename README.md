@@ -1,8 +1,10 @@
 # Revolutionary
 
-**Unreal 0.19 · The First Harvest** is a Windows development build. Press **Enter, 9** to survey five fields at Mill Hollow. Pay for a barn at Alder Brook, take your people east and decide who can leave their old work to bring in the harvest. [Player guide](production/Revolutionary/PLAY-WINDOWS.md) · [Validation](docs/VALIDATION.md) · [Performance](docs/PERFORMANCE.md)
+**Unreal 0.20 · A Cart for Two Towns**
 
-In the Windows package, open **Try Harvest.cmd** and press **Shift + F9, 9**. Leave Gideon alone with **1** or send all three hands with **3**. Advance four Council months with **Space**. A fed crew earns 12 or 36 food. Send Thomas with **T** and watch him with **F**. The alternative **F9** save opens on his first delivery.
+Open **Try Orders.cmd** from the extracted Windows development build. Press **F9, 9, O, F** to follow Thomas Voss with four food for Alder Brook. Press **Shift + F9, 9, O** to decide how to divide a whole harvest. Give the next surplus to independent commander Isaac Ward or feed Mill families first. [Player guide](production/Revolutionary/PLAY-WINDOWS.md) · [Validation](docs/VALIDATION.md) · [Performance](docs/PERFORMANCE.md)
+
+The new cart register tracks each destination, fare, ration, refusal and return. Thomas cannot work two jobs while the cart is out. Each Mill delivery goes into the store that feeds households. The field, depot, cart, company and recipient never all own the same food.
 
 ## The village behind the company
 

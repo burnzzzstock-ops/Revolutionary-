@@ -11,6 +11,7 @@
 #include "HAL/PlatformMisc.h"
 
 #include "Characters/FarmTraffic.h"
+#include "GrainConvoy.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -141,6 +142,43 @@ void ARevolutionaryController::DrawMill()
 {
     if(MillPieces.Num() && MillPieces[0]->IsVisible()!=bMillVisible)
         for(auto& Item:MillPieces)Item->SetVisibility(bMillVisible);
+    // The long-distance rig stays alive across both streaming regions.
+    // Its receipt owns the sacks. The farm rig takes over only on field pickup.
+    const auto Freight=rev::convoy::sample(State.contracts,State.farm);
+    if(Freight.visible && FreightPieces.IsEmpty()) {
+        for(int32 I=0;I<9;++I) {
+            const TCHAR* Asset=I==0?TEXT("Handcart_Bed"):I<=2?TEXT("Handcart_Wheel"):TEXT("GrainSack");
+            auto* Part=Piece(TEXT("Cube"),{},0.,{1.,1.,1.},0x926a49,0.,Asset);
+            Part->ComponentTags.Add(I<3?TEXT("FreightRig"):TEXT("FreightLoad"));
+            if(I>2) {
+                const auto Half=Part->GetStaticMesh()->GetBounds().BoxExtent;
+                Part->SetRelativeScale3D(FVector(19./Half.X,15./Half.Y,22./Half.Z));
+            }
+            FreightPieces.Add(Part);
+        }
+    }
+    if(!FreightPieces.IsEmpty()) {
+        const int32 Count=Freight.visible?3+(Freight.cargo+1)/2:0;
+        for(int32 I=0;I<FreightPieces.Num();++I)
+            if(FreightPieces[I]->IsVisible()!=(I<Count))FreightPieces[I]->SetVisibility(I<Count);
+        if(Freight.visible) {
+            const FRotator Facing(Freight.pitch,Freight.yaw,Freight.roll);
+            const FVector Axle=FVector(Freight.axle.x,Freight.axle.y,Freight.height)*100.;
+            FreightPieces[0]->SetWorldLocationAndRotation(Axle,Facing);
+            for(int32 I=1;I<=2;++I) {
+                const auto Center=Axle+Facing.RotateVector(FVector(0.,I==1?-56.3:56.3,39.5));
+                const double Angle=I==1?Freight.leftWheel:Freight.rightWheel;
+                const FRotator Spin(FMath::RadiansToDegrees(Angle),0.,0.);
+                FreightPieces[I]->SetWorldLocationAndRotation(Center,Facing.Quaternion()*Spin.Quaternion());
+            }
+            for(int32 I=3;I<Count;++I) {
+                const int32 Row=(I-3)/2;
+                const double Offset=(Row-.5*((Count-2)/2-1))*45.;
+                const FVector Bag(Offset,I==Count-1 && Count%2==0?0.:I%2?-18.:18.,57.);
+                FreightPieces[I]->SetWorldLocationAndRotation(Axle+Facing.RotateVector(Bag),Facing);
+            }
+        }
+    }
     const bool Returning=State.millBook.carrying();
     int32 Shown=0;
     if(!State.occupied() && (Returning || (rev::mill::extended(State) && State.pack.food>=4))) {

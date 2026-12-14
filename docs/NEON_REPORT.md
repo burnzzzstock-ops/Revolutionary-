@@ -1,4 +1,12 @@
-# Neon work report · Revolutionary 0.19
+# Neon work report · Revolutionary 0.20
+
+## A Cart for Two Towns
+
+Neon reviewed a general simulation question from an empty folder. No private game files were included. It suggested changing demand mid-route, rotating saves while unloading and checking for starvation when two recipients compete.
+
+[OrdersInterface](../production/Revolutionary/Tests/OrdersInterface.cpp) changes the next priority while Isaac Ward's provisions are on the road. It restores saves one tick apart on either side of settlement. [OrdersSeasons](../tools/OrdersSeasons.cpp) follows two real harvests across the New Year and reopens five saves. The carrier obeys an explicit priority with a local food threshold. Giving equal turns to every recipient would conflict with that decision.
+
+The build uses the existing Blender assets and in-game portraits. No additional generated art was needed.
 
 ## The First Harvest
 

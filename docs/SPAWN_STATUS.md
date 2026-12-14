@@ -1,5 +1,13 @@
 # Revolutionary on Spawn
 
+## A Cart for Two Towns · 0.20
+
+Private development revision **5a67d77fb99a5a31265f07f30899b8c1629503ba**. Use **J** to build and plant at Mill Hollow. In September open **O** and choose **1** for families, **2** for town or **G, 3** to choose a commissioned general and offer support. **F** follows Thomas. **P** pauses. **0** ends future freight after the current load. The cart carries at most twelve food. A shortage or a cut route holds the journey. The company and households still compete for the same supplies.
+
+The first isolated player run revealed three underlying village controls in the new register. The second development push hid the base HUD and stopped its pointer handlers while the book is open. The service accepted both source updates. A fresh player repeated all 30 checks on the current revision in 598 simulated seconds with no overlap reports. The extracted archive ran 12 CPU suites, including 91,985 order checks, 26 interface checks and 101 modal checks. Eight snapshots produced with 0.19 logic passed 701,992 offline continuation checks. A returning player's real reconnect is unverified.
+
+The Spawn edition keeps aggregate shipment balances and yearly aid. The per-trip register, council request after delivery, rotating ALDER6 files and Windows trial pairs belong to the native edition. No public release was made.
+
 [Enter the development game](https://www.spawn.co/@burnzzz0/revolutionary-the-founders-band@dev)
 
 The Spawn edition uses its own engine, artwork and saves. Development and public releases stay separate.

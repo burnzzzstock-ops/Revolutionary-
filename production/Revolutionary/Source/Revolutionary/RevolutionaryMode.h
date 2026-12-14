@@ -84,6 +84,13 @@ private:
     bool FollowResident(int32 Civilian);
     bool bOathFrames=false;
     bool bWarFrames=false;
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> FreightPieces;
+    bool bFollowFreight=false, bOrdersFrames=false;
+    void FollowFreight();
+    void PositionFreight();
+    bool TestOrders();
+    bool SetupOrders(int32 Index);
+    bool CheckOrders(int32 Index);
     bool bHarvestFrames=false;
     UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> FarmPieces;
     int32 FarmDisplay=-1;

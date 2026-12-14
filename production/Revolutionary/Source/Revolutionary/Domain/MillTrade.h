@@ -29,6 +29,7 @@ struct State {
     int food = SeedFood, timber = SeedTimber, funds = SeedFunds;
     int trades = 0, returns = 0, loadCount = 0, loadedFood = 0;
     int eaten = 0, hungry = 0, timberMade = 0, fundsMade = 0;
+    int donatedFood = 0;
     bool active() const { return started >= 0; }
     bool carrying() const { return trades > returns; }
     int goodwill() const { return std::clamp(45 + 5 * trades - 2 * hungry, 0, 100); }
@@ -39,12 +40,13 @@ inline bool valid(const State &s, int nativeTicks) {
     if (!s.active())
         return s.started == -1 && s.lastTick == -1 && s.lastTrade == -1 && s.food == SeedFood &&
                s.timber == SeedTimber && s.funds == SeedFunds && !s.trades && !s.returns && !s.loadCount &&
-               !s.loadedFood && !s.eaten && !s.hungry && !s.timberMade && !s.fundsMade;
+               !s.loadedFood && !s.eaten && !s.hungry && !s.timberMade && !s.fundsMade && !s.donatedFood;
     if (s.started > nativeTicks || s.lastTick < s.started || s.lastTick > nativeTicks ||
         s.lastTrade > s.lastTick || s.food < 0 || s.food > FoodCap || s.timber < 0 ||
         s.timber > TimberCap || s.funds < 0 || s.funds > FundsCap || s.trades < 0 || s.returns < 0 ||
         s.returns > s.trades || s.trades - s.returns > 1 || s.loadCount < 0 || s.loadedFood < 0 ||
-        s.eaten < 0 || s.hungry < 0 || s.timberMade < 0 || s.fundsMade < 0)
+        s.eaten < 0 || s.hungry < 0 || s.timberMade < 0 || s.fundsMade < 0 || s.donatedFood < 0 ||
+        s.donatedFood > 324)
         return false;
     const int elapsed = s.lastTick - s.started;
     if (s.trades > 1 + elapsed / Cooldown ||
@@ -57,7 +59,7 @@ inline bool valid(const State &s, int nativeTicks) {
             static_cast<long long>(s.loadCount) * inventory::PackLimit.food ||
         (!s.trades && !s.loadCount))
         return false;
-    return s.food == SeedFood + FoodOffer * s.trades - s.eaten &&
+    return s.food == SeedFood + FoodOffer * s.trades + s.donatedFood - s.eaten &&
            s.timber == SeedTimber + s.timberMade - ReturnTimber * s.trades &&
            s.funds == SeedFunds + s.fundsMade - ReturnFunds * s.trades;
 }
@@ -250,14 +252,25 @@ inline bool home(State &state, Village &v, bool occupied = false) {
     state = s;
     return true;
 }
+inline bool donate(State &state, int amount, int ticks) {
+    if (!state.active() || !valid(state, ticks) || amount <= 0 || amount > FoodCap - state.food ||
+        state.donatedFood > 324 - amount)
+        return false;
+    state.food += amount;
+    state.donatedFood += amount;
+    return true;
+}
 inline std::string encode(const State &s) {
     if (!valid(s, s.active() ? s.lastTick : 0) || !s.active())
         return {};
     std::ostringstream out;
     out.imbue(std::locale::classic());
-    out << "MILL 1 " << s.started << ' ' << s.lastTick << ' ' << s.lastTrade << ' ' << s.food << ' '
-        << s.timber << ' ' << s.funds << ' ' << s.trades << ' ' << s.returns << ' ' << s.loadCount << ' '
-        << s.loadedFood << ' ' << s.eaten << ' ' << s.hungry << ' ' << s.timberMade << ' ' << s.fundsMade;
+    out << "MILL " << (s.donatedFood ? 2 : 1) << ' ' << s.started << ' ' << s.lastTick << ' ' << s.lastTrade
+        << ' ' << s.food << ' ' << s.timber << ' ' << s.funds << ' ' << s.trades << ' ' << s.returns << ' '
+        << s.loadCount << ' ' << s.loadedFood << ' ' << s.eaten << ' ' << s.hungry << ' ' << s.timberMade
+        << ' ' << s.fundsMade;
+    if (s.donatedFood)
+        out << ' ' << s.donatedFood;
     return out.str();
 }
 inline bool decode(const std::string &bytes, State &out, int nativeTicks) {
@@ -278,8 +291,11 @@ inline bool decode(const std::string &bytes, State &out, int nativeTicks) {
     if (!(in >> tag >> version >> s.started >> s.lastTick >> s.lastTrade >> s.food >> s.timber >> s.funds >>
           s.trades >> s.returns >> s.loadCount >> s.loadedFood >> s.eaten >> s.hungry >> s.timberMade >>
           s.fundsMade) ||
-        tag != "MILL" || version != 1 || !valid(s, nativeTicks) || s.lastTick != nativeTicks ||
-        encode(s) != bytes)
+        tag != "MILL" || (version != 1 && version != 2))
+        return false;
+    if (version == 2 && (!(in >> s.donatedFood) || s.donatedFood <= 0))
+        return false;
+    if (!valid(s, nativeTicks) || s.lastTick != nativeTicks || encode(s) != bytes)
         return false;
     out = s;
     return true;

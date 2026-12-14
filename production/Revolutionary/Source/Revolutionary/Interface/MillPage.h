@@ -10,7 +10,7 @@ inline double progress(const Story& s) {
 }
 inline std::string where(const Story& s,bool bookOpen=false) {
     if(s.delay)return "Courier   /   "+count((s.delay+Hz-1)/Hz)+" s";
-    if(s.paused)return bookOpen?"Paused   /   Esc then Space":"Paused   /   Space to resume";
+    if(s.paused)return bookOpen?"Paused   /   Esc then Space":"Paused  /  Space";
     if(s.band.x>=228)return "Mill Hollow";
     if(s.band.x>196)return "Orchard lane";
     if(s.band.x>86)return "Mill Road";
@@ -23,16 +23,18 @@ template<class Art> void strip(Art& a,const Story& s) {
     a.panel({398,y,journey?825.f:s.officer?188.f:369.f,46},0x142c2c);
     a.button({404,y+5,176,36},"8","Mill Road");
     if(!s.officer && s.defense!=Defense::Approaching) {
-        if(journey)a.panel({1223,y,170,46},0x142c2c);
         const std::string label=s.farm.stage==1?"Building":s.farm.cart?"Hauling":s.farm.depot?"Collect":s.farm.bin?"Harvest":"Farm";
-        a.button({journey?1228.f:586.f,y+5,158,36},"9",label);
+        a.button({586.f,y+5,158,36},"9",label);
     }
     if(!journey)return;
-    a.line(598,y+11,226,where(s),16,0xfff8e9,true);
-    a.block({828,y+21,156,4},0x54746a);
-    a.block({828,y+21,float(156*progress(s)),4},0xf3c379);
-    a.block({828+float(156*progress(s))-3,y+16,7,14},0xfff8e9);
-    a.line(1001,y+11,211,s.millBook.carrying()?"12 timber  /  8 funds":count(s.pack.food)+" food carried",16,0xf3c379,true);
+    const float start=s.officer?598.f:760.f;
+    const float meter=s.officer?828.f:918.f;
+    const float span=s.officer?156.f:76.f;
+    a.line(start,y+11,meter-start-4,where(s),16,0xfff8e9,true);
+    a.block({meter,y+21,span,4},0x54746a);
+    a.block({meter,y+21,float(span*progress(s)),4},0xf3c379);
+    a.block({meter+float(span*progress(s))-3,y+16,7,14},0xfff8e9);
+    a.line(1005,y+11,211,s.millBook.carrying()?"12 timber  /  8 funds":count(s.pack.food)+" food carried",16,0xf3c379,true);
 }
 template<class Art> void book(Art& a,const Story& s,const std::string& notice) {
     constexpr unsigned roadPine=0x142c2c, roadPaper=0xf3e6cc, roadGold=0xf3c379, roadWhite=0xfff8e9,

@@ -9,7 +9,7 @@
         if(eol==std::string::npos || eol-start>512)return Status::Invalid;
         manifest=body.substr(start,eol-start);
         if(manifest.compare(0,5,"MILL "))return Status::Invalid;
-        if(manifest.compare(0,7,"MILL 1 "))return Status::Unsupported;
+        if(manifest.compare(0,7,"MILL 1 ") && manifest.compare(0,7,"MILL 2 "))return Status::Unsupported;
         const auto nested=disk::unpack(body.substr(eol+1));
         if(nested.status!=Status::Valid)return nested.status;
         if(nested.generation!=1 || !nested.body.compare(0,start,RoadTag))

@@ -5,6 +5,7 @@
 #include "VillageCastComponent.generated.h"
 
 namespace rev::regionalfarm { struct State; }
+namespace rev::harvestcontract { struct State; }
 class USkeletalMesh;
 class USkeletalMeshComponent;
 class UStaticMeshComponent;
@@ -37,7 +38,7 @@ class UVillageCastComponent final : public UActorComponent {
   public:
     void Prepare();
     void Present(const rev::Village &Village,bool Occupied=false,rev::economy::CartHelp Help={},bool MillOpen=false,double Fraction=1.,
-                 const rev::regionalfarm::State* Farm=nullptr);
+                 const rev::regionalfarm::State* Farm=nullptr, const rev::harvestcontract::State* Contracts=nullptr);
     bool Carrier(int32 Id,rev::Point& At,double& Yaw) const {
         const auto* Person=Figures.Find(Id);
         if(!Person || !Person->bVisibleThisFrame)return false;

@@ -1,8 +1,8 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.19 for Windows
+## Current milestone · Unreal 0.20 for Windows
 
-Alder Brook can now fund one of five Mill Hollow plots. Take the building materials east and pay for a crop with food. Named labor and household hunger determine the yield. The first cart brings grain to the remote depot. Use the company to move it back home. The existing Council decides which months pass.
+The Mill cart now runs under standing orders. One trip can prevent missed meals, send grain to Alder Brook or support a named independent general. Reopen either journal and check who received the food and who paid.
 
 [Player guide](../production/Revolutionary/PLAY-WINDOWS.md) · [Validation](VALIDATION.md) · [Performance](PERFORMANCE.md) · [Spawn](SPAWN_STATUS.md)
 
@@ -10,9 +10,9 @@ Alder Brook can now fund one of five Mill Hollow plots. Take the building materi
 
 **Finish the playable campaign before visual polish.**
 
-1. Give the town, Mill families and a named independent general competing claims on the same food. Let the player set standing priorities. Track cost, interrupted deliveries, refusals, succession and consequences.
-2. Add a branch to the connected road and make a blocked route a local problem that residents and the company can see and resolve. Preserve the officer walk, home recovery and council endings.
-3. Tie this regional economy to the historical campaign. Extend toward seven playable starting communities across all thirteen colonies. Keep the family, leadership and strategic stakes tied to real people and goods.
+1. Build a continuous branch to Orchard Ridge with native officer and company movement on the slopes, a local road closure, paid repairs and independent households. Verify both diverted travel and a reload partway along the new road.
+2. Let the founders' family and trusted companions respond to supply choices over multiple seasons. Keep the commander's decision distinct from the player's request.
+3. Connect these regional stakes to historical campaigns and expand toward seven playable starting communities in the thirteen colonies.
 
 ### Reproduce the site survey
 

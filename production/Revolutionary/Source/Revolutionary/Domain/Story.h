@@ -3,6 +3,7 @@
 #include "Company.h"
 #include "MillTrade.h"
 #include "SeasonFarm.h"
+#include "HarvestContracts.h"
 #include "StoryContent.h"
 #include "CampaignClock.h"
 #include "WarCampaign.h"
@@ -26,6 +27,7 @@ struct Story : Village {
     recovery::State recovery{};
     milltrade::State millBook{};
     regionalfarm::State farm{};
+    harvestcontract::State contracts{};
     int barnSite() const { return farm.stage ? farm.site : 0; }
     bool clearFarmSite() const {
         const auto barn=mill::farmBarn(farm.site);
@@ -41,12 +43,14 @@ struct Story : Village {
 #include "WarJournal.inl"
 #include "MillJournal.inl"
 #include "FarmJournal.inl"
+#include "OrdersJournal.inl"
 
     bool afterWarAction(bool ok) {
         if(ok && warActive())syncWar();
         return ok;
     }
     void tickWar(Defense previous) {
+        if(contracts.active())harvestcontract::advance(contracts,*this);
         if(farm.active() || millBook.active())regionalfarm::advance(farm,millBook,*this,occupied());
         if(!warActive())return;
         syncWar();

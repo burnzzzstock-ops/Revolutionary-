@@ -27,7 +27,7 @@
                 !(destination.x>mill::Bend && destination.y < -6.) &&
                 !(delay && pending.x>mill::Bend && pending.y < -6.)))));
     }
-    std::string save() const {
+    std::string saveFarm() const {
         if(!validFarm())return {};
         const auto road=saveRoad();
         if(!farm.active() || road.empty())return road;
@@ -35,7 +35,7 @@
         if(crop.empty() || crop.size()>512 || crop.find('\n')!=std::string::npos)return {};
         return disk::pack(1,FarmTag+crop+"\n"+road);
     }
-    bool load(const std::string& data) {
+    bool loadFarm(const std::string& data) {
         const auto top=disk::unpack(data);
         if(top.status!=disk::Status::Valid || top.generation!=1)return false;
         if(top.body.compare(0,7,"ALDER5 "))return loadRoad(data);
@@ -44,7 +44,7 @@
         if(splitFarm(top.body,crop,inner)!=disk::Status::Valid ||
            !candidate.loadRoad(disk::pack(1,inner)) ||
            !regionalfarm::decode(crop,candidate.farm,candidate.ticks) ||
-           !candidate.farm.active() || candidate.save()!=data)return false;
+           !candidate.farm.active() || candidate.saveFarm()!=data)return false;
         candidate.message="Mill Hollow farm restored. Press 9 for the field.";
         *this=std::move(candidate);
         return true;

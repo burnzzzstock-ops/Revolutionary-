@@ -19,14 +19,17 @@ try {
         & $compilerPath @options -c "$src/$part.cpp" -o "$out/$name.o"
         if ($LASTEXITCODE) {throw "Compilation failed for $name"}
     }
-    foreach ($name in 'WarReplay','FarmRoutes','TrialReview') {
+    foreach ($name in 'WarReplay','FarmRoutes','OrdersSeasons','TrialReview') {
         if ($name -eq 'TrialReview' -and !$TrialFolder) {continue}
         & $compilerPath @options "$PSScriptRoot/$name.cpp" "$out/Village.o" "$out/StoryDesk.o" "$out/FieldDesk.o" -static -o "$out/$name.exe"
         if ($LASTEXITCODE) {throw "Link failed for $name"}
         if ($name -eq 'TrialReview') {
             $mill=Join-Path $TrialFolder 'MillTrial/Saved/SaveGames'
             $harvest=Join-Path $TrialFolder 'HarvestTrial/Saved/SaveGames'
-            if (Test-Path -LiteralPath $harvest -PathType Container) {
+            $orders=Join-Path $TrialFolder 'OrdersTrial/Saved/SaveGames'
+            if (Test-Path -LiteralPath $orders -PathType Container) {
+                & "$out/$name.exe" $trial (Resolve-Path $mill).Path (Resolve-Path $harvest).Path (Resolve-Path $orders).Path
+            } elseif (Test-Path -LiteralPath $harvest -PathType Container) {
                 & "$out/$name.exe" $trial (Resolve-Path -LiteralPath $mill).Path (Resolve-Path -LiteralPath $harvest).Path
             } elseif (Test-Path -LiteralPath $mill -PathType Container) {
                 & "$out/$name.exe" $trial (Resolve-Path -LiteralPath $mill).Path

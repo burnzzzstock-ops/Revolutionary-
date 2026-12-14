@@ -1,4 +1,4 @@
-#include "Private/Tests/HarvestSmoke.h"
+#include "Private/Tests/OrdersSmoke.h"
 #include "Private/Tests/WarSmoke.h"
 #include "Private/Tests/MillSmoke.h"
 #include <filesystem>
@@ -18,7 +18,7 @@ struct Trial {
     }
 };
 int main(int argc, char **argv) {
-    if (argc < 2 || argc > 4)
+    if (argc < 2 || argc > 5)
         return 1;
     Trial demo{fs::path(argv[1])};
     disk::StoryJournal<Trial> journal(demo);
@@ -54,7 +54,7 @@ int main(int argc, char **argv) {
         std::printf("PASS Mill Road trial. Both slots return one load. Delayed exchange reached x=%.2f.\n",
                     arrival.band.x);
     }
-    if (argc == 4) {
+    if (argc >= 4) {
         Trial harvest{fs::path(argv[3])};
         disk::StoryJournal<Trial> crop(harvest);
         Story home, may;
@@ -73,5 +73,21 @@ int main(int argc, char **argv) {
             return 10;
         std::printf("PASS Harvest trial. Delayed single-hand yield %d, full crew %d, collected %d.\n",
                     may.farm.bin,home.farm.produced,home.farm.collected);
+    }
+    if (argc == 5) {
+        Trial orders{fs::path(argv[4])};
+        disk::StoryJournal<Trial> shipments(orders);
+        Story delivery, later;
+        desk::StoryDesk book, follow;
+        if (!desk::readOrders(shipments, delivery, book) || desk::homeGrain(delivery) != 4 ||
+            delivery.millBook.donatedFood != 5 || shipments.restore(later) != disk::Result::Loaded)
+            return 11;
+        later.step(10 * Hz);
+        follow.reset();
+        if (!follow.key(later, "9") || !follow.key(later, "O") || !desk::watchThomas(later, follow) ||
+            !desk::returningHome(later) || delivery.save() != later.save())
+            return 12;
+        std::printf("PASS Orders trial. Mill received %d, home %d. Following ten seconds later works.\n",
+                    later.millBook.donatedFood, desk::homeGrain(later));
     }
 }
