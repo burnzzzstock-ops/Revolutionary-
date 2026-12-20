@@ -36,6 +36,10 @@ class FTeam {
     }
 public:
     void Reset() { LastTick=LastWagon=-1; Blend=0.; }
+    void SetVisible(bool Show) {
+        for(auto& Pair:Groups)if(auto* Part=Pair.Value.Mesh.Get())
+            if(Part->IsVisible()!=Show)Part->SetVisibility(Show);
+    }
     void Setup(AActor* Stage,UMaterialInterface* Tint) {
         for(auto& Pair:Groups)
             if(auto* Old=Pair.Value.Mesh.Get()) Old->DestroyComponent();

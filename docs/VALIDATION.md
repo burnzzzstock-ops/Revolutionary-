@@ -1,5 +1,30 @@
 # Game validation
 
+## Unreal 0.25 · Birch Road
+
+[Try Birch Road](../production/Revolutionary/PLAY-WINDOWS.md) starts with a fresh roll of six people. For a first run, hide at the log, aim at a guard when the wagon is about 15 metres away, fire, then reload. If you want to stay overhead, fill both spare places before leaving and call another volley when the scouts finish reloading.
+
+### How much does timing matter?
+
+[BirchPlaytest.cpp](../tools/BirchPlaytest.cpp) runs 81 scripted fights in [Test-WarReplay.ps1](../tools/Test-WarReplay.ps1). Everyone takes the same path and hides. The firing signal depends on the wagon distance shown on the HUD. The second and third columns of results allow one extra second after each reload. The last column adds a player who always aims accurately and reloads immediately. All distances are measured on approach.
+
+| Party | Immediate volleys | Delayed volleys | Delayed volleys with officer fire |
+|---|---:|---:|---:|
+| Six | 3 of 9 | 0 of 9 | 9 of 9 |
+| Seven | 7 of 9 | 4 of 9 | 9 of 9 |
+| Eight | 9 of 9 | 9 of 9 | 9 of 9 |
+
+The six-person party captured the wagon using volleys alone at 14, 15 and 16 metres. The other tested distances were 9, 12, 17, 18, 20 and 24 metres. The volunteers need nine seconds to reload. The officer needs four. The tight window for six people is a balance concern, especially for players who stay in command view. These are repeatable simulation outcomes. They do not measure human accuracy or enjoyment.
+
+### Can the village use the cargo?
+
+- All 81 portable test programs passed. [ScoutParty](../production/Revolutionary/Tests/ScoutParty.cpp) checks formation, both trails, wounds and returns. [WagonAmbush](../production/Revolutionary/Tests/WagonAmbush.cpp) passed 4,395 checks and [RaidCargo](../production/Revolutionary/Tests/RaidCargo.cpp) passed 5,692.
+- [BirchInterface](../production/Revolutionary/Tests/BirchInterface.cpp) checked 39 paired restores, mixed bundles, towing, one-time delivery, building a lodge, a second departure, an escaped wagon, officer relief and forced withdrawal. An additional local simulation of controller key presses completed 48 trips with both load types and three party sizes. This bypassed the physical mouse, keyboard and viewport.
+- Unreal 5.9 passed nine editor tests and 30 packaged Windows launches without rendering. The game closed while towing at tick 933. The next process loaded the trip, checked all four changes to village stores and raised the lodge by tick 1,368. Thirteen additional launches restored copies of the 26 previous 0.24 save slots. Their file hashes stayed unchanged.
+- The extracted Windows ZIP matched all 75 original files. The eight older trial profiles and the two fresh launchers were checked separately. The editable project matched all 407 recorded inputs. The Unreal 5.8 compatibility build compiled the same 148 source files in isolation. Only 5.9 was packaged.
+
+See [the rendered checks](PERFORMANCE.md) for the aiming, volley, haul and homecoming views. The test used silent playback. The route and escort are fixed. Art, animation, sound balance and combat feel still need player feedback.
+
 ## Unreal 0.24 · The Long Watch
 
 Open **Try The Long Watch.cmd** for a fresh local profile. Use **P** from the title for the regular profile. [The controls](../production/Revolutionary/PLAY-WINDOWS.md) cover both views, the ferryman's route, the three works and **F6** for village management.

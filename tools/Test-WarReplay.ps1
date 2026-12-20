@@ -20,7 +20,7 @@ try {
         & $compilerPath @options -c "$src/$part.cpp" -o "$out/$name.o"
         if ($LASTEXITCODE) {throw "Compilation failed for $name"}
     }
-    foreach ($name in 'WarReplay','FarmRoutes','OrdersSeasons','RidgeJourney','WatchPlaytest','TrialReview') {
+    foreach ($name in 'WarReplay','FarmRoutes','OrdersSeasons','RidgeJourney','WatchPlaytest','BirchPlaytest','TrialReview') {
         if ($name -eq 'TrialReview' -and !$TrialFolder) {continue}
         & $compilerPath @options "$PSScriptRoot/$name.cpp" "$out/Village.o" "$out/StoryDesk.o" "$out/FieldDesk.o" -static -o "$out/$name.exe"
         if ($LASTEXITCODE) {throw "Link failed for $name"}

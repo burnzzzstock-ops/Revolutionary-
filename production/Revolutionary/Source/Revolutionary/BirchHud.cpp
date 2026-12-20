@@ -1,0 +1,180 @@
+#include "RevolutionaryMode.h"
+#include "Interface/RevolutionaryDeskWidget.h"
+
+void ARevolutionaryController::RaidHud()
+{
+    using namespace rev;
+    constexpr unsigned Pine=0x142921,Deep=0x0e1e1d,Ink=0xf5eed9,Paper=0xece1c4;
+    constexpr unsigned Gold=0xe8ba70,Soft=0xbaccc2,Teal=0x88d6b2,Red=0xff9473;
+    desk::Frame Sheet;
+    auto Box=[&](float X,float Y,float W,float H,unsigned Color) {
+        Sheet.items.push_back({{X,Y,W,H},Color,{},0,false});
+    };
+    auto Line=[&](float X,float Y,float W,const std::string& Text,int Size,unsigned Color,bool Bold=false) {
+        if(!Text.empty())Sheet.items.push_back({{X,Y,W,float(Size+12)},Color,Text,Size,Bold});
+    };
+    auto Face=[&](int Id,float X,float Y,float Width) {
+        if(Id>=1 && Id<=24)Sheet.items.push_back({{X,Y,Width,Width},Ink,{},0,false,Id});
+        else {
+            Box(X,Y,Width,Width,Deep);
+            Line(X+5,Y+5,Width-5,"#"+std::to_string(Id),15,Gold,true);
+        }
+    };
+    const auto N=[](int Amount){return std::to_string(Amount);};
+    if(bSelectParty) {
+        Box(182,54,1236,793,Deep);Box(182,54,1236,5,Gold);
+        Line(230,91,520,"ALDER BROOK     /     SCOUTING ROLL",18,Gold,true);
+        Line(228,129,630,"Birch Road",47,Ink,true);
+        Line(232,202,1130,"A British supply wagon is due on the north track. Who would you trust to go with you?",23,Ink);
+        Line(232,264,525,N(int(Muster.ids.size()))+" / 8   ON THE ROAD",17,Teal,true);
+        for(int Index=0;Index<8;++Index) {
+            const float X=232.f+float(Index/4)*273.f,Y=305.f+(Index%4)*88.f;
+            const auto* Person=Index<int(Muster.ids.size())?State.find(Muster.ids[Index]):nullptr;
+            Box(X,Y,261,75,Person && Person->id==PickScout?0x355847:Pine);
+            if(Person) {
+                Face(Person->id,X+6,Y+6,63);
+                Line(X+80,Y+12,175,Person->name,17,Ink,true);
+                Line(X+80,Y+42,175,Index==0?"Lieutenant":Index==1?"Sergeant":Person->trade,16,Soft);
+            } else Line(X+16,Y+25,225,Index<6?"Scout needed":"Optional place",17,Soft);
+        }
+        const auto* Scout=State.find(PickScout);
+        Box(818,266,541,383,Paper);
+        if(Scout) {
+            const bool Chosen=scouting::contains(Muster,PickScout);
+            Face(Scout->id,844,293,130);
+            Line(998,302,340,Scout->name,24,Deep,true);
+            Line(998,347,333,Scout->trait+"   /   "+Scout->trade,17,Pine,true);
+            Line(998,387,328,N(Scout->health)+" health     "+N(Scout->loyalty)+" loyalty",17,Pine);
+            const auto Quote=scouting::detail::voice(*Scout,false,State.scouts.choice);
+            size_t At=0;
+            for(int Row=0;Row<3 && At<Quote.size();++Row) {
+                size_t Stop=std::min(Quote.size(),At+43);
+                if(Stop<Quote.size()) {
+                    const auto Split=Quote.rfind(' ',Stop);
+                    if(Split!=std::string::npos && Split>At)Stop=Split;
+                }
+                Line(849,448.f+Row*27.f,478,Quote.substr(At,Stop-At),19,Deep);
+                At=Stop+1;
+            }
+            Box(848,562,478,57,0x284d40);
+            Line(867,577,437,Chosen?"E    Leave with the home company":"E    Ask to come along",20,Ink,true);
+        }
+        Line(232,680,1115,State.message,18,Gold,true);
+        Line(232,718,1110,"Pack    "+N(State.pack.food)+" food   /   Departure costs "+N(State.scoutCost())+
+            (State.loot.lodge?" food thanks to the lodge.":" food.   A captured wagon can pay for a scouts' lodge."),18,Ink);
+        Box(228,771,1127,1,0x527363);
+        Line(232,792,1109,"Left / Right    Browse             E    Change roll             Enter    Set out with 6 to 8             Esc    Return",19,Teal,true);
+        Desk->ShowWatch(std::move(Sheet));return;
+    }
+    const auto& Op=State.op;
+    const auto& Fight=Op.fight;
+    const auto& Crew=State.party;
+    const auto* Officer=State.find(State.officer);
+    const auto Here=State.scoutPosition();
+    const bool Captured=Op.captured(),Combat=Op.active(),Hidden=Crew.hidden;
+    const bool Loaded=spoils::loaded(State.loot);
+    const bool Home=inventory::nearby(Here,Depot,3.);
+    const int Hands=State.scoutsHere(Op.wagon,10.);
+    const auto Distance=[&](Point Target){return N(int(std::ceil(march::distance(Here,Target))))+" m";};
+    int32 W=0,H=0;GetViewportSize(W,H);
+    const desk::Fit Fit{float(W),float(H)};
+    const auto Project=[&](Point Pos,double Lift,float& X,float& Y) {
+        FVector2D Screen;
+        if(Fit.scale<=0 || !ProjectWorldLocationToScreen(FVector(Pos.x,Pos.y,Lift)*100.,Screen))return false;
+        X=(float(Screen.X)-Fit.left)/Fit.scale;Y=(float(Screen.Y)-Fit.top)/Fit.scale;
+        return X>33 && X<1567 && Y>142 && Y<721;
+    };
+    bool Targeted=false;
+    if(Combat)for(const auto& Guard:Fight.enemies)if(Guard.alive()) {
+        if(Guard.target==State.officer && Guard.windup)Targeted=true;
+        float X=0,Y=0;
+        if(!Project(Guard.pos,2.1,X,Y))continue;
+        const float Size=Guard.windup?28.f:13.f;
+        Box(X-Size*.5f-1,Y-1,Size+2,6,Deep);Box(X-Size*.5f,Y,Size,4,Guard.windup?Gold:Red);
+    }
+    const bool AtDrop=Captured && inventory::nearby(Here,Op.wagon);
+    const bool Seeking=Op.phase==ambush::Phase::Idle;
+    const bool Returning=Loaded || Op.phase==ambush::Phase::Escaped || Op.phase==ambush::Phase::Defeated;
+    const Point Goal=Returning?Depot:Seeking?Point{5.,-31.}:Op.wagon;
+    const std::string Name=Returning?"Depot":Seeking?"North track":"Wagon";
+    float LabelX=0,LabelY=0;
+    if(Project(Goal,3.3,LabelX,LabelY)) {
+        LabelX=FMath::Clamp(LabelX,114.f,1486.f);
+        Box(LabelX-91,LabelY-20,182,27,Deep);
+        Line(LabelX-79,LabelY-16,165,Name+"   "+Distance(Goal),15,Gold,true);
+    }
+    if(!bScoutMap && Officer && !Returning) {
+        const bool Mark=Combat && skirmish::sight(Fight,Here,WatchAim(),Pitch);
+        const auto Tint=Mark?Red:Ink;
+        Box(798,448,4,4,Tint);
+        for(int Side:{-1,1}) {
+            Box(796+Side*11,449,8,2,Tint);Box(799,446+Side*11,2,8,Tint);
+        }
+        if(Fight.hitFlash)Line(780,478,80,"HIT",20,Gold,true);
+        if(Fight.reload) {
+            Box(738,518,124,6,Pine);
+            Box(738,518,124.f*(1.f-float(Fight.reload)/skirmish::Reload),6,Teal);
+        }
+    }
+    if(Targeted) {
+        Box(648,148,304,44,0x7d3223);Line(671,159,268,"Sidestep! They have a bead.",18,Ink,true);
+    }
+    if(Combat && Fight.hurtFlash){Box(0,0,9,900,0xa74b30);Box(1591,0,9,900,0xa74b30);}
+    Box(25,24,390,93,Pine);Box(25,24,4,93,Gold);
+    if(Officer) {
+        Face(Officer->id,42,36,67);
+        Line(125,39,279,Officer->name,21,Ink,true);
+        Line(125,76,283,N(Officer->health)+" health    "+N(Officer->issuedAmmo)+" rounds"+
+            (ambush::cover(Here)?"    COVER":""),16,Teal,true);
+    } else Line(48,52,350,"Wounded officers   /   Retreat",18,Red,true);
+    Box(445,24,710,93,Deep);
+    const std::string StageName=State.paused?"PAUSED   /   Space to continue":Seeking?"BIRCH ROAD    /    Follow the north trail":
+        Captured?Loaded?"THE RETURN    /    Bring the cargo home":"WAGON CAPTURED    /    Gather the scouts":
+        Combat?Op.revealed?"THE ESCORT IS ALERTED":Hidden?"HIDDEN    /    Wait for the team":"KEEP OUT OF SIGHT":"RETURN TO ALDER BROOK";
+    Line(469,38,661,StageName+(State.slow?"     1/4 speed":""),20,Combat && Op.revealed?Red:Gold,true);
+    std::string Detail=Name+"   "+Distance(Goal)+"     /     ";
+    if(Combat)Detail+=N(skirmish::left(Fight))+" guards    "+(Fight.loaded?"Musket ready":Fight.reload?"Loading":"R to reload")+
+        "     "+(Fight.volleyReload?"Volley in "+N((Fight.volleyReload+19)/20)+"s":"V volley ready");
+    else if(Loaded)Detail=spoils::status(State.loot,Hands);
+    else if(Captured)Detail+=N(Hands)+" hands nearby. Four needed for the entire cart.";
+    else Detail+="F follows the trail. WASD takes over.";
+    Line(469,77,669,Detail,17,Ink);
+    Box(1185,24,390,93,Pine);
+    Line(1203,35,345,N(int(Crew.ids.size()))+" SCOUTS    /    "+(Hidden?"Holding position":"Following"),15,Soft,true);
+    int Index=0;
+    for(int Id:Crew.ids)if(const auto* Scout=State.find(Id)) {
+        const float X=1203+44.f*Index++;
+        Face(Id,X,60,38);Box(X,100,38,5,Deep);
+        Box(X,100,38.f*Scout->health/100.f,5,Scout->health<40?Red:Teal);
+        if(bScoutMap || Id==WatchSpeaker) {
+            float SX=0,SY=0;
+            if(Project(Scout->pos,2.1,SX,SY) && (bScoutMap || (State.ticks<WatchUntil && Id!=State.officer))) {
+                if(Id==WatchSpeaker || Id==State.officer || Scout->health<40) {
+                    Box(SX-72,SY-21,144,22,Deep);Line(SX-66,SY-19,135,Scout->name,14,Scout->health<40?Red:Teal,true);
+                } else Box(SX-5,SY-5,10,5,Teal);
+            }
+        }
+    }
+    std::string Hint;
+    if(!Officer)Hint="The scouts are bringing the wounded home.";
+    else if(Home && (Returning || State.leg==0))Hint="E    Report to the quartermaster once the party is here.";
+    else if(Seeking)Hint="F    Follow the trail to the fallen birch.    Q    Talk to your people.";
+    else if(Captured && AtDrop && !spoils::hauling(State.loot))
+        Hint="1   Timber     2   Food     3   Rounds     4   Trade goods     5   Hitch the wagon     F   Head home with a load";
+    else if(Returning)Hint="F    Follow the trail home. Bring every scout close to the depot, then press E.";
+    else if(Captured)Hint="F    Walk to the wagon. Pick your cargo within three metres.";
+    else if(!Op.revealed)Hint=Hidden?"Let them reach 18 m. Fire or press V to spring the ambush.":
+        "H    Hide the party at a fallen log. Watch the road to the west.";
+    else Hint="Stop all six guards before the wagon gets away. Use the logs for cover.";
+    Box(120,750,1360,72,Pine);Box(120,750,4,72,Gold);
+    const bool Talking=State.ticks<WatchUntil && !WatchLine.empty();
+    const bool Shown=Talking && WatchSpeaker>0;
+    if(Shown)Face(WatchSpeaker,135,757,57);
+    Line(Shown?207:144,757,1249,Hint,18,Gold,true);
+    Line(Shown?207:144,787,1249,Talking?WatchLine:State.message,17,Ink);
+    Box(0,842,1600,58,Deep);
+    Line(28,860,1150,bScoutMap?"Right-click   Move      V   Volley      F   Trail      H   Hide      Q   Talk      Tab   Officer      Z / X   Switch":
+        "F   Trail     H   Hide     Q   Talk     RMB   Aim     LMB   Fire     R   Reload     V   Volley     Tab   Map     Z / X   Officer",16,Ink,true);
+    Line(1155,860,430,"Space   Pause      T   Slow      F5 / F9   Save / Load",16,Soft);
+    Desk->ShowWatch(std::move(Sheet));
+}

@@ -116,7 +116,7 @@ inline const Enemy* sight(const State& s,Point origin,Point aim,double pitchDegr
     }
     return hit;
 }
-inline bool fire(State& s,Village& v,Point aimWorld,double pitchDegrees=0.) {
+inline bool fire(State& s,Village& v,Point aimWorld,double pitchDegrees=0.,bool resolveWatch=true) {
     if(!s.active() || v.paused || !ready(v))return false;
     if(!s.loaded)return refuse(v,s.reload?"Still loading.":"Reload your musket first.");
     auto& officer=*company::serving(v,v.officer);
@@ -132,7 +132,7 @@ inline bool fire(State& s,Village& v,Point aimWorld,double pitchDegrees=0.) {
         s.hitFlash=10;++s.hits;
         v.message="Hit. Reload or call for a volley.";
     } else v.message="Miss. Reload before the next rank closes.";
-    resolve(s,v);
+    if(resolveWatch)resolve(s,v);
     return true;
 }
 

@@ -47,6 +47,19 @@ struct StoryCodec {
     Status decode(const std::string &body, Story &target) const {
         if (body.empty() || body.size() > MaxBody)
             return Status::Invalid;
+        if(body.compare(0,8,"ALDER11 ")==0) {
+            std::array<std::string,4> layers;
+            std::string inner;
+            const auto framing=Story::splitRaid(body,layers,inner);
+            if(framing!=Status::Valid)return framing;
+            Story next;
+            const auto core=decode(inner,next);
+            if(core!=Status::Valid)return core;
+            if(!next.restoreRaid(layers) || next.save()!=pack(1,body))return Status::Invalid;
+            next.message="Birch Road restored.";
+            target=std::move(next);
+            return Status::Valid;
+        }
         if (body.compare(0,8,"ALDER10 ")==0) {
             std::array<std::string,4> layers;
             std::string inner;

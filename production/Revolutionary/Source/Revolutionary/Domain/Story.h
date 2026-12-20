@@ -10,6 +10,9 @@
 #include "Frontier.h"
 #include "Skirmish.h"
 #include "WatchTrail.h"
+#include "ScoutParty.h"
+#include "WagonAmbush.h"
+#include "RaidCargo.h"
 #include "StoryContent.h"
 #include "CampaignClock.h"
 #include "WarCampaign.h"
@@ -57,6 +60,7 @@ struct Story : Village {
 #include "RidgePromise.inl"
 #include "WinterJournal.inl"
 #include "WatchJournal.inl"
+#include "BirchJournal.inl"
 
     bool afterWarAction(bool ok) {
         if(ok && warActive())syncWar();
@@ -239,11 +243,15 @@ struct Story : Village {
                 const auto oldDefense=defense;
                 tickRecovery();shiftAfterTick(oldDefense);tickWar(oldDefense);continue;
             }
+            if(party.active)walkRaidRoute();
+            const auto oldScouts=scouting::capture(party,*this);
             const bool pausedByPlayer=blocked;
             const auto previous=defense;
             blocked=blocked||closed();
             const int signer=reply?roadLeader():0;
-            Village::step(1,ticks%Hz==Hz-1?householdWork():economy::CartHelp{},barnSite());
+            const auto work=ticks%Hz==Hz-1?householdWork():economy::CartHelp{};
+            if(party.active)stepScouting(work,barnSite(),party.ids);
+            else Village::step(1,work,barnSite());
             shiftAfterTick(previous);
             if(reply && roadLeader()!=signer)recallText();
             if(hold) --hold;
@@ -252,6 +260,7 @@ struct Story : Village {
             if(recovery.enabled && !recovery.active() && page==4 && previous==Defense::Approaching && defense==Defense::Lost)
                 beginRecovery(true);
             tickWar(previous);
+            if(party.active)advanceRaid(oldScouts);
             if(watchStarted) {
                 frontier::step(works,*this);
                 if(patrol.active())

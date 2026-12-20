@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.25 integration checkpoint
+
+The party, escort and cargo workstreams own different parts of a single expedition. The integration pass owns the input, clocks, route, return, save framing, rendering and packaged checks. A complete run must demonstrate the roster, surprise, ammunition, wounded handoff, escaped wagon, both load types, a return and a paid lodge. The village keeps operating while its scouts are away.
+
 ## 0.24 integration checkpoint
 
 Three parallel contributors covered patrol combat and sound, village works and landmarks, and companion writing and exploration. The integration pass connected Unreal input, the title, HUD, camera, saves and rendering. The release check compares both outcomes, a mid-reload officer change, an unprotected line, a completed rail and a staffed lookout. The twenty workstreams below describe ongoing production areas.

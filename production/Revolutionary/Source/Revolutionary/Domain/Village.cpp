@@ -437,7 +437,7 @@ void Village::step(int n,economy::CartHelp help,int farmSite) {
 void Village::stepRecovery(int n,bool occupied,economy::CartHelp help,int farmSite) {
     advanceTicks(n,occupied,true,help,farmSite);
 }
-void Village::advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp help,int farmSite) {
+void Village::advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp help,int farmSite,const std::vector<int>* awayIds) {
     if(paused || n<=0) return;
     haul::Manifest manifest{trips,static_cast<haul::Priority>(priority)};
     auto route=haul::bind(*this,manifest);
@@ -505,6 +505,8 @@ void Village::advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp
             }
         } else if(!occupied && ticks%(15*Hz)==0 && town.food>10) {
             for(auto& m:people) if(company::personal(m) && m.health<100) {
+                // The home kitchen cannot treat people still behind the British line.
+                if(awayIds && std::find(awayIds->begin(),awayIds->end(),m.id)!=awayIds->end())continue;
                 --town.food; company::setHealth(*this,m.id,std::min(100,m.health+5)); break;
             }
         }

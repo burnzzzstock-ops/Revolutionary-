@@ -9,6 +9,8 @@ void ARevolutionaryController::FocusWatch()
     FollowTeam(false);
     bWatchRidge=bFollowFreight=bFollowCompany=bFollowBuilders=bFollowWorker=bPatrolCamera=false;
     WatchedCivilian=0;
+    bSelectParty=bScoutMap=false;
+    RaidSound=-1;RaidChatter=0;
     bWatchAim=bSurveyWatch=false;
     WatchSpeaker=0;
     WatchUntil=0;
@@ -31,6 +33,15 @@ rev::Point ARevolutionaryController::WatchAim() const
 void ARevolutionaryController::ReadWatch()
 {
     const auto Key=[this](const FKey& K){return WasInputKeyJustPressed(K);};
+    if(State.party.active || bSelectParty) {ReadRaid();return;}
+    if(Key(EKeys::B) && !bSurveyWatch && State.scoutReady()) {OpenScoutRoll();return;}
+    if(Key(EKeys::L) && State.scoutReady() && State.raided) {
+        WatchUntil=0;
+        if(rev::spoils::construct(State.loot,State)) {
+            State.control(0); Focus={-11.,-4.};Height=7.;Obliquity=1.22;Orbit=-10.;HomeViewZ=1.;
+        }
+        return;
+    }
     auto& Fight=State.patrol;
     bWatchAim=State.officer && IsInputKeyDown(EKeys::RightMouseButton);
     if(Key(EKeys::SpaceBar)) { State.paused=!State.paused; return; }
@@ -143,9 +154,9 @@ void ARevolutionaryController::DrawWatch()
 // cock and forearm together as the officer shoulders or reloads the musket.
 void ARevolutionaryController::PoseWatch()
 {
-    const auto& Fight=State.patrol;
+    const auto& Fight=State.fieldFight();
 #include "WatchRanks.inl"
-    if(!State.officer) {
+    if(!State.officer || (bScoutMap && State.party.active) || bSelectParty) {
         for(auto& Part:WatchWeapon)Part->SetVisibility(false);
         for(auto& Part:WatchFire)Part->SetVisibility(false);
         return;

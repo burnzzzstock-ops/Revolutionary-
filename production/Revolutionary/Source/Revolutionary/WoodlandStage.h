@@ -71,9 +71,22 @@ inline bool Dress(AActor* Stage)
         Poses[int32(Species::Grass)].Emplace(FRotator(0.,verge.range(0,360),0.),
             FVector(X,Y,ridge::height({X,Y})-.02)*100.,FVector(Size));
     }
+    // A strip of tall hardwoods frames the north wagon road. Keep the verge
+    // open where the party enters so that both cameras can see the column.
+    plan::Seed BirchSeed{17750518};
+    for(int32 Index=0;Index<124;++Index) {
+        const double Scale=BirchSeed.range(.72,1.25);
+        Plants.push_back({Index%4==0?Species::Pine:Index%2?Species::Maple:Species::Oak,
+            BirchSeed.range(-56.,31.),BirchSeed.range(-57.,-40.1),-.03,
+            BirchSeed.range(0.,360.),Scale,Scale,Scale});
+    }
     int32 Planted=Poses[int32(Species::Grass)].Num();
     for(const auto& P:Plants) {
         const bool Tree=P.kind==Species::Oak || P.kind==Species::Maple || P.kind==Species::Pine;
+        if(P.x>=-50. && P.x<=32. && P.y>=-40. && P.y<=-30. &&
+           (Tree || std::abs(P.y+35.)<2.8))continue;
+        if(P.x>=-15 && P.x<=-8 && P.y>=-7 && P.y<=-1)continue;
+        if(P.x>=-1 && P.x<9 && P.y< -7 && P.y> -31 && Tree)continue;
         if(ridge::removePlant({P.x,P.y},Tree?3.8:.44))continue;
         const double Ground=P.x>rev::mill::Join?ridge::height({P.x,P.y}):0.;
         ++Planted;

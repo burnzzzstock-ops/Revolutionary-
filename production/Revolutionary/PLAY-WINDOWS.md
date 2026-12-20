@@ -1,10 +1,33 @@
-# Revolutionary 0.24 · The Long Watch
+# Revolutionary 0.25 · Birch Road
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
-Extract the whole game folder and keep its neighboring folders together. Open **Try The Long Watch.cmd** to start on foot as Nathaniel Mercer. This launcher uses its own saves. Press **F5** to save, **F9** for the latest save or **Shift + F9** for the previous one. On the first run you start fresh.
+Extract the whole game folder and keep its neighboring folders together. Open **Try Birch Road.cmd** to take a scouting party north of Alder Brook. **Try The Long Watch.cmd** starts you at the bridge watch. Each launcher has its own save folder and starts fresh the first time. Press **F5** to save, **F9** for the latest save or **Shift + F9** for the previous one.
 
-Opening `Revolutionary.exe` uses your regular campaign saves. At the title press **P** for the watch, **Enter** to begin in the village or **F9** to continue. From the village, close any books and press **F6** to go on watch. Press **F6** again between patrols to return. The village keeps the same people, provisions, injuries and work in progress.
+Opening `Revolutionary.exe` uses your regular campaign saves. At the title press **H** for Birch Road, **P** for the watch, **Enter** to begin in the village or **F9** to continue. From the village, close any books and press **F6** to go on watch. Press **F6** again between patrols to return. The village keeps the same people, provisions, injuries and work in progress.
+
+## Birch Road
+
+**First outing.** The Birch Road launcher opens the scouting roll. From the Long Watch, press **B** between patrols to open it. Keep the suggested six or use **Left / Right** to select a companion and **E** to add or remove them. Both officers and four to six companions must be fit and within 33 metres of the depot. Press **Enter** to spend four food from the company pack and set out.
+
+1. Press **F** to follow the signs north. **WASD** takes over on foot. **Q** talks to a nearby scout. If you decided who gets the ferry parcel, take Daniel Sawyer and talk to him again up by the north road.
+2. Let the scouts gather at the fallen birch. Press **H** to hide and hold position. Look west for a wagon and six guards. Stay close to the logs for cover. Let the escort come within 18 metres while you remain hidden. With the suggested six, try firing when the wagon reads **15 m**.
+3. Press **V** to open with a volley, or hold the right mouse button to aim and left-click to fire. A first shot from hiding calls in the scouts' fire too. Press **R** to reload. **Tab** switches the view and **Z / X** selects the lieutenant or sergeant. Stop all six guards before the wagon escapes east.
+4. Press **F** to approach the captured wagon, or release the hold with **H** and walk up yourself. Stay within three metres and wait for your scouts. Use the number keys to choose what comes home.
+
+| Key | Cargo |
+| --- | --- |
+| **1** | 6 timber |
+| **2** | 6 food |
+| **3** | 24 rounds |
+| **4** | Trade goods worth 5 funds |
+| **5** | Haul all 48 timber, 48 food, 192 rounds and 40 funds with at least four fit scouts. |
+
+Each fit scout within ten metres can take one bundle. Press **1–4** repeatedly to mix loads. Packs travel at 90% of the usual pace. The whole wagon travels at 55% and includes any bundles already chosen.
+
+**Return home.** Press **F** for the trail back. Come within three metres of the depot, bring the wagon within six metres if you took it and let every survivor catch up within nine metres. Press **E** to report back. The village receives the cargo once, along with up to four support if it includes food or two otherwise. You can return empty-handed too.
+
+**Raise the scouts' lodge.** Bring home the wagon or pack **1, 1, 1, 4, 4** on one trip. Before setting out again, press **L** with two idle workers available. The lodge costs 18 timber and 10 funds from town stores. Look for its blue flag west of the depot. Future outings cost one food each.
 
 ## The Long Watch
 
@@ -41,7 +64,7 @@ Press **K** to meet the Sawyer household. The family book connects your promise 
 
 ## A Winter Share
 
-Run **Try A Winter Share.cmd**. Each of the eight story trials starts with a separate pair of saves. Use the digits across the top of the keyboard. Press individual keys in sequence.
+Run **Try A Winter Share.cmd**. Each of the seven saved story trials starts with a separate pair of saves. Use the digits across the top of the keyboard. Press individual keys in sequence.
 
 **Try the late delivery first.** Press **F9**, then **9, O, P**. Your company promised grain to Ruth Bell, then sent surplus home before she received her full share. Nathaniel Mercer went from 81 loyalty to 75. Press **1** to put the Mill first and **F** to follow Thomas Voss. He finishes the trip he is already on. The return and next delivery take about three minutes at normal speed. Reopen **9, O, P** to check the receipt. When Ruth has received at least 11 food since signing, Nathaniel recovers three loyalty.
 
@@ -402,7 +425,7 @@ Choose **Play 4K Ultra.cmd** for 3840 × 2160 with the highest shadow, foliage, 
 
 ## Saves
 
-Version 0.24 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Once you enter the watch, new saves include the parcel, guide, construction, patrol positions, spent cartridges and reload time. Use the same launcher to return to that profile.
+Version 0.25 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Watch saves include the parcel, guide, construction, patrol positions, spent cartridges and reload time. After you leave on Birch Road they also include the scouting party, wagon encounter, cargo and lodge. Use the same launcher to return to that profile.
 
 This build connects Alder Brook to a second trade settlement over one traversable road. It contains one village chapter, six petitions, recovery after losing the crossing and a strategic campaign through independence or Crown victory. You can choose sites for homes, timber yards and one seasonal Mill Hollow farm. The original Alder Brook farms and workshops use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. The Long Watch adds first-person shooting and small patrols. The chapter defense still uses position, morale and supplies to resolve its stages and wounds. Large battles, the wider colonial world and a full family campaign remain in development. Unreal saves are separate from the Godot and OpenGL versions.
 

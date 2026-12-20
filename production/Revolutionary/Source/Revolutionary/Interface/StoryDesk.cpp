@@ -277,7 +277,8 @@ void titlePage(PageArt &a) {
     a.button({115,535,490,62},"Enter","Begin in the village");
     a.line(115,622,498,"F9     Continue a saved chapter",19,white,true);
     a.line(115,668,504,"Shift + F9     Return to the previous save",17,muted);
-    a.button({115,724,490,64},"P","The Long Watch   /   Fight at the bridge");
+    a.button({115,701,490,48},"P","The Long Watch   /   Defend the bridge");
+    a.button({115,758,490,48},"H","Birch Road   /   Ambush the supply wagon");
 }
 
 Text workPlace(const Story& s) {
@@ -1021,9 +1022,10 @@ bool StoryDesk::key(Story &s, const Text &k) {
         return true;
     }
     if (atTitle()) {
-        if (k == "P") {
+        if (k == "P" || k == "H") {
             s.enableRecovery();
             reset();
+            birchRequested=k=="H";
             return s.switchWatch();
         }
         if (k == "Enter") {

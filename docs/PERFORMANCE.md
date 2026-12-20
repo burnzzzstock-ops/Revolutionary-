@@ -1,5 +1,20 @@
 # Measured game performance
 
+## Unreal 0.25 · Birch Road
+
+The packaged Unreal 5.9 Windows Development game rendered four scripted checkpoints offscreen at 1280 × 720. D3D12 used the integrated AMD Radeon Graphics adapter and driver 25.10.36. Each view recorded 96 frames after warm-up at 100% screen percentage with medium shadows, textures and foliage, low effects, temporal anti-aliasing and no sound. The input manifest SHA-256 is c438c7d97f6ffa132c06107385fd8baedf144d1d78a161816c721b107eee663c.
+
+| View | Mean FPS | Median ms | 95th percentile ms | 99th percentile ms |
+|---|---:|---:|---:|---:|
+| Officer aiming from cover | 5.14 | 194.883 | 203.890 | 208.240 |
+| Opening volley from above | 7.78 | 128.684 | 132.749 | 134.357 |
+| Wagon on the return trail | 7.63 | 131.665 | 136.221 | 137.127 |
+| Lodge at the depot | 9.12 | 110.240 | 114.223 | 115.608 |
+
+**The integrated adapter is too slow for real-time combat at these settings.** The RTX 5090 was busy with another job and had less than 1 GB of free video memory. This build has no measured 1440p or 4K result on the dedicated card. Use [Measure-Village.ps1](../production/Revolutionary/Tools/Release/Measure-Village.ps1) with **-Journey Birch -Height 1440** and then **-Journey Birch -Height 2160** in separate output directories when the card is free.
+
+All four state checks passed. The reticle lined up with an escort, the opening shot triggered four scouts to fire, the tow reached the turn and the blue flag appeared on the lodge after delivery. The return image shows scouts overlapping the wagon and horses at the turn. The musket grips, smoke and fallen log clearance also need work.
+
 ## Unreal 0.24 · The Long Watch
 
 Four views rendered in the packaged Unreal 5.9 Windows Development game using the integrated AMD Radeon Graphics adapter, D3D12 driver 25.10.36, 1280 × 720 offscreen at 100% screen percentage with medium shadows, textures and foliage, TAA and no sound. The game logged 96 samples per view after warm-up. The camera checked a scripted encounter with fixed simulation checkpoints. The source input manifest SHA-256 is 36d912fa8c8aeb1b39ccffbbe5c873d9bb24b8400227538c10789914fefa5742.

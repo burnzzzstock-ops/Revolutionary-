@@ -16,7 +16,7 @@ bool watchOfficer(Role rank) {
     return true;
 }
 bool switchWatch() {
-    if(patrol.active() || defense==Defense::Approaching || occupied() || recovery.active() ||
+    if(party.active || patrol.active() || defense==Defense::Approaching || occupied() || recovery.active() ||
        (!onWatch && (away() || band.x>75.))) {
         message="Finish the current action and bring the company back to Alder Brook.";
         return false;
@@ -62,7 +62,7 @@ bool readWatch(const std::array<std::string,4>& layers) {
         trail::decode(scouts,*this,layers[2]) && skirmish::load(patrol,*this,layers[3]) &&
         (!patrol.active() || onWatch) && (!onWatch || (defense!=Defense::Approaching && !occupied()));
 }
-std::string save() const {
+std::string saveWatch() const {
     const auto base=saveWinter();
     if(!watchStarted || base.empty())return base;
     std::string body="ALDER10 WATCH-1\n";
@@ -70,7 +70,7 @@ std::string save() const {
         body+=std::to_string(part.size())+"\n"+part;
     return disk::pack(1,body+base);
 }
-bool load(const std::string& data) {
+bool loadWatch(const std::string& data) {
     const auto record=disk::unpack(data);
     if(record.status!=disk::Status::Valid || record.generation!=1)return false;
     if(record.body.compare(0,8,"ALDER10 "))return loadWinter(data);
@@ -78,7 +78,7 @@ bool load(const std::string& data) {
     std::string core;
     Story next;
     if(unpackWatch(record.body,layers,core)!=disk::Status::Valid || !next.loadWinter(disk::pack(1,core)) ||
-       !next.readWatch(layers) || next.save()!=data)return false;
+       !next.readWatch(layers) || next.saveWatch()!=data)return false;
     next.message="Long Watch restored.";
     *this=std::move(next);
     return true;

@@ -41,7 +41,7 @@ class UVillageCastComponent final : public UActorComponent {
     void Prepare();
     void Present(const rev::Village &Village,bool Occupied=false,rev::economy::CartHelp Help={},bool MillOpen=false,double Fraction=1.,
                  const rev::regionalfarm::State* Farm=nullptr, const rev::harvestcontract::State* Contracts=nullptr,
-                 const rev::orchardeconomy::State* Ridge=nullptr,const rev::skirmish::State* Patrol=nullptr);
+                 const rev::orchardeconomy::State* Ridge=nullptr,const rev::skirmish::State* Patrol=nullptr,bool Ambush=false,bool ShowOfficer=false);
     bool Carrier(int32 Id,rev::Point& At,double& Yaw) const {
         const auto* Person=Figures.Find(Id);
         if(!Person || !Person->bVisibleThisFrame)return false;

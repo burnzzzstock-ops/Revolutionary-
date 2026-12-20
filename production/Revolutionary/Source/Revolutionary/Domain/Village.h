@@ -133,6 +133,9 @@ struct Village {
     bool council(Policy policy);
     bool defend();
     void step(int n=1, economy::CartHelp help={},int farmSite=0); // simulation ticks, pause respected. caller clocks slow motion
+    void stepScouting(economy::CartHelp help,int farmSite,const std::vector<int>& awayIds) {
+        advanceTicks(1,false,false,help,farmSite,&awayIds);
+    }
     void stepRecovery(int n,bool occupied, economy::CartHelp help={},int farmSite=0); // Same movement/general clocks; no remote pickup.
     Point wagonPosition() const;
     int alliedReady() const;
@@ -154,7 +157,7 @@ private:
     std::vector<int> workPresence(int arrivalTicks=0) const;
     void advanceResidents();
     void advanceHouse();
-    void advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp help,int farmSite=0);
+    void advanceTicks(int n,bool occupied,bool recovering,economy::CartHelp help,int farmSite=0,const std::vector<int>* awayIds=nullptr);
     std::string saveLayout(bool legacy) const; // Canonical v1 comparison during migration only.
 };
 }

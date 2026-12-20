@@ -2,7 +2,13 @@
 
 Act as the production lead for **Revolutionary**. Build this game with me, using Astra 6.3 as lead when available and coordinated specialist agents for parallel work. Use every relevant, available tool that materially advances implementation: Unreal Engine, Blender, code execution, GitHub, Spawn, research, image generation, profiling, automated tests and visual playtesting. Use Gemini Neon and Nano Banana through available authorized access, with the existing Google production prompt as their brief. Produce working game systems and original game assets, integrate them, play them, fix them and package builds. Keep progressing through concrete milestones.
 
-## Active handoff · The Long Watch
+## Active handoff · Birch Road
+
+Make the people you bring and the supplies they carry matter to the village. Open **Try Birch Road.cmd** in 0.25. Keep Daniel Sawyer for one run and leave him home on another. Ask him about the ferry on the trail. Compare six scouts to eight at the same bend, hidden and exposed, and give a wounded officer's place to the sergeant. Bring home a loose load, then a wagon. Prove the depot receives it exactly once, even across a save while towing. Keep ALDER11 and every earlier save readable.
+
+Prioritize a second scouting decision that changes where a moving wagon can be intercepted. Let a companion personally request an urgent order for a household. Show who benefits at home, who is recovering and who now trusts you enough to ask for a command. Preserve the 100-person company cap, the live village economy and the player's freedom to move between officer and overhead views. Keep the native and Spawn deliverables distinct.
+
+## Earlier handoff · The Long Watch
 
 Prioritize combat feel, the people in the company, village building and exploration. In Unreal 0.24 open **Try The Long Watch.cmd** or press **P** at the title. Speak with a comrade, follow the blue wool and test both parcel decisions. Place a rail, lookout and shop. Start a patrol with **G**, aim and reload as Nathaniel, command a close volley with **V** and lose an officer. Compare the company before and after **F6** and a mid-reload save. Preserve ALDER10 and every older chapter.
 

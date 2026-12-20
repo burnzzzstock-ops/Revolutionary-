@@ -47,7 +47,7 @@
             const double Raised=Regular.flash?1.:Regular.windup?
                 FMath::Clamp((rev::skirmish::Windup+1.-Regular.windup)/7.,.15,1.):0.;
             const rev::Point Mark=Regular.windup || Regular.flash?Regular.aim:
-                rev::Point{Regular.pos.x-1.,Regular.pos.y};
+                rev::Point{Regular.pos.x+(State.party.active?1.:-1.),Regular.pos.y};
             RankMusket(Regular.pos,Mark,Raised,Regular.flash,true);
         }
     }
@@ -55,9 +55,9 @@
     const auto* Commander=State.find(State.officer);
     for(const auto& Militia:State.people)
     {
-        if(Militia.id==State.officer || !rev::skirmish::fit(Militia))continue;
+        if((Militia.id==State.officer && !bScoutMap) || !rev::skirmish::fit(Militia))continue;
         const bool FiringParty=FrontRank && Shooters<6 && !rev::company::fieldOffice(Militia.role) &&
-            (Militia.issuedAmmo || Fight.volleyFlash) && rev::inventory::nearby(Militia.pos,State.band,9.) &&
+            (Militia.issuedAmmo || Fight.volleyFlash) && (State.party.active?rev::scouting::contains(State.party,Militia.id):rev::inventory::nearby(Militia.pos,State.band,9.)) &&
             (!Commander || rev::inventory::nearby(Militia.pos,Commander->pos,15.)) &&
             rev::inventory::nearby(Militia.pos,FrontRank->pos,Fight.volleyFlash?46.:36.);
         if(FiringParty)++Shooters;

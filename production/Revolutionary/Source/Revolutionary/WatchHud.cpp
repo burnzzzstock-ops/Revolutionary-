@@ -7,6 +7,7 @@
 // Compass positions use this frame's camera even during a paused order.
 void ARevolutionaryController::WatchHud()
 {
+    if(State.party.active || bSelectParty) { RaidHud();return; }
     using namespace rev;
     using namespace rev::desk;
     constexpr unsigned Pine=0x142824,Deep=0x0e1c1c,Ink=0xf5efdb,Gold=0xf3c779;
@@ -137,7 +138,8 @@ void ARevolutionaryController::WatchHud()
             "Scout the blue markers, prepare the west bank or press G to fight.",15,Ink);
     }
     const bool Speaking=WatchUntil>State.ticks && !WatchLine.empty() && !bSurveyWatch;
-    const std::string Prompt=bSurveyWatch?frontier::problem(State.works,State,WatchPlan):
+    const bool Home=State.loot.delivered && !State.loot.lodge && !Battle && !bSurveyWatch;
+    const std::string Prompt=Home?"L   Build a scouts' lodge with 18 timber and 10 funds from the haul.     B   Lead another outing.":bSurveyWatch?frontier::problem(State.works,State,WatchPlan):
         Officer?trail::hint(State.scouts,State,State.watchPhase()):"Right-click to order the company. C rallies them at the bank. Tab takes the field.";
     Box(150,748,1300,78,Pine);Box(150,748,4,78,Speaking?Teal:Gold);
     const bool Face=Speaking && WatchSpeaker>0 && WatchSpeaker<=24;
@@ -148,7 +150,7 @@ void ARevolutionaryController::WatchHud()
     Box(0,842,1600,58,Deep);
     const std::string Keys=bSurveyWatch?"1   Rails      2   Lookout      3   Cartridge shop      R   Rotate      Enter   Place      Esc   Cancel":
         Battle?(Officer?"LMB   Fire      RMB   Aim      R   Reload      V   Volley      E   Help      Tab   Command":"Right-click   Move      V   Volley      Z / X   Officers      Tab   Enter ranks"):
-        "E   Inspect      Q   Talk      1 / 2 / 3   Build      G   Fight      Tab   Switch view      F6   Village";
+        "B   Scout      E   Inspect     Q   Talk     1 / 2 / 3   Build     G   Fight     Tab   View     F6   Village";
     Line(32,859,1012,Keys,18,Ink,true);
     Line(1050,860,536,"WASD   Move     Space   Pause     T   Slow     F5 / F9   Save / Load",16,Soft);
     Desk->ShowWatch(std::move(Page));

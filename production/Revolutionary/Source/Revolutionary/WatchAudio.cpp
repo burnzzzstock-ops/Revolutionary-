@@ -4,11 +4,13 @@
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundWaveProcedural.h"
+#include <cmath>
 
 namespace
 {
     constexpr int32 Rate=24000;
-    enum class ECue { Musket, Volley, Redcoat, Paper, Ramrod, Lock, Impact };
+    enum class ECue { Musket, Volley, Redcoat, Paper, Ramrod, Lock, Impact,
+                      Hooves, Axle, Birds, Leaves, Loading, Unload };
 
     // Original mono effects. Each report has its own pressure pulse, filtered
     // powder crack and low, diffuse returns from the tree line. Only a small
@@ -22,7 +24,7 @@ namespace
             FRandomStream Noise(1775+int32(Cue)*319);
             const bool Report=Cue==ECue::Musket || Cue==ECue::Volley || Cue==ECue::Redcoat;
             TArray<float> Mix;
-            Mix.SetNumZeroed(Report?Rate*6/5:Rate/2);
+            Mix.SetNumZeroed(Report?Rate*6/5:Cue>=ECue::Birds?Rate:Rate/2);
             const auto White=[&](){return 2.f*Noise.FRand()-1.f;};
             const auto Knock=[&](float Start,float Level,float Tone,float Decay)
             {
@@ -36,7 +38,70 @@ namespace
                     Level*=Decay;
                 }
             };
-            if(Report)
+            // Frequency glides and short, softened attacks distinguish the
+            // wooden axle, the birds above the road and the depot bell.
+            const auto Glide=[&](float Start,float Duration,float Level,float Low,float High,float Bend)
+            {
+                float Phase=0;
+                const int32 First=int32(Start*Rate),Count=int32(Duration*Rate);
+                for(int32 N=0;N<Count && N+First<Mix.Num();++N)
+                {
+                    const float T=float(N)/Count;
+                    const float Arc=FMath::Sin(UE_PI*T);
+                    Phase+=2.f*UE_PI*(Low+(High-Low)*T+Bend*Arc)/Rate;
+                    Mix[N+First]+=Level*Arc*Arc*(FMath::Sin(Phase)+.18f*FMath::Sin(2.f*Phase));
+                }
+            };
+            if(Cue==ECue::Hooves)
+            {
+                Knock(0,.68f,108,.9982f);
+                Knock(.014f,.31f,415,.993f);
+                Knock(.153f,.49f,146,.998f);
+                Knock(.172f,.21f,510,.992f);
+            }
+            else if(Cue==ECue::Axle)
+            {
+                Knock(.016f,.28f,84,.9991f);
+                Glide(0,.28f,.13f,262,167,54);
+                Glide(.095f,.26f,.052f,542,331,-33);
+                Knock(.263f,.19f,221,.998f);
+            }
+            else if(Cue==ECue::Birds)
+            {
+                Glide(.014f,.117f,.12f,2260,3120,350);
+                Glide(.171f,.21f,.09f,3080,2040,390);
+                Glide(.59f,.121f,.055f,2140,2880,620);
+            }
+            else if(Cue==ECue::Leaves)
+            {
+                float Wind=0,Leaf=0;
+                for(int32 N=0;N<Mix.Num();++N)
+                {
+                    const float T=float(N)/Rate;
+                    Leaf+=.51f*(White()-Leaf);
+                    Wind+=.19f*(Leaf-Wind);
+                    Mix[N]=.14f*(Leaf-Wind)*FMath::Sin(UE_PI*T)*(.6f+.4f*FMath::Sin(33.f*T));
+                }
+            }
+            else if(Cue==ECue::Loading)
+            {
+                Knock(.011f,.58f,138,.9985f);
+                Knock(.076f,.39f,222,.997f);
+                Knock(.22f,.32f,1170,.996f);
+                Knock(.249f,.26f,1830,.995f);
+            }
+            else if(Cue==ECue::Unload)
+            {
+                Knock(.01f,.62f,104,.9989f);
+                Knock(.18f,.45f,178,.9986f);
+                for(int32 N=Rate/4;N<Rate;++N)
+                {
+                    const float T=float(N-Rate/4)/Rate;
+                    Mix[N]+=.23f*FMath::Exp(-6.2f*T)*
+                        (FMath::Sin(2.f*UE_PI*735.f*T)+.32f*FMath::Sin(2.f*UE_PI*1610.f*T));
+                }
+            }
+            else if(Report)
             {
                 const bool Far=Cue==ECue::Redcoat;
                 if(Cue==ECue::Musket)Knock(0,.36f,1730,.982f);
@@ -109,7 +174,9 @@ namespace
     {
         static const FWatchSound Sounds[]={
             FWatchSound(ECue::Musket),FWatchSound(ECue::Volley),FWatchSound(ECue::Redcoat),
-            FWatchSound(ECue::Paper),FWatchSound(ECue::Ramrod),FWatchSound(ECue::Lock),FWatchSound(ECue::Impact)};
+            FWatchSound(ECue::Paper),FWatchSound(ECue::Ramrod),FWatchSound(ECue::Lock),FWatchSound(ECue::Impact),
+            FWatchSound(ECue::Hooves),FWatchSound(ECue::Axle),FWatchSound(ECue::Birds),
+            FWatchSound(ECue::Leaves),FWatchSound(ECue::Loading),FWatchSound(ECue::Unload)};
         const auto& PCM=Sounds[int32(Cue)].PCM;
         auto* Wave=NewObject<USoundWaveProcedural>();
         Wave->SetSampleRate(Rate);
@@ -122,9 +189,11 @@ namespace
         {
             auto* Placement=NewObject<USoundAttenuation>();
             Placement->Attenuation.bSpatialize=true;
-            Placement->Attenuation.AttenuationShapeExtents=FVector(1200,0,0);
-            Placement->Attenuation.FalloffDistance=12000.f;
-            Played=UGameplayStatics::SpawnSoundAtLocation(Context,Wave,FVector(At->x*100.,At->y*100.,148.),
+            const bool Nearby=Cue>=ECue::Hooves;
+            Placement->Attenuation.AttenuationShapeExtents=FVector(Nearby?650.:1200.,0,0);
+            Placement->Attenuation.FalloffDistance=Nearby?4600.f:12000.f;
+            const double Z=Cue==ECue::Birds?540.:Cue==ECue::Hooves?18.:148.;
+            Played=UGameplayStatics::SpawnSoundAtLocation(Context,Wave,FVector(At->x*100.,At->y*100.,Z),
                 FRotator::ZeroRotator,Gain,Pitch,0.f,Placement);
         }
         else Played=UGameplayStatics::SpawnSound2D(Context,Wave,Gain,Pitch);
@@ -136,8 +205,52 @@ namespace
 
 void ARevolutionaryController::WatchAudio()
 {
-    if(!State.onWatch || !GEngine || !GEngine->UseSound()){HeardTick=-1;return;}
-    const auto& Fight=State.patrol;
+    if(!State.onWatch || !GEngine || !GEngine->UseSound()){HeardTick=RaidSound=-1;return;}
+    // The encounter clock stops at capture. Use chapter time for the tow and
+    // listen for changes in the manifest even between simulation ticks.
+    const bool Towing=rev::spoils::hauling(State.loot);
+    const int32 Cargo=Towing?rev::spoils::Scouts+1:
+        rev::spoils::loaded(State.loot)?rev::spoils::used(State.loot):0;
+    const int32 Now=State.ticks;
+    if(!State.paused && RaidSound>=0 && RaidSound<=Now)
+    {
+        if(Cargo>HeardCargo)
+            PlayCue(this,ECue::Loading,.44f,.92f+.018f*Cargo,&State.op.wagon);
+        if(HeardCargo && State.loot.delivered)
+            PlayCue(this,ECue::Unload,.46f,1.f,&rev::Depot);
+        if(State.party.active && Now>RaidSound)
+        {
+            FRandomStream Variation(Now);
+            const auto PitchShift=[&](){return .89f+.22f*Variation.FRand();};
+            const auto Crossed=[&](int32 Period){return Now/Period!=RaidSound/Period;};
+            // Begin a short pair of beats at the current team location.
+            // Never replay a backlog of missed steps after a frame hitch.
+            if(State.op.active() || (Towing && !rev::inventory::nearby(State.tow,HeardTow,.01)))
+            {
+                const auto Cart=Towing?State.tow:State.op.wagon;
+                const double Heading=Towing?State.towYaw*.017453292519943295:0.;
+                const rev::Point TeamAt{Cart.x+2.6*std::cos(Heading),Cart.y+2.6*std::sin(Heading)};
+                const bool Bolting=!Towing && State.op.revealed;
+                if(Crossed(Bolting?7:9))
+                    PlayCue(this,ECue::Hooves,Bolting?.37f:.29f,PitchShift(),&TeamAt);
+                if(Crossed(31) && Variation.FRand()>.23f)
+                    PlayCue(this,ECue::Axle,.33f,PitchShift(),&Cart);
+            }
+            const auto Here=State.scoutPosition();
+            if(Here.y< -16. && !(State.op.active() && State.op.revealed))
+            {
+                const rev::Point Trees{Here.x+32.*Variation.FRand()-16.,Here.y-3.-9.*Variation.FRand()};
+                if(Crossed(139) && Variation.FRand()>.32f)
+                    PlayCue(this,ECue::Birds,.21f,PitchShift(),&Trees);
+                if(Crossed(59) && Variation.FRand()>.4f)
+                    PlayCue(this,ECue::Leaves,.32f,PitchShift(),&Trees);
+            }
+        }
+    }
+    HeardTow=State.tow;
+    HeardCargo=Cargo;
+    RaidSound=Now;
+    const auto& Fight=State.fieldFight();
     const bool Rewound=HeardTick<0 || HeardWave!=Fight.round || HeardTick>Fight.elapsed;
     const bool Audible=!Rewound && !State.paused;
     if(Audible)
@@ -148,7 +261,10 @@ void ARevolutionaryController::WatchAudio()
             if(Fight.hitFlash)PlayCue(this,ECue::Impact,.52f);
         }
         if(Fight.volleyShots>HeardVolley && Fight.volleyFlash)
-            PlayCue(this,ECue::Volley,.89f,.98f+.012f*(Fight.elapsed%5),&State.band);
+        {
+            const auto Origin=State.party.active?State.scoutPosition():State.band;
+            PlayCue(this,ECue::Volley,.89f,.98f+.012f*(Fight.elapsed%5),&Origin);
+        }
         if(Fight.wounded>HeardWound)
             PlayCue(this,ECue::Impact,Fight.hurtFlash?.83f:.34f,.87f);
         if(Fight.reload>HeardReload)PlayCue(this,ECue::Paper,.53f);

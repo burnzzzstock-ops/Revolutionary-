@@ -1,5 +1,16 @@
 # Revolutionary
 
+**Unreal 0.25 · Birch Road**
+
+Open **Try Birch Road.cmd** in the Windows beta or press **H** at the title. Nathaniel Mercer and Isaac Ward need four to six volunteers for an ambush. The village needs the timber on the wagon. Whether it gets there depends on who comes back.
+
+- Press **Enter** to take the suggested six, then **F** to follow the trail. Use **WASD** to take over. **Q** lets you hear from the people beside you.
+- When everyone reaches the fallen birch, press **H** and watch west. With the suggested six, wait until the wagon reads about 15 metres. Shoot or press **V** to give the signal. Press **R** to reload. **Tab** switches between command and your officer. If you prefer commanding from above, take eight scouts and press **V** again when the volley is ready.
+- Once the escort is down, press **F** to approach the wagon and let the scouts catch up. Use **5** to hitch it or **1** through **4** to share out pack loads. Follow **F** home. Press **E** at the depot and **L** to raise a scouts' lodge if you brought enough timber and trade goods.
+- In an existing Long Watch, **B** opens the same roll between fights. **F6** returns to village management between expeditions.
+
+[Field controls](production/Revolutionary/PLAY-WINDOWS.md) · [Test results](docs/VALIDATION.md) · [Render checks](docs/PERFORMANCE.md)
+
 **Unreal 0.24 · The Long Watch**
 
 Open **Try The Long Watch.cmd** in the Windows beta, or press **P** at the title. Ask Isaac Ward what he saw at the wheel. Follow the blue wool, decide who needs the food and prepare the village before a British patrol reaches the bridge. Your company remembers the wounds, the ammunition you spent and who kept the parcel.

@@ -1,6 +1,12 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.24 for Windows
+## Current milestone · Unreal 0.25 for Windows
+
+Birch Road takes six to eight people away from the company. The player can follow the signs or lead the group on foot, hold at a log, let the guards pass, spring the ambush or retreat. The family's cut of the haul reaches the village economy only on delivery. The scouts' lodge uses those goods to lower the cost of subsequent outings.
+
+**Next field work.** Give scouts more than one road to report on. Let a familiar scout tell you which wagon is guarded and why a particular family needs that load. Keep the return uncertain, with cover, a broken wheel or pursuers forcing a choice between getting home quickly and returning with a heavy load. Revisit the hands on the muskets and animate people actually loading the wagon. Verify more than one trip with the same party and a named wound at home.
+
+## Earlier milestone · Unreal 0.24 for Windows
 
 The Long Watch puts a playable action encounter in the current Alder Brook village. A lieutenant and sergeant lead the same company you manage at home. Six nearby people give different accounts of a damaged cart. A food parcel can help the ferry household or treat somebody on the line. A player can walk the trail, place a rail, post a lookout, run a cartridge shop, switch officers, aim, reload and call for a volley. The watch can repeat with larger patrols.
 

@@ -1,4 +1,4 @@
-"""Assemble seven saved trials and a fresh Long Watch from a verified Windows build.
+"""Assemble seven saved trials plus fresh Long Watch and Birch Road profiles.
 
 Use only Test-Workforce.ps1 output from the matching package. The smoke journals
 are disposable. Test-WarReplay.ps1 exercises both generations after extraction.
@@ -22,7 +22,10 @@ TRIALS = {
     "Winter": ("A Winter Share", "Winter", (8, 9)),
 }
 PROJECT = Path(__file__).resolve().parents[1] / "production/Revolutionary"
-WATCH = "Try The Long Watch.cmd"
+FRESH = {
+    "Try The Long Watch.cmd": ("LongWatch", "LongWatchTrial"),
+    "Try Birch Road.cmd": ("BirchRun", "BirchTrial"),
+}
 
 
 def require(ok, message):
@@ -57,10 +60,10 @@ def verify_build(build):
 
 
 def verify_smokes(results, run):
-    # Two stage checks plus thirteen cross-process save and restore pairs.
-    # Patrol proves the new journal works but never seeds the player's watch.
+    # Two stage checks plus fourteen cross-process save and restore pairs.
+    # Patrol and Birch journals exercise saves without seeding player profiles.
     checks = {"VillageSmoke": "SMOKE_PASS", "VillageCastSmoke": "CAST_PASS"}
-    for mode in (*TRIALS, "Patrol", "Yard", "Call", "Residents", "Home", "Work"):
+    for mode in (*TRIALS, "Patrol", "Birch", "Yard", "Call", "Residents", "Home", "Work"):
         marker = "SHIFT" if mode == "Work" else mode.upper()
         for action in ("Save", "Restore"):
             checks[f"{mode}{action}={run.lower()}"] = f"{marker}_{action.upper()}_PASS"
@@ -97,12 +100,16 @@ def assemble(build, results, target):
     template = (release / "Play 1440p.cmd").read_text(encoding="ascii")
     require(template.count(" -d3d12") == 1 and template.count('start ""') == 1,
             "Unexpected launcher template")
-    watch = (release / WATCH).read_text(encoding="ascii")
-    require(watch == template.replace(" -d3d12", ' -LongWatch -UserDir="%~dp0LongWatchTrial" -d3d12'),
-            "Long Watch launcher must use the 1440p preset and an isolated profile")
+    fresh_scripts = {}
+    for name, (flag, profile) in FRESH.items():
+        script = (release / name).read_text(encoding="ascii")
+        require(script == template.replace(" -d3d12", f' -{flag} -UserDir="%~dp0{profile}" -d3d12'),
+                f"{name} must use the 1440p preset and an isolated profile")
+        fresh_scripts[name] = script
     shutil.copytree(game, target)
     shutil.copyfile(PROJECT / "PLAY-WINDOWS.md", target / "PLAY.md")
-    (target / WATCH).write_text(watch, encoding="ascii", newline="\r\n")
+    for name, script in fresh_scripts.items():
+        (target / name).write_text(script, encoding="ascii", newline="\r\n")
     for preset in ("1440p", "4K", "4K Ultra"):
         name = f"Play {preset}.cmd"
         shutil.copyfile(release / name, target / name)
@@ -115,7 +122,7 @@ def assemble(build, results, target):
             guard = f'if not exist "%~dp0{profile}\\Saved\\SaveGames\\Revolutionary_Workforce_v1_B.sav" exit /b 3'
             script = script.replace('start ""', guard + '\nstart ""')
             (target / f"Try {title}.cmd").write_text(script, encoding="ascii", newline="\r\n")
-    print(f"Assembled {len(records)} disposable saves in {len(TRIALS)} profiles plus a fresh Long Watch.")
+    print(f"Assembled {len(records)} disposable saves in {len(TRIALS)} profiles plus a fresh Long Watch and Birch Road.")
 
 
 if __name__ == "__main__":

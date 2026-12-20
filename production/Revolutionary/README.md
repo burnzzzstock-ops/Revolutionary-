@@ -1,4 +1,10 @@
-# Revolutionary 0.24 development | The Long Watch
+# Revolutionary 0.25 development | Birch Road
+
+Use **Try Birch Road.cmd**, the **H** title option, or **B** during an idle Long Watch. The route starts at the depot and reaches the northern track behind the village. **F** follows the marked path. **H** holds the party. See [the Windows guide](PLAY-WINDOWS.md) for commands and delivery rules.
+
+Run **Tools/Release/Measure-Village.ps1 -Journey Birch** for the wooded approach, volley, return and lodge views. **Tools/Release/Test-Workforce.ps1** replays a hidden party and a loaded wagon across separate processes. The tests use fresh profiles.
+
+## The Long Watch
 
 Press **P** at the title or use **F6** in a quiet village. The player can follow the ferryman's trail, place defences and answer successive patrols on the same crossing. Use **Tools/Release/Measure-Village.ps1 -Journey Patrol** for four rendered views. **Tools/Release/Test-Workforce.ps1** replays an officer's shot, reload and volley across two generations. See [PLAY-WINDOWS.md](PLAY-WINDOWS.md) for the controls.
 

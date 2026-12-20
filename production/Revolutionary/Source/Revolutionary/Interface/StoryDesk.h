@@ -7,6 +7,7 @@ namespace rev::desk {
 class StoryDesk {
   public:
     enum class Page { Title, Village, Petition, Records, Ledger, Jobs, Household, Residents, Call, War, Mill, Farm, Orders, Ridge, Promise, Winter };
+    bool birchRequested=false;
     bool takeRidgeView() { const bool request=ridgeView; ridgeView=false; return request; }
     bool takeFreightView() { const bool request=freightView; freightView=false; return request; }
     int farmSite=2; // Survey index. Only the purchased site belongs in a save.

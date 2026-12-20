@@ -312,17 +312,19 @@ void UVillageCastComponent::UploadProps() {
 
 void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,rev::economy::CartHelp Help,bool MillOpen,double Fraction,
                                     const rev::regionalfarm::State* Farm,const rev::harvestcontract::State* Contracts,
-                                    const rev::orchardeconomy::State* Ridge,const rev::skirmish::State* Patrol) {
+                                    const rev::orchardeconomy::State* Ridge,const rev::skirmish::State* Patrol,bool Ambush,bool ShowOfficer) {
     for(auto& Group:PropPoses)Group.Value.Reset();
     rev::cast::project(Village,Frame,Occupied,Help);
     if(!Occupied)rev::cast::appendPatrols(Village, Frame);
+    if(ShowOfficer)if(const auto* Lead=Village.find(Village.officer))
+        Frame.push_back({Lead->id,rev::cast::Look::Officer,Lead->pos,180.});
     if(Patrol) {
-        int Key=37000;
+        int Key=Ambush?38000:37000;
         for(const auto& Redcoat:Patrol->enemies) {
             ++Key;
             if(!Redcoat.alive())continue;
             const double Angle=Redcoat.windup?std::atan2(Redcoat.aim.y-Redcoat.pos.y,
-                Redcoat.aim.x-Redcoat.pos.x)*57.295779513:180.;
+                Redcoat.aim.x-Redcoat.pos.x)*57.295779513:Ambush?0.:180.;
             Frame.push_back({Key,rev::cast::Look::British,Redcoat.pos,Angle,!Redcoat.windup});
         }
     }
