@@ -1,6 +1,12 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.23 for Windows
+## Current milestone · Unreal 0.24 for Windows
+
+The Long Watch puts a playable action encounter in the current Alder Brook village. A lieutenant and sergeant lead the same company you manage at home. Six nearby people give different accounts of a damaged cart. A food parcel can help the ferry household or treat somebody on the line. A player can walk the trail, place a rail, post a lookout, run a cartridge shop, switch officers, aim, reload and call for a volley. The watch can repeat with larger patrols.
+
+**Playtest next.** Can a new player find the crossing, recognize who is talking, and understand why someone fell? Time the first shot, check whether the rail protects the right people and compare early and close volleys. Then let familiar companions lead a moving scout party beyond the bridge. Keep the village and the same people central to the next task. The watch currently has four stops, one enemy approach, 10 to 18 attackers and recoverable wounds. The full campaign, battlefield scale, character animation and 13-colony geography remain in development.
+
+## Earlier milestone · Unreal 0.23 for Windows
 
 A Winter Share carries an Orchard sponsor into the harvest at Mill Hollow. Ruth Bell needs grain before November. Supplying Alder Brook instead can cost the player the sponsor's loyalty. Actual receipt of a later delivery can repair part of the loss. A small harvest might leave no surplus at all.
 

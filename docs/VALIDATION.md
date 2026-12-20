@@ -1,5 +1,32 @@
 # Game validation
 
+## Unreal 0.24 · The Long Watch
+
+Open **Try The Long Watch.cmd** for a fresh local profile. Use **P** from the title for the regular profile. [The controls](../production/Revolutionary/PLAY-WINDOWS.md) cover both views, the ferryman's route, the three works and **F6** for village management.
+
+### Does the village change the fight?
+
+[WatchPlaytest.cpp](../tools/WatchPlaytest.cpp) repeats four command patterns with three construction choices. Every case begins with Nathaniel at the post. The company is ordered to the same ground and takes the same approach to the crossing. The results below use the first ten attackers. Damage totals the health lost across the company. A soldier below 40 health cannot fight in this encounter.
+
+| Player inputs | Field works | Result | Health lost | Incapacitated | Ammunition spent |
+|---|---|---|---:|---:|---:|
+| No fire | None | Breach | 415 | 5 | 0 |
+| No fire | Rail | Breach | 121 | 0 | 0 |
+| Volleys | None | Held | 375 | 5 | 24 |
+| Volleys | Rail | Held | 98 | 0 | 24 |
+| Volleys | Rail and lookout | Held | 80 | 0 | 24 |
+| Volleys and five personal hits | Rail | Held | 58 | 0 | 20 |
+
+These are reproducible scripted outcomes, with 980 restored states across 12 runs. They establish costs and consequences. A first-time player still needs to judge the controls, pace, difficulty and appeal.
+
+### Verification
+
+- All 77 portable programs passed. The new cases include 171 combat checks, 192 building checks, both paths through the ferryman's choice and 29 paired journal restores. Test runs also cover pause, switching officers, a mid-reload save, a lost encounter, a rematch and returning to the village.
+- The isolated 5.8 editor module compiled from the same 139 source files. The Unreal 5.9 editor compiled and all nine engine tests passed. Windows Development packaging verified 393 source and asset inputs, then 44 packaged files. The release receipt SHA-256 is `fbb249ceae30d9ce7301dbdf0620b4b2036e2b441e7a37411b27460352f4428d`.
+- All 28 packaged headless checks passed. The new pair saved Isaac Ward on tick 846 with 73 reload ticks remaining. A fresh process replayed the shot from the previous generation and compared both continuations on tick 926 after six volley shots. The same binary also ran 12 additional restores on copies of all 24 trial slots from 0.23. File hashes stayed unchanged.
+- The 74-file Windows playtest ZIP was extracted and every digest matched. Six replay programs passed against the extracted beta, including the earlier eight trials and the new balance comparison. The Long Watch starts fresh with its own profile.
+- The encounter uses 10 to 18 attackers, one approach, four stops, six speaking companions and recoverable injuries. The company formation and ledger persist across views. Rank musket poses and smoke depict a nearby firing party. The renderer approximates their individual poses. A rail provides directional damage reduction, with a central gap on the road. It does not turn the terrain into a new navigation mesh.
+
 ## Unreal 0.23 · A Winter Share
 
 The trial follows Nathaniel Mercer from the defense and his Orchard backing through a second harvest decision at Mill Hollow. Open **Try A Winter Share.cmd** with **Shift + F9, 9, O, P** to choose or **F9, 9, O, P, 1, F** to recover a missed shipment. **9, O, P** reopens the result. The [player guide](../production/Revolutionary/PLAY-WINDOWS.md) describes the route, time and costs.

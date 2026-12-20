@@ -1,4 +1,8 @@
-# Revolutionary 0.23 development | A Winter Share
+# Revolutionary 0.24 development | The Long Watch
+
+Press **P** at the title or use **F6** in a quiet village. The player can follow the ferryman's trail, place defences and answer successive patrols on the same crossing. Use **Tools/Release/Measure-Village.ps1 -Journey Patrol** for four rendered views. **Tools/Release/Test-Workforce.ps1** replays an officer's shot, reload and volley across two generations. See [PLAY-WINDOWS.md](PLAY-WINDOWS.md) for the controls.
+
+## A Winter Share
 
 Open **9, O, P** in September after a sponsored Orchard delivery and a Mill harvest. The same standing freight trips feed the winter account. The first export or the November deadline can break a signed promise. A subsequent delivery repairs part of the relationship. Declining keeps current standing orders. Saves remain in their earlier format until a choice creates ALDER9 around the existing ALDER8 story. Use **Tools/Release/Measure-Village.ps1 -Journey Winter** for the request, westbound cart, missed share and late receipt.
 

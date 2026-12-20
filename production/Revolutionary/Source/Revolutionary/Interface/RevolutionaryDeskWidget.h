@@ -15,6 +15,12 @@ class URevolutionaryDeskWidget final : public UUserWidget
     GENERATED_BODY()
 public:
     void ResetDesk();
+    void ShowWatch(rev::desk::Frame&& View) {
+        FrameData=std::move(View);
+        Tag.items.clear();
+        LastTick=-1;
+        InvalidateLayoutAndVolatility();
+    }
     bool WorkerMarker(const std::string& WorkerName={},float X=0.f,float Y=0.f,bool Company=false);
     bool TakeWagonRequest() { const bool Request=bToggleTeam; bToggleTeam=false; return Request; }
     void ShowWagonState(bool Active) { bTeamCamera=Active; LastTick=-1; }

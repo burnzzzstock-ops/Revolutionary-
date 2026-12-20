@@ -1,5 +1,20 @@
 # Measured game performance
 
+## Unreal 0.24 · The Long Watch
+
+Four views rendered in the packaged Unreal 5.9 Windows Development game using the integrated AMD Radeon Graphics adapter, D3D12 driver 25.10.36, 1280 × 720 offscreen at 100% screen percentage with medium shadows, textures and foliage, TAA and no sound. The game logged 96 samples per view after warm-up. The camera checked a scripted encounter with fixed simulation checkpoints. The source input manifest SHA-256 is 36d912fa8c8aeb1b39ccffbbe5c873d9bb24b8400227538c10789914fefa5742.
+
+| Capture | Mean FPS | Median ms | 95th percentile ms | 99th percentile ms |
+|---|---:|---:|---:|---:|
+| Isaac at the muster post | 7.38 | 135.065 | 144.391 | 149.613 |
+| Three completed works | 9.56 | 104.875 | 109.948 | 112.018 |
+| Aiming across the bridge | 3.36 | 297.410 | 308.537 | 313.482 |
+| Company volley | 6.73 | 147.947 | 155.457 | 163.209 |
+
+**This adapter is too slow for combat on these settings.** A separate job kept the RTX 5090 nearly full. The Windows software renderer timed out on the first view. Using the AMD adapter let us inspect the HUD and camera while leaving the other job running. All four game checks passed. The first-person view confirms the aim point after an officer handoff. Six shots in the last view reduced the British line from ten to eight. The musket poses still need hand alignment and the muzzle effects are temporary.
+
+The regular launcher uses the system's preferred adapter. For a follow-up on an available RTX 5090 use Measure-Village.ps1 with **-Journey Patrol -Height 1440**, then **-Journey Patrol -Height 2160**, in separate runs with fresh output directories. There is no measured 0.24 RTX performance result yet.
+
 ## Unreal 0.23 · A Winter Share
 
 The editor, gameplay checks and isolated Windows checks use headless rendering. The graphics card was already at 100 percent load with about 700 MiB free while the game was offline. No new FPS figure is available. Use **-Journey Winter** with [Measure-Village.ps1](../production/Revolutionary/Tools/Release/Measure-Village.ps1) to capture the first meeting, Thomas on the westbound route, the missed share and the late receipt. Only the second view advances the simulation. Run 1440p and 2160p separately.

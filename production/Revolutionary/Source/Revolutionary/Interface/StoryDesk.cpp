@@ -277,7 +277,7 @@ void titlePage(PageArt &a) {
     a.button({115,535,490,62},"Enter","Begin in the village");
     a.line(115,622,498,"F9     Continue a saved chapter",19,white,true);
     a.line(115,668,504,"Shift + F9     Return to the previous save",17,muted);
-    a.line(115,759,504,"J   Jobs         K   Household         N   Petitions         I   Records",16,gold,true);
+    a.button({115,724,490,64},"P","The Long Watch   /   Fight at the bridge");
 }
 
 Text workPlace(const Story& s) {
@@ -1021,6 +1021,11 @@ bool StoryDesk::key(Story &s, const Text &k) {
         return true;
     }
     if (atTitle()) {
+        if (k == "P") {
+            s.enableRecovery();
+            reset();
+            return s.switchWatch();
+        }
         if (k == "Enter") {
             s.enableRecovery();
             reset();
@@ -1334,6 +1339,7 @@ bool StoryDesk::key(Story &s, const Text &k) {
     return s.afterWarAction(field.key(s, k));
 }
 std::string StoryDesk::placementProblem(const Story& s) const {
+    if(frontier::blocks(s.works,survey,houseCenter))return "Keep the Long Watch structures clear.";
     return survey==Kind::Lumber?timberyard::problem(s,houseCenter):homestead::problem(s,houseCenter);
 }
 // Only a footprint already shown to the player can spend village stocks.

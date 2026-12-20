@@ -2,13 +2,19 @@
 
 Act as my game director, systems designer, gameplay programmer, and technical artist. Help me design and build an ambitious Windows PC game set during the American Revolution. Work toward AAA production quality through playable, measurable milestones. Deliver working systems and builds as development progresses; distinguish clearly between a design document, a prototype, a polished vertical slice, and a finished game. Do not promise an instant AAA release or describe untested code as a completed game.
 
-## Active handoff · A Winter Share
+## Active handoff · The Long Watch
+
+Prioritize combat feel, the people in the company, village building and exploration. In Unreal 0.24 open **Try The Long Watch.cmd** or press **P** at the title. Speak with a comrade, follow the blue wool and test both parcel decisions. Place a rail, lookout and shop. Start a patrol with **G**, aim and reload as Nathaniel, command a close volley with **V** and lose an officer. Compare the company before and after **F6** and a mid-reload save. Preserve ALDER10 and every older chapter.
+
+Use the next playtest to improve target visibility, reactions, reload feedback and the link between a named wound and a household. Build a different scouting route where the same companion recognizes an earlier choice. Give that person a reason to volunteer for independent command. Keep the first-person and overhead views on the same food, firing, wounds and officer identities. Verify the encounter with actual player input before claiming it feels good.
+
+## Earlier handoff · A Winter Share
 
 Build the playable campaign before cosmetic polish. **Unreal 5.9** leads native Windows production. Compile the same sources separately under 5.8 and preserve the playable Godot reference. Review the [controls](../production/Revolutionary/PLAY-WINDOWS.md), [validation](VALIDATION.md), [timings](PERFORMANCE.md), [Spawn edition](SPAWN_STATUS.md) and [Neon report](NEON_REPORT.md) before changing shared code.
 
 Reproduce the 0.23 harvest. In **Try A Winter Share.cmd**, use **Shift + F9, 9, O, P** to negotiate or **F9, 9, O, P, 1, F** to put the Mill first after a diversion. Compare grain actually received, village support and the named sponsor's loyalty. Reopen **9, O, P** for receipts. Check the November deadline, an empty depot, a lean harvest, withdrawal before agreeing and a loaded wagon mid-route. Preserve ALDER8 and earlier slots. The separate **Try The Fifth Wagon.cmd** uses the September result and checks three endings with the same campaign.
 
-**Next, bring the same people to spring planting.** Let the sponsor remember the winter share. Give a founder, an independent commander and the Mill household distinct interests in the new seed supply. Keep every transfer grounded in an existing store or carried load. Test the same family with an on-time promise, a broken one, partial recovery and no commitment. Continue to prioritize the playable campaign over cosmetic work.
+**Later in the campaign, bring the same people to spring planting.** Let the sponsor remember the winter share. Give a founder, an independent commander and the Mill household distinct interests in the new seed supply. Keep every transfer grounded in an existing store or carried load. Test the same family with an on-time promise, a broken one, partial recovery and no commitment. Continue to prioritize the playable campaign over cosmetic work.
 
 Keep the personal company capped at 100. Continue toward seven starting communities in the thirteen colonies. A list of regions cannot establish traversable geography. The joint battle goal remains 5,000. Measure actual gameplay at 1440p and 4K on this PC before proposing a scale increase.
 

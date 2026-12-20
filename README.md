@@ -1,5 +1,13 @@
 # Revolutionary
 
+**Unreal 0.24 · The Long Watch**
+
+Open **Try The Long Watch.cmd** in the Windows beta, or press **P** at the title. Ask Isaac Ward what he saw at the wheel. Follow the blue wool, decide who needs the food and prepare the village before a British patrol reaches the bridge. Your company remembers the wounds, the ammunition you spent and who kept the parcel.
+
+**Try it in two minutes.** Press **Q**, then **E** at the post. Press **1** and **Enter** to raise a rail, then **G** to call the patrol. Use **Tab** to take the field as the company advances. Move up with them. Hold the right mouse button to aim, fire with the left and press **R** to reload. Order **V** for a volley. Between fights **F6** brings up the regular village controls and returns you to the watch.
+
+[Player guide](production/Revolutionary/PLAY-WINDOWS.md) · [What the encounter tests cover](docs/VALIDATION.md)
+
 **Unreal 0.23 · A Winter Share**
 
 Open **Try A Winter Share.cmd**. Press **F9, 9, O, P** to see what happened after the village took the surplus. Press **1, F** to send Thomas back to Ruth Bell. To make your own decision first, use **Shift + F9, 9, O, P**. Only food that arrives counts. The [player guide](production/Revolutionary/PLAY-WINDOWS.md) covers eight Windows trials.

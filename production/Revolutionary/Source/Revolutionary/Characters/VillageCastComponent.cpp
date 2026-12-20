@@ -1,4 +1,5 @@
 #include "VillageCastComponent.h"
+#include "Domain/Skirmish.h"
 #include "AlliedPatrol.h"
 #include "FarmTraffic.h"
 #include "GrainConvoy.h"
@@ -311,10 +312,20 @@ void UVillageCastComponent::UploadProps() {
 
 void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,rev::economy::CartHelp Help,bool MillOpen,double Fraction,
                                     const rev::regionalfarm::State* Farm,const rev::harvestcontract::State* Contracts,
-                                    const rev::orchardeconomy::State* Ridge) {
+                                    const rev::orchardeconomy::State* Ridge,const rev::skirmish::State* Patrol) {
     for(auto& Group:PropPoses)Group.Value.Reset();
     rev::cast::project(Village,Frame,Occupied,Help);
     if(!Occupied)rev::cast::appendPatrols(Village, Frame);
+    if(Patrol) {
+        int Key=37000;
+        for(const auto& Redcoat:Patrol->enemies) {
+            ++Key;
+            if(!Redcoat.alive())continue;
+            const double Angle=Redcoat.windup?std::atan2(Redcoat.aim.y-Redcoat.pos.y,
+                Redcoat.aim.x-Redcoat.pos.x)*57.295779513:180.;
+            Frame.push_back({Key,rev::cast::Look::British,Redcoat.pos,Angle,!Redcoat.windup});
+        }
+    }
     const auto Freight=Contracts && Farm?rev::convoy::sample(*Contracts,*Farm):rev::convoy::Pose{};
     if(Contracts && Contracts->active())rev::convoy::reserveLane(Frame);
     if(MillOpen || Freight.visible) {

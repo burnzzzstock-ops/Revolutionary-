@@ -1,14 +1,47 @@
-# Revolutionary 0.23 · A Winter Share
+# Revolutionary 0.24 · The Long Watch
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
-Extract the whole game folder and open `Revolutionary.exe`. Keep its neighboring folders together. Press **Enter** to begin, or **F9** to continue your saved chapter.
+Extract the whole game folder and keep its neighboring folders together. Open **Try The Long Watch.cmd** to start on foot as Nathaniel Mercer. This launcher uses its own saves. Press **F5** to save, **F9** for the latest save or **Shift + F9** for the previous one. On the first run you start fresh.
+
+Opening `Revolutionary.exe` uses your regular campaign saves. At the title press **P** for the watch, **Enter** to begin in the village or **F9** to continue. From the village, close any books and press **F6** to go on watch. Press **F6** again between patrols to return. The village keeps the same people, provisions, injuries and work in progress.
+
+## The Long Watch
+
+**For a quick fight**, press **G**. The company moves up to the bridge. Hold the right mouse button to aim, left-click to fire, then press **R** to reload. Call **V** for a volley once the company is close. Stop the patrol before three redcoats reach the west bank. A win earns 12 funds and 4 support. A breach costs 6 support. **G** calls a larger patrol next time, up to 18 attackers.
+
+**For the ferryman's story**, leave the patrol waiting while you walk. Use the mouse to look around, **WASD** to move and **Left Shift** to run. The road ahead leads east toward the bridge.
+
+1. At the muster post, press **Q** to hear Isaac Ward. Press again to cycle through nearby voices. Press **E** to put four food from the company pack in your satchel.
+2. Cross to the south side of the road. At the snapped axle press **E** and look for the blue wool. Head northeast toward the blue keg on the near bank.
+3. At the keg, press **E** to leave the parcel for the ferry family and earn up to 5 support. Or press **Q** to keep it for one field dressing. Your guide gains up to 4 loyalty if you agree and loses up to 2 if you disagree.
+4. Press **G** when ready. If you kept the kit, press **E** within three metres of a wounded comrade during or after the fight to restore up to 25 health. You can tend your own wound. If you switch officers, go back to the carrier and use **E** to take the satchel.
+5. After the fight, walk south from the keg to the ferryman's bell and press **E**. If you treat someone there, press **E** again to ring. An unused kit goes to the family for up to 2 support. The parcel is available once per campaign.
+
+### Watch controls
+
+| Key | On watch |
+| --- | --- |
+| **Tab** | Switch between an officer and overhead command. |
+| **Z / X** | Take the lieutenant or sergeant if fit for duty. |
+| **C** | Bring the company to the west end of the bridge. In overhead view, right-click to order a different position. |
+| **E / Q** | Interact or talk / cycle nearby comrades. At the keg these keys decide who gets the food. |
+| **1 / 2 / 3** | Before a fight, place a barricade, lookout or cartridge shop. Move the mouse, rotate with **R** and press **Enter** or click to build. Right-click or **Esc** cancels. |
+| **G** | Start a British patrol. The company marches to the west bank. |
+| **Right mouse / left mouse / R** | In officer view, hold to aim / fire / reload. Reloading takes four seconds. |
+| **V** | Order a volley. Bring armed companions within 36 metres of the enemy. They need nine seconds between volleys. |
+| **Space / T** | Pause or resume / toggle quarter speed. |
+| **F6** | Leave or rejoin the watch between fights. |
+
+The barricade reduces wounds within six metres behind it. The lookout gives you more time to dodge. A staffed cartridge shop spends 2 timber and 1 fund every 12 seconds to add 18 rounds to **village stores**. Supplies still travel by wagon. To replenish the company, return to the village with **F6**, press **M** and let the company reach a supplied camp.
+
+The watch is a separate encounter from the timed chapter defense. The controls below apply in the village.
 
 Press **K** to meet the Sawyer household. The family book connects your promise to Daniel Sawyer, the wagon crew and Jonas Fiske's work in the village. It holds the clock while you read.
 
 ## A Winter Share
 
-Run **Try A Winter Share.cmd**. Each of the eight trials has a separate pair of saves. Use the digits across the top of the keyboard. Press individual keys in sequence.
+Run **Try A Winter Share.cmd**. Each of the eight story trials starts with a separate pair of saves. Use the digits across the top of the keyboard. Press individual keys in sequence.
 
 **Try the late delivery first.** Press **F9**, then **9, O, P**. Your company promised grain to Ruth Bell, then sent surplus home before she received her full share. Nathaniel Mercer went from 81 loyalty to 75. Press **1** to put the Mill first and **F** to follow Thomas Voss. He finishes the trip he is already on. The return and next delivery take about three minutes at normal speed. Reopen **9, O, P** to check the receipt. When Ruth has received at least 11 food since signing, Nathaniel recovers three loyalty.
 
@@ -60,7 +93,7 @@ Every repair uses two local timber. The Reeds take 44 seconds to walk out, 30 to
 
 At the ridge, **0, T** offers four pack food for four timber and two funds. The store needs stock and space. Allow 120 seconds between exchanges. Press **H** in the book once the road opens. When the company reaches Alder Brook, press **0, Enter** to unload proceeds and unspent supplies. A second Enter can provision the company.
 
-The agreement persists. You can make more visits and trade again. In the field, **F5** rotates the current profile's two saves. Each of the eight trials has its own profile. Re-extract the ZIP to a different folder for fresh trial saves. The company carries Orchard goods itself. Thomas keeps his existing grain route.
+The agreement persists. You can make more visits and trade again. In the field, **F5** rotates the current profile's two saves. Each trial has its own profile. Re-extract the ZIP to a different folder for fresh trial saves. The company carries Orchard goods itself. Thomas keeps his existing grain route.
 
 ## Give Thomas a standing order
 
@@ -292,7 +325,7 @@ From command view with the village friendly and the books closed, press **F** or
 
 The wagon now carries a seated driver. Watch the team steer through the turns at either end of the route, with steps and harness movement following the journey. The horses still use procedural models and animation. Animal needs and physical pulling are future work.
 
-## Play the chapter
+## Village controls
 
 1. **Feed the arrivals.** Press **1** to open a farm on the next village plot. Press **N** and read “A name in flour.” Each proposal shows its cost and the people whose loyalty changes. Choose **1** or **2**.
 2. **Meet your company.** Press **I** to read the companions’ records. Use **Q/E** to browse and **Esc** to return. Recruit one person with **R** for a local or **T** for an outside volunteer. A local recruit removes one civilian worker. An outsider costs more money.
@@ -369,9 +402,9 @@ Choose **Play 4K Ultra.cmd** for 3840 × 2160 with the highest shadow, foliage, 
 
 ## Saves
 
-Version 0.19 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Earlier signed fare terms carry forward without another payment, and an already answered letter stays answered. New saves retain the family request, substitute and journeys as well as Jonas's absence, relief hand and remaining recovery time.
+Version 0.24 continues the two rotating workforce slots introduced in 0.7. If both are absent, **F9** can read an older Unreal chapter in the same save location. **F5** keeps the earlier chapter slots intact. If a workforce slot is damaged, the game checks its partner before reporting a problem. It will never replace an unreadable or future-format record automatically. Once you enter the watch, new saves include the parcel, guide, construction, patrol positions, spent cartridges and reload time. Use the same launcher to return to that profile.
 
-This build connects Alder Brook to a second trade settlement over one traversable road. It contains one village chapter, six petitions, recovery after losing the crossing and a strategic campaign through independence or Crown victory. You can choose sites for homes, timber yards and one seasonal Mill Hollow farm. The original Alder Brook farms and workshops use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. First-person play provides officer movement and command. The moving crossing encounter remains abstract, using position, morale and supplies to resolve its stages and wounds. Full individual combat, the larger colonial world, large battles and a full family campaign remain in development. Unreal saves belong to this build's save system and are separate from the Godot and OpenGL versions.
+This build connects Alder Brook to a second trade settlement over one traversable road. It contains one village chapter, six petitions, recovery after losing the crossing and a strategic campaign through independence or Crown victory. You can choose sites for homes, timber yards and one seasonal Mill Hollow farm. The original Alder Brook farms and workshops use fixed plots. The personal company supports up to 100 people, and commissioned companions take six volunteers into an independent command. The Long Watch adds first-person shooting and small patrols. The chapter defense still uses position, morale and supplies to resolve its stages and wounds. Large battles, the wider colonial world and a full family campaign remain in development. Unreal saves are separate from the Godot and OpenGL versions.
 
 ## Follow an independent command
 

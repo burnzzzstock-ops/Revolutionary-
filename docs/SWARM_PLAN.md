@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.24 integration checkpoint
+
+Three parallel contributors covered patrol combat and sound, village works and landmarks, and companion writing and exploration. The integration pass connected Unreal input, the title, HUD, camera, saves and rendering. The release check compares both outcomes, a mid-reload officer change, an unprotected line, a completed rail and a staffed lookout. The twenty workstreams below describe ongoing production areas.
+
 ## 0.23 integration checkpoint
 
 The save migration ran independently of the native winter decision, household and freight rules. The integrator owns the combined tests, backward replay, editor builds, packaging and development push. The new trial spans a clean decision and a diverted shipment. An additional campaign replay follows a short harvest through the next planting.

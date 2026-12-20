@@ -7,6 +7,9 @@
 #include "OrchardEconomy.h"
 #include "RidgePromise.h"
 #include "WinterShare.h"
+#include "Frontier.h"
+#include "Skirmish.h"
+#include "WatchTrail.h"
 #include "StoryContent.h"
 #include "CampaignClock.h"
 #include "WarCampaign.h"
@@ -53,6 +56,7 @@ struct Story : Village {
 #include "OrchardEconomyJournal.h"
 #include "RidgePromise.inl"
 #include "WinterJournal.inl"
+#include "WatchJournal.inl"
 
     bool afterWarAction(bool ok) {
         if(ok && warActive())syncWar();
@@ -248,6 +252,11 @@ struct Story : Village {
             if(recovery.enabled && !recovery.active() && page==4 && previous==Defense::Approaching && defense==Defense::Lost)
                 beginRecovery(true);
             tickWar(previous);
+            if(watchStarted) {
+                frontier::step(works,*this);
+                if(patrol.active())
+                    skirmish::step(patrol,*this,[&](Point at){ return frontier::cover(works,at); },frontier::lookout(works));
+            }
         }
     }
     int nextCandidate(int current,int direction) const {
