@@ -5,13 +5,14 @@
     const auto RankMusket=[&](rev::Point Foot,rev::Point Mark,double Raised,int32 Burst,bool British)
     {
         const double Facing=std::atan2(Mark.y-Foot.y,Mark.x-Foot.x)*57.295779513;
-        const double Elevation=55.-56.*Raised+(Burst>3?2.5*(Burst-3):0.);
+        const double Elevation=rev::cast::road::elevation(Raised,Burst);
         const FRotator Bearing(Elevation,Facing,0.);
         const FVector Barrel=Bearing.Vector();
         const FVector RightSide=FRotator(0.,Facing+90.,0.).Vector();
         const FVector UpSide=FVector::CrossProduct(Barrel,RightSide);
-        const FVector Pivot=FVector(Foot.x,Foot.y,rev::ridge::height(Foot)+1.01+.375*Raised)
-            +RightSide*(.29-.12*Raised)+FRotator(0.,Facing,0.).Vector()*(Burst>3?.18:.255);
+        const auto Lock=rev::cast::road::grip(Raised,Burst);
+        const FVector Pivot=FVector(Foot.x,Foot.y,rev::ridge::height(Foot)+Lock.z)
+            +RightSide*Lock.y+FRotator(0.,Facing,0.).Vector()*Lock.x;
         const auto RankPart=[&](const TCHAR* Form,uint32 Dye,const FVector& Center,
                                 const FVector& Dimensions,double Turn,bool Show=true,bool Shadow=true)
         {
@@ -38,12 +39,18 @@
         RankPart(TEXT("Sphere"),0xcac8b9,Muzzle+Barrel*(.23+.64*Age)+FVector(0,.14*Age,.29*Age),
             FVector(Plume*1.48,Plume,Plume*.89),0.,Burst>0 && Age>.1,false);
     };
+    const auto RoadLine=rev::cast::road::sample(State);
+    for(int32 Index=0;Index<RoadLine.count;++Index) {
+        const auto& Man=RoadLine.ranks[Index];
+        RankMusket(Man.foot,Man.aim,Man.raised,Man.flash,Man.british());
+    }
     const rev::skirmish::Enemy* FrontRank=nullptr;
     if(Fight.active())
     {
         for(const auto& Regular:Fight.enemies)if(Regular.alive())
         {
             if(!FrontRank || Regular.pos.x<FrontRank->pos.x)FrontRank=&Regular;
+            if(RoadLine.engaged)continue;
             const double Raised=Regular.flash?1.:Regular.windup?
                 FMath::Clamp((rev::skirmish::Windup+1.-Regular.windup)/7.,.15,1.):0.;
             const rev::Point Mark=Regular.windup || Regular.flash?Regular.aim:
@@ -55,8 +62,9 @@
     const auto* Commander=State.find(State.officer);
     for(const auto& Militia:State.people)
     {
-        if((Militia.id==State.officer && !bScoutMap) || !rev::skirmish::fit(Militia))continue;
-        const bool FiringParty=FrontRank && Shooters<6 && !rev::company::fieldOffice(Militia.role) &&
+        if((Militia.id==State.officer && !bScoutMap) || !rev::skirmish::fit(Militia) ||
+           RoadLine.find(Militia.id))continue;
+        const bool FiringParty=!RoadLine.engaged && FrontRank && Shooters<6 && !rev::company::fieldOffice(Militia.role) &&
             (Militia.issuedAmmo || Fight.volleyFlash) && (State.party.active?rev::scouting::contains(State.party,Militia.id):rev::inventory::nearby(Militia.pos,State.band,9.)) &&
             (!Commander || rev::inventory::nearby(Militia.pos,Commander->pos,15.)) &&
             rev::inventory::nearby(Militia.pos,FrontRank->pos,Fight.volleyFlash?46.:36.);

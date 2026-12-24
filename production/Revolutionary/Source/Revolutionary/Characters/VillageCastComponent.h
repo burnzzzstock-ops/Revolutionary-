@@ -5,6 +5,7 @@
 #include "VillageCastComponent.generated.h"
 
 namespace rev::skirmish { struct State; }
+namespace rev { struct Story; }
 namespace rev::orchardeconomy { struct State; }
 namespace rev::regionalfarm { struct State; }
 namespace rev::harvestcontract { struct State; }
@@ -41,7 +42,8 @@ class UVillageCastComponent final : public UActorComponent {
     void Prepare();
     void Present(const rev::Village &Village,bool Occupied=false,rev::economy::CartHelp Help={},bool MillOpen=false,double Fraction=1.,
                  const rev::regionalfarm::State* Farm=nullptr, const rev::harvestcontract::State* Contracts=nullptr,
-                 const rev::orchardeconomy::State* Ridge=nullptr,const rev::skirmish::State* Patrol=nullptr,bool Ambush=false,bool ShowOfficer=false);
+                 const rev::orchardeconomy::State* Ridge=nullptr,const rev::skirmish::State* Patrol=nullptr,bool Ambush=false,bool ShowOfficer=false,
+                 const rev::Story* Expedition=nullptr);
     bool Carrier(int32 Id,rev::Point& At,double& Yaw) const {
         const auto* Person=Figures.Find(Id);
         if(!Person || !Person->bVisibleThisFrame)return false;
@@ -90,5 +92,7 @@ class UVillageCastComponent final : public UActorComponent {
     void Bind(FRVStageFigure &Row, const rev::cast::Figure &Person,int32 PortraitId);
     void Release(FRVStageFigure &Row);
     void PoseWorker(FRVStageFigure& Row,const rev::craft::Cue& Cue,const FVector& Feet,bool bRefresh);
+    void PoseHands(FRVStageFigure& Row,const rev::craft::Hands& Hands,double Weight,bool bRefresh);
+    void PosePennant(const FVector& Feet,double Heading,int32 Tick);
     void UploadProps();
 };

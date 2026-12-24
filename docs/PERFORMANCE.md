@@ -1,5 +1,24 @@
 # Measured game performance
 
+## Unreal 0.27.1 · The British Hunt
+
+The final release rendered both trails offscreen at 1280 × 720 on the integrated AMD Radeon Graphics adapter. The RTX 5090 was busy with another workload. The Windows 5.9 Development build used Direct3D 12, 100% resolution, VSync off, temporal anti-aliasing, medium shadows, textures and foliage, and low effects. Audio was disabled for both runs. The RTX workload may also have affected these measurements.
+
+| Trail | View | Samples | Mean FPS | Median ms | 95th percentile ms | 99th percentile ms |
+|---|---|---:|---:|---:|---:|---:|
+| Birch Bend | Looking back | 96 | 2.29 | 437.310 | 446.450 | 455.610 |
+| Birch Bend | The pursuit | 96 | 6.46 | 155.179 | 161.187 | 168.000 |
+| Birch Bend | Sawyer at the fork | 96 | 7.16 | 139.675 | 145.291 | 148.240 |
+| Birch Bend | Covering his flank | 96 | 3.42 | 292.391 | 299.291 | 302.500 |
+| West Hollow | Looking back | 96 | 3.22 | 309.939 | 317.635 | 333.160 |
+| West Hollow | The pursuit | 96 | 6.46 | 154.894 | 160.278 | 162.819 |
+| West Hollow | Sawyer at the fork | 96 | 6.95 | 143.449 | 152.055 | 155.043 |
+| West Hollow | Covering his flank | 96 | 3.07 | 326.555 | 349.199 | 397.517 |
+
+These numbers cover warmed-up rendering at four scripted checkpoints with the simulation held. Each view passed a save and restore check. The integrated adapter is too slow for live combat on these settings. Wait until the discrete graphics card is available before playing. The 1440p and 4K launchers passed preset and save checks. Their frame rates on this final build are unmeasured.
+
+Use **-BirchFrames -RoadContact** for the two encounters and add **-WestHollow** for the western route. The 418 project inputs have manifest SHA-256 e66980cbe7758b48271138f87d23abfc82bd285b14eb735cd9d6a2f9bc483831.
+
 ## Unreal 0.26.1 · West Hollow
 
 Windows Development build with Unreal 5.9 and Direct3D 12 on a GeForce RTX 5090. The 1440p run used Birch Bend and the regular launcher settings. The 2160p run used West Hollow at 4K Ultra and opened the independent command review. Both used 100% screen percentage, dynamic resolution off and VSync off. These are offscreen, silent measurements of predetermined views after warm-up. Because both the scene and quality settings differ, the two runs cannot isolate the cost of resolution.

@@ -1,4 +1,5 @@
 #include "RevolutionaryMode.h"
+#include "Characters/RoadCast.h"
 #include "Camera/CameraActor.h"
 #include "Components/StaticMeshComponent.h"
 #include "Interface/RevolutionaryDeskWidget.h"

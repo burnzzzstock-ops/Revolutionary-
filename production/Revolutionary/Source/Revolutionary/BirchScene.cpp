@@ -129,6 +129,51 @@ bool ARevolutionaryController::TestBirch()
 bool ARevolutionaryController::SetupBirch(int32 Index)
 {
     auto& UI=Desk->SmokeDesk();
+    if(FParse::Param(FCommandLine::Get(),TEXT("RoadContact"))) {
+        // Run both encounters in one chapter. Only the camera is staged.
+        if(Index==0) {
+            if(UI.atTitle() && !UI.key(State,"P"))return false;
+            FocusWatch();
+            OpenScoutRoll();
+            if(!bSelectParty)return false;
+            bSelectParty=false;
+            if(!State.leaveBrook(Muster,FParse::Param(FCommandLine::Get(),TEXT("WestHollow"))) ||
+               !BirchApproach(State) || !BirchOpenFire(State) || !BirchTow(State))return false;
+            const auto* Enemy=State.roadTarget();
+            if(!Enemy)return false;
+            const auto At=State.scoutPosition();
+            Yaw=FMath::RadiansToDegrees(std::atan2(Enemy->pos.y-At.y,Enemy->pos.x-At.x));
+            Pitch=-1.6;bWatchAim=false;bScoutMap=false;
+        } else if(Index==1) {
+            State.step(2);
+            const auto* Enemy=State.roadTarget();
+            if(!Enemy)return false;
+            const auto At=State.scoutPosition();
+            Focus={(At.x+Enemy->pos.x)*.5,(At.y+Enemy->pos.y)*.5};
+            Height=14.2;Obliquity=1.29;Orbit=1.;HomeViewZ=.85;
+            bScoutMap=true;
+        } else if(Index==2) {
+            if(!BirchHome(State) || !State.control(0) || !rev::homefront::answer(State,State.sorties,1) ||
+                !State.signSawyer())return false;
+            rev::scouting::State Roster;
+            if(!rev::scouting::prepare(Roster,State) || !State.leaveBrook(Roster,State.westTrail))return false;
+            State.followTrail(false);
+            State.step(rev::sawyer::First+1);
+            if(!State.aiding() || !State.detachment.flash)return false;
+            bScoutMap=true;Focus=rev::sawyer::ForkCentre;Focus.y+=2.2;Height=13.7;Obliquity=1.18;Orbit=-5.;HomeViewZ=.82;
+        } else if(Index==3) {
+            if(!State.supportVolley())return false;
+            State.step(2);
+            const auto* Enemy=State.roadTarget();
+            if(!Enemy)return false;
+            const auto At=State.scoutPosition();
+            Yaw=FMath::RadiansToDegrees(std::atan2(Enemy->pos.y-At.y,Enemy->pos.x-At.x));
+            Pitch=-2.;bScoutMap=false;
+        } else return false;
+        LastView=State.officer;
+        Desk->UpdateDesk(*this,State,false);
+        return true;
+    }
     if(Index==0)
     {
         if(UI.atTitle() && !UI.key(State,"P"))return false;
@@ -179,6 +224,16 @@ bool ARevolutionaryController::SetupBirch(int32 Index)
 
 bool ARevolutionaryController::CheckBirch(int32 Index)
 {
+    if(FParse::Param(FCommandLine::Get(),TEXT("RoadContact"))) {
+        rev::Story Restored;
+        const bool Passed=State.party.active && State.onWatch && State.officer && !Desk->HoldsClock() &&
+            Restored.load(State.save()) && Restored.save()==State.save() &&
+            (Index<=1?(State.pursuit.active() && rev::spoils::hauling(State.loot) && PrizeCart && PrizeCart->IsVisible()):
+             (State.aiding() && State.detachment.kills==2 && State.detachment.helped==(Index==2?0:2)));
+        UE_LOG(LogTemp,Display,TEXT("RV_BIRCH view=%d hunters=%d independent=%d helped=%d ok=%d"),Index,
+            rev::skirmish::left(State.pursuit.fight),State.detachment.kills,State.detachment.helped,int32(Passed));
+        return Passed;
+    }
     const auto& Fight=State.op.fight;
     bool Ok=Index>=0 && Index<4 && State.onWatch && !Desk->HoldsClock() && !State.save().empty();
     if(Index<3)Ok=Ok && State.party.active && State.officer && PrizeCart && PrizeCart->IsVisible() &&

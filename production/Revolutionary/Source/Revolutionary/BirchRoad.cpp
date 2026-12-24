@@ -55,7 +55,15 @@ void ARevolutionaryController::ReadRaid()
         bScoutMap=!bScoutMap;
         if(bScoutMap) {
             Focus=State.scoutPosition();
-            Height=17.;Orbit=0.;Obliquity=.6;HomeViewZ=.5;
+            if(const auto* Contact=State.roadTarget()) {
+                Focus.x=(Focus.x+Contact->pos.x)*.5;
+                Focus.y=(Focus.y+Contact->pos.y)*.5;
+            }
+            Height=17.;Orbit=0.;Obliquity=State.roadTarget()?1.2:.6;HomeViewZ=.5;
+            if(State.aiding()) {
+                Focus=rev::sawyer::ForkCentre;
+                Focus.y+=2.2;Height=14.;
+            }
         }
         bWatchAim=false;return;
     }
@@ -66,8 +74,31 @@ void ARevolutionaryController::ReadRaid()
         return;
     }
     bWatchAim=!bScoutMap && State.officer && IsInputKeyDown(EKeys::RightMouseButton);
+    if(Key(EKeys::C) && State.officer) {
+        if(const auto* Contact=State.roadTarget()) {
+            const auto Here=State.scoutPosition();
+            if(bScoutMap) {
+                Focus={(Here.x+Contact->pos.x)*.5,(Here.y+Contact->pos.y)*.5};
+                Height=19.;Obliquity=1.2;
+                if(State.aiding()) {
+                    Focus=rev::sawyer::ForkCentre;
+                    Focus.y+=2.2;Height=14.;
+                }
+            } else {
+                Yaw=FMath::RadiansToDegrees(std::atan2(Contact->pos.y-Here.y,Contact->pos.x-Here.x));
+                Pitch=-1.4;
+            }
+            WatchUntil=0;
+            return;
+        }
+    }
     if(State.paused || !State.officer)return;
     if(Key(EKeys::Q)) {
+        if(rev::sawyer::visible(State.detachment) &&
+            rev::inventory::nearby(State.scoutPosition(),rev::sawyer::position(State.detachment,8),17.)) {
+            WatchLine=State.sawyerWord();WatchSpeaker=8;WatchUntil=State.ticks+5*rev::Hz;
+            return;
+        }
         WatchLine=rev::scouting::talk(Party,State,State.scouts.choice);
         WatchSpeaker=Party.speaker;WatchUntil=State.ticks+6*rev::Hz;
         RaidChatter=WatchUntil+9*rev::Hz;
@@ -108,6 +139,23 @@ void ARevolutionaryController::ReadRaid()
             } else State.message="Keep the scouts on the near side of the river.";
         }
         return;
+    }
+    if(State.pursuit.active() || State.aiding()) {
+        const bool Chase=State.pursuit.active();
+        if(Key(EKeys::V)) {
+            WatchUntil=0;
+            if(Chase)rev::hunt::volley(State.pursuit,State,Party);
+            else State.supportVolley();
+        }
+        if(Key(EKeys::R)) {
+            if(Chase)rev::hunt::reload(State.pursuit,State,Party);
+            else rev::skirmish::reload(State.detachment.fight,State);
+        }
+        if(!bScoutMap && Key(EKeys::LeftMouseButton)) {
+            WatchUntil=0;
+            if(Chase)rev::hunt::fire(State.pursuit,State,Party,WatchAim(),Pitch);
+            else State.supportShot(WatchAim(),Pitch);
+        }
     }
     if(Op.active()) {
         if(Key(EKeys::V)) {WatchUntil=0;rev::ambush::volley(Op,State,Party);}

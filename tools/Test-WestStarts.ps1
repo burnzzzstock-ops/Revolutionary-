@@ -1,5 +1,5 @@
 #requires -Version 7.0
-# Replay only copies of the two distributed slot pairs. Never open the
+# Replay only copies of the four distributed slot pairs. Never open the
 # executable without a private user directory or write to the extraction.
 [CmdletBinding()]
 param(
@@ -16,9 +16,15 @@ if ((Test-Path -LiteralPath $out) -or $out.StartsWith($game+'\',[StringCompariso
 $exe=(Resolve-Path -LiteralPath "$game/Revolutionary.exe").Path
 $null=New-Item -Path $out -ItemType Directory
 & "$PSScriptRoot/../production/Revolutionary/Tools/With-GpuLease.ps1" -LockPath $LockPath -Task {
-    foreach ($title in 'West Hollow','Sawyer at the Depot') {
-        $profile=if ($title -eq 'West Hollow') {'HollowTrial'} else {'SawyerTrial'}
-        $tag=if ($profile -eq 'HollowTrial') {'Hollow'} else {'Depot'}
+    $trials=[ordered]@{
+        'West Hollow'='Hollow'
+        'Sawyer at the Depot'='Depot'
+        'The British Hunt'='Hunt'
+        'Sawyer at the Fork'='Fork'
+    }
+    foreach ($title in $trials.Keys) {
+        $tag=$trials[$title]
+        $profile=if ($tag -eq 'Depot') {'SawyerTrial'} else {"$($tag)Trial"}
         foreach ($variant in '', ' 4K Ultra') {
             $launcher=Get-Content -LiteralPath "$game/Try $title$variant.cmd" -Raw
             if (!$launcher.Contains(' -UserDir="%~dp0'+$profile+'" -ResumeTrial -d3d12 ')) {

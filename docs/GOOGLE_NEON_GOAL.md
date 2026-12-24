@@ -2,7 +2,13 @@
 
 /swarm Build Revolutionary into a polished, playable American Revolution game. Use Gemini Neon for coding, integration, research and difficult debugging; use available Nano Banana image tools for original concept/reference, portraits, icons and appropriate texture work. Use Unreal for native production and Blender for actual editable 3D assets. Work from the latest master prompt, pinned goal, swarm ownership plan and verification reports in https://github.com/burnzzzstock-ops/Revolutionary- . The separate Spawn development target is https://www.spawn.co/@burnzzz0/revolutionary-the-founders-band@dev . Inspect actual tools and account access before claiming execution.
 
-## Active handoff · West Hollow
+## Active handoff · The British Hunt
+
+Play both 0.27.1 encounters through the **Try The British Hunt** and **Try Sawyer at the Fork** shortcuts. Verify light-pack evasion, a heavy wagon run, the cost of waiting, and a second raid. Sign Sawyer's commission and pass by him on one outing. Compare that outcome with a fight where the scouts supported him. Keep ALDER11 BIRCH-1 and BIRCH-2 readable.
+
+Next, let a wounded volunteer or a short company of cartridges bring a message back to a named household. Connect the response to the player's stores and the next patrol. Preserve both independent and personal rosters. Keep gameplay on the existing native terrain verifiable while expanding beyond the fork.
+
+## Earlier handoff · West Hollow
 
 Play the Unreal 0.26.1 outing from both bends, with and without Daniel Sawyer. Verify the concealed first reload, field handoff, a clean turn heading home, the household request and independent commission. Keep old ALDER11 saves readable. Preserve the real costs, the roster of 100 and the option to keep Daniel as a scout.
 

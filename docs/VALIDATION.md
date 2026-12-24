@@ -1,5 +1,36 @@
 # Game validation
 
+## Unreal 0.27.1 · The British Hunt
+
+[Windows guide](../production/Revolutionary/PLAY-WINDOWS.md) · [Performance](PERFORMANCE.md)
+
+### The cost of waiting
+
+The same six-person parties left cover at 15 metres and fired by command. On each road they tried a light pack and the full team with delays of 0, 1, 3, 4, 10, 15 and 50 seconds after loading. All 28 runs returned and unloaded, with 2,237 successful restores along the way. Here are two of the wagon timings. A hit includes a graze, and one person can take several hits.
+
+| Route | Delay | Hit events in pursuit | Scouts put out of action |
+|---|---:|---:|---:|
+| Birch Bend | None | 9 | 0 |
+| Birch Bend | 10 seconds | 11 | 2 |
+| West Hollow | None | 6 | 0 |
+| West Hollow | 10 seconds | 10 | 2 |
+
+[BritishHunt](../production/Revolutionary/Tests/BritishHunt.cpp) passed 5,862 checks including 5,706 restores. The hunters track a last sighting and can pick up the trail again. The last officer and the minimum carriers needed to unload remain able to walk. This keeps a wounded party from being stranded with an undeliverable load.
+
+### An independent fight
+
+[SawyerRoad](../production/Revolutionary/Tests/SawyerRoad.cpp) passed 3,696 checks. In the unassisted full-strength case, Daniel spent 28 rounds over 22 seconds and three volunteers were wounded. Covering his first volley with four scouts and a well-aimed officer shot ended that fight without those wounds and saved 21 of his rounds. The player's company spent five. Another test exhausted Daniel's ammunition and forced him back.
+
+[RoadContact](../production/Revolutionary/Tests/RoadContact.cpp) exercised two consecutive raids on each route, with 110 restores. A copy of the party returned to the depot early while Daniel's fight continued. A second copy joined him, finished the fight and went on to meet a larger pursuit. This caught two defects. A scout could be trapped by the reserve files after a commission, and the final officer shot could desynchronize a muzzle flash during a save. Both cases now run in the portable suite. The first overhead capture also revealed that the smithy roof obscured one firing line. The final encounter moved north into the clearing. Its approach now has a clearance check against the smithy on both trails.
+
+A separate local input harness exercised 96 combinations of trail, party size, range, controls and cargo. All delivered, tested a lodge and followed the commission into a second outing. Hiding immediately with packs broke contact in 45 of 48 cases. Three parties came back into sight before the three seconds elapsed. The harness used the raid input code with simulated key presses and aiming. Human input and live sound still need player feedback. A horse can obstruct the officer's view on a tight wagon turn and close-range musket smoke can fill part of the screen. Use **Tab** to see the firing line from above.
+
+### Windows checks
+
+All 87 portable programs and nine Unreal editor tests passed. The game reopened both West Hollow saves, the 30 standard headless checks passed and 14 further launches restored copies of the 28 previous 0.26.1 save slots. Four shortcut pairs passed [Test-WestStarts](../tools/Test-WestStarts.ps1) on an extracted copy. [Test-WarReplay](../tools/Test-WarReplay.ps1) reproduced each shortcut save and replayed the older campaigns. The development ZIP contained 92 files. The isolated 5.8 compatibility editor compiled the same sources. The packaged game uses 5.9.
+
+The two encounters play out on the Alder Brook scouting trail. The battle at the fork starts with a scouting departure when Sawyer is available. His company can finish after you return. This build has no independent marching simulation across all thirteen colonies.
+
 ## Unreal 0.26.1 · West Hollow
 
 For a quick test, launch **Try West Hollow.cmd** and press **Space**, then **V**. To see the consequences at home, open **Try Sawyer at the Depot.cmd** and send Daniel with bread with **7**. **M** shows who would leave your company. **Enter** signs the commission. Both profiles support **Shift + F9** to replay the earlier decision. [Windows controls](../production/Revolutionary/PLAY-WINDOWS.md)

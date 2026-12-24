@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.27.1 integration checkpoint
+
+Three parallel owners developed British pursuit, Sawyer's independent engagement and battlefield figures. Integration connects them to one party, the field controls, compatible save records, two trial pairs, and the Windows build. [Tests and tradeoffs](VALIDATION.md) document the result.
+
 ## 0.26.1 integration checkpoint
 
 The combat team owns the opening reload and the balance trials. The escort team owns movement beside the captured team. The household team owns delivery petitions and service memories. The integration owner connects the two trails, the independent commission, input, saves, trial launchers and Windows builds. [Validation](VALIDATION.md) records the checks.

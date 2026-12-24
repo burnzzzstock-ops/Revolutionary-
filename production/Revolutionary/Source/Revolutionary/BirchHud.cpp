@@ -65,6 +65,11 @@ void ARevolutionaryController::RaidHud()
             Box(848,562,478,57,0x284d40);
             Line(867,577,437,Chosen?"E    Leave with the home company":"E    Ask to come along",20,Ink,true);
         }
+        if(State.plundered) {
+            const bool Independent=State.find(8) && State.find(8)->force==8;
+            const auto Warning="Next patrol   "+N(hunt::strength(State.plundered+1))+" hunters after the loot.";
+            Line(232,655,1115,Independent?"Sawyer's company is on the road.    "+Warning:Warning,16,Red,true);
+        }
         Line(232,680,1115,State.message,18,Gold,true);
         Line(232,718,1110,"Pack    "+N(State.pack.food)+" food   /   Departure costs "+N(State.scoutCost())+
             (State.loot.lodge?" food thanks to the lodge.":" food.   A captured wagon can pay for a scouts' lodge."),18,Ink);
@@ -73,7 +78,9 @@ void ARevolutionaryController::RaidHud()
         Desk->ShowWatch(std::move(Sheet));return;
     }
     const auto& Op=State.op;
-    const auto& Fight=Op.fight;
+    const auto& Fight=State.fieldFight();
+    const bool Chase=State.pursuit.active(),Aid=State.aiding(),Contact=Chase || Aid;
+    const auto& Friends=State.detachment;
     const auto& Crew=State.party;
     const auto* Officer=State.find(State.officer);
     const auto Here=State.scoutPosition();
@@ -91,12 +98,22 @@ void ARevolutionaryController::RaidHud()
         return X>33 && X<1567 && Y>142 && Y<721;
     };
     bool Targeted=false;
-    if(Combat)for(const auto& Guard:Fight.enemies)if(Guard.alive()) {
-        if(Guard.target==State.officer && Guard.windup)Targeted=true;
+    if(Combat || Contact)for(const auto& Guard:Fight.enemies)if(Guard.alive()) {
+        if(!Aid && Guard.target==State.officer && Guard.windup)Targeted=true;
         float X=0,Y=0;
         if(!Project(Guard.pos,2.1,X,Y))continue;
         const float Size=Guard.windup?28.f:13.f;
         Box(X-Size*.5f-1,Y-1,Size+2,6,Deep);Box(X-Size*.5f,Y,Size,4,Guard.windup?Gold:Red);
+    }
+    if(sawyer::visible(Friends))for(int Id:Friends.ids) {
+        float X=0,Y=0;
+        const auto At=sawyer::position(Friends,Id);
+        if(!Project(At,2.14,X,Y))continue;
+        if(Id==8 || Id==Friends.hurt) {
+            const auto Text=Id==8?"Sawyer   "+Distance(At):State.find(Id)->name;
+            Box(X-78,Y-25,156,22,Deep);
+            Line(X-71,Y-23,147,Text,14,Id==8?Teal:Gold,true);
+        } else Box(X-5,Y,10,4,Teal);
     }
     const bool AtDrop=Captured && inventory::nearby(Here,Op.wagon);
     const bool Seeking=Op.phase==ambush::Phase::Idle;
@@ -106,13 +123,13 @@ void ARevolutionaryController::RaidHud()
     const Point Goal=Returning?Depot:EnRoute?State.lookout():Op.wagon;
     const std::string Name=Returning?"Depot":EnRoute?(State.westTrail?"West Hollow":"Birch Bend"):"Wagon";
     float LabelX=0,LabelY=0;
-    if(Project(Goal,3.3,LabelX,LabelY)) {
+    if(!Contact && Project(Goal,3.3,LabelX,LabelY)) {
         LabelX=FMath::Clamp(LabelX,114.f,1486.f);
         Box(LabelX-91,LabelY-20,182,27,Deep);
         Line(LabelX-79,LabelY-16,165,Name+"   "+Distance(Goal),15,Gold,true);
     }
-    if(!bScoutMap && Officer && !Returning) {
-        const bool Mark=Combat && skirmish::sight(Fight,Here,WatchAim(),Pitch);
+    if(!bScoutMap && Officer && (!Returning || Chase)) {
+        const bool Mark=(Combat || Contact) && skirmish::sight(Fight,Here,WatchAim(),Pitch);
         const auto Tint=Mark?Red:Ink;
         Box(798,448,4,4,Tint);
         for(int Side:{-1,1}) {
@@ -127,7 +144,7 @@ void ARevolutionaryController::RaidHud()
     if(Targeted) {
         Box(648,163,304,44,0x7d3223);Line(671,174,268,"Sidestep! They have a bead.",18,Ink,true);
     }
-    if(Combat && Fight.hurtFlash){Box(0,0,9,900,0xa74b30);Box(1591,0,9,900,0xa74b30);}
+    if((Combat || Chase) && Fight.hurtFlash){Box(0,0,9,900,0xa74b30);Box(1591,0,9,900,0xa74b30);}
     Box(25,24,390,93,Pine);Box(25,24,4,93,Gold);
     if(Officer) {
         Face(Officer->id,42,36,67);
@@ -136,12 +153,19 @@ void ARevolutionaryController::RaidHud()
             (ambush::cover(Here)?"    COVER":""),16,Teal,true);
     } else Line(48,52,350,"Wounded officers   /   Retreat",18,Red,true);
     Box(445,24,710,93,Deep);
-    const std::string StageName=State.paused?"PAUSED   /   Space to continue":EnRoute?(State.westTrail?"WEST HOLLOW    /    Amber markers":"BIRCH BEND    /    North trail"):
+    const std::string StageName=State.paused?"PAUSED   /   Space to continue":
+        Chase?State.pursuit.lost?"LOSING THEM    /    Hold fire":"PURSUIT    /    The British are on your trail":
+        Aid?"GUNFIRE    /    Sawyer at the fork":EnRoute?(State.westTrail?"WEST HOLLOW    /    Amber markers":"BIRCH BEND    /    North trail"):
         Captured?Loaded?"THE RETURN    /    Bring the cargo home":"WAGON CAPTURED    /    Gather the scouts":
         Combat?Op.revealed?"THE ESCORT IS ALERTED":Drill?"IN RANGE    /    Surprise volley ready":Hidden?"HIDDEN    /    Wait for the wagon":"KEEP OUT OF SIGHT":"RETURN TO ALDER BROOK";
-    Line(469,38,661,StageName+(State.slow?"     1/4 speed":""),20,Combat && Op.revealed?Red:Gold,true);
+    Line(469,38,661,StageName+(State.slow?"     1/4 speed":""),20,Chase || (Combat && Op.revealed)?Red:Gold,true);
     std::string Detail=Name+"   "+Distance(Goal)+"     /     ";
-    if(Combat && !EnRoute)Detail+=N(skirmish::left(Fight))+" guards    "+(Fight.loaded?"Musket ready":Fight.reload?"Loading":"R to reload")+
+    if(Contact) {
+        const auto* Nearest=State.roadTarget();
+        Detail=Nearest?"Nearest   "+Distance(Nearest->pos)+"     /     ":"";
+    }
+    if(Contact || (Combat && !EnRoute))Detail+=N(skirmish::left(Fight))+
+        (Chase?" hunters    ":Aid?" British    ":" guards    ")+(Fight.loaded?"Musket ready":Fight.reload?"Loading":"R to reload")+
         "     "+(Fight.volleyReload?"Volley in "+N((Fight.volleyReload+19)/20)+"s":"V volley ready");
     else if(Loaded)Detail=spoils::status(State.loot,Hands);
     else if(Captured)Detail+=N(Hands)+" hands nearby. Four needed for the entire cart.";
@@ -165,6 +189,10 @@ void ARevolutionaryController::RaidHud()
     }
     std::string Hint;
     if(!Officer)Hint="The scouts are bringing the wounded home.";
+    else if(Chase)Hint=State.pursuit.lost?"Stay out of sight. Fire only if they find you again.":
+        spoils::hauling(State.loot)?"C    Face the pursuit.    V    Fire back.    F    Run the wagon south to the village pickets.":
+        "H    Hide beyond 9 m.    V    Turn and fight.    F    Run for the village.";
+    else if(Aid)Hint="V    Cover Sawyer.    C    Face the patrol.    H    Hold here.    Q    Call out.    F    Press on.";
     else if(EnRoute)Hint=State.leg?"Follow the trail to the log pile. Press H as soon as your officer reaches cover.":
         "F    Take the trail to the ambush.    Q    Talk to your people.";
     else if(Home && (Returning || State.leg==0))Hint="E    Report to the quartermaster once the party is here.";
@@ -183,12 +211,28 @@ void ARevolutionaryController::RaidHud()
         Box(669,125,262,25,Deep);
         Line(691,129,235,"ESCAPE IN   "+N(int(std::ceil(Seconds)))+" s",15,Seconds<8.?Red:Gold,true);
     }
+    if(Chase) {
+        Box(25,127,390,76,Deep);Box(25,127,4,76,Red);
+        const auto DistanceToSafety=N(int(std::ceil(std::max(0.,-10.-Here.y))))+" m south to the pickets";
+        Line(43,138,360,"RAID "+N(State.plundered)+"    /    "+DistanceToSafety,16,Gold,true);
+        const std::string Trail=State.pursuit.lost?
+            "Lose the trail in "+N((hunt::ShakeTicks-State.pursuit.lost+Hz-1)/Hz)+" s":
+            spoils::hauling(State.loot)?"Wheel ruts give you away":"Packs only. You can hide.";
+        Line(43,168,360,Trail,16,Ink);
+    } else if(sawyer::visible(Friends)) {
+        Box(25,127,390,93,Deep);Box(25,127,4,93,Teal);Face(8,42,140,64);
+        const std::string Result=Friends.fight.active()?sawyer::preparing(Friends)?"Taking aim":"Engaged":
+            Friends.fight.outcome==skirmish::Outcome::Held?"Road held":"Withdrawing";
+        Line(122,142,281,"SAWYER    /    "+Result,16,Teal,true);
+        Line(122,172,280,"Their hits "+N(Friends.kills)+"    Your hits "+N(Friends.helped),16,Ink);
+    }
     Box(120,750,1360,72,Pine);Box(120,750,4,72,Gold);
-    const bool Talking=State.ticks<WatchUntil && !WatchLine.empty();
+    const bool Talking=State.ticks<WatchUntil && !WatchLine.empty() && (!Contact || WatchSpeaker==8);
+    const bool Dispatch=Aid && !Talking && !Friends.helped;
     const bool Shown=Talking && WatchSpeaker>0;
     if(Shown)Face(WatchSpeaker,135,757,57);
     Line(Shown?207:144,757,1249,Hint,18,Gold,true);
-    Line(Shown?207:144,787,1249,Talking?WatchLine:State.message,17,Ink);
+    Line(Shown?207:144,787,1249,Talking?WatchLine:Dispatch?"Sawyer    "+State.sawyerWord():State.message,17,Ink);
     Box(0,842,1600,58,Deep);
     Line(28,860,1150,bScoutMap?"Right-click   Move      V   Volley      F   Trail      H   Hide      Q   Talk      Tab   Officer      Z / X   Switch":
         "F   Trail     H   Hide     Q   Talk     RMB   Aim     LMB   Fire     R   Reload     V   Volley     Tab   Map     Z / X   Officer",16,Ink,true);

@@ -1,6 +1,14 @@
 # Revolutionary
 
-**Unreal 0.26.1 · West Hollow**
+**Unreal 0.27.1 · The British Hunt**
+
+The moment you take British supplies, look back down the road. A light party can slip into the trees. The wagon leaves ruts all the way to the village pickets. Every successful theft brings more hunters, up to five.
+
+- **Try The British Hunt.cmd** opens at the loaded wagon. Press **Space**, **V** and **F** to fire a volley and start for home. Use **C** to look back. **Shift + F9** lets you try the same raid with packs.
+- **Try Sawyer at the Fork.cmd** puts you on the trail as Daniel's independent company fires. Press **Space** and decide whether to intervene. **Tab** shows the two lines. **V** orders your own scouts to help. **Q** calls to Daniel nearby. His men's ammunition, injuries and memories persist if you walk past.
+- For a full run, raid from **Try Birch Road.cmd**, feed a family with **7**, then use **M** and **Enter** to commission Daniel. **B** opens the next outing. See the [Windows guide](production/Revolutionary/PLAY-WINDOWS.md).
+
+**West Hollow**
 
 At the scouting roll, **1** takes the short trail to Birch Bend. **2** takes the long trail to West Hollow, where the wagon still has most of the road to travel. Keep both officers together in cover. When the wagon gets close, your scouts can prepare a second volley in six seconds.
 

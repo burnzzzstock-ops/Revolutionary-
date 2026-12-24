@@ -1,5 +1,6 @@
 #include "Characters/AlliedPatrol.h"
 #include "Characters/CartPath.h"
+#include "Characters/RoadCast.h"
 #include "Domain/Story.h"
 #include <cstdio>
 #include <cstdlib>
@@ -54,7 +55,85 @@ static Story start(int choice) {
     CHECK(s.reply==(choice?3:2));
     return s;
 }
+static void forkVisuals(bool west) {
+    Story s;
+    s.enableRecovery();
+    s.people[Story::Sawyer-1].loyalty=90;
+    CHECK(s.commission(Story::Sawyer) && s.switchWatch());
+    scouting::State roll;
+    CHECK(scouting::prepare(roll,s) && s.leaveBrook(roll,west));
+    CHECK(s.detachment.fight.active());
+    int friendlyFire=0,hostileFire=0;
+    for(int i=0;i<=sawyer::Last+sawyer::Exit;++i) {
+        const auto line=road::sample(s);
+        CHECK(line.away==Story::Sawyer);
+        View frame;
+        project(s,frame);
+        appendPatrols(s,frame,line.away);
+        line.append(frame);
+        std::set<int> ids;
+        for(const auto& person:frame) {
+            CHECK(ids.insert(person.key).second);
+            if(const auto* member=s.find(person.key);member && member->force==Story::Sawyer) {
+                CHECK(person.independent && person.wardrobe()==(person.key==Story::Sawyer?5:4));
+                CHECK(gap(person.at,sawyer::position(s.detachment,person.key))==0.);
+            }
+        }
+        int fired=0;
+        for(int j=0;j<line.count;++j) {
+            const auto& soldier=line.ranks[j];
+            CHECK(line.find(soldier.key)==&soldier);
+            CHECK(std::isfinite(soldier.yaw()));
+            if(!soldier.flash)continue;
+            const auto hands=soldier.hands();
+            CHECK(soldier.raised==1. && std::abs(craft::length(hands.left-hands.right)-.26)<.00001);
+            if(soldier.british())++hostileFire;
+            else {++friendlyFire;++fired;}
+        }
+        if(i==sawyer::First) {
+            CHECK(fired==company::PartySize);
+            Story support=s;
+            CHECK(support.supportVolley());
+            const auto exchange=road::sample(support);
+            int replies=0;
+            for(int j=0;j<exchange.count;++j)if(exchange.ranks[j].scout) {
+                CHECK(exchange.ranks[j].flash==7);
+                ++replies;
+            }
+            CHECK(replies==support.detachment.fight.volleyShots);
+            // Following the wagon must leave both sides of his fight visible.
+            support.op.phase=ambush::Phase::Captured;
+            const auto behind=road::sample(support);
+            CHECK(!behind.engaged && behind.find(Story::Sawyer));
+            CHECK(behind.count==company::PartySize+skirmish::left(support.detachment.fight));
+            s.paused=true;
+            s.step(3*Hz);
+            CHECK(road::sample(s).find(Story::Sawyer)->flash==line.find(Story::Sawyer)->flash);
+            s.paused=false;
+        }
+        s.step();
+    }
+    CHECK(friendlyFire && hostileFire && !road::sample(s).count);
+    // The watch and the pursuit use different render keys, so a dropped
+    // escort cannot lend its walking pose or its muzzle flash to a hunter.
+    s.pursuit.fight.outcome=skirmish::Outcome::Fighting;
+    s.pursuit.lastSeen={1.,-21.};
+    auto& red=s.pursuit.fight.enemies[0];
+    red.status=skirmish::Status::Advancing;
+    red.pos={1.,-30.};
+    auto line=road::sample(s);
+    CHECK(line.engaged && line.count>=1 && line.ranks[0].key==road::PursuerBase+1);
+    CHECK(std::abs(line.ranks[0].yaw()-90.)<.001);
+    red.aim={7.,-30.};
+    red.flash=6;
+    line=road::sample(s);
+    CHECK(line.ranks[0].yaw()==0. && line.ranks[0].flash==6);
+    s.party.active=false;
+    CHECK(!road::sample(s).count);
+}
 int main() {
+    forkVisuals(false);
+    forkVisuals(true);
     double peak=0,closest=100;
     for(int choice:{0,1}) {
         auto s=start(choice);
@@ -140,5 +219,5 @@ int main() {
     std::printf("Peak per tick %.3fm, closest wagon envelope %.3fm\n",peak,closest);
     std::fflush(stdout);
     CHECK(peak<.20 && closest>.38);
-    std::puts("PASS patrol: real commissions, agreement and refusal, loaded poses, pause, election, cap, clearance");
+    std::puts("PASS patrol, both fork battles, supporting volleys, pursuing redcoats, loaded poses, pause, election, cap, clearance");
 }

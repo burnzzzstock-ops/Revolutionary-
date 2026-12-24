@@ -141,6 +141,30 @@ void ARevolutionaryController::BeginPlay()
         const bool Loaded=RestorePlayer(false);
         const bool Hollow=FParse::Param(FCommandLine::Get(),TEXT("CheckHollowStart"));
         const bool Depot=FParse::Param(FCommandLine::Get(),TEXT("CheckDepotStart"));
+        const bool Hunt=FParse::Param(FCommandLine::Get(),TEXT("CheckHuntStart"));
+        const bool Fork=FParse::Param(FCommandLine::Get(),TEXT("CheckForkStart"));
+        if(Hunt || Fork) {
+            bool Ok=Loaded && State.onWatch && State.party.active && State.paused && State.roadTarget();
+            const auto Record=State.save();
+            State.step(32);
+            Ok=Ok && Record==State.save();
+            State.paused=false;
+            if(Hunt) {
+                Ok=Ok && State.pursuit.active() && rev::hunt::volley(State.pursuit,State,State.party);
+                State.followTrail(true);
+                State.step(40*rev::Hz);
+                Ok=Ok && State.endRaid() && State.loot.delivered &&
+                    RestorePlayer(true) && State.op.captured() && !rev::spoils::loaded(State.loot);
+            } else {
+                Ok=Ok && State.aiding() && State.supportVolley() && State.detachment.helped==2;
+                State.step(7*rev::Hz);
+                Ok=Ok && State.detachment.fight.outcome==rev::skirmish::Outcome::Held &&
+                    RestorePlayer(true) && State.find(8) && State.find(8)->force==8 && !State.party.active;
+            }
+            UE_LOG(LogTemp,Display,TEXT("RV_QUICK_START %s ok=%d"),Hunt?TEXT("Hunt"):TEXT("Fork"),int32(Ok));
+            FPlatformMisc::RequestExitWithStatus(false,Ok?0:1,TEXT("Road replay"));
+            return;
+        }
         if(Hollow || Depot) {
             bool Ok=Loaded && State.onWatch && !Desk->HoldsClock() && State.westTrail;
             if(Hollow)Ok=Ok && State.paused && State.party.hidden && rev::ambush::drilled(State.op,State,State.party);
@@ -655,7 +679,7 @@ void ARevolutionaryController::DrawVillage()
     const double LookX=State.officer?State.find(State.officer)->pos.x:Focus.x;
     bMillVisible=Desk->SmokeDesk().page()==rev::desk::StoryDesk::Page::Farm || LookX>(bMillVisible?83.:96.) || Height>64.;
     VillageCast->Present(State,State.occupied(),State.householdWork(),bMillVisible,
-        Desk->HoldsClock() || State.paused?1.:Accumulated,&State.farm,&State.contracts,&State.ridgeBook,State.fieldFight().active()?&State.fieldFight():nullptr,State.party.active,bScoutMap && State.party.active);
+        Desk->HoldsClock() || State.paused?1.:Accumulated,&State.farm,&State.contracts,&State.ridgeBook,State.fieldFight().active()?&State.fieldFight():nullptr,State.party.active,bScoutMap && State.party.active,&State);
     DrawMill();
     DrawRidge();
 }
@@ -972,7 +996,13 @@ void ARevolutionaryController::SetView(float Seconds)
             FInputModeGameOnly Mode;
             SetInputMode(Mode);
         }
-        if (LastView!=State.officer) { Yaw=State.party.active?-120.:0.; Pitch=State.onWatch?-1.6:-7.; }
+        if (LastView!=State.officer) {
+            Yaw=State.party.active?-120.:0.; Pitch=State.onWatch?-1.6:-7.;
+            if(const auto* Threat=State.roadTarget()) {
+                const auto Origin=State.scoutPosition();
+                Yaw=FMath::RadiansToDegrees(std::atan2(Threat->pos.y-Origin.y,Threat->pos.x-Origin.x));
+            }
+        }
         LastView=State.officer;
     }
     const double Forward=(IsInputKeyDown(EKeys::W)?1.:0.)-(IsInputKeyDown(EKeys::S)?1.:0.);
@@ -997,7 +1027,7 @@ void ARevolutionaryController::SetView(float Seconds)
                 } else State.walk({Move.X,Move.Y});
             }
         }
-        if(State.party.active && State.leg && !bVillageFrame && !State.paused && !bWatchAim) {
+        if(State.party.active && State.leg && !bVillageFrame && !State.paused && !bWatchAim && !State.roadTarget()) {
             const auto& At=Person->pos;
             const double Look=State.leg==9?FMath::RadiansToDegrees(std::atan2(State.rally.y-At.y,State.rally.x-At.x)):
                 State.leg==10?(At.x>.35?180.:0.):State.leg==4?-151.:State.leg==1 || State.leg==8?-174.:State.leg<=3?-99.:89.;
@@ -1181,7 +1211,7 @@ void ARevolutionaryController::PlayerTick(float DeltaSeconds)
     }
     if(!State.party.active)bScoutMap=false;
     if(!bVillageFrame && State.party.active && !State.paused && State.ticks>=RaidChatter &&
-       (!State.op.active() || !State.op.revealed) && WatchUntil<=State.ticks && State.officer) {
+       !State.aiding() && !State.pursuit.active() && (!State.op.active() || !State.op.revealed) && WatchUntil<=State.ticks && State.officer) {
         WatchLine=rev::scouting::talk(State.party,State,State.scouts.choice);
         WatchSpeaker=State.party.speaker;
         WatchUntil=State.ticks+5*rev::Hz;

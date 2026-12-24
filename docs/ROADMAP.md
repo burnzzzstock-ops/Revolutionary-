@@ -1,6 +1,12 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.26.1 for Windows
+## Current milestone · Unreal 0.27.1 for Windows
+
+British hunters track the returning party. Follow the team, hide with packs or fight back. At the fork, a supplied independent company can spend its own rounds, suffer injuries and withdraw or win without intervention. Sawyer remembers a flank saved. Both encounters use the native scouting ground and live rosters.
+
+**Next field work.** Make a named wounded volunteer the reason to visit a household after a battle. Vary when the patrol arrives and where it comes from. Measure whether the player can read the two firing lines from the trail. The action covers the Alder Brook approaches. Persistent free roaming across the colonies is a longer-term goal.
+
+## Earlier milestone · Unreal 0.26.1 for Windows
 
 Birch Road now has two ambush locations, a timed opening volley, a wider wagon escort and a choice at the quartermaster. Daniel can leave with six named volunteers to lead an independent force. A saved expedition or petition can be resumed. Two shortcuts let players try the volley or the commission immediately.
 

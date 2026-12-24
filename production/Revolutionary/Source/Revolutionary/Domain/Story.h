@@ -14,6 +14,8 @@
 #include "WagonAmbush.h"
 #include "RaidCargo.h"
 #include "HomeFront.h"
+#include "BritishHunt.h"
+#include "SawyerRoad.h"
 #include "StoryContent.h"
 #include "CampaignClock.h"
 #include "WarCampaign.h"
@@ -260,6 +262,7 @@ struct Story : Village {
                 (page==4 && (defense==Defense::Approaching || defense==Defense::Won));
             if(recovery.enabled && !recovery.active() && page==4 && previous==Defense::Approaching && defense==Defense::Lost)
                 beginRecovery(true);
+            if(sawyer::visible(detachment))advanceSawyer();
             tickWar(previous);
             if(party.active)advanceRaid(oldScouts);
             if(watchStarted) {

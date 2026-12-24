@@ -8,7 +8,7 @@ Point lookout() const {return westTrail?Point{-13.6,-30.1}:Point{3.7,-30.1};}
 int sorties=0, homecoming=0, leg=0, jam=0;
 Point rally{}, tow{};
 double towYaw=0.;
-const skirmish::State& fieldFight() const {return party.active?op.fight:patrol;}
+#include "RoadContact.inl"
 bool scoutReady() const {
     return onWatch && !party.active && !patrol.active() && !paused && !occupied();
 }
@@ -34,7 +34,7 @@ bool sawyerReady() const {
 }
 bool signSawyer() {
     if(!sawyerReady() || !commission(8))return false;
-    message="Daniel Sawyer leads six volunteers. His company now makes its own decisions.";
+    message="Sawyer takes six volunteers north. Press B to follow them on your next outing.";
     return true;
 }
 int scoutCost() const {return loot.lodge?1:4;}
@@ -59,6 +59,8 @@ bool leaveBrook(const scouting::State& muster,bool west=false) {
     pack.food-=price;
     op={};spoils::reset(loot);
     raided=true; ++sorties;westTrail=west;
+    pursuit={};
+    if(!sawyer::visible(detachment))sawyer::start(detachment,*this,west);
     tow={};towYaw=0.;leg=jam=0;rally={};
     message=west?"West Hollow. Take the narrow track and watch for the split birch.":
         "Birch Bend. The long sight line gives us time to pick our shot.";
@@ -124,6 +126,14 @@ template<class Snapshot> void advanceRaid(const Snapshot& previous) {
     if(op.phase==ambush::Phase::Idle && p.y<=(westTrail?-24.:-20.) && !noLeaders())
         ambush::start(op,*this,party);
     if(op.active())ambush::step(op,*this,party);
+    else if(op.captured() && !spoils::loaded(loot)) {
+        // The firing line keeps loading during the walk to the cart.
+        auto& muskets=op.fight;
+        if(muskets.reload && !--muskets.reload)muskets.loaded=true;
+        skirmish::tickDown(muskets.volleyReload);
+        skirmish::tickDown(muskets.flash);skirmish::tickDown(muskets.volleyFlash);
+        skirmish::tickDown(muskets.hitFlash);skirmish::tickDown(muskets.hurtFlash);
+    }
     if(spoils::hauling(loot)) {
         const auto pos=scoutPosition();
         const double dx=pos.x-tow.x,dy=pos.y-tow.y,dist=std::hypot(dx,dy);
@@ -136,10 +146,11 @@ template<class Snapshot> void advanceRaid(const Snapshot& previous) {
         }
         scouting::escort(party,*this,tow,towYaw);
     }
+    if(pursuit.active())hunt::step(pursuit,*this,party,loot);
     if(noLeaders()) {
         leg=jam=0;
         if(scouting::disband(party,*this)) {
-            op={};spoils::reset(loot);homecoming=ticks;
+            op={};pursuit={};spoils::reset(loot);homecoming=ticks;
             message="The injured are home. The British kept the cargo.";
         }
     }
@@ -147,8 +158,10 @@ template<class Snapshot> void advanceRaid(const Snapshot& previous) {
 bool takePlunder(int choice) {
     if(!party.active || !op.captured() || !officer || paused)return false;
     const auto here=scoutPosition();
+    const bool first=!spoils::loaded(loot);
     const bool ok=spoils::take(loot,*this,here,op.wagon,true,scoutsHere(op.wagon,10.),choice);
     if(ok && spoils::hauling(loot)){tow=op.wagon;towYaw=0.;}
+    if(ok && first)hunt::start(pursuit,*this,party,op,loot,++plundered);
     return ok;
 }
 bool endRaid() {
@@ -168,7 +181,7 @@ bool endRaid() {
     if(!scouting::disband(next.party,next)){message=next.message;return false;}
     if(full)homefront::nominate(next,sorties,party.ids);
     next.message=full?receiptText:"The party returns empty-handed. The village keeps its wounded.";
-    next.homecoming=ticks;next.leg=next.jam=0;next.op={};
+    next.pursuit={};next.homecoming=ticks;next.leg=next.jam=0;next.op={};
     next.rally=next.tow={};next.towYaw=0.;
     *this=std::move(next);
     return true;
@@ -179,12 +192,14 @@ std::string raidData() const {
     data<<sorties<<' '<<homecoming<<' '<<leg<<' '<<jam<<' '<<rally.x<<' '<<rally.y<<' '<<tow.x<<' '<<tow.y<<' '<<towYaw;
     // The original east run retains the exact 0.25 byte representation.
     if(westTrail)data<<" W";
+    data<<roadData();
     return data.str();
 }
 static disk::Status splitRaid(const std::string& body,std::array<std::string,4>& layers,std::string& core) {
     using disk::Status;
     const std::string tag="ALDER11 BIRCH-1\n";
-    if(body.compare(0,tag.size(),tag))return Status::Unsupported;
+    if(body.compare(0,tag.size(),tag) && body.compare(0,tag.size(),"ALDER11 BIRCH-2\n"))
+        return Status::Unsupported;
     size_t pos=tag.size();
     for(auto& layer:layers) {
         const auto end=body.find('\n',pos);
@@ -203,14 +218,16 @@ static disk::Status splitRaid(const std::string& body,std::array<std::string,4>&
     return Status::Valid;
 }
 bool restoreRaid(const std::array<std::string,4>& layers) {
-    westTrail=layers[0].size()>=2 && layers[0].compare(layers[0].size()-2,2," W")==0;
+    const auto route=layers[0].substr(0,layers[0].find('\n'));
+    westTrail=route.size()>=2 && route.compare(route.size()-2,2," W")==0;
     std::istringstream in(layers[0]);in.imbue(std::locale::classic());
     if(!(in>>sorties>>homecoming>>leg>>jam>>rally.x>>rally.y>>tow.x>>tow.y>>towYaw) ||
-       raidData()!=layers[0] || sorties<1 || sorties>10000000 || homecoming<0 || homecoming>ticks ||
+       sorties<1 || sorties>10000000 || homecoming<0 || homecoming>ticks ||
        leg<0 || leg>11 || jam<0 || jam>Hz || std::abs(rally.x)>48 || std::abs(rally.y)>40 ||
        std::abs(tow.x)>50 || std::abs(tow.y)>42 || std::abs(towYaw)>181)return false;
     if(!scouting::decode(party,*this,layers[1]) || !ambush::load(op,*this,party,layers[2]) ||
        !spoils::decode(loot,layers[3]))return false;
+    if(!restoreContact(layers[0]) || raidData()!=layers[0])return false;
     if(leg>=10 && !spoils::hauling(loot))return false;
     raided=true;
     if(!party.active)return !leg && !op.active() && op.phase==ambush::Phase::Idle && !spoils::loaded(loot);
@@ -220,7 +237,7 @@ bool restoreRaid(const std::array<std::string,4>& layers) {
 std::string save() const {
     const auto base=saveWatch();
     if(!raided || base.empty())return base;
-    std::string body="ALDER11 BIRCH-1\n";
+    std::string body=hasRoadRecord()?"ALDER11 BIRCH-2\n":"ALDER11 BIRCH-1\n";
     for(const auto& part:{raidData(),scouting::encode(party),ambush::save(op),spoils::encode(loot)})
         body+=std::to_string(part.size())+"\n"+part;
     return disk::pack(1,body+base);

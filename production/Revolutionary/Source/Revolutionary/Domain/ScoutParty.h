@@ -287,7 +287,14 @@ inline void step(State& s,Village& v,const Poses& before,double speed=1.,bool to
         auto* m=company::serving(v,id);
         if(!m || (!retreat && id==s.leader))continue;
         if(retreat && inventory::nearby(m->pos,Depot,2.5))continue;
-        const Point target=retreat?Depot:detail::follow(s,v,v.find(s.leader)->pos,slot++);
+        Point target=retreat?Depot:detail::follow(s,v,v.find(s.leader)->pos,slot++);
+        // The first two volunteers drawn after Sawyer leaves start inside
+        // the reserve files. Clear their north end before cutting west,
+        // including when the player cancels an outing at the store.
+        if(m->pos.x>7.1 && m->pos.x<12. && m->pos.y> -5.0 && m->pos.y<3.5 &&
+           target.x<7.1 && target.y<3.5 && v.find(8) && v.find(8)->force==8) {
+            target=m->pos.y> -4.1?Point{m->pos.x>9.1?10.36:8.375,-4.55}:Point{6.57,-4.57};
+        }
         const double pace=retreat || !ready(m)?2.1:inventory::nearby(m->pos,target,3.)?4.1:6.6;
         detail::walk(*m,v,target,pace*std::clamp(speed,0.,1.)/Hz);
     }

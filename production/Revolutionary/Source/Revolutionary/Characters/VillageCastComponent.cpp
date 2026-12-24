@@ -1,6 +1,7 @@
 #include "VillageCastComponent.h"
 #include "Domain/Skirmish.h"
 #include "AlliedPatrol.h"
+#include "RoadCast.h"
 #include "FarmTraffic.h"
 #include "GrainConvoy.h"
 #include "Animation/AnimSequence.h"
@@ -260,8 +261,8 @@ static void PoseWorkingArms(UPoseableMeshComponent& Mesh,const FReferenceSkeleto
     }
 }
 
-void UVillageCastComponent::PoseWorker(FRVStageFigure& Row,const rev::craft::Cue& Cue,
-                                      const FVector& Feet,bool bRefresh) {
+void UVillageCastComponent::PoseHands(FRVStageFigure& Row,const rev::craft::Hands& Hands,
+                                     double Weight,bool bRefresh) {
     if(!Row.WorkSkin) {
         auto* Pose=NewPart<UPoseableMeshComponent>(GetOwner());
         Pose->SetSkinnedAssetAndUpdate(Row.Skin->GetSkeletalMeshAsset());
@@ -269,13 +270,18 @@ void UVillageCastComponent::PoseWorker(FRVStageFigure& Row,const rev::craft::Cue
         Pose->RegisterComponent();
         Row.WorkSkin=Pose;
     }
-    const auto Hands=rev::craft::sample(Cue);
     if(bRefresh || !Row.WorkSkin->IsVisible() || Row.Skin->IsVisible()) {
         Row.WorkSkin->SetWorldTransform(Row.Skin->GetComponentTransform());
-        PoseWorkingArms(*Row.WorkSkin,Row.Skin->GetSkeletalMeshAsset()->GetRefSkeleton(),FrontYaw,Hands,Cue.weight);
+        PoseWorkingArms(*Row.WorkSkin,Row.Skin->GetSkeletalMeshAsset()->GetRefSkeleton(),FrontYaw,Hands,Weight);
     }
     Row.Skin->SetVisibility(false);
     Row.WorkSkin->SetVisibility(true);
+}
+
+void UVillageCastComponent::PoseWorker(FRVStageFigure& Row,const rev::craft::Cue& Cue,
+                                      const FVector& Feet,bool bRefresh) {
+    const auto Hands=rev::craft::sample(Cue);
+    PoseHands(Row,Hands,Cue.weight,bRefresh);
     const FQuat Rotation=FRotator(0,Row.Motion.yaw,0).Quaternion();
     const FVector Scale3D=Row.Skin->GetComponentScale();
     rev::craft::pieces(Cue,Hands,[&](const rev::craft::Piece& Part) {
@@ -288,6 +294,30 @@ void UVillageCastComponent::PoseWorker(FRVStageFigure& Row,const rev::craft::Cue
         PropPoses.FindOrAdd((uint32(Part.shape)<<24)|Part.tint).Emplace(
             Rotation*Align,Mid,FVector(Part.depth,Part.width,Axis.Size()));
     });
+}
+
+// A blue swallowtail with a gold stripe marks Daniel in either view. The pole
+// travels with his left shoulder. The cloth follows the wind, not his aim.
+void UVillageCastComponent::PosePennant(const FVector& Feet,double Heading,int32 Tick) {
+    constexpr uint32 Ash=0x734429,Brass=0xd4a04a,Blue=0x186276,Flax=0xffd077;
+    const FVector Staff=Feet+FRotator(0.,Heading,0.).RotateVector(FVector(-18.,-19.,0.));
+    PropPoses.FindOrAdd(0x1000000u|Ash).Emplace(FQuat::Identity,Staff+FVector(0,0,175),FVector(.034,.034,1.46));
+    PropPoses.FindOrAdd(0x1000000u|Brass).Emplace(FQuat::Identity,Staff+FVector(0,0,249),FVector(.057,.057,.075));
+    const double Phase=Tick*(4.6/rev::Hz);
+    const auto Edge=[&](double U) {
+        return Staff+FVector(76.*U,14.*U+U*9.*std::sin(Phase-U*5.),222.-U*(6.+3.*std::cos(Phase-U*5.)));
+    };
+    constexpr int32 Panels=8;
+    for(int32 I=0;I<Panels;++I) {
+        const FVector A=Edge(double(I)/Panels),B=Edge(double(I+1)/Panels);
+        const auto Rotation=(B-A).Rotation().Quaternion();
+        const double Width=((B-A).Size()+.5)*.01;
+        const double Gap=I<4?0.:(I-3)*3.;
+        for(double Side:{-1.,1.}) {
+            const FVector Mid=(A+B)*.5+FVector(0.,0.,Side*(10.+Gap*.5));
+            PropPoses.FindOrAdd(I==1?Flax:Blue).Emplace(Rotation,Mid,FVector(Width,.012,(20.-Gap)*.01));
+        }
+    }
 }
 
 void UVillageCastComponent::UploadProps() {
@@ -312,13 +342,16 @@ void UVillageCastComponent::UploadProps() {
 
 void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,rev::economy::CartHelp Help,bool MillOpen,double Fraction,
                                     const rev::regionalfarm::State* Farm,const rev::harvestcontract::State* Contracts,
-                                    const rev::orchardeconomy::State* Ridge,const rev::skirmish::State* Patrol,bool Ambush,bool ShowOfficer) {
+                                    const rev::orchardeconomy::State* Ridge,const rev::skirmish::State* Patrol,bool Ambush,bool ShowOfficer,
+                                    const rev::Story* Expedition) {
     for(auto& Group:PropPoses)Group.Value.Reset();
     rev::cast::project(Village,Frame,Occupied,Help);
-    if(!Occupied)rev::cast::appendPatrols(Village, Frame);
+    const auto RoadLine=Expedition && !Occupied?rev::cast::road::sample(*Expedition):rev::cast::road::Line{};
+    if(!Occupied)rev::cast::appendPatrols(Village,Frame,RoadLine.away);
+    RoadLine.append(Frame);
     if(ShowOfficer)if(const auto* Lead=Village.find(Village.officer))
         Frame.push_back({Lead->id,rev::cast::Look::Officer,Lead->pos,180.});
-    if(Patrol) {
+    if(Patrol && !RoadLine.engaged) {
         int Key=Ambush?38000:37000;
         for(const auto& Redcoat:Patrol->enemies) {
             ++Key;
@@ -376,6 +409,8 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,re
             Row.OldYaw=M.yaw;
         }
         M.update(Person, Village.ticks);
+        const auto* Rank=RoadLine.find(Person.key);
+        if(Rank)M.yaw=Rank->yaw();
         if(OldTick<0 || OldTick>Village.ticks || Village.ticks-OldTick>3 ||
            std::hypot(M.at.x-Row.From.x,M.at.y-Row.From.y)>1.) {
             Row.From=M.at;Row.OldYaw=M.yaw;
@@ -388,6 +423,7 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,re
         Row.DisplayYaw=Row.OldYaw+std::remainder(M.yaw-Row.OldYaw,360.)*Blend;
         const auto& Position=Row.Display;
         const FVector Feet(Position.x*100.,Position.y*100.,100.*rev::ridge::height(Position));
+        if(Rank && Person.key==rev::Story::Sawyer)PosePennant(Feet,M.yaw,Village.ticks);
         if (Row.Skin) {
             Row.Skin->SetWorldLocationAndRotation(Feet, FRotator(0, Row.DisplayYaw - FrontYaw, 0));
             const int32 Clip = M.walk ? 1 : 0;
@@ -401,7 +437,9 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,re
                 Row.Skin->SetPosition(static_cast<float>(M.seconds), false);
             // Keep the bench, grip and tool through a breather. A worker
             // who has left, lost supplies or changed jobs cannot keep it.
-            if(Person.task.equipped() && !M.walk)
+            if(Rank && Rank->raised>0. && (!M.walk || Rank->flash))
+                PoseHands(Row,Rank->hands(),1.,OldTick!=M.tick);
+            else if(Person.task.equipped() && !M.walk)
                 PoseWorker(Row,Person.task,Feet,OldTick!=M.tick);
             else if(Row.WorkSkin) {
                 Row.WorkSkin->SetVisibility(false);

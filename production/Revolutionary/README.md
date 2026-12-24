@@ -1,8 +1,12 @@
-# Revolutionary 0.26.1 development | West Hollow
+# Revolutionary 0.27.1 development | The British Hunt
 
-Select **1** or **2** on the roll for Birch Bend or West Hollow. Keep the two officers close in cover for the faster opening reload. Answer the petition with **7**, **8** or **9** at the depot, then review Daniel's company with **M** if he volunteers. [The trial generator](../../tools/WestStarts.cpp) creates two optional starting points. Run [the replay suite](../../tools/Test-WarReplay.ps1) into a fresh directory and pass that directory to [the assembler](../../tools/assemble_playtest.py) with the `--shortcuts` option.
+On the return trip, **C** turns to the nearest redcoat. Cover Sawyer with **V** on a later outing or pass by and let his company fight on. The hunts and the independent patrol use separate combat records. Saves with those records use **ALDER11 BIRCH-2**. The reader accepts **BIRCH-1** and leaves earlier trips unchanged until they take new plunder or meet Sawyer.
 
-The packaged game supports `-BirchFrames -WestHollow` for an alternate camera sequence. Use `-PriorBirch` only to replay the preceding 0.25 smoke pair through the new simulation. Standard current-build replays require identical saved states for both generations.
+Use **-Journey Birch -RoadContact** in the measurement tool to capture both sides of the pursuit, Sawyer's first volley and a supporting volley. Add **-WestHollow** for the western fork.
+
+Select **1** or **2** on the roll for Birch Bend or West Hollow. Keep the two officers close in cover for the faster opening reload. Answer the petition with **7**, **8** or **9** at the depot, then review Daniel's company with **M** if he volunteers. [The trial generator](../../tools/WestStarts.cpp) creates four optional starting points. Run [the replay suite](../../tools/Test-WarReplay.ps1) into a fresh directory and pass that directory to [the assembler](../../tools/assemble_playtest.py) with the `--shortcuts` option.
+
+The packaged game supports `-BirchFrames -WestHollow` for an alternate camera sequence. Use `-PriorBirch` only to replay the 0.25 or 0.26.1 smoke pair through the new simulation. Standard current-build replays require identical saved states for both generations.
 
 Use **Try Birch Road.cmd**, the **H** title option, or **B** during an idle Long Watch. The route starts at the depot and reaches the northern track behind the village. **F** follows the marked path. **H** holds the party. See [the Windows guide](PLAY-WINDOWS.md) for commands and delivery rules.
 

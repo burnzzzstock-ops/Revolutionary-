@@ -237,7 +237,12 @@ void ARevolutionaryController::WatchAudio()
                     PlayCue(this,ECue::Axle,.33f,PitchShift(),&Cart);
             }
             const auto Here=State.scoutPosition();
-            if(Here.y< -16. && !(State.op.active() && State.op.revealed))
+            if(State.detachment.flash && rev::sawyer::visible(State.detachment) &&
+                Now-RaidSound>=7-State.detachment.flash) {
+                const auto Line=rev::sawyer::position(State.detachment,8);
+                PlayCue(this,ECue::Volley,.72f,.94f,&Line);
+            }
+            if(Here.y< -16. && !State.pursuit.active() && !(State.op.active() && State.op.revealed))
             {
                 const rev::Point Trees{Here.x+32.*Variation.FRand()-16.,Here.y-3.-9.*Variation.FRand()};
                 if(Crossed(139) && Variation.FRand()>.32f)

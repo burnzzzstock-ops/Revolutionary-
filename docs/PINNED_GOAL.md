@@ -2,7 +2,13 @@
 
 Act as the production lead for **Revolutionary**. Build this game with me, using Astra 6.3 as lead when available and coordinated specialist agents for parallel work. Use every relevant, available tool that materially advances implementation: Unreal Engine, Blender, code execution, GitHub, Spawn, research, image generation, profiling, automated tests and visual playtesting. Use Gemini Neon and Nano Banana through available authorized access, with the existing Google production prompt as their brief. Produce working game systems and original game assets, integrate them, play them, fix them and package builds. Keep progressing through concrete milestones.
 
-## Active handoff · West Hollow
+## Active handoff · The British Hunt
+
+Play both 0.27.1 encounters through the **Try The British Hunt** and **Try Sawyer at the Fork** shortcuts. Verify light-pack evasion, a heavy wagon run, the cost of waiting, and a second raid. Sign Sawyer's commission and pass by him on one outing. Compare that outcome with a fight where the scouts supported him. Keep ALDER11 BIRCH-1 and BIRCH-2 readable.
+
+Next, let a wounded volunteer or a short company of cartridges bring a message back to a named household. Connect the response to the player's stores and the next patrol. Preserve both independent and personal rosters. Keep gameplay on the existing native terrain verifiable while expanding beyond the fork.
+
+## Earlier handoff · West Hollow
 
 Play the Unreal 0.26.1 outing from both bends, with and without Daniel Sawyer. Verify the concealed first reload, field handoff, a clean turn heading home, the household request and independent commission. Keep old ALDER11 saves readable. Preserve the real costs, the roster of 100 and the option to keep Daniel as a scout.
 

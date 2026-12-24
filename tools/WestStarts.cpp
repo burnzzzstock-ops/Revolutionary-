@@ -1,4 +1,4 @@
-// Run only in a newly created test directory. Produce two disposable shortcut
+// Run only in a newly created test directory. Produce four disposable shortcut
 // profiles using ordinary gameplay, then replay the issued slots from disk.
 #include "Interface/StoryJournal.h"
 #include "Interface/StoryDesk.h"
@@ -19,7 +19,7 @@ void checkpoint(Story& s,const char* folder,int n) {
     assert(!fs::exists(path));
     disk::StoryCodec codec;
     auto body=codec.encode(s);
-    assert(!body.empty() && body.find("ALDER11 BIRCH-1")==0);
+    assert(!body.empty() && body.find(s.hasRoadRecord()?"ALDER11 BIRCH-2":"ALDER11 BIRCH-1")==0);
     auto record=disk::pack(n,body);
     {
         std::ofstream out(path,std::ios::binary);
@@ -62,6 +62,22 @@ int main() {
     s.party.hidden=false;s.rally=s.op.wagon;s.leg=9;
     travel(s);
     checkpoint(s,"SawyerTrial",1);
+    {
+        Story chase=s;
+        chase.step(chase.op.fight.volleyReload);
+        checkpoint(chase,"HuntTrial",1);
+        assert(chase.takePlunder(5));
+        chase.step(28);
+        assert(chase.pursuit.active() && !chase.fieldFight().volleyReload && chase.roadTarget());
+        chase.paused=true;
+        checkpoint(chase,"HuntTrial",2);
+        chase.paused=false;
+        assert(hunt::volley(chase.pursuit,chase,chase.party));
+        chase.followTrail(true);
+        travel(chase);
+        chase.step(5*Hz);
+        assert(!chase.pursuit.active() && chase.endRaid() && chase.loot.delivered);
+    }
     assert(s.takePlunder(5));
     s.followTrail(true);
     travel(s);s.step(5*Hz);
@@ -70,5 +86,17 @@ int main() {
     assert(homefront::speaker(s,s.sorties)==8);
     assert(homefront::answer(s,s.sorties,1) && s.sawyerReady());
     assert(s.signSawyer() && !s.signSawyer());
-    std::cout<<"PASS West Hollow and Sawyer trials. Four disk restores. Six scouts, delayed volleys and a signed commission.\n";
+    checkpoint(s,"ForkTrial",1);
+    scouting::State second;
+    assert(scouting::prepare(second,s) && s.leaveBrook(second,true) && s.aiding());
+    s.followTrail(false);
+    s.step(sawyer::First+1);
+    assert(s.aiding() && s.detachment.flash && s.roadTarget() && s.detachment.kills==2);
+    s.paused=true;
+    checkpoint(s,"ForkTrial",2);
+    s.paused=false;
+    assert(s.supportVolley() && s.detachment.helped==2);
+    s.step(7*Hz);
+    assert(s.detachment.fight.outcome==skirmish::Outcome::Held && s.detachment.helped==2);
+    std::cout<<"PASS West Hollow and Sawyer trials. Eight disk restores. Escaped pursuit and helped at the fork.\n";
 }

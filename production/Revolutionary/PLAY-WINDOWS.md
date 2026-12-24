@@ -1,4 +1,4 @@
-# Revolutionary 0.26.1 · West Hollow
+# Revolutionary 0.27.1 · The British Hunt
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
@@ -6,14 +6,31 @@ Extract the whole game folder and keep its neighboring folders together. Open **
 
 Opening `Revolutionary.exe` uses your regular campaign saves. At the title press **H** for Birch Road, **P** for the watch, **Enter** to begin in the village or **F9** to continue. From the village, close any books and press **F6** to go on watch. Press **F6** again between patrols to return. The village keeps the same people, provisions, injuries and work in progress.
 
-## Quick starts
+## The British hunt
 
-Both shortcuts have separate save folders. Open a launcher to resume its latest save. Press **F9** to reload it. Your regular campaign stays separate.
+Opening your first bundle or hitching the team brings three British pursuers onto the road. The second raid draws four and later raids draw five. Taking another bundle from the same cart counts as part of the same raid. You can change your mind and hitch the team while you are still close to the cart.
+
+- **Try The British Hunt.cmd** opens paused with your scouts beside the loaded wagon. Press **Space**, then **V** for a volley. **F** sends the party home. **E** reports to the quartermaster once the team and everyone else reach the depot. Try **Shift + F9** to go back and take a light pack instead.
+- **C** faces the nearest threat in first person. In overhead view it frames the fight. Hold the right mouse button to aim, left-click to fire and use **R** to reload. **Tab** changes views. Your ammunition and wounds travel with you.
+- **On foot** use **H** to hold, then move off the track. Keep *all* your scouts more than nine metres from every hunter and hold fire for three seconds while hidden. A pursuer may follow your last known position and spot you again. You can also outrun them. **F** resumes the journey.
+- **With the wagon** the wheel ruts betray your route. You can keep the team moving with **F** and shoot back or stop and fight. The hunters break off when your officer reaches the village pickets, ten metres north of the depot. They are recalled after 45 seconds if combat is still going.
+
+## Sawyer at the fork
+
+**Try Sawyer at the Fork.cmd** opens paused as Daniel's independent company fires from the tree line. **Space** resumes. Use **V** immediately to cover his flank or keep walking and see how his men fare alone. **C** turns to their opponents. **Tab** shows both lines. Look for Daniel's blue pennant with a gold stripe. Press **Q** within 17 metres to call across to him. **Shift + F9** takes you back to the depot just after signing his commission.
+
+To meet him in your own campaign, sign the commission described below, press **B**, choose a trail, press **Enter** and follow the trail with **F**. His fight starts as your scouts leave, so set off promptly. An unfit, recalled or undersupplied company may be absent. The patrol is at the fork before the wagon road. Help before reaching the wagon encounter, where your orders switch to the escort. If you pass by, Daniel's men fight on without your orders. They spend their ammunition and keep their wounds. A win with your help earns four loyalty, up to 100. Withdrawal costs Daniel two loyalty.
+
+Both new trials also have a **4K Ultra** launcher. The two presets share the saves for that trial. Your main campaign has its own folder.
+
+## West Hollow quick starts
+
+These two shortcuts have separate save folders. Open a launcher to resume its latest save. Press **F9** to reload it. Your regular campaign stays separate.
 
 - **Try West Hollow.cmd** puts you in cover about 15 metres from the supply wagon. The game starts paused. **Tab** gives you an overhead view. Press **Space** to resume, then **V** to signal. Give the next order when the volley is ready. **Shift + F9** loads the party before the march.
 - **Try Sawyer at the Depot.cmd** puts you beside the stores after a successful raid. **7** sends Daniel with bread, **8** pays for care or provisions, and **9** keeps the stores. Try **7**, then **M** to see the names and cost of an independent company. **Shift + F9** returns you to the captured wagon before loading it.
 
-The **4K Ultra** versions of all three scouting launchers share their respective 1440p saves. Launch only one instance at a time.
+The **4K Ultra** versions of the scouting launchers share their respective 1440p saves. Launch only one instance at a time.
 
 **F5** rotates the saves inside the active profile. A fresh extraction restores the original shortcuts.
 

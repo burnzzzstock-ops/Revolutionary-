@@ -48,7 +48,7 @@ inline Point place(double metres,int column,int seat) {
 
 // Append after project() only while the friendly village is on screen. Stable
 // commission order avoids swapping banks when two commands pass one another.
-inline void appendPatrols(const Village& v,std::vector<Figure>& out) {
+inline void appendPatrols(const Village& v,std::vector<Figure>& out,int onExpedition=0) {
     if(v.forces.empty()) return;
     std::array<bool,BattleTarget+1> seen{};
     for(const auto& f:out) if(f.key>0 && f.key<=BattleTarget) {
@@ -61,6 +61,8 @@ inline void appendPatrols(const Village& v,std::vector<Figure>& out) {
     for(const auto& f:v.forces) {
         // A disbanded first command must not yank the second across the road.
         const int preferred=serial++%patrol::MaxGroups;
+        // The scouting scene owns the company's field positions for this outing.
+        if(f.leader==onExpedition)continue;
         const int column=firstColumn<0?preferred:1-firstColumn;
         const auto& s=f.strategy;
         if(s.force<=0 || s.force!=f.leader || s.mission==generals::Mission::Disbanded ||
