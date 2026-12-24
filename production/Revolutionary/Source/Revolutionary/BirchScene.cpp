@@ -17,7 +17,7 @@ namespace
         Chapter.step(40);
         if(Chapter.leg || !Chapter.op.active() || !rev::ambush::cover(Chapter.scoutPosition()) ||
            !rev::scouting::conceal(Chapter.party,Chapter))return false;
-        while(Chapter.op.active() && Chapter.op.wagon.x< -6.)Chapter.step();
+        while(Chapter.op.active() && Chapter.op.wagon.x<(Chapter.westTrail?-27.:-6.))Chapter.step();
         return Chapter.op.active() && !Chapter.op.revealed && Chapter.party.hidden &&
             rev::skirmish::left(Chapter.op.fight)==rev::ambush::Guards;
     }
@@ -99,14 +99,24 @@ bool ARevolutionaryController::TestBirch()
         }
         else
         {
-            // Replay from concealment and compare against the captured wagon in
-            // transit. Both generations must produce the same depot and lodge.
+            // A pair made on this build must replay identically. The previous
+            // build used different reload times and returns. Exercise both old
+            // saves all the way through delivery rather than comparing poses.
+            const bool Legacy=FParse::Param(FCommandLine::Get(),TEXT("PriorBirch"));
             rev::Story Prior;
             Ok=Journal.restore(Prior,true)==Result::Previous && Journal.restore(State)==Result::Loaded &&
                Prior.party.active && Prior.party.hidden && !Prior.op.revealed && Prior.op.active() &&
                State.op.captured() && rev::spoils::hauling(State.loot) &&
-               BirchOpenFire(Prior) && BirchTow(Prior) && Prior.save()==State.save() &&
-               BirchHome(Prior) && BirchHome(State) && Prior.save()==State.save();
+               BirchOpenFire(Prior) && BirchTow(Prior) && (Legacy || Prior.save()==State.save()) &&
+               BirchHome(Prior) && BirchHome(State) && (Legacy || Prior.save()==State.save()) &&
+               rev::homefront::speaker(State,State.sorties) &&
+               rev::homefront::answer(State,State.sorties,1) &&
+               !rev::homefront::answer(State,State.sorties,1);
+            if(Ok) {
+                rev::Story Reviewed;
+                Ok=State.control(0) && State.sawyerReady() && State.signSawyer() &&
+                   Reviewed.load(State.save()) && !Reviewed.signSawyer() && Reviewed.find(8)->force==8;
+            }
         }
     }
     UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_BIRCH_%s_%s tick=%d officer=%d hauling=%d lodge=%d"),
@@ -127,7 +137,7 @@ bool ARevolutionaryController::SetupBirch(int32 Index)
         OpenScoutRoll();
         if(!bSelectParty)return false;
         bSelectParty=false;
-        if(!State.leaveBrook(Muster) || !BirchApproach(State))return false;
+        if(!State.leaveBrook(Muster,FParse::Param(FCommandLine::Get(),TEXT("WestHollow"))) || !BirchApproach(State))return false;
         const auto Here=State.scoutPosition();
         const auto Target=State.op.fight.enemies[1].pos;
         const double DX=Target.x-Here.x,DY=Target.y-Here.y;
@@ -141,7 +151,7 @@ bool ARevolutionaryController::SetupBirch(int32 Index)
         if(!BirchOpenFire(State))return false;
         bWatchAim=false;
         bScoutMap=true;
-        Focus={-2.,-32.};Height=11.;Obliquity=.93;Orbit=-8.;HomeViewZ=.85;
+        Focus={State.westTrail?-20.:-2.,-32.};Height=14.5;Obliquity=1.18;Orbit=-8.;HomeViewZ=.85;
     }
     else if(Index==2)
     {
@@ -149,11 +159,15 @@ bool ARevolutionaryController::SetupBirch(int32 Index)
         bScoutMap=true;
         Focus=State.tow;
         Focus.y+=1.2;
-        Height=7.2;Obliquity=1.04;Orbit=-24.;HomeViewZ=.95;
+        Height=9.5;Obliquity=1.16;Orbit=-24.;HomeViewZ=.95;
     }
     else if(Index==3)
     {
         if(!BirchHome(State) || !State.control(0))return false;
+        if(State.westTrail && FParse::Param(FCommandLine::Get(),TEXT("ReviewOrders"))) {
+            if(!rev::homefront::answer(State,State.sorties,1) || !State.sawyerReady())return false;
+            bReviewSawyer=true;
+        }
         bScoutMap=false;
         Focus={-5.,-3.};Height=12.2;Obliquity=.98;Orbit=6.;HomeViewZ=1.2;
     }

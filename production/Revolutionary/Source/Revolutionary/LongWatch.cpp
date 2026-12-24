@@ -9,6 +9,7 @@ void ARevolutionaryController::FocusWatch()
     FollowTeam(false);
     bWatchRidge=bFollowFreight=bFollowCompany=bFollowBuilders=bFollowWorker=bPatrolCamera=false;
     WatchedCivilian=0;
+    bReviewSawyer=false;
     bSelectParty=bScoutMap=false;
     RaidSound=-1;RaidChatter=0;
     bWatchAim=bSurveyWatch=false;
@@ -33,7 +34,30 @@ rev::Point ARevolutionaryController::WatchAim() const
 void ARevolutionaryController::ReadWatch()
 {
     const auto Key=[this](const FKey& K){return WasInputKeyJustPressed(K);};
+    if(bReviewSawyer) {
+        if(!State.sawyerReady() || Key(EKeys::Escape) || Key(EKeys::M))bReviewSawyer=false;
+        else if(Key(EKeys::Enter)) {
+            bReviewSawyer=false;
+            if(State.signSawyer()) {
+                WatchSpeaker=8;WatchLine=State.message;WatchUntil=State.ticks+8*rev::Hz;
+            }
+        }
+        return;
+    }
+    if(!bSurveyWatch && !bSelectParty && Key(EKeys::M) && State.sawyerReady()) {
+        bReviewSawyer=true;
+        return;
+    }
     if(State.party.active || bSelectParty) {ReadRaid();return;}
+    if(!State.officer && !bSurveyWatch && State.loot.delivered && State.scoutReady() &&
+       (Key(EKeys::Seven) || Key(EKeys::Eight) || Key(EKeys::Nine))) {
+        const int Id=rev::homefront::speaker(State,State.sorties);
+        if(Id) {
+            rev::homefront::answer(State,State.sorties,Key(EKeys::Seven)?1:Key(EKeys::Eight)?2:3);
+            WatchSpeaker=Id;WatchLine=State.message;WatchUntil=State.ticks+7*rev::Hz;
+            return;
+        }
+    }
     if(Key(EKeys::B) && !bSurveyWatch && State.scoutReady()) {OpenScoutRoll();return;}
     if(Key(EKeys::L) && State.scoutReady() && State.raided) {
         WatchUntil=0;

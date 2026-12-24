@@ -2,11 +2,11 @@
 
 Prepared December 13, 2026, using current official Google documentation. Native repository: <https://github.com/burnzzzstock-ops/Revolutionary->. Second build target: <https://www.spawn.co/@burnzzz0/revolutionary-the-founders-band@dev>.
 
-## Active handoff · Birch Road
+## Active handoff · West Hollow
 
-Make the people you bring and the supplies they carry matter to the village. Open **Try Birch Road.cmd** in 0.25. Keep Daniel Sawyer for one run and leave him home on another. Ask him about the ferry on the trail. Compare six scouts to eight at the same bend, hidden and exposed, and give a wounded officer's place to the sergeant. Bring home a loose load, then a wagon. Prove the depot receives it exactly once, even across a save while towing. Keep ALDER11 and every earlier save readable.
+Play the Unreal 0.26.1 outing from both bends, with and without Daniel Sawyer. Verify the concealed first reload, field handoff, a clean turn heading home, the household request and independent commission. Keep old ALDER11 saves readable. Preserve the real costs, the roster of 100 and the option to keep Daniel as a scout.
 
-Prioritize a second scouting decision that changes where a moving wagon can be intercepted. Let a companion personally request an urgent order for a household. Show who benefits at home, who is recovering and who now trusts you enough to ask for a command. Preserve the 100-person company cap, the live village economy and the player's freedom to move between officer and overhead views. Keep the native and Spawn deliverables distinct.
+Next, give Daniel's independent company a reason to send a rider back to a family the player knows. Let its request compete with the player's next expedition. Make a heavy wagon a risk on the return, show who drops their pack to help a wounded friend and preserve that choice across saves. Keep village management central. Develop the native and Spawn editions separately.
 
 ## Earlier handoff · The Long Watch
 

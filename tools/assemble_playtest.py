@@ -1,4 +1,4 @@
-"""Assemble seven saved trials plus fresh Long Watch and Birch Road profiles.
+"""Assemble the Windows trials and launchers, optionally including West Hollow.
 
 Use only Test-Workforce.ps1 output from the matching package. The smoke journals
 are disposable. Test-WarReplay.ps1 exercises both generations after extraction.
@@ -90,12 +90,24 @@ def slots(results):
             yield title, folder + "Trial", letter, raw
 
 
-def assemble(build, results, target):
+def shortcut_slots(folder):
+    for profile, title in (("HollowTrial", "West Hollow"), ("SawyerTrial", "Sawyer at the Depot")):
+        for generation, letter in enumerate("AB", 1):
+            raw = (folder / profile / "Saved/SaveGames" / f"Revolutionary_Workforce_v1_{letter}.sav").read_bytes()
+            expected = (b"RVSL", 1, generation, len(raw) - 24, zlib.crc32(raw[:20] + raw[24:]))
+            require(struct.unpack_from("<4sIQII", raw) == expected and raw[24:].startswith(b"ALDER11 BIRCH-1\n"),
+                    f"Corrupt {profile} slot {letter}")
+            yield title, profile, letter, raw
+
+
+def assemble(build, results, target, shortcuts=None):
     require(not target.exists(), "Choose a fresh destination")
     require(not target.is_relative_to(build) and not target.is_relative_to(results),
             "Choose a destination outside the build and smoke profiles")
     game = verify_build(build)
     records = list(slots(results))
+    if shortcuts:
+        records.extend(shortcut_slots(shortcuts))
     release = PROJECT / "Tools/Release"
     template = (release / "Play 1440p.cmd").read_text(encoding="ascii")
     require(template.count(" -d3d12") == 1 and template.count('start ""') == 1,
@@ -119,15 +131,30 @@ def assemble(build, results, target):
         (dest / f"Revolutionary_Workforce_v1_{letter}.sav").write_bytes(data)
         if letter == "B":
             script = template.replace(" -d3d12", f' -UserDir="%~dp0{profile}" -d3d12')
+            if profile in ("HollowTrial", "SawyerTrial"):
+                script = script.replace(" -d3d12", " -ResumeTrial -d3d12")
             guard = f'if not exist "%~dp0{profile}\\Saved\\SaveGames\\Revolutionary_Workforce_v1_B.sav" exit /b 3'
             script = script.replace('start ""', guard + '\nstart ""')
             (target / f"Try {title}.cmd").write_text(script, encoding="ascii", newline="\r\n")
-    print(f"Assembled {len(records)} disposable saves in {len(TRIALS)} profiles plus a fresh Long Watch and Birch Road.")
+    # A player can change resolution without losing the state of the trial.
+    ultra = (release / "Play 4K Ultra.cmd").read_text(encoding="ascii")
+    require(ultra.count(" -d3d12") == 1 and " -VillageUltra " in ultra, "Unexpected 4K preset")
+    for title in ("Birch Road", "West Hollow", "Sawyer at the Depot"):
+        original = target / f"Try {title}.cmd"
+        if not original.exists():
+            continue
+        low = original.read_text(encoding="ascii")
+        graphics = template[template.index(" -d3d12"):]
+        require(low.endswith(graphics), f"Unexpected preset on {title}")
+        high = low[:-len(graphics)] + ultra[ultra.index(" -d3d12"):]
+        (target / f"Try {title} 4K Ultra.cmd").write_text(high, encoding="ascii", newline="\r\n")
+    print(f"Assembled {len(records)} disposable saves in {len(records) // 2} profiles plus a fresh Long Watch and Birch Road.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("build", "results", "target"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--shortcuts", type=Path, help="Fresh Test-WarReplay output for the two West Hollow trials")
     args = parser.parse_args()
-    assemble(args.build.resolve(), args.results.resolve(), args.target.resolve())
+    assemble(args.build.resolve(), args.results.resolve(), args.target.resolve(), args.shortcuts)

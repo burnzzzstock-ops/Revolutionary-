@@ -1,5 +1,35 @@
 # Game validation
 
+## Unreal 0.26.1 · West Hollow
+
+For a quick test, launch **Try West Hollow.cmd** and press **Space**, then **V**. To see the consequences at home, open **Try Sawyer at the Depot.cmd** and send Daniel with bread with **7**. **M** shows who would leave your company. **Enter** signs the commission. Both profiles support **Shift + F9** to replay the earlier decision. [Windows controls](../production/Revolutionary/PLAY-WINDOWS.md)
+
+### When can six people stop the wagon?
+
+[BirchPlaytest](../tools/BirchPlaytest.cpp) runs 153 deterministic fights. All parties use cover. The delayed command pattern waits one extra second after each reload. The officer in the last column also fires accurately. Birch Bend tests nine firing distances from 9 to 24 metres. West Hollow tests the same distances except 24 metres because the party is already closer on arrival.
+
+| Route | Party | Immediate volleys | Delayed volleys | Delayed volleys and officer fire |
+|---|---:|---:|---:|---:|
+| Birch Bend | 6 | 7/9 | 6/9 | 9/9 |
+| Birch Bend | 7 | 9/9 | 8/9 | 9/9 |
+| Birch Bend | 8 | 9/9 | 9/9 | 9/9 |
+| West Hollow | 6 | 8/8 | 8/8 | 8/8 |
+| West Hollow | 7 | 8/8 | 8/8 | 8/8 |
+| West Hollow | 8 | 8/8 | 8/8 | 8/8 |
+
+In 0.25 the six-person party using delayed volleys at Birch Bend lost all nine wagons. Now it captures at 12, 14, 15, 16, 17 and 18 metres. Keeping both officers close behind the logs lets the scouts reload in six seconds after a concealed opening. The other volleys still require nine seconds. West Hollow gives much more road after the ambush. These tests assume the party hides on time and do not estimate a human win rate.
+
+### What happens on return?
+
+- A local simulation of the controller keys covered 96 outings across two trails, four opening ranges, three party sizes, two control styles and two cargo plans. An eight-person party firing overhead at 16 metres left one scout trapped by the reserves. After steering around the end of that line all 96 returned, answered the depot petition and tested the lodge. [WestHollow.cpp](../production/Revolutionary/Tests/WestHollow.cpp) preserves the exact regression and checks 46 restores. The input harness bypassed physical devices and view projection.
+- [Convoy](../production/Revolutionary/Tests/Convoy.cpp) checked 24 returns with manual steering, wounds and handoffs, 48 restores and 82,776 position samples. The officer can still briefly overlap the team on a sharp turn while the lead hangs slack.
+- [HomeFront](../production/Revolutionary/Tests/HomeFront.cpp) passed 442 checks for the petition, aid costs, repeated responses and memory. The commission transfers Daniel, six volunteers and their ammunition to a real independent force. Cancel, sign, save, restore and a second signing attempt are covered.
+- All 84 portable programs passed. The Windows package passed nine Unreal editor tests, 30 fresh headless launches, two additional West Hollow save and restore launches, and 14 launches on copies of all 28 previous beta save slots. A cross-compiler rounding difference in the old towing checkpoint is accepted within 0.0000000001 metres while preserving its exact bytes.
+- [WestStarts](../tools/WestStarts.cpp) builds both shortcut profiles from live game actions. [Test-WestStarts](../tools/Test-WestStarts.ps1) verifies the normal and Ultra launcher flags and reopens both generations of both profiles with the packaged game. Repeating this on a fresh ZIP extraction left all four saves unchanged. [Test-WarReplay](../tools/Test-WarReplay.ps1) also regenerated the shortcut files and replayed the earlier campaigns.
+- The editor archive matched 411 project inputs, including 55 imported assets. The Windows ZIP matched 84 files on extraction. The isolated 5.8 compatibility build compiled the same source. The distributed game targets 5.9.
+
+The [render checks](PERFORMANCE.md) cover real graphics at scripted checkpoints. Audio and live mouse feel still need a player test.
+
 ## Unreal 0.25 · Birch Road
 
 [Try Birch Road](../production/Revolutionary/PLAY-WINDOWS.md) starts with a fresh roll of six people. For a first run, hide at the log, aim at a guard when the wagon is about 15 metres away, fire, then reload. If you want to stay overhead, fill both spare places before leaving and call another volley when the scouts finish reloading.

@@ -8,6 +8,7 @@ namespace rev::ambush {
 inline constexpr Point Entry{-44,-35}, Exit{28,-35};
 inline constexpr std::array<Point,2> Logs{{{-14,-31},{5,-31}}};
 constexpr int Guards=6, MaxTicks=48*Hz, GuardReload=8*Hz;
+constexpr int PreparedReload=6*Hz;
 enum class Phase {Idle, Escort, Captured, Escaped, Defeated};
 struct State {
     Phase phase=Phase::Idle;
@@ -18,8 +19,8 @@ struct State {
     bool active() const {return phase==Phase::Escort;}
     bool captured() const {return phase==Phase::Captured;}
 };
-inline bool cover(Point p) {
-    return inventory::nearby(p,Logs[0],3.) || inventory::nearby(p,Logs[1],3.);
+inline bool cover(Point p,double shelter=3.) {
+    return inventory::nearby(p,Logs[0],shelter) || inventory::nearby(p,Logs[1],shelter);
 }
 inline Point station(Point wagon,int i) {
     return {wagon.x+4.-3.5*(i/2), wagon.y+(i%2?2.:-2.)};
@@ -71,6 +72,16 @@ inline bool reload(State& op,Village& v,const scouting::State& party) {
         skirmish::reload(op.fight,v);
 }
 
+// Behind a log the two officers can stage a second set of cartridges.
+// The opening volley still spends real rounds. Only its reload is quicker.
+inline bool drilled(const State& op,const Village& v,const scouting::State& party) {
+    if(!op.active() || op.revealed || !party.active || !party.hidden || party.ids.size()<2)return false;
+    const auto* lead=v.find(party.leader);
+    if(!scouting::ready(lead) || !cover(lead->pos) || !inventory::nearby(lead->pos,op.wagon,18.))return false;
+    const auto* deputy=v.find(party.ids[party.leader==party.ids[0]?1:0]);
+    return scouting::ready(deputy) && inventory::nearby(lead->pos,deputy->pos,6.);
+}
+
 // Companions fire in pairs. Surprise gives the first pair a second hit.
 // Officers keep their own cartridges for aimed fire in either view.
 inline int fireParty(State& op,Village& v,const scouting::State& party) {
@@ -98,7 +109,7 @@ inline int fireParty(State& op,Village& v,const scouting::State& party) {
     }
     if(shots) {
         f.volleyShots+=shots;
-        f.volleyReload=skirmish::VolleyReload;
+        f.volleyReload=drilled(op,v,party)?PreparedReload:skirmish::VolleyReload;
         f.volleyFlash=7;
     }
     return shots;
@@ -111,6 +122,7 @@ inline bool volley(State& op,Village& v,const scouting::State& party) {
     if(!shots)return skirmish::refuse(v,"Bring armed scouts within 32 m of an escort.");
     alarm(op);
     v.message=std::to_string(shots)+" scouts fired. "+std::to_string(before-skirmish::left(op.fight))+" guards down.";
+    if(op.fight.volleyReload==PreparedReload)v.message+=" Cartridges laid out. Reload in six seconds.";
     resolve(op,v);
     return true;
 }
@@ -123,7 +135,8 @@ inline bool fire(State& op,Village& v,const scouting::State& party,Point aim,dou
     alarm(op);
     v.message=f.hits>before?"Hit. ":"Miss. ";
     if(support)v.message+=std::to_string(support)+" scouts fired with you. ";
-    v.message+="Reload before the wagon gets away.";
+    v.message+=(support && f.volleyReload==PreparedReload)?
+        "Reload now. The scouts need six seconds.":"Reload before the wagon gets away.";
     resolve(op,v);
     return true;
 }
@@ -142,7 +155,11 @@ inline const Member* targetFor(const Village& v,const scouting::State& party,con
 }
 inline void wound(State& op,Village& v,const scouting::State& party,Member& p) {
     auto& f=op.fight;
-    const bool sheltered=cover(p.pos),controlled=p.id==v.officer;
+    // During the prepared reload the front file stoops to collect cartridges.
+    // The running countdown and alarm clock also survive a mid-volley save.
+    const bool stooping=party.hidden && f.volleyReload && f.volleyReload+op.alertTicks==PreparedReload &&
+                        !company::fieldOffice(p.role);
+    const bool sheltered=cover(p.pos,stooping?3.5:3.),controlled=p.id==v.officer;
     company::setHealth(v,p.id,std::max(1,p.health-(sheltered?9:35)));
     ++f.wounded;
     if(controlled)f.hurtFlash=12;
@@ -245,18 +262,27 @@ inline bool load(State& result,const Village& v,const scouting::State& party,con
     f.outcome=op.active()?skirmish::Outcome::Fighting:
         op.captured()?skirmish::Outcome::Held:skirmish::Outcome::Breached;
     const auto within=[](int n,int cap){return n>=0 && n<=cap;};
+    // Officers do not use the party's volley count. Allow at most one
+    // prepared interval, including when restoring an older nine-second one.
+    if(party.ids.size()<scouting::Minimum || party.ids.size()>scouting::Maximum)return false;
+    const int muskets=int(party.ids.size())-2;
+    constexpr int headStart=skirmish::VolleyReload-PreparedReload;
     if(!party.active || v.defense==Defense::Approaching || outcome!=int(f.outcome) ||
        f.round!=1 || f.breaches || !within(f.elapsed,MaxTicks) || !within(op.alertTicks,f.elapsed) ||
        !within(f.reload,skirmish::Reload) || (f.loaded && f.reload) ||
        !within(f.volleyReload,skirmish::VolleyReload) || !within(f.shots,1+op.alertTicks/skirmish::Reload) ||
-       !within(f.hits,f.shots) || !within(f.volleyShots,6*(1+op.alertTicks/skirmish::VolleyReload)) ||
+       !within(f.hits,f.shots) ||
+       !within(f.volleyShots,muskets*(1+(op.alertTicks+headStart)/skirmish::VolleyReload)) ||
        !within(f.losses,f.wounded) || !within(f.flash,5) || !within(f.hitFlash,10) ||
        !within(f.hurtFlash,12) || !within(f.volleyFlash,7) ||
        (!f.shots && (!f.loaded || f.flash)) || (!f.hits && f.hitFlash) ||
        (!f.volleyShots && (f.volleyReload || f.volleyFlash)) || (!f.wounded && f.hurtFlash) ||
        (!op.revealed && (op.alertTicks || f.shots || f.volleyShots)) ||
        (op.phase==Phase::Defeated)!=(!relief(v,party)) ||
-       op.wagon.y!=Entry.y || op.wagon.x!=std::min(Exit.x,position(op)) ||
+       // MSVC fast floating point may round the previous build's division
+       // one ULP away from LLVM. Preserve its bytes and reject any real drift.
+       op.wagon.y!=Entry.y || !std::isfinite(op.wagon.x) ||
+       std::abs(op.wagon.x-std::min(Exit.x,position(op)))>1.e-10 ||
        (op.phase==Phase::Escaped)!=(op.wagon.x==Exit.x) || position(op)>=Exit.x+.1)return false;
     int fired=0,down=0;
     for(int i=0;i<Guards;++i) {

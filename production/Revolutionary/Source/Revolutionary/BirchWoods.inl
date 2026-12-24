@@ -42,6 +42,13 @@
         {3.76,-18.3},{1.13,-20.6},{1.06,-24.},{1.46,-27.6},{2.42,-30.6},{2.13,-34.2}};
     for(int32 I=1;I<int32(UE_ARRAY_COUNT(Approach));++I)
         Track(Approach[I-1],Approach[I],Scatter(1.51,1.78),I,false);
+    const rev::Point Hollow[]={{1.13,-20.6},{-2.3,-22.5},{-6.35,-25.2},{-10.7,-28.},{-13.7,-30.1}};
+    for(int32 I=1;I<int32(UE_ARRAY_COUNT(Hollow));++I)
+        Track(Hollow[I-1],Hollow[I],1.32,I,false);
+    for(const auto& P:Hollow) {
+        RoadPart(TEXT("Cylinder"),P.x-.65,P.y+.67,.45,{.11,.12,.91},Bark);
+        RoadPart(TEXT("Cylinder"),P.x-.65,P.y+.67,.77,{.12,.13,.12},0xbe7932);
+    }
     rev::Point Previous{-49.,rev::ambush::Entry.y};
     for(int32 I=0;I<10;++I)
     {

@@ -1,10 +1,14 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.25 for Windows
+## Current milestone · Unreal 0.26.1 for Windows
+
+Birch Road now has two ambush locations, a timed opening volley, a wider wagon escort and a choice at the quartermaster. Daniel can leave with six named volunteers to lead an independent force. A saved expedition or petition can be resumed. Two shortcuts let players try the volley or the commission immediately.
+
+**Next field work.** Give the independent company a reason to call for help. Let the player risk delaying a return to protect a family or bring back an injured friend. Watch the horse team on sharp turns with slack in the lead. Vary escort behavior and improve musket handling.
+
+## Earlier milestone · Unreal 0.25 for Windows
 
 Birch Road takes six to eight people away from the company. The player can follow the signs or lead the group on foot, hold at a log, let the guards pass, spring the ambush or retreat. The family's cut of the haul reaches the village economy only on delivery. The scouts' lodge uses those goods to lower the cost of subsequent outings.
-
-**Next field work.** Give scouts more than one road to report on. Let a familiar scout tell you which wagon is guarded and why a particular family needs that load. Keep the return uncertain, with cover, a broken wheel or pursuers forcing a choice between getting home quickly and returning with a heavy load. Revisit the hands on the muskets and animate people actually loading the wagon. Verify more than one trip with the same party and a named wound at home.
 
 ## Earlier milestone · Unreal 0.24 for Windows
 

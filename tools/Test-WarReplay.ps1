@@ -20,11 +20,24 @@ try {
         & $compilerPath @options -c "$src/$part.cpp" -o "$out/$name.o"
         if ($LASTEXITCODE) {throw "Compilation failed for $name"}
     }
-    foreach ($name in 'WarReplay','FarmRoutes','OrdersSeasons','RidgeJourney','WatchPlaytest','BirchPlaytest','TrialReview') {
+    foreach ($name in 'WarReplay','FarmRoutes','OrdersSeasons','RidgeJourney','WatchPlaytest','BirchPlaytest','WestStarts','TrialReview') {
         if ($name -eq 'TrialReview' -and !$TrialFolder) {continue}
         & $compilerPath @options "$PSScriptRoot/$name.cpp" "$out/Village.o" "$out/StoryDesk.o" "$out/FieldDesk.o" -static -o "$out/$name.exe"
         if ($LASTEXITCODE) {throw "Link failed for $name"}
-        if ($name -eq 'TrialReview') {
+        if ($name -eq 'WestStarts') {
+            & "$out/$name.exe"
+            if ($LASTEXITCODE) {throw 'West Hollow trial failed'}
+            if ($TrialFolder -and (Test-Path -LiteralPath "$TrialFolder/HollowTrial")) {
+                foreach ($profile in 'HollowTrial','SawyerTrial') {
+                    foreach ($letter in 'A','B') {
+                        $slot="$profile/Saved/SaveGames/Revolutionary_Workforce_v1_$letter.sav"
+                        if ((Get-FileHash "$out/$slot").Hash -ne (Get-FileHash "$TrialFolder/$slot").Hash) {
+                            throw "The released $profile differs from this run. Use a fresh extraction."
+                        }
+                    }
+                }
+            }
+        } elseif ($name -eq 'TrialReview') {
             $mill=Join-Path $TrialFolder 'MillTrial/Saved/SaveGames'
             $harvest=Join-Path $TrialFolder 'HarvestTrial/Saved/SaveGames'
             $orders=Join-Path $TrialFolder 'OrdersTrial/Saved/SaveGames'

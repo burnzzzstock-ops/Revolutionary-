@@ -25,7 +25,13 @@ void ARevolutionaryController::RaidHud()
         Box(182,54,1236,793,Deep);Box(182,54,1236,5,Gold);
         Line(230,91,520,"ALDER BROOK     /     SCOUTING ROLL",18,Gold,true);
         Line(228,129,630,"Birch Road",47,Ink,true);
-        Line(232,202,1130,"A British supply wagon is due on the north track. Who would you trust to go with you?",23,Ink);
+        Box(231,196,548,53,bWestTrail?Pine:0x355847);
+        Box(811,196,548,53,bWestTrail?0x355847:Pine);
+        Box(bWestTrail?811:231,196,4,53,Gold);
+        Line(246,203,516,"1    Birch Bend",17,bWestTrail?Soft:Gold,true);
+        Line(246,226,516,"Short walk. Long sight line. Less time to stop the team.",14,Ink);
+        Line(827,203,516,"2    West Hollow",17,bWestTrail?Gold:Soft,true);
+        Line(827,226,516,"Longer walk. Hide quickly. More time to stop the team.",14,Ink);
         Line(232,264,525,N(int(Muster.ids.size()))+" / 8   ON THE ROAD",17,Teal,true);
         for(int Index=0;Index<8;++Index) {
             const float X=232.f+float(Index/4)*273.f,Y=305.f+(Index%4)*88.f;
@@ -95,8 +101,10 @@ void ARevolutionaryController::RaidHud()
     const bool AtDrop=Captured && inventory::nearby(Here,Op.wagon);
     const bool Seeking=Op.phase==ambush::Phase::Idle;
     const bool Returning=Loaded || Op.phase==ambush::Phase::Escaped || Op.phase==ambush::Phase::Defeated;
-    const Point Goal=Returning?Depot:Seeking?Point{5.,-31.}:Op.wagon;
-    const std::string Name=Returning?"Depot":Seeking?"North track":"Wagon";
+    const bool EnRoute=Seeking || (Combat && !Op.revealed && !Hidden && State.leg>0 && State.leg<=4);
+    const bool Drill=Combat && ambush::drilled(Op,State,Crew);
+    const Point Goal=Returning?Depot:EnRoute?State.lookout():Op.wagon;
+    const std::string Name=Returning?"Depot":EnRoute?(State.westTrail?"West Hollow":"Birch Bend"):"Wagon";
     float LabelX=0,LabelY=0;
     if(Project(Goal,3.3,LabelX,LabelY)) {
         LabelX=FMath::Clamp(LabelX,114.f,1486.f);
@@ -117,7 +125,7 @@ void ARevolutionaryController::RaidHud()
         }
     }
     if(Targeted) {
-        Box(648,148,304,44,0x7d3223);Line(671,159,268,"Sidestep! They have a bead.",18,Ink,true);
+        Box(648,163,304,44,0x7d3223);Line(671,174,268,"Sidestep! They have a bead.",18,Ink,true);
     }
     if(Combat && Fight.hurtFlash){Box(0,0,9,900,0xa74b30);Box(1591,0,9,900,0xa74b30);}
     Box(25,24,390,93,Pine);Box(25,24,4,93,Gold);
@@ -128,12 +136,12 @@ void ARevolutionaryController::RaidHud()
             (ambush::cover(Here)?"    COVER":""),16,Teal,true);
     } else Line(48,52,350,"Wounded officers   /   Retreat",18,Red,true);
     Box(445,24,710,93,Deep);
-    const std::string StageName=State.paused?"PAUSED   /   Space to continue":Seeking?"BIRCH ROAD    /    Follow the north trail":
+    const std::string StageName=State.paused?"PAUSED   /   Space to continue":EnRoute?(State.westTrail?"WEST HOLLOW    /    Amber markers":"BIRCH BEND    /    North trail"):
         Captured?Loaded?"THE RETURN    /    Bring the cargo home":"WAGON CAPTURED    /    Gather the scouts":
-        Combat?Op.revealed?"THE ESCORT IS ALERTED":Hidden?"HIDDEN    /    Wait for the team":"KEEP OUT OF SIGHT":"RETURN TO ALDER BROOK";
+        Combat?Op.revealed?"THE ESCORT IS ALERTED":Drill?"IN RANGE    /    Surprise volley ready":Hidden?"HIDDEN    /    Wait for the wagon":"KEEP OUT OF SIGHT":"RETURN TO ALDER BROOK";
     Line(469,38,661,StageName+(State.slow?"     1/4 speed":""),20,Combat && Op.revealed?Red:Gold,true);
     std::string Detail=Name+"   "+Distance(Goal)+"     /     ";
-    if(Combat)Detail+=N(skirmish::left(Fight))+" guards    "+(Fight.loaded?"Musket ready":Fight.reload?"Loading":"R to reload")+
+    if(Combat && !EnRoute)Detail+=N(skirmish::left(Fight))+" guards    "+(Fight.loaded?"Musket ready":Fight.reload?"Loading":"R to reload")+
         "     "+(Fight.volleyReload?"Volley in "+N((Fight.volleyReload+19)/20)+"s":"V volley ready");
     else if(Loaded)Detail=spoils::status(State.loot,Hands);
     else if(Captured)Detail+=N(Hands)+" hands nearby. Four needed for the entire cart.";
@@ -157,15 +165,24 @@ void ARevolutionaryController::RaidHud()
     }
     std::string Hint;
     if(!Officer)Hint="The scouts are bringing the wounded home.";
+    else if(EnRoute)Hint=State.leg?"Follow the trail to the log pile. Press H as soon as your officer reaches cover.":
+        "F    Take the trail to the ambush.    Q    Talk to your people.";
     else if(Home && (Returning || State.leg==0))Hint="E    Report to the quartermaster once the party is here.";
-    else if(Seeking)Hint="F    Follow the trail to the fallen birch.    Q    Talk to your people.";
     else if(Captured && AtDrop && !spoils::hauling(State.loot))
         Hint="1   Timber     2   Food     3   Rounds     4   Trade goods     5   Hitch the wagon     F   Head home with a load";
     else if(Returning)Hint="F    Follow the trail home. Bring every scout close to the depot, then press E.";
     else if(Captured)Hint="F    Walk to the wagon. Pick your cargo within three metres.";
-    else if(!Op.revealed)Hint=Hidden?"Let them reach 18 m. Fire or press V to spring the ambush.":
+    else if(Drill)Hint="V    Give the signal or fire your musket. Both officers are ready. First reload in six seconds.";
+    else if(!Op.revealed)Hint=Hidden?"Hold fire. Stay behind the log until the wagon is within 18 metres.":
         "H    Hide the party at a fallen log. Watch the road to the west.";
-    else Hint="Stop all six guards before the wagon gets away. Use the logs for cover.";
+    else Hint=Fight.volleyReload?"Stay behind the log. R reloads your musket. Fire again before the wagon escapes.":
+        "V    Order another volley. Stop the escort before the wagon gets away.";
+    if(Combat && Op.revealed) {
+        const double Seconds=std::max(0.,(ambush::Exit.x-Op.wagon.x)/2.);
+        Box(487,119,626,6,Deep);Box(487,119,float(std::min(1.,Seconds/36.)*626.),6,Seconds<8.?Red:Gold);
+        Box(669,125,262,25,Deep);
+        Line(691,129,235,"ESCAPE IN   "+N(int(std::ceil(Seconds)))+" s",15,Seconds<8.?Red:Gold,true);
+    }
     Box(120,750,1360,72,Pine);Box(120,750,4,72,Gold);
     const bool Talking=State.ticks<WatchUntil && !WatchLine.empty();
     const bool Shown=Talking && WatchSpeaker>0;

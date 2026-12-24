@@ -137,7 +137,24 @@ void ARevolutionaryController::BeginPlay()
     SetView(0);
     DrawVillage();
     UE_LOG(LogTemp,Display,TEXT("REVOLUTIONARY_STAGE_READY members=%d"),State.count());
-    if(FParse::Param(FCommandLine::Get(),TEXT("BirchRun"))) {
+    if(FParse::Param(FCommandLine::Get(),TEXT("ResumeTrial"))) {
+        const bool Loaded=RestorePlayer(false);
+        const bool Hollow=FParse::Param(FCommandLine::Get(),TEXT("CheckHollowStart"));
+        const bool Depot=FParse::Param(FCommandLine::Get(),TEXT("CheckDepotStart"));
+        if(Hollow || Depot) {
+            bool Ok=Loaded && State.onWatch && !Desk->HoldsClock() && State.westTrail;
+            if(Hollow)Ok=Ok && State.paused && State.party.hidden && rev::ambush::drilled(State.op,State,State.party);
+            if(Depot)Ok=Ok && !State.officer && State.loot.delivered &&
+                rev::homefront::speaker(State,State.sorties)==8 &&
+                rev::homefront::answer(State,State.sorties,1) && State.sawyerReady();
+            bReviewSawyer=true;
+            Ok=Ok && RestorePlayer(true) && !bReviewSawyer && State.party.active &&
+                (Hollow?State.op.phase==rev::ambush::Phase::Idle:State.op.captured());
+            UE_LOG(LogTemp,Display,TEXT("RV_QUICK_START %s ok=%d"),Hollow?TEXT("Hollow"):TEXT("Depot"),int32(Ok));
+            FPlatformMisc::RequestExitWithStatus(false,Ok?0:1,TEXT("Shortcut replay"));
+            return;
+        }
+    } else if(FParse::Param(FCommandLine::Get(),TEXT("BirchRun"))) {
         Desk->SmokeDesk().key(State,"P");
         FocusWatch();
         OpenScoutRoll();
@@ -763,6 +780,37 @@ void ARevolutionaryController::ShowWorkerMarker()
     }
 }
 
+bool ARevolutionaryController::RestorePlayer(bool Previous)
+{
+    using rev::disk::Result;
+    const Result Loaded=rev::disk::loadStory(State,Previous);
+    const bool Ok=Loaded==Result::Loaded || Loaded==Result::Recovered || Loaded==Result::Previous;
+    if (Ok)
+    {
+        FollowTeam(false);
+        WatchedCivilian=0;
+        bFollowWorker=false;
+        Height=59.; Orbit=0.; Obliquity=.65;
+        LastView=-1; Focus=State.band; Accumulated=0.;
+        VillageCast->ResetPoses();
+        Team.Reset();
+        bPatrolCamera=false;
+        Desk->ResetDesk();
+        bReviewSawyer=bScoutMap=bSelectParty=false;
+        if(State.onWatch)FocusWatch();
+        Desk->Notify(Loaded==Result::Loaded?(State.winterShare.active()?"Winter share restored. Press 9, O, P.":State.promise.active()?"Ridge appeal restored. Press 0, then P.":State.ridgeTick || State.ridgeClosed?"Orchard Ridge restored. Press 0 for the families.":State.contracts.active()?"Grain orders restored. Press 9, then O.":State.farm.active()?"Mill Hollow farm restored. Press 9 to inspect.":"Chapter restored."):Loaded==Result::Previous?
+            "Restored previous chapter save.":"Recovered chapter from intact save.");
+    }
+    else if(State.onWatch) {
+        WatchLine="Could not restore that slot. Your current watch is intact.";
+        WatchSpeaker=0; WatchUntil=State.ticks+3*rev::Hz;
+    }
+    else Desk->Notify(Loaded==Result::NoPrevious?"No earlier chapter save.":Loaded==Result::Unsupported?
+        "Chapter requires a newer build.":"No valid chapter save available.");
+    Desk->UpdateDesk(*this,State,false);
+    return Ok;
+}
+
 void ARevolutionaryController::ReadActions()
 {
     using rev::disk::Result;
@@ -794,33 +842,10 @@ void ARevolutionaryController::ReadActions()
     }
     if (WasInputKeyJustPressed(EKeys::F9))
     {
-        const Result Loaded=rev::disk::loadStory(State,IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::RightShift));
-        if (Loaded==Result::Loaded || Loaded==Result::Recovered || Loaded==Result::Previous)
-        {
-            FollowTeam(false);
-            WatchedCivilian=0;
-            bFollowWorker=false;
-            Height=59.; Orbit=0.; Obliquity=.65;
-            LastView=-1; Focus=State.band; Accumulated=0.;
-            VillageCast->ResetPoses();
-            Team.Reset();
-            bPatrolCamera=false;
-            Desk->ResetDesk();
-            bScoutMap=bSelectParty=false;
-            if(State.onWatch)FocusWatch();
-            Desk->Notify(Loaded==Result::Loaded?(State.winterShare.active()?"Winter share restored. Press 9, O, P.":State.promise.active()?"Ridge appeal restored. Press 0, then P.":State.ridgeTick || State.ridgeClosed?"Orchard Ridge restored. Press 0 for the families.":State.contracts.active()?"Grain orders restored. Press 9, then O.":State.farm.active()?"Mill Hollow farm restored. Press 9 to inspect.":"Chapter restored."):Loaded==Result::Previous?
-                "Restored previous chapter save.":"Recovered chapter from intact save.");
-        }
-        else if(State.onWatch) {
-            WatchLine="Could not restore that slot. Your current watch is intact.";
-            WatchSpeaker=0; WatchUntil=State.ticks+3*rev::Hz;
-        }
-        else Desk->Notify(Loaded==Result::NoPrevious?"No earlier chapter save.":Loaded==Result::Unsupported?
-            "Chapter requires a newer build.":"No valid chapter save available.");
-        Desk->UpdateDesk(*this,State,false);
+        RestorePlayer(IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::RightShift));
         return;
     }
-    if(!bSelectParty && !Desk->HoldsClock() && WasInputKeyJustPressed(EKeys::F6)) {
+    if(!bReviewSawyer && !bSelectParty && !Desk->HoldsClock() && WasInputKeyJustPressed(EKeys::F6)) {
         if(State.switchWatch()) {
             Desk->ResetDesk();
             FocusWatch();
@@ -975,7 +1000,7 @@ void ARevolutionaryController::SetView(float Seconds)
         if(State.party.active && State.leg && !bVillageFrame && !State.paused && !bWatchAim) {
             const auto& At=Person->pos;
             const double Look=State.leg==9?FMath::RadiansToDegrees(std::atan2(State.rally.y-At.y,State.rally.x-At.x)):
-                State.leg==4?-151.:State.leg==1 || State.leg==8?-174.:State.leg<=3?-99.:89.;
+                State.leg==10?(At.x>.35?180.:0.):State.leg==4?-151.:State.leg==1 || State.leg==8?-174.:State.leg<=3?-99.:89.;
             Yaw+=FRotator::NormalizeAxis(Look-Yaw)*FMath::Min(1.,double(Seconds)*3.);
         }
         ViewCamera->GetCameraComponent()->SetFieldOfView(State.onWatch && bWatchAim ? 42.f : 88.f);
@@ -1142,7 +1167,7 @@ void ARevolutionaryController::PlayerTick(float DeltaSeconds)
     if (!bVillageFrame) ReadActions();
     else Desk->UpdateDesk(*this,State,false);
     const float DT=FMath::Clamp(DeltaSeconds,0.f,.15f);
-    if (!bBirchFrames && !bSelectParty && !bPatrolFrames && !Desk->HoldsClock() && !State.paused && !bHaulFrames && !bWatchFrames && !bSiteFrames)
+    if (!bReviewSawyer && !bBirchFrames && !bSelectParty && !bPatrolFrames && !Desk->HoldsClock() && !State.paused && !bHaulFrames && !bWatchFrames && !bSiteFrames)
     {
         Accumulated+=DT*rev::Hz*(State.slow?.25:1.);
         const int32 Whole=FMath::FloorToInt(Accumulated);

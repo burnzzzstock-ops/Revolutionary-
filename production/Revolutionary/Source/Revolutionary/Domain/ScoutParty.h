@@ -268,7 +268,7 @@ inline void walk(Member& m,const Village& v,Point target,double speed) {
 }
 } // namespace detail
 
-inline void step(State& s,Village& v,const Poses& before,double speed=1.) {
+inline void step(State& s,Village& v,const Poses& before,double speed=1.,bool towing=false) {
     if(!s.active || v.paused || before.members.empty() || v.ticks!=before.tick+1)return;
     for(const auto& pose:before.members)if(auto* m=company::serving(v,pose.first))m->pos=pose.second;
     const bool retreat=!s.leader || (!ready(v.find(s.ids[0])) && !ready(v.find(s.ids[1])));
@@ -280,7 +280,7 @@ inline void step(State& s,Village& v,const Poses& before,double speed=1.) {
         if(!ready(v.find(lead)))lead=ready(v.find(s.ids[0]))?s.ids[0]:s.ids[1];
         if(s.leader!=lead) {s.leader=lead;s.track.clear();}
         detail::remember(s,v.find(lead)->pos);
-        if(s.hidden)return;
+        if(s.hidden || towing)return;
     }
     int slot=0;
     for(int id:s.ids) {
@@ -290,6 +290,60 @@ inline void step(State& s,Village& v,const Poses& before,double speed=1.) {
         const Point target=retreat?Depot:detail::follow(s,v,v.find(s.leader)->pos,slot++);
         const double pace=retreat || !ready(m)?2.1:inventory::nearby(m->pos,target,3.)?4.1:6.6;
         detail::walk(*m,v,target,pace*std::clamp(speed,0.,1.)/Hz);
+    }
+}
+
+inline void escort(const State& s,Village& v,Point tow,double towYaw) {
+    if(!s.active || !s.leader || s.hidden || v.paused)return;
+    // The officer walks on the near horse's shoulder. Keep a matched file
+    // to either side of the team, anchored to the wagon as it rounds bends.
+    // These are live positions, so possession and saving need no extra state.
+    const double angle=towYaw*.017453292519943295;
+    const Point forward{std::cos(angle),std::sin(angle)};
+    auto world=[&](double x,double y) {
+        return Point{tow.x+x*forward.x-y*forward.y,tow.y+x*forward.y+y*forward.x};
+    };
+    // The space between the depot steps and the reserve line narrows to
+    // two people abreast. Form up there instead of chasing slots in the wall.
+    const bool home=march::distance(Depot,tow)<9.8 && tow.x>2.;
+    int slot=0;
+    for(int id:s.ids) {
+        auto* m=company::serving(v,id);
+        if(!m || id==s.leader)continue;
+        const double along=3.2-1.43*((slot+1)/2),side=slot%2?1.85:-1.85;
+        const auto goal=world(along,side);
+        Point target=home?Point{slot%2?5.62:6.54,-2.35-(slot/2)*.91}:goal;
+        // Pass the south end of the reserve line before turning down the
+        // depot aisle. A diagonal approach can wedge between two companies.
+        if(home && m->pos.x>7.) {
+            const double lane=7.65+1.45*std::ceil((m->pos.x-7.65)/1.45)-.725;
+            target=m->pos.y> -3.86?Point{lane,-4.1}:Point{6.54,-4.15};
+        }
+        ++slot;
+        detail::walk(*m,v,target,(ready(m)?4.1:2.1)/Hz);
+        // A pivot can sweep a wheel or the yoke over a slower scout.
+        // Resolve to the closest open edge of the moving footprint, with
+        // enough margin for shoulders. Prefer the current side at a tie.
+        const double dx=m->pos.x-tow.x,dy=m->pos.y-tow.y;
+        const double x=dx*forward.x+dy*forward.y,y=dy*forward.x-dx*forward.y;
+        if(x<=-2.1 || x>=5. || std::abs(y)>=1.47)continue;
+        double best=3.;
+        Point result=m->pos;
+        auto trySpot=[&](Point edge) {
+            const double distance=march::distance(m->pos,edge);
+            if(distance>=best || !detail::clear(v,m->pos,edge))return;
+            for(const auto& other:v.people)if(other.id!=id && company::personal(other) &&
+               march::distance(edge,other.pos)<march::Gap-.001)return;
+            result=edge;best=distance;
+        };
+        for(double shift:{0.,.3,-.3,.6,-.6,.9,-.9,1.2,-1.2,1.5,-1.5,1.8,-1.8,2.1,-2.1}) {
+            if(std::abs(shift)>=best)break;
+            trySpot(world(x+shift,std::copysign(1.47,y)));
+            trySpot(world(x+shift,-std::copysign(1.47,y)));
+            trySpot(world(-2.12,y+shift));
+            trySpot(world(5.,y+shift));
+        }
+        m->pos=result;
     }
 }
 

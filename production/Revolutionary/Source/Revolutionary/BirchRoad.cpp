@@ -11,7 +11,7 @@ void ARevolutionaryController::OpenScoutRoll()
     if(!State.scoutReady())return;
     Muster={};
     if(!rev::scouting::prepare(Muster,State))return;
-    bSelectParty=true;
+    bSelectParty=true;bWestTrail=false;
     bSurveyWatch=bWatchAim=bScoutMap=false;
     WatchUntil=0;
     PickScout=Muster.ids.size()>2?Muster.ids[2]:1;
@@ -25,6 +25,11 @@ void ARevolutionaryController::ReadRaid()
         if(Key(EKeys::Escape) || Key(EKeys::B)) {
             bSelectParty=false; State.message="The roll is closed. B assembles the scouts.";return;
         }
+        if(Key(EKeys::One) || Key(EKeys::Two)) {
+            bWestTrail=Key(EKeys::Two);
+            State.message=bWestTrail?"Isaac Ward    We can cut them off early. The low trail gives us less time to hide.":
+                "Nathaniel Mercer    Stay by the bend. We can see their colours from there.";
+        }
         const int Dir=int(Key(EKeys::Right)||Key(EKeys::D))-int(Key(EKeys::Left)||Key(EKeys::A));
         if(Dir) {
             const int Count=int(State.people.size());
@@ -35,7 +40,7 @@ void ARevolutionaryController::ReadRaid()
             }
         }
         if(Key(EKeys::E))rev::scouting::toggle(Muster,State,PickScout);
-        if(Key(EKeys::Enter) && State.leaveBrook(Muster)) {
+        if(Key(EKeys::Enter) && State.leaveBrook(Muster,bWestTrail)) {
             bSelectParty=false;
             LastView=HeardTick=RaidSound=-1;
             RaidChatter=State.ticks+2*rev::Hz;
@@ -73,6 +78,8 @@ void ARevolutionaryController::ReadRaid()
         if(Op.captured() && !rev::spoils::loaded(State.loot)) {
             Party.hidden=false;State.leg=9;State.rally=Op.wagon;State.jam=0;
             State.message="Gather at the captured wagon.";
+        } else if(Op.active() && !Op.revealed && State.leg>0 && State.leg<=4) {
+            State.message="Stay on the trail. The ambush point is just ahead.";
         } else State.followTrail(Op.phase!=rev::ambush::Phase::Idle);
         return;
     }

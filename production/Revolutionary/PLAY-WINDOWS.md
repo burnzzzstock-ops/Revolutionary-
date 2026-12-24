@@ -1,4 +1,4 @@
-# Revolutionary 0.25 · Birch Road
+# Revolutionary 0.26.1 · West Hollow
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
@@ -6,13 +6,24 @@ Extract the whole game folder and keep its neighboring folders together. Open **
 
 Opening `Revolutionary.exe` uses your regular campaign saves. At the title press **H** for Birch Road, **P** for the watch, **Enter** to begin in the village or **F9** to continue. From the village, close any books and press **F6** to go on watch. Press **F6** again between patrols to return. The village keeps the same people, provisions, injuries and work in progress.
 
+## Quick starts
+
+Both shortcuts have separate save folders. Open a launcher to resume its latest save. Press **F9** to reload it. Your regular campaign stays separate.
+
+- **Try West Hollow.cmd** puts you in cover about 15 metres from the supply wagon. The game starts paused. **Tab** gives you an overhead view. Press **Space** to resume, then **V** to signal. Give the next order when the volley is ready. **Shift + F9** loads the party before the march.
+- **Try Sawyer at the Depot.cmd** puts you beside the stores after a successful raid. **7** sends Daniel with bread, **8** pays for care or provisions, and **9** keeps the stores. Try **7**, then **M** to see the names and cost of an independent company. **Shift + F9** returns you to the captured wagon before loading it.
+
+The **4K Ultra** versions of all three scouting launchers share their respective 1440p saves. Launch only one instance at a time.
+
+**F5** rotates the saves inside the active profile. A fresh extraction restores the original shortcuts.
+
 ## Birch Road
 
-**First outing.** The Birch Road launcher opens the scouting roll. From the Long Watch, press **B** between patrols to open it. Keep the suggested six or use **Left / Right** to select a companion and **E** to add or remove them. Both officers and four to six companions must be fit and within 33 metres of the depot. Press **Enter** to spend four food from the company pack and set out.
+**First outing.** The Birch Road launcher opens the scouting roll. From the Long Watch, press **B** between patrols to open it. Select **1** for Birch Bend, the shorter walk with a long view, or **2** for West Hollow. The amber trail reaches the road farther west. Hide quickly there to gain more time before the wagon escapes. Keep the suggested six or use **Left / Right** to select a companion and **E** to add or remove them. Both officers and four to six companions must be fit and within 33 metres of the depot. Press **Enter** to spend four food from the company pack and set out.
 
 1. Press **F** to follow the signs north. **WASD** takes over on foot. **Q** talks to a nearby scout. If you decided who gets the ferry parcel, take Daniel Sawyer and talk to him again up by the north road.
-2. Let the scouts gather at the fallen birch. Press **H** to hide and hold position. Look west for a wagon and six guards. Stay close to the logs for cover. Let the escort come within 18 metres while you remain hidden. With the suggested six, try firing when the wagon reads **15 m**.
-3. Press **V** to open with a volley, or hold the right mouse button to aim and left-click to fire. A first shot from hiding calls in the scouts' fire too. Press **R** to reload. **Tab** switches the view and **Z / X** selects the lieutenant or sergeant. Stop all six guards before the wagon escapes east.
+2. When the officer reaches cover and the march stops, press **H** to hide and hold position. Look west for a wagon and six guards. Stay close to the logs for cover. Let the escort come within 18 metres while you remain hidden. With the suggested six, try firing when the wagon reads **15 m**.
+3. Press **V** to open with a volley, or hold the right mouse button to aim and left-click to fire. A first shot from hiding calls in the scouts' fire too. Press **R** to reload. **Tab** switches the view and **Z / X** selects the lieutenant or sergeant. The **In range** prompt appears when both officers are fit and close together, the party is hidden in cover and the wagon is within 18 metres. The scouts then reload in six seconds after the opening volley. Later volleys take nine. Watch the escape timer and press **V** again as soon as the volunteers are ready.
 4. Press **F** to approach the captured wagon, or release the hold with **H** and walk up yourself. Stay within three metres and wait for your scouts. Use the number keys to choose what comes home.
 
 | Key | Cargo |
@@ -26,6 +37,10 @@ Opening `Revolutionary.exe` uses your regular campaign saves. At the title press
 Each fit scout within ten metres can take one bundle. Press **1–4** repeatedly to mix loads. Packs travel at 90% of the usual pace. The whole wagon travels at 55% and includes any bundles already chosen.
 
 **Return home.** Press **F** for the trail back. Come within three metres of the depot, bring the wagon within six metres if you took it and let every survivor catch up within nine metres. Press **E** to report back. The village receives the cargo once, along with up to four support if it includes food or two otherwise. You can return empty-handed too.
+
+**At the depot.** A returning companion speaks for a household. Answer in overhead watch view before setting out again. Press **7** to send six food to the family and improve loyalty and village support. Press **8** to spend five funds on the most wounded returning scout, restoring up to 30 health. If everyone is fit and unhurt, this transfers six food into the company pack instead. **9** leaves the haul in stores. The choices use actual village stocks. A new departure leaves the conversation behind.
+
+**Daniel's commission.** Keep Daniel Sawyer on your first outing and give him bread to deliver. If he and six volunteers are fit, his loyalty is at least 60 and supplies allow, press **M** to review the roster. **Escape** keeps him in your company. **Enter** signs the commission. All seven leave your direct control with their issued ammunition, 28 food, 42 additional rounds and 57 funds. Daniel's force acts independently. He can also ask for a command after the ferryman's story.
 
 **Raise the scouts' lodge.** Bring home the wagon or pack **1, 1, 1, 4, 4** on one trip. Before setting out again, press **L** with two idle workers available. The lodge costs 18 timber and 10 funds from town stores. Look for its blue flag west of the depot. Future outings cost one food each.
 

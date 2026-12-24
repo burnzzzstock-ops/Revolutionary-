@@ -1,4 +1,8 @@
-# Revolutionary 0.25 development | Birch Road
+# Revolutionary 0.26.1 development | West Hollow
+
+Select **1** or **2** on the roll for Birch Bend or West Hollow. Keep the two officers close in cover for the faster opening reload. Answer the petition with **7**, **8** or **9** at the depot, then review Daniel's company with **M** if he volunteers. [The trial generator](../../tools/WestStarts.cpp) creates two optional starting points. Run [the replay suite](../../tools/Test-WarReplay.ps1) into a fresh directory and pass that directory to [the assembler](../../tools/assemble_playtest.py) with the `--shortcuts` option.
+
+The packaged game supports `-BirchFrames -WestHollow` for an alternate camera sequence. Use `-PriorBirch` only to replay the preceding 0.25 smoke pair through the new simulation. Standard current-build replays require identical saved states for both generations.
 
 Use **Try Birch Road.cmd**, the **H** title option, or **B** during an idle Long Watch. The route starts at the depot and reaches the northern track behind the village. **F** follows the marked path. **H** holds the party. See [the Windows guide](PLAY-WINDOWS.md) for commands and delivery rules.
 

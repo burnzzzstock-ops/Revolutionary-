@@ -8,6 +8,8 @@ param(
     [switch]$WorkFrames,
     [switch]$TraceFrames,
     [switch]$Ultra,
+    [switch]$WestHollow,
+    [switch]$ReviewOrders,
     [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Oath','Trades','Call','Portrait','Yard','Raising','Sawyer','War','Mill','Harvest','Orders','Ridge','Promise','Winter','Patrol','Birch')][string]$Journey
 )
 # Measure a freshly started chapter in the cooked Development build.
@@ -64,6 +66,14 @@ if ($Journey) {
 $options = @($mode,'-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY=$Height",
     '-ForceRes','-NoSaveConfig','-NoSplash','-nop4','-nosound','-unattended','-NoVSync','-NoLoadingScreen',
     ('-ExecCmds="t.IdleWhenNotForeground 0,'+$Matches[1]+'"'),('-UserDir="'+$profile+'"'),('-abslog="'+$log+'"'))
+if ($WestHollow) {
+    if ($Journey -ne 'Birch') {throw 'Select the Birch journey for West Hollow.'}
+    $options += '-WestHollow'
+}
+if ($ReviewOrders) {
+    if (!$WestHollow) {throw 'Use West Hollow to review the independent command.'}
+    $options += '-ReviewOrders'
+}
 if ($Ultra) { $options += '-VillageUltra' }
 if ($TraceFrames) {
     # Separate diagnostic run. Instrumentation affects frame times.

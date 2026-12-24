@@ -1,6 +1,15 @@
 # Revolutionary
 
-**Unreal 0.25 · Birch Road**
+**Unreal 0.26.1 · West Hollow**
+
+At the scouting roll, **1** takes the short trail to Birch Bend. **2** takes the long trail to West Hollow, where the wagon still has most of the road to travel. Keep both officers together in cover. When the wagon gets close, your scouts can prepare a second volley in six seconds.
+
+Two Windows shortcuts start in the middle of the story. Each opens its own save. The **4K Ultra** and 1440p versions of a launcher share that save. Press **F9** to reload.
+
+- **Try West Hollow.cmd** starts paused with the wagon in range. Press **Space**, then **V**. Fire again when the volunteers finish reloading.
+- **Try Sawyer at the Depot.cmd** starts at the quartermaster. Press **7** to give Daniel bread for a family, **8** to care for your people or **9** to keep the provisions. After sending the bread, **M** lets you review an independent commission for Daniel. **Enter** releases seven people from your command. **Escape** keeps them with you.
+
+**The full outing**
 
 Open **Try Birch Road.cmd** in the Windows beta or press **H** at the title. Nathaniel Mercer and Isaac Ward need four to six volunteers for an ambush. The village needs the timber on the wagon. Whether it gets there depends on who comes back.
 

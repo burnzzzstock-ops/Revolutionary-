@@ -13,6 +13,7 @@
 #include "ScoutParty.h"
 #include "WagonAmbush.h"
 #include "RaidCargo.h"
+#include "HomeFront.h"
 #include "StoryContent.h"
 #include "CampaignClock.h"
 #include "WarCampaign.h"

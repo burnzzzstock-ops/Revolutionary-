@@ -51,6 +51,7 @@ def arguments(argv=None):
         parser.add_argument("--" + arg, type=Path, required=arg not in ("kit", "receipt"))
     parser.add_argument("--config", choices=["Development", "Shipping"], default="Development")
     parser.add_argument("--filter", default=GAME)
+    parser.add_argument("--jobs", type=int, choices=range(1, 9), default=2)
     opts = parser.parse_args(argv)
     for key, path in vars(opts).items():
         if isinstance(path, Path):
@@ -88,7 +89,7 @@ def commands(o):
         cooker += " " + ddc
     # This Windows package shares its host with other interactive projects.
     # Bound both UBT calls locally. Avoid changes to engine or user config.
-    lanes = ["-NoUBA", "-MaxParallelActions=2"]
+    lanes = ["-NoUBA", f"-MaxParallelActions={getattr(o, 'jobs', 2)}"]
     return {
         "build-editor": [str(batch / "Build.bat"), GAME + "Editor", "Win64", "Development",
                          f"-Project={project}", "-WaitMutex", "-NoHotReloadFromIDE", *lanes],

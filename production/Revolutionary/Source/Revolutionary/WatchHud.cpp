@@ -137,8 +137,38 @@ void ARevolutionaryController::WatchHud()
         Line(491,60,625,bSurveyWatch?frontier::details(WatchPlan.kind):Done?"Visit the bell or press G for another patrol. Your wounds carry over.":
             "Scout the blue markers, prepare the west bank or press G to fight.",15,Ink);
     }
+    const int Visitor=State.loot.delivered && !Battle && !bSurveyWatch &&
+        !Officer?homefront::speaker(State,State.sorties):0;
+    if(Visitor) {
+        Box(150,605,1300,125,Deep);
+        Box(150,605,4,125,Teal);
+        if(Visitor<=24)Portrait(Visitor,172,621,92);
+        Line(284,619,1134,"AT THE DEPOT     /     A word before we part",16,Teal,true);
+        Line(284,648,1134,homefront::request(State,State.sorties),20,Ink,true);
+        Line(284,688,1134,homefront::options(State,State.sorties),18,Gold,true);
+    }
+    if(!bSurveyWatch && State.sawyerReady()) {
+        if(bReviewSawyer) {
+            Box(294,258,1012,331,Deep);Box(294,258,1012,4,Gold);
+            Portrait(8,327,293,102);
+            Line(455,293,812,"AN INDEPENDENT COMMAND",17,Gold,true);
+            Line(455,325,812,"Daniel Sawyer",29,Ink,true);
+            Line(455,368,812,"You trusted me with their bread. Trust me with their road.",19,Ink);
+            std::string Names;
+            for(int Id:company::preview(State,8).ids)if(Id!=8) {
+                if(!Names.empty())Names+=", ";
+                Names+=State.find(Id)->name;
+            }
+            Line(329,414,950,Names,16,Soft);
+            Line(329,457,950,"These seven leave your control. They take their cartridges, 28 food, 42 rounds and 57 funds.",17,Ink,true);
+            Line(329,525,950,"Enter    Sign the commission                     Esc    Keep Daniel with you",20,Teal,true);
+        } else {
+            Box(299,668,1002,57,Deep);Box(299,668,4,57,Gold);
+            Line(325,684,950,"M    Daniel Sawyer asks to raise his own company. Review the seven volunteers.",18,Teal,true);
+        }
+    }
     const bool Speaking=WatchUntil>State.ticks && !WatchLine.empty() && !bSurveyWatch;
-    const bool Home=State.loot.delivered && !State.loot.lodge && !Battle && !bSurveyWatch;
+    const bool Home=State.loot.delivered && !State.loot.lodge && economy::affordable(spoils::delivered(State.loot),spoils::LodgeCost) && !Battle && !bSurveyWatch;
     const std::string Prompt=Home?"L   Build a scouts' lodge with 18 timber and 10 funds from the haul.     B   Lead another outing.":bSurveyWatch?frontier::problem(State.works,State,WatchPlan):
         Officer?trail::hint(State.scouts,State,State.watchPhase()):"Right-click to order the company. C rallies them at the bank. Tab takes the field.";
     Box(150,748,1300,78,Pine);Box(150,748,4,78,Speaking?Teal:Gold);

@@ -1,5 +1,24 @@
 # Measured game performance
 
+## Unreal 0.26.1 · West Hollow
+
+Windows Development build with Unreal 5.9 and Direct3D 12 on a GeForce RTX 5090. The 1440p run used Birch Bend and the regular launcher settings. The 2160p run used West Hollow at 4K Ultra and opened the independent command review. Both used 100% screen percentage, dynamic resolution off and VSync off. These are offscreen, silent measurements of predetermined views after warm-up. Because both the scene and quality settings differ, the two runs cannot isolate the cost of resolution.
+
+| Output | View | Samples | Mean FPS | Median ms | 95th percentile ms | 99th percentile ms |
+|---|---|---:|---:|---:|---:|---:|
+| 1440p | Taking aim | 1003 | 200.4 | 4.965 | 5.584 | 6.149 |
+| 1440p | Opening volley | 1407 | 281.26 | 3.514 | 4.237 | 4.604 |
+| 1440p | Turning the wagon | 1523 | 304.45 | 3.212 | 4.049 | 4.347 |
+| 1440p | Depot petition | 1624 | 324.8 | 3.034 | 3.719 | 4.175 |
+| 2160p | Taking aim | 563 | 112.43 | 8.85 | 9.927 | 10.416 |
+| 2160p | Opening volley | 681 | 136.18 | 7.327 | 8.064 | 8.581 |
+| 2160p | Turning the wagon | 700 | 140 | 7.122 | 7.858 | 8.19 |
+| 2160p | Daniel’s commission | 870 | 173.85 | 5.727 | 6.506 | 6.704 |
+
+The first view checks the officer's aim, the second checks the escorted wagon after the opening shot, the third checks a full load on the return, and the fourth checks the lodge and depot. The timing covers drawing each scene with the simulation held at the corresponding checkpoint. Actual travel, large formations and human input can produce different results.
+
+To repeat these measurements, run [Measure-Village.ps1](../production/Revolutionary/Tools/Release/Measure-Village.ps1) separately with **-Journey Birch -Height 1440**, then **-Journey Birch -WestHollow -ReviewOrders -Height 2160 -Ultra**, using new output folders. The recorded input manifest SHA-256 is 655abd8356ee0bc75766e4bf8cd226054dc3bc12a39d365b7435ff10743c5a8b.
+
 ## Unreal 0.25 · Birch Road
 
 The packaged Unreal 5.9 Windows Development game rendered four scripted checkpoints offscreen at 1280 × 720. D3D12 used the integrated AMD Radeon Graphics adapter and driver 25.10.36. Each view recorded 96 frames after warm-up at 100% screen percentage with medium shadows, textures and foliage, low effects, temporal anti-aliasing and no sound. The input manifest SHA-256 is c438c7d97f6ffa132c06107385fd8baedf144d1d78a161816c721b107eee663c.

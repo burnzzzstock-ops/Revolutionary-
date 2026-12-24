@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.26.1 integration checkpoint
+
+The combat team owns the opening reload and the balance trials. The escort team owns movement beside the captured team. The household team owns delivery petitions and service memories. The integration owner connects the two trails, the independent commission, input, saves, trial launchers and Windows builds. [Validation](VALIDATION.md) records the checks.
+
 ## 0.25 integration checkpoint
 
 The party, escort and cargo workstreams own different parts of a single expedition. The integration pass owns the input, clocks, route, return, save framing, rendering and packaged checks. A complete run must demonstrate the roster, surprise, ammunition, wounded handoff, escaped wagon, both load types, a return and a paid lodge. The village keeps operating while its scouts are away.

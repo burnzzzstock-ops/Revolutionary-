@@ -10,12 +10,13 @@ param(
     [string]$TestFilter = 'Revolutionary',
     [string]$KitDir,
     [string]$Receipt,
+    [ValidateRange(1,8)][int]$Jobs = 2,
     [string]$Python = 'python'
 )
 $ErrorActionPreference = 'Stop'
 $arguments = @('-B', (Join-Path $PSScriptRoot 'release.py'), $Action.ToLowerInvariant(),
     '--project', $Project, '--engine', $EngineRoot, '--run', $RunDir, '--lease', $LeaseFile,
-    '--config', $Configuration, '--filter', $TestFilter)
+    '--config', $Configuration, '--filter', $TestFilter, '--jobs', $Jobs)
 if ($KitDir) { $arguments += @('--kit', $KitDir) }
 if ($Receipt) { $arguments += @('--receipt', $Receipt) }
 & $Python @arguments

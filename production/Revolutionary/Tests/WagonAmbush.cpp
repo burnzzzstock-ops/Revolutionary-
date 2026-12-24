@@ -69,6 +69,7 @@ static void capture(bool personal) {
         CHECK(!fire(op,v,party,f.enemies[1].pos) && !reload(op,v,party));
     }
     CHECK(op.revealed && !volley(op,v,party) && f.volleyShots==4 && skirmish::left(f)==(personal?2:3));
+    CHECK(f.volleyReload==PreparedReload && !drilled(op,v,party));
     a.advance(12);
     v.paused=true;
     const auto frozen=save(op);
@@ -115,6 +116,47 @@ static void capture(bool personal) {
     std::printf("%s capture at tick %d, %d shots, %d scout rounds, %d wounds\n",
         personal?"Personal":"Overhead",f.elapsed,f.shots,f.volleyShots,f.wounded);
 }
+static void drill() {
+    Outing a;
+    auto& op=a.op;
+    auto& v=a.v;
+    auto& party=a.party;
+    a.advance(100);
+    CHECK(!drilled(op,v,party));
+    Outing early=a;
+    CHECK(volley(early.op,early.v,early.party) && early.op.fight.volleyReload==skirmish::VolleyReload);
+    early.roundtrip();
+    a.advance(95);
+    CHECK(drilled(op,v,party));
+    Outing alone=a;
+    alone.v.people[1].pos=Depot;
+    CHECK(!drilled(alone.op,alone.v,alone.party));
+    CHECK(volley(alone.op,alone.v,alone.party) && alone.op.fight.volleyReload==skirmish::VolleyReload);
+    CHECK(scouting::conceal(party,v) && !drilled(op,v,party));
+    CHECK(scouting::conceal(party,v) && drilled(op,v,party));
+    CHECK(volley(op,v,party) && op.fight.volleyReload==6*Hz);
+    Outing low=a;
+    auto& front=*company::serving(low.v,low.party.ids[2]);
+    front.pos={Logs[0].x,Logs[0].y+3.25};
+    const int health=front.health;
+    wound(low.op,low.v,low.party,front);
+    CHECK(front.health==health-9);
+    CHECK(scouting::conceal(low.party,low.v));
+    wound(low.op,low.v,low.party,front);
+    CHECK(front.health==health-9-35);
+    a.advance(PreparedReload-1);
+    CHECK(!volley(op,v,party) && op.fight.volleyShots==4);
+    State invalid=op;
+    invalid.fight.volleyShots=5;
+    CHECK(!load(op,v,party,save(invalid)));
+    a.advance(1);
+    CHECK(volley(op,v,party) && op.fight.volleyReload==skirmish::VolleyReload);
+    CHECK(op.fight.volleyShots==8 && v.pack.ammunition==280 && inventory::valid(v));
+    a.roundtrip();
+    // A previous version's normal reload must finish on its own schedule.
+    alone.advance(PreparedReload);
+    CHECK(alone.op.fight.volleyReload==skirmish::VolleyReload-PreparedReload);
+}
 static void exposed() {
     Outing a;
     auto& op=a.op;
@@ -158,6 +200,7 @@ int main() {
     passing();
     capture(true);
     capture(false);
+    drill();
     exposed();
     std::printf("%d wagon ambush checks passed\n",checks);
 }

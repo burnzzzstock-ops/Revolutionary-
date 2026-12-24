@@ -3,13 +3,39 @@
 scouting::State party{};
 ambush::State op{};
 spoils::State loot{};
-bool raided=false;
+bool raided=false, westTrail=false;
+Point lookout() const {return westTrail?Point{-13.6,-30.1}:Point{3.7,-30.1};}
 int sorties=0, homecoming=0, leg=0, jam=0;
 Point rally{}, tow{};
 double towYaw=0.;
 const skirmish::State& fieldFight() const {return party.active?op.fight:patrol;}
 bool scoutReady() const {
     return onWatch && !party.active && !patrol.active() && !paused && !occupied();
+}
+// The commander signs a real commission. The volunteers, cartridges and
+// supplies transfer through the same channel as a village appointment.
+bool sawyerReady() const {
+    if(!scoutReady() || officer || !loot.delivered || homefront::speaker(*this,sorties))return false;
+    const auto* m=find(8);
+    if(!m || !scouting::ready(m) || m->role!=Role::Companion ||
+       !homefront::detail::remembers(*m,homefront::detail::roll(sorties)))return false;
+    bool asked=false;
+    for(const auto& note:m->history)
+        if(note=="Volunteered to lead a road guard for the ferry families." ||
+           note=="Offered to raise an independent company at the depot.")asked=true;
+    if(!asked)return false;
+    const auto plan=company::preview(*this,8);
+    if(!plan.ready())return false;
+    for(int id:plan.ids) {
+        const auto* p=find(id);
+        if(!scouting::ready(p) || p->role!=Role::Companion)return false;
+    }
+    return true;
+}
+bool signSawyer() {
+    if(!sawyerReady() || !commission(8))return false;
+    message="Daniel Sawyer leads six volunteers. His company now makes its own decisions.";
+    return true;
 }
 int scoutCost() const {return loot.lodge?1:4;}
 int scoutsHere(Point at,double meters) const {
@@ -23,7 +49,7 @@ Point scoutPosition() const {
     for(int id:party.ids)if(const auto* m=find(id))return m->pos;
     return band;
 }
-bool leaveBrook(const scouting::State& muster) {
+bool leaveBrook(const scouting::State& muster,bool west=false) {
     if(!scoutReady())return false;
     const int price=scoutCost();
     if(pack.food<price){message="The company needs "+std::to_string(price)+" food in the pack.";return false;}
@@ -32,9 +58,10 @@ bool leaveBrook(const scouting::State& muster) {
     party=std::move(chosen);
     pack.food-=price;
     op={};spoils::reset(loot);
-    raided=true; ++sorties;
+    raided=true; ++sorties;westTrail=west;
     tow={};towYaw=0.;leg=jam=0;rally={};
-    message="A teamster heard wheels on Birch Road. F follows the northern trail. WASD takes over.";
+    message=west?"West Hollow. Take the narrow track and watch for the split birch.":
+        "Birch Bend. The long sight line gives us time to pick our shot.";
     return true;
 }
 bool mayLead(int id) const {
@@ -51,9 +78,12 @@ void followTrail(bool returning) {
     const Point p=scoutPosition();
     leg=returning?(p.y< -21?5:p.y< -13?6:7):(p.y< -20?4:p.y< -13?3:p.y< -3?2:1);
     if(returning && p.y> -2)leg=8;
+    // Clear both piles of logs before wheeling the team south.
+    if(returning && spoils::hauling(loot) && p.y< -32.)leg=10;
     jam=0;
     party.hidden=false;
-    message=returning?"Follow the track to the quartermaster.":"Head north and take cover at the felled birch.";
+    message=returning?"Follow the track to the quartermaster.":westTrail?
+        "West Hollow. Take the left fork and hide when you reach cover.":"Head north and take cover at the felled birch.";
 }
 bool scoutWalk(Point delta) {
     if(!party.active || paused || !mayLead(officer))return false;
@@ -65,13 +95,15 @@ bool scoutWalk(Point delta) {
 }
 void walkRaidRoute() {
     if(!leg || !officer || noLeaders())return;
-    constexpr Point stops[]={{},{6.,-.5},{6.,-16.5},{1.,-20.5},{3.7,-30.1},
-                            {1.,-20.5},{6.,-16.5},{6.,-.5},{1.65,-.5}};
-    const Point target=leg==9?rally:stops[leg];
+    const Point stops[]={{},{6.,-.5},{6.,-16.5},{1.,-20.5},lookout(),
+                         {1.,-20.5},{6.65,-16.5},{6.65,-.5},{1.65,-.5},rally,{.35,-34.8},{.35,-27.}};
+    const Point target=stops[leg];
     const Point from=scoutPosition();
     const double dx=target.x-from.x,dy=target.y-from.y,dist=std::hypot(dx,dy);
     if(dist<.38) {
-        if(leg==4 || leg>=8) {
+        if(leg==10)leg=11;
+        else if(leg==11)leg=5;
+        else if(leg==4 || leg>=8) {
             message=leg==4?"The road is below us. H hides the party. Look west for horses.":
                 leg==8?"Wait for the others, then E at the depot.":"Scouts reached the mark.";
             leg=0;
@@ -87,9 +119,9 @@ void walkRaidRoute() {
     if(jam>Hz) {message="Path blocked. Move with WASD and press F to rejoin the trail.";leg=jam=0;}
 }
 template<class Snapshot> void advanceRaid(const Snapshot& previous) {
-    scouting::step(party,*this,previous,spoils::speed(loot));
+    scouting::step(party,*this,previous,spoils::speed(loot),spoils::hauling(loot));
     const auto p=scoutPosition();
-    if(op.phase==ambush::Phase::Idle && p.y<=-20. && !noLeaders())
+    if(op.phase==ambush::Phase::Idle && p.y<=(westTrail?-24.:-20.) && !noLeaders())
         ambush::start(op,*this,party);
     if(op.active())ambush::step(op,*this,party);
     if(spoils::hauling(loot)) {
@@ -98,8 +130,11 @@ template<class Snapshot> void advanceRaid(const Snapshot& previous) {
         if(dist>3.6) {
             const double stride=std::min(dist-3.6,3.9/Hz);
             tow.x+=stride*dx/dist;tow.y+=stride*dy/dist;
-            towYaw=std::atan2(dy,dx)*57.29577951308;
+            // Keep the last heading on a slack lead so the team cannot pivot through a scout.
+            towYaw=std::atan2(dy,dx)*57.29577951308-27.;
+            if(towYaw< -180.)towYaw+=360.;
         }
+        scouting::escort(party,*this,tow,towYaw);
     }
     if(noLeaders()) {
         leg=jam=0;
@@ -131,6 +166,7 @@ bool endRaid() {
     if(full && !spoils::deliver(next.loot,next,p,hands)) {message=next.message;return false;}
     const std::string receiptText=next.message;
     if(!scouting::disband(next.party,next)){message=next.message;return false;}
+    if(full)homefront::nominate(next,sorties,party.ids);
     next.message=full?receiptText:"The party returns empty-handed. The village keeps its wounded.";
     next.homecoming=ticks;next.leg=next.jam=0;next.op={};
     next.rally=next.tow={};next.towYaw=0.;
@@ -141,6 +177,8 @@ std::string raidData() const {
     std::ostringstream data;
     data.imbue(std::locale::classic());data.precision(17);
     data<<sorties<<' '<<homecoming<<' '<<leg<<' '<<jam<<' '<<rally.x<<' '<<rally.y<<' '<<tow.x<<' '<<tow.y<<' '<<towYaw;
+    // The original east run retains the exact 0.25 byte representation.
+    if(westTrail)data<<" W";
     return data.str();
 }
 static disk::Status splitRaid(const std::string& body,std::array<std::string,4>& layers,std::string& core) {
@@ -165,13 +203,15 @@ static disk::Status splitRaid(const std::string& body,std::array<std::string,4>&
     return Status::Valid;
 }
 bool restoreRaid(const std::array<std::string,4>& layers) {
+    westTrail=layers[0].size()>=2 && layers[0].compare(layers[0].size()-2,2," W")==0;
     std::istringstream in(layers[0]);in.imbue(std::locale::classic());
     if(!(in>>sorties>>homecoming>>leg>>jam>>rally.x>>rally.y>>tow.x>>tow.y>>towYaw) ||
        raidData()!=layers[0] || sorties<1 || sorties>10000000 || homecoming<0 || homecoming>ticks ||
-       leg<0 || leg>9 || jam<0 || jam>Hz || std::abs(rally.x)>48 || std::abs(rally.y)>40 ||
+       leg<0 || leg>11 || jam<0 || jam>Hz || std::abs(rally.x)>48 || std::abs(rally.y)>40 ||
        std::abs(tow.x)>50 || std::abs(tow.y)>42 || std::abs(towYaw)>181)return false;
     if(!scouting::decode(party,*this,layers[1]) || !ambush::load(op,*this,party,layers[2]) ||
        !spoils::decode(loot,layers[3]))return false;
+    if(leg>=10 && !spoils::hauling(loot))return false;
     raided=true;
     if(!party.active)return !leg && !op.active() && op.phase==ambush::Phase::Idle && !spoils::loaded(loot);
     return onWatch && !patrol.active() && !loot.delivered && spoils::used(loot)<=scoutsHere(Depot,100.) &&

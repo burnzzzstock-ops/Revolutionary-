@@ -106,8 +106,9 @@ private:
     void DrawRidge();
     void WatchRidge();
     bool bWatchRidge=false, bRidgeFrames=false;
-    bool bBirchFrames=false, bSelectParty=false, bScoutMap=false;
+    bool bBirchFrames=false, bSelectParty=false, bScoutMap=false, bWestTrail=false;
     rev::scouting::State Muster{};
+    bool bReviewSawyer=false;
     int32 PickScout=0, RaidChatter=0, RaidSound=-1;
     int32 HeardCargo=0;
     rev::Point HeardTow{};
@@ -204,6 +205,7 @@ private:
     void DrawVillage();
     void SetView(float Seconds);
     void ReadActions();
+    bool RestorePlayer(bool Previous);
     void UpdateLots();
     UStaticMeshComponent* Piece(const TCHAR* Shape, rev::Point At, double Z, FVector Size,
                                 uint32 Tint, double Heading=0, const TCHAR* KitId=nullptr);
