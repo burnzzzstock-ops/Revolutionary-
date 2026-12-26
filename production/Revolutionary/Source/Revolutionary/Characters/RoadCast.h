@@ -6,7 +6,7 @@
 // One frame of the road fight. The bodies, two-handed grips and muzzle flashes
 // all use the same simulation samples, even if the player pauses during a shot.
 namespace rev::cast::road {
-constexpr int PursuerBase=39000,OpponentBase=40000,WoodBase=41000;
+constexpr int PursuerBase=39000,OpponentBase=40000,WoodBase=41000,CounterBase=42000;
 inline double elevation(double raised,int flash) {
     return 55.-56.*raised+(flash>3?2.5*(flash-3):0.);
 }
@@ -41,7 +41,7 @@ struct Rank {
 struct Line {
     // A battle at the fork may continue behind the player on the wagon road.
     // Reserve another complete encounter plus the men escorting a rider.
-    std::array<Rank,36+sawyer::Opponents+2*company::PartySize+2+scouting::Maximum> ranks{};
+    std::array<Rank,36+counter::Strength+sawyer::Opponents+2*company::PartySize+2+scouting::Maximum> ranks{};
     int count=0,away=0;
     bool engaged=false;
     const Rank* find(int key) const {
@@ -68,9 +68,10 @@ inline Line sample(const Story& s) {
             if(line.count>=int(line.ranks.size()))break;
             const double raised=red.flash?1.:red.windup?
                 std::clamp((skirmish::Windup+1.-red.windup)/7.,.15,1.):0.;
-            line.ranks[line.count++]={key,red.pos,raised?red.aim:target,raised,red.flash,false,base==WoodBase};
+            line.ranks[line.count++]={key,red.pos,raised?red.aim:target,raised,red.flash,false,base==WoodBase || base==CounterBase};
         }
     };
+    const auto& stand=s.counterattack;
     const auto& patrol=s.rangingPatrol;
     const auto& message=s.courier;
     // Show just one instance of each volunteer. Dispatch moves a real man
@@ -96,16 +97,21 @@ inline Line sample(const Story& s) {
             if(line.count>=int(line.ranks.size()))break;
             const auto at=ranging::position(patrol,id);
             const bool able=person->health>=generals::MinHealth;
-            const int flash=able && fit++<patrol.lastVolley?patrol.flash:0;
+            // The same men turn back for a covering shot. A rider or escort
+            // already on the road remains represented by just that one figure.
+            const bool cover=stand.active() && stand.alliedFlash &&
+                std::find(stand.allies.begin(),stand.allies.end(),id)!=stand.allies.end();
+            const int flash=cover?stand.alliedFlash:able && fit++<patrol.lastVolley?patrol.flash:0;
             const bool raised=flash || (able && ranging::preparing(patrol));
-            const auto aim=raised?patrol.aim:Point{at.x+dir.x,at.y+dir.y};
+            const auto aim=cover?stand.alliedAim:raised?patrol.aim:Point{at.x+dir.x,at.y+dir.y};
             line.ranks[line.count++]={id,at,aim,raised?1.:0.,flash,false,true,false,person->health<100};
         }
     }
     if(!s.party.active)return line;
     const auto& team=s.detachment;
     if(!team.ids.empty())line.away=Story::Sawyer;
-    line.engaged=s.pursuit.active() || s.aiding();
+    line.engaged=s.pursuit.active() || s.aiding() || stand.active();
+    if(stand.active())regulars(stand.fight,CounterBase,stand.centre);
     if(s.pursuit.active())regulars(s.pursuit.fight,PursuerBase,s.pursuit.lastSeen);
     if(team.fight.active())regulars(team.fight,OpponentBase,sawyer::position(team,Story::Sawyer));
     if(sawyer::visible(team)) {
@@ -114,6 +120,7 @@ inline Line sample(const Story& s) {
             const auto* person=s.find(id);
             if(!person || person->force!=Story::Sawyer || person->health<generals::MinHealth)continue;
             if(line.count>=int(line.ranks.size()))break;
+            if(line.find(id))continue;
             const auto at=sawyer::position(team,id);
             const int flash=(fit++<team.lastVolley)?team.flash:0;
             const bool raised=flash || (team.fight.elapsed>=3*Hz && sawyer::preparing(team));

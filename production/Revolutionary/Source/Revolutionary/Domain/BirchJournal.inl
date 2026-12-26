@@ -77,6 +77,7 @@ bool noLeaders() const {
 }
 void followTrail(bool returning) {
     if(!party.active || !officer || paused)return;
+    if(returning)leaveClearing();
     const Point p=scoutPosition();
     leg=returning?(p.y< -21?5:p.y< -13?6:7):(p.y< -20?4:p.y< -13?3:p.y< -3?2:1);
     if(returning && p.y> -2)leg=8;
@@ -118,7 +119,7 @@ void walkRaidRoute() {
         jam=0;
         return;
     }
-    const double speed=std::min(dist,3.8*spoils::speed(loot)/Hz);
+    const double speed=std::min(dist,3.8*fieldSpeed()/Hz);
     scoutWalk({dx*speed/dist,dy*speed/dist});
     const auto p=scoutPosition();
     if(std::hypot(target.x-p.x,target.y-p.y)>dist-.004)++jam;
@@ -126,7 +127,7 @@ void walkRaidRoute() {
     if(jam>Hz) {message="Path blocked. Move with WASD and press F to rejoin the trail.";leg=jam=0;}
 }
 template<class Snapshot> void advanceRaid(const Snapshot& previous) {
-    scouting::step(party,*this,previous,spoils::speed(loot),spoils::hauling(loot));
+    scouting::step(party,*this,previous,fieldSpeed(),spoils::hauling(loot));
     const auto p=scoutPosition();
     if(!reliefTrip && op.phase==ambush::Phase::Idle && p.y<=(westTrail?-24.:-20.) && !noLeaders())
         ambush::start(op,*this,party);
@@ -155,7 +156,7 @@ template<class Snapshot> void advanceRaid(const Snapshot& previous) {
     if(noLeaders()) {
         leg=jam=0;
         if(scouting::disband(party,*this)) {
-            op={};pursuit={};spoils::reset(loot);homecoming=ticks;reliefTrip=false;
+            dropCache();op={};pursuit={};spoils::reset(loot);homecoming=ticks;reliefTrip=false;
             message="The injured are home. The British kept the cargo.";
         }
     }
@@ -181,12 +182,14 @@ bool endRaid() {
     if(spoils::hauling(loot) && !inventory::nearby(tow,Depot,6.)) {
         message="Bring the captured wagon all the way up to the store.";return false;
     }
+    if(counterattack.active()){message="Withdraw with F or hold the line first.";return false;}
+    if(chests && !next.depositChests()){message=next.message;return false;}
     if(full && !spoils::deliver(next.loot,next,p,hands)) {message=next.message;return false;}
     const std::string receiptText=next.message;
     if(!scouting::disband(next.party,next)){message=next.message;return false;}
     if(full)homefront::nominate(next,sorties,party.ids);
-    next.message=reliefTrip?"Scouts accounted for. Sawyer's company has the road.":full?receiptText:"The party returns empty-handed. The village keeps its wounded.";
-    next.reliefTrip=false;
+    next.message=chests?receiptText:reliefTrip?"Scouts accounted for. Sawyer's company has the road.":full?receiptText:"The party returns empty-handed. The village keeps its wounded.";
+    next.dropCache();next.reliefTrip=false;
     next.pursuit={};next.homecoming=ticks;next.leg=next.jam=0;next.op={};
     next.rally=next.tow={};next.towYaw=0.;
     *this=std::move(next);

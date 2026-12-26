@@ -1,5 +1,42 @@
 # Game validation
 
+## Unreal 0.29 · Hold the Clearing
+
+[Player guide](../production/Revolutionary/PLAY-WINDOWS.md) · [Frame measurements](PERFORMANCE.md)
+
+### Can the same scouts bring the chests home?
+
+[WestStarts](../tools/WestStarts.cpp) plays through the first wagon raid, Sawyer's commission and the mounted request. It takes the personal relief route to create both new trial profiles. The first save in each pair lets the player back up a step. The second is paused at the decision. All four slots are serialized and read from disk.
+
+In **Hold the Clearing** Nathaniel Mercer commands six scouts. The first fight leaves the volley 8.2 seconds from ready. Holding for both chests draws three men from the west and two from the east. With no officer shot, Sawyer's departing company accounts for one redcoat. A volley at 8.2 seconds and another at 17.2 seconds win both chests in this particular replay. Robert Foster and Peter Mason carry them back. No village resources appear before the depot accepts the party.
+
+The [counterattack tests](../production/Revolutionary/Tests/Counterattack.cpp) cover three routes, early and late volleys, the covering fire window, first-person shots, sidesteps and withdrawal. [Homecoming](../production/Revolutionary/Tests/Homecoming.cpp) checks the one-chest return, both chests, timeout, losing the stores, officer availability, construction, insufficient timber, overflowing stock, malformed saves and resuming patrols after injury.
+
+### Who needs the supplies?
+
+In **The Field Hospital** Ezra Pike takes in Benjamin Webb at 83 health. These results use independent runs from that profile, spending at most one chest on construction. Final health is capped at 100. The hospital starts helping when it opens, six simulation seconds after payment. The request closes after 25 seconds from regrouping. The two-chest trip has already used 4.7 seconds of that time.
+
+| Choice | Health without hospital | Health with hospital | Loyalty | Village support |
+| --- | ---: | ---: | ---: | ---: |
+| Call the surgeon | 100 | 100 | 68 | 73 |
+| Feed the household | 91 | 100 | 64 | 76 |
+| Keep the stores | 83 | 93 | 62 | 73 |
+| Let the request expire | 83 | 93 | 61 | 73 |
+
+**Recovery after repeated losses.** Starting from the earlier save, declining each rider and repeatedly feeding the households without a hospital took William Cooper from 31 to 39 health on the sixth return. Only three of seven volunteers were fit. Waiting for another patrol could never trigger another treatment. Pressing **6** in the depot paid 2 food and 4 funds to get William to 40. The patrol resumed. The longer run reached sortie 11 using depot aid when necessary. A separate run delayed past the end of the company's food supply, then restored a volunteer and transferred seven rations. The seventh patrol departed.
+
+### Windows build verification
+
+The Unreal 5.9 Development package passed 30 launch and save checks. The extracted 108-file beta includes 16 profiles with paired saves and separate fresh starts for Birch Road and The Long Watch. We validated nine 4K Ultra shortcut configurations. All eight [road and household profiles](../tools/Test-WestStarts.ps1) restored both slots using disposable copies and the packaged executable with graphics disabled. This verifies the scenario entry points and game state. It does not simulate a person pressing every key.
+
+All 28 previous release test saves restored unchanged. The 12 older scouting and patrol shortcut saves were byte-identical to their 0.28 versions. Two independent generations of all 36 shortcut and bonus fixtures matched. All 95 portable test programs passed. The same gameplay source compiled as an Unreal 5.8 editor module in a separate folder. The Windows package uses 5.9.
+
+**Regression checks.** We ran nine Unreal 5.9 editor tests. One earlier run failed the combined BrookWatch household checkpoint at stage four. All nine tests passed on the same executable with new disposable slots. We split that assertion into separate interaction, write, read and byte comparisons. The fresh build then passed, as did 270 additional portable disk round trips. The original cause remains unconfirmed.
+
+An MSVC build with fast floating-point arithmetic read 36 generated save files and checked 5,865 game states across retreat, expiry, combat, delivery and care. The portable [aftercare](../production/Revolutionary/Tests/Aftercare.cpp) suite checks eligibility, expiry, payment and the next patrol. The [field art](../production/Revolutionary/Tests/FieldArt.cpp) checks stable actor identities, firing times, cover, cargo and the hospital kit.
+
+**Save boundaries.** ALDER13 BROOK-1 wraps ALDER12 RIDER-1 only once an additional record is needed. Restoring a corrupt or inconsistent wrapper leaves the current session intact. The household is a portrait and conversation with a named resident. There is one patient per injured return. The hospital is a fixed plot, and the care visit does not simulate walking the patient to a bed. This slice is confined to Alder Brook's roads.
+
 ## Unreal 0.28 · A Rider for Alder Brook
 
 [Windows guide](../production/Revolutionary/PLAY-WINDOWS.md) · [Performance](PERFORMANCE.md)

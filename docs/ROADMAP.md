@@ -1,10 +1,14 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.28 for Windows
+## Current milestone · Unreal 0.29 for Windows
+
+After a successful personal rescue, leave with one chest or defend two against five redcoats. Deliver supplies with your scouts, invest in a hospital and hear from the household caring for an injured volunteer. Treat stranded men or send provisions when the patrol cannot depart. [Try the two new starts](../production/Revolutionary/PLAY-WINDOWS.md).
+
+Next, connect a recovered man's memories to his work on the next patrol. Explore ongoing supply needs for the hospital. These are still local encounters in Alder Brook. The longer journeys and continuous thirteen-colony world remain future work.
+
+## Earlier milestone · Unreal 0.28 for Windows
 
 Sawyer leads the volunteers on three routes near Alder Brook. They spend supplies and fight independently. A messenger can ride to town and return with two new recruits, or the player can take a party to the fight. The village retains the consequences. [Try both starting points](../production/Revolutionary/PLAY-WINDOWS.md).
-
-Next, let the player visit the injured volunteer at home. Tie treatment and the household's response to the decision at the depot. Longer journeys and a continuous thirteen-colony map remain future work.
 
 ## Earlier milestone · Unreal 0.27.1 for Windows
 

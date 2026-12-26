@@ -1,6 +1,14 @@
 # Revolutionary
 
-**Unreal 0.28 · A Rider for Alder Brook**
+**Unreal 0.29 · Hold the Clearing**
+
+Sawyer is taking his wounded home. Your scouts have found two British supply chests. You can lift one and leave right now. To get the second, hold the road against fire from both sides.
+
+- **Try Hold the Clearing.cmd** begins paused. Press **2**, then **Space**. Let the redcoats close to 16 metres, fire **V** when the scouts finish loading, and switch to your officer with **Tab**. Win and press **F** for home, then **E** at the depot.
+- **Try The Field Hospital.cmd** starts with two intact chests and a wounded volunteer. Press **4** to build, **5** to unpack the other chest and **2** to feed the household. Press **Space** and check on Benjamin Webb ten seconds later.
+- Both scenarios have 4K Ultra options and separate saves. The [Windows guide](production/Revolutionary/PLAY-WINDOWS.md) explains how to find the fight in a normal campaign and use **F8** at home. The playable area remains the roads around Alder Brook. The Windows beta is distributed locally.
+
+**A Rider for Alder Brook**
 
 Josiah Hayes rides into the depot yard. Ephraim Ellis is hurt at Birch Fork. Will you spare two companions, lead your scouts into the woods, or keep everyone home? The fight carries on while you decide.
 

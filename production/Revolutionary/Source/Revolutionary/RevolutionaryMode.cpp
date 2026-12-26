@@ -145,6 +145,33 @@ void ARevolutionaryController::BeginPlay()
         const bool Fork=FParse::Param(FCommandLine::Get(),TEXT("CheckForkStart"));
         const bool Patrol=FParse::Param(FCommandLine::Get(),TEXT("CheckPatrolStart"));
         const bool Rider=FParse::Param(FCommandLine::Get(),TEXT("CheckRiderStart"));
+        const bool Clearing=FParse::Param(FCommandLine::Get(),TEXT("CheckStandStart"));
+        const bool Infirmary=FParse::Param(FCommandLine::Get(),TEXT("CheckCareStart"));
+        if(Clearing || Infirmary) {
+            bool Ok=Loaded && State.paused && !bRangerView;
+            const auto Snapshot=State.save();
+            State.step(20);
+            Ok=Ok && Snapshot==State.save();
+            if(Clearing) {
+                Ok=Ok && bScoutMap && State.cacheWindow && State.takeChest(true);
+                State.paused=false;
+                for(int N=0;N<rev::counter::Last && State.counterattack.active();++N) {
+                    State.step();
+                    if(N>=5*rev::Hz && State.counterattack.active() && !State.counterattack.fight.volleyReload)
+                        Ok=Ok && State.standVolley();
+                }
+                Ok=Ok && State.chests==2 && RestorePlayer(true) && State.party.active && !State.paused;
+            } else {
+                Ok=Ok && bHomeView && State.depotChests()==2 && State.spendChest(true) && State.spendChest(false) &&
+                    rev::aftercare::answer(State.sickroom,State,rev::aftercare::Choice::Treat);
+                State.paused=false;State.step(rev::aftercare::RecoveryTime);
+                Ok=Ok && State.clinicBuilt && !State.depotChests() && State.sickroom.phase==rev::aftercare::Phase::Resolved &&
+                    RestorePlayer(true) && State.chests==2 && !bHomeView;
+            }
+            UE_LOG(LogTemp,Display,TEXT("RV_QUICK_START %s ok=%d"),Clearing?TEXT("Stand"):TEXT("Care"),int32(Ok));
+            FPlatformMisc::RequestExitWithStatus(false,Ok?0:1,TEXT("Homeward replay"));
+            return;
+        }
         if(Patrol || Rider) {
             using Phase=rev::relief::Phase;
             using ResultOfAid=rev::relief::Result;
@@ -855,9 +882,11 @@ bool ARevolutionaryController::RestorePlayer(bool Previous)
         bPatrolCamera=false;
         Desk->ResetDesk();
         bReviewSawyer=bScoutMap=bSelectParty=false;
-        bRangerView=State.hasRangers() && !State.party.active && State.paused;
+        bHomeView=State.paused && State.homeReady();
+        bRangerView=!bHomeView && State.hasRangers() && !State.party.active && State.paused;
         bStayWithSawyer=false;RangerNoteUntil=0;RangerOrbit=0.;RangerScale=1.;
         if(State.onWatch)FocusWatch();
+        if(State.cacheInField())FrameClearing();
         Desk->Notify(Loaded==Result::Loaded?(State.winterShare.active()?"Winter share restored. Press 9, O, P.":State.promise.active()?"Ridge appeal restored. Press 0, then P.":State.ridgeTick || State.ridgeClosed?"Orchard Ridge restored. Press 0 for the families.":State.contracts.active()?"Grain orders restored. Press 9, then O.":State.farm.active()?"Mill Hollow farm restored. Press 9 to inspect.":"Chapter restored."):Loaded==Result::Previous?
             "Restored previous chapter save.":"Recovered chapter from intact save.");
     }
@@ -890,6 +919,10 @@ void ARevolutionaryController::ReadActions()
     if (!Desk->AtTitle() && WasInputKeyJustPressed(EKeys::F5))
     {
         const Result Saved=rev::disk::saveStory(State);
+        if(bHomeView) {
+            State.message=Saved==Result::Saved?"Household and stores saved.":"Save failed. Existing slots protected.";
+            return;
+        }
         if(bRangerView) {
             RangerNote=Saved==Result::Saved?"Patrol saved.":"Save failed. Existing slots protected.";
             RangerNoteUntil=State.ticks+3*rev::Hz;
@@ -910,7 +943,7 @@ void ARevolutionaryController::ReadActions()
         RestorePlayer(IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::RightShift));
         return;
     }
-    if(ReadRiders())return;
+    if(ReadHome() || ReadRiders())return;
     if(!bReviewSawyer && !bSelectParty && !Desk->HoldsClock() && WasInputKeyJustPressed(EKeys::F6)) {
         if(State.switchWatch()) {
             Desk->ResetDesk();
@@ -1019,7 +1052,7 @@ bool ARevolutionaryController::SetWatchScene(int32 Index)
 
 void ARevolutionaryController::SetView(float Seconds)
 {
-    const auto* Person=bRangerView || (bScoutMap && State.party.active)?nullptr:State.find(State.officer);
+    const auto* Person=bHomeView || bRangerView || (bScoutMap && State.party.active)?nullptr:State.find(State.officer);
     if (Person || State.occupied()) { FollowTeam(false); bPatrolCamera=false; }
     const bool Pointer=!Person || Desk->HoldsClock() || bSelectParty;
     if (LastView!=State.officer || Pointer!=bPointerMode)
@@ -1047,6 +1080,7 @@ void ARevolutionaryController::SetView(float Seconds)
         }
         LastView=State.officer;
     }
+    if(bHomeView){HomeCamera();return;}
     if(bRangerView){RangerCamera(Seconds);return;}
     const double Forward=(IsInputKeyDown(EKeys::W)?1.:0.)-(IsInputKeyDown(EKeys::S)?1.:0.);
     const double Right=(IsInputKeyDown(EKeys::D)?1.:0.)-(IsInputKeyDown(EKeys::A)?1.:0.);
@@ -1065,7 +1099,7 @@ void ARevolutionaryController::SetView(float Seconds)
             if (!Move.IsNearlyZero()) {
                 if(State.party.active && !State.paused) {
                     State.leg=State.jam=0;
-                    const double Pace=rev::spoils::speed(State.loot)*(State.party.hidden?.52:1.);
+                    const double Pace=State.fieldSpeed()*(State.party.hidden?.52:1.);
                     State.scoutWalk({Move.X*Pace,Move.Y*Pace});
                 } else State.walk({Move.X,Move.Y});
             }
@@ -1260,7 +1294,7 @@ void ARevolutionaryController::PlayerTick(float DeltaSeconds)
     }
     if(!State.party.active)bScoutMap=false;
     if(!bVillageFrame && State.party.active && !State.paused && State.ticks>=RaidChatter &&
-       !State.aiding() && !State.pursuit.active() && (!State.op.active() || !State.op.revealed) && WatchUntil<=State.ticks && State.officer) {
+       !State.cacheInField() && !State.chests && !State.aiding() && !State.pursuit.active() && (!State.op.active() || !State.op.revealed) && WatchUntil<=State.ticks && State.officer) {
         WatchLine=rev::scouting::talk(State.party,State,State.scouts.choice);
         WatchSpeaker=State.party.speaker;
         WatchUntil=State.ticks+5*rev::Hz;
@@ -1270,12 +1304,13 @@ void ARevolutionaryController::PlayerTick(float DeltaSeconds)
     DrawVillage();
     if(State.watchStarted || !WatchStamp.empty()) DrawWatch();
     if(State.raided || State.hasRangers() || PrizeCart || !LodgeProps.IsEmpty() || !RoadProps.IsEmpty())DrawRaid();
-    if(!bRangerView) {
+    if(State.hasRangers() || !CachePieces.IsEmpty() || !ClinicPieces.IsEmpty())DrawFieldCache();
+    if(!bRangerView && !bHomeView) {
         if(State.onWatch)WatchHud();
         else ShowWorkerMarker();
     }
     if(!bVillageFrame && (State.onWatch || State.hasRangers()))WatchAudio();
-    RiderHud();
+    if(bHomeView)HomeHud();else RiderHud();
     if (bVillageFrame) TickVillageFrame();
 }
 

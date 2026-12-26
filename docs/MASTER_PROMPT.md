@@ -2,11 +2,15 @@
 
 Act as my game director, systems designer, gameplay programmer, and technical artist. Help me design and build an ambitious Windows PC game set during the American Revolution. Work toward AAA production quality through playable, measurable milestones. Deliver working systems and builds as development progresses; distinguish clearly between a design document, a prototype, a polished vertical slice, and a finished game. Do not promise an instant AAA release or describe untested code as a completed game.
 
-## Active handoff · A Rider for Alder Brook
+## Active handoff · Hold the Clearing
 
-Start from Unreal 0.28. Open **Try Sawyer on Patrol**, press Space, return to the village with F7 and watch for the rider. Compare sending two reserves with leading your scouts, refusing, answering too late and staying silent. Check that the rider, officers, carried rounds and wounds stay with the same people through saves. Protect ALDER12 RIDER-1 and both older BIRCH formats.
+Start from Unreal 0.29. Play both choices after personally relieving Sawyer. Compare leaving with one chest, holding for both and withdrawing under fire. Return via F and E. Visit the household with F8 and compare the next patrol after treatment, food, refusal and silence. Preserve ALDER13 BROOK-1, the older patrol and both Birch formats. See the [Windows guide](../production/Revolutionary/PLAY-WINDOWS.md).
 
-Next, give a wounded patrol volunteer a household visit that recalls the decision. Keep the next commission and outgoing raid playable. Test the three local roads before expanding the territory. Document the actual runtime, test hardware and limitations. See the [player guide](../production/Revolutionary/PLAY-WINDOWS.md).
+For the next iteration, let a recovered volunteer remember his host on patrol and give the village a reason to supply the hospital between fights. Keep the family choices, scout ammunition and independent patrol in the same simulation. Verify saves in both camera modes and measure the real Windows build before describing performance.
+
+## Earlier handoff · A Rider for Alder Brook
+
+Sawyer has three local routes, a mounted messenger and the option to lead relief, send two volunteers or keep them home. This introduced ALDER12 RIDER-1.
 
 ## Earlier handoff · The British Hunt
 

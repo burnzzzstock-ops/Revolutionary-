@@ -1,4 +1,4 @@
-// Run only in a newly created test directory. Produce six disposable shortcut
+// Run only in a newly created test directory. Produce eight disposable shortcut
 // profiles using ordinary gameplay, then replay the issued slots from disk.
 #include "Interface/StoryJournal.h"
 #include "Interface/StoryDesk.h"
@@ -19,7 +19,7 @@ void checkpoint(Story& s,const char* folder,int n) {
     assert(!fs::exists(path));
     disk::StoryCodec codec;
     auto body=codec.encode(s);
-    assert(!body.empty() && body.find(s.hasRangers()?"ALDER12 RIDER-1":s.hasRoadRecord()?"ALDER11 BIRCH-2":"ALDER11 BIRCH-1")==0);
+    assert(!body.empty() && body.find(s.hasHomeRecord()?"ALDER13 BROOK-1":s.hasRangers()?"ALDER12 RIDER-1":s.hasRoadRecord()?"ALDER11 BIRCH-2":"ALDER11 BIRCH-1")==0);
     auto record=disk::pack(n,body);
     {
         std::ofstream out(path,std::ios::binary);
@@ -36,6 +36,56 @@ void checkpoint(Story& s,const char* folder,int n) {
 void travel(Story& s) {
     for(int k=0;s.leg && k<1300;++k)s.step();
     assert(!s.leg);s.step(2*Hz);
+}
+void visitHousehold(Story s,bool build,aftercare::Choice decision) {
+    const auto id=s.sickroom.patient;
+    assert(s.homeReady() && s.depotChests()==2 && s.find(id)->health==83);
+    if(build)assert(s.spendChest(true));
+    assert(s.spendChest(false));
+    assert(aftercare::answer(s.sickroom,s,decision));
+    assert(!aftercare::answer(s.sickroom,s,decision));
+    s.paused=false;
+    s.step(aftercare::RecoveryTime);
+    const bool meal=decision==aftercare::Choice::Provide;
+    assert(s.clinicBuilt==build && s.depotChests()==int(!build));
+    assert(s.sickroom.phase==aftercare::Phase::Resolved && s.find(id)->health==(meal && !build?91:100));
+    assert(s.support==(meal?76:73) && s.find(id)->loyalty==(meal?64:68));
+    // Leave the village running through the next two routes. Sawyer can
+    // win without asking, then needs help on the road to West Hollow.
+    if(!meal && build) {
+        Story restored;
+        assert(restored.load(s.save()));
+        for(int n=0;n<300*Hz && restored.courier.phase!=relief::Phase::Waiting;++n)restored.step();
+        assert(restored.clinicBuilt && restored.rangingPatrol.route==2 &&
+               restored.courier.phase==relief::Phase::Waiting && restored.answerRider(relief::Choice::Send));
+        assert(s.load(restored.save()) && s.save()==restored.save());
+    }
+}
+void playClearing(Story& s) {
+    checkpoint(s,"StandTrial",1);
+    for(int n=0;n<30*Hz && !s.cacheWindow;++n)s.step();
+    assert(s.cacheWindow);
+    s.paused=true;
+    checkpoint(s,"StandTrial",2);
+    assert(s.takeChest(true));
+    s.paused=false;
+    for(int n=0;n<counter::Last && s.counterattack.active();++n) {
+        s.step();
+        if(n>=5*Hz && s.counterattack.active() && !s.counterattack.fight.volleyReload)
+            assert(s.standVolley());
+    }
+    assert(s.chests==2 && !s.homeReady());
+    s.followTrail(true);
+    travel(s);
+    checkpoint(s,"CareTrial",1);
+    assert(s.endRaid() && s.control(0));
+    for(int n=0;n<36*Hz && s.sickroom.phase!=aftercare::Phase::Request;++n)s.step();
+    assert(s.sickroom.phase==aftercare::Phase::Request);
+    s.paused=true;
+    checkpoint(s,"CareTrial",2);
+    visitHousehold(s,false,aftercare::Choice::Provide);
+    visitHousehold(s,true,aftercare::Choice::Provide);
+    visitHousehold(s,true,aftercare::Choice::Treat);
 }
 }
 int main() {
@@ -110,6 +160,7 @@ int main() {
         personal.paused=false;
         personal.step(14*Hz);
         assert(personal.courier.result==relief::Result::Led && personal.supportVolley());
+        playClearing(personal);
         assert(patrol.answerRider(relief::Choice::Send));
         patrol.paused=false;
         patrol.step(50*Hz);
@@ -127,5 +178,5 @@ int main() {
     assert(s.supportVolley() && s.detachment.helped==2);
     s.step(7*Hz);
     assert(s.detachment.fight.outcome==skirmish::Outcome::Held && s.detachment.helped==2);
-    std::cout<<"PASS West Hollow and Sawyer trials. Twelve disk restores including the patrol and the mounted messenger. Escaped pursuit and helped at the fork.\n";
+    std::cout<<"PASS West Hollow and Sawyer trials. Sixteen disk restores including the patrol and the mounted messenger. Escaped pursuit and helped at the fork.\n";
 }

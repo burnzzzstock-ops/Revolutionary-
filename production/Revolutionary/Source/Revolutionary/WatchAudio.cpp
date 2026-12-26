@@ -250,6 +250,10 @@ void ARevolutionaryController::WatchAudio()
                     PlayCue(this,ECue::Axle,.33f,PitchShift(),&Cart);
             }
             const auto Here=State.scoutPosition();
+            if(State.counterattack.alliedFlash && Now-RaidSound>=7-State.counterattack.alliedFlash) {
+                const auto Line=rev::ranging::centre(State.rangingPatrol);
+                PlayCue(this,ECue::Volley,.74f,.91f,&Line);
+            }
             if(State.detachment.flash && rev::sawyer::visible(State.detachment) &&
                 Now-RaidSound>=7-State.detachment.flash) {
                 const auto Line=rev::sawyer::position(State.detachment,8);

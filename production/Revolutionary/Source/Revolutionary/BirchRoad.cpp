@@ -53,7 +53,8 @@ void ARevolutionaryController::ReadRaid()
     if(Key(EKeys::T)) {State.slow=!State.slow;return;}
     if(Key(EKeys::Tab) && State.officer) {
         bScoutMap=!bScoutMap;
-        if(bScoutMap) {
+        if(bScoutMap && State.cacheInField())FrameClearing();
+        else if(bScoutMap) {
             Focus=State.scoutPosition();
             if(const auto* Contact=State.roadTarget()) {
                 Focus.x=(Focus.x+Contact->pos.x)*.5;
@@ -91,6 +92,13 @@ void ARevolutionaryController::ReadRaid()
             WatchUntil=0;
             return;
         }
+    }
+    if(State.cacheWindow && (Key(EKeys::One) || Key(EKeys::Two))) {
+        if(State.takeChest(Key(EKeys::Two))) {
+            WatchUntil=0;
+            if(bScoutMap && State.counterattack.active())FrameClearing();
+        }
+        return;
     }
     if(State.paused || !State.officer)return;
     if(Key(EKeys::Q)) {
@@ -143,6 +151,13 @@ void ARevolutionaryController::ReadRaid()
                 State.leg=9;State.jam=0;Party.hidden=false;
             } else State.message="Keep the scouts on the near side of the river.";
         }
+        return;
+    }
+    if(State.counterattack.active()) {
+        WatchUntil=0;
+        if(Key(EKeys::V))State.standVolley();
+        if(Key(EKeys::R))rev::counter::reload(State.counterattack,State,Party);
+        if(!bScoutMap && Key(EKeys::LeftMouseButton))State.standShot(WatchAim(),Pitch);
         return;
     }
     if(State.pursuit.active() || State.aiding()) {

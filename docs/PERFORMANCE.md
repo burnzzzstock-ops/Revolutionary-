@@ -1,5 +1,22 @@
 # Measured game performance
 
+## Unreal 0.29 · Hold the Clearing
+
+Both short offscreen runs used Direct3D 12 with audio and VSync off. The 4K Ultra figures are from an earlier 0.29 package on the NVIDIA GeForce RTX 5090. Its build input manifest SHA-256 was b6f76d9c7aafcc4c8b6fa647851b35645beb3ba58a5ce0cf854fdd7583f5b52f. The final package adds depot aid, a slightly wider hospital camera, a patrol reminder and tests. A separate workload occupied the RTX during final visual verification. The 720p measurements use the integrated AMD Radeon adapter at reduced settings. The builds, workloads and presets differ. The scene clock is held for repeatability. The figures describe these views only. A moving camera, a long campaign or a larger battle can perform differently.
+
+| View | Resolution | Samples | Mean FPS | Median ms | 95th percentile ms | 99th percentile ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Captured stores | 3840 × 2160 | 795 | 158.90 | 6.267 | 6.950 | 7.179 |
+| Officer firing | 3840 × 2160 | 590 | 117.82 | 8.478 | 9.225 | 9.526 |
+| A family asks for help | 3840 × 2160 | 866 | 173.01 | 5.773 | 6.367 | 6.594 |
+| Field hospital | 3840 × 2160 | 869 | 173.63 | 5.755 | 6.373 | 6.614 |
+| Captured stores | 1280 × 720 | 96 | 8.58 | 116.592 | 118.685 | 121.106 |
+| Officer firing | 1280 × 720 | 96 | 3.60 | 277.481 | 283.426 | 289.173 |
+| A family asks for help | 1280 × 720 | 96 | 5.14 | 193.810 | 207.176 | 216.509 |
+| Field hospital | 1280 × 720 | 96 | 5.28 | 189.257 | 193.490 | 196.028 |
+
+For the 4K preset run the [measurement script](../production/Revolutionary/Tools/Release/Measure-Village.ps1) with **-Journey Birch -HomeFront -Height 2160 -Ultra** and paths to the package, fresh output folder and GPU lease. The first camera shows the supply choice, the second shows Nathaniel firing after the scouts' volley. The final two show the same household before and after the hospital opens. All four views check the restored game state. The final 439-file build input manifest has SHA-256 `718600ae9bfd8cd7efd25b468eeea190521e04642dd9707ba9a4cf528cc40314`.
+
 ## Unreal 0.28 · A Rider for Alder Brook
 
 Short offscreen Direct3D 12 measurements from the Windows 5.9 Development package. The first three views show Sawyer marching, Josiah in the saddle and the request in the yard. The last view follows the men on foot on integrated graphics. The 4K run follows the column through arrival at the firing line.

@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.29 integration checkpoint
+
+Three parallel owners built the counterattack, household care and battlefield art. Integration connects the two-chest decision, burden on the march, hospital, family visit, saves and playtest profiles. [Play Hold the Clearing](../production/Revolutionary/PLAY-WINDOWS.md).
+
 ## 0.28 integration checkpoint
 
 Three parallel owners implemented independent movement and combat, relief and supply accounting, and the mounted messenger and troops. Integration added the camera and orders, rescue duties, journal, launchers and engine checks. A second pass tested decisions from the actual trial saves. [Play the patrol](../production/Revolutionary/PLAY-WINDOWS.md).

@@ -116,6 +116,15 @@ private:
     bool ReadRiders();
     void RangerCamera(float Seconds);
     void RiderHud();
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> CachePieces;
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> ClinicPieces;
+    void DrawFieldCache();
+    bool bHomeView=false;
+    void HomeHud();
+    void HomeCamera();
+    bool ReadHome();
+    bool SetupHomeFront(int32 Index);
+    void FrameClearing();
     bool SetupRiders(int32 Index);
     int32 PickScout=0, RaidChatter=0, RaidSound=-1;
     int32 HeardCargo=0;

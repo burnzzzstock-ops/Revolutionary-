@@ -43,10 +43,23 @@ void UVillageCastComponent::PoseFieldKit(const rev::cast::road::Rank& Rank,
         // A field dressing around the waist survives the return march.
         PropPoses.FindOrAdd(Oval|0xf4e7c6).Emplace(BodyTurn,Feet+FVector(0.,0.,108.),FVector(.318,.412,.10));
     }
+    if(!Rank.british()) {
+        // A small cartridge bag at the hip, and a personal neckcloth.
+        const auto At=[&](double x,double y,double z) {
+            return Feet+BodyTurn.RotateVector(FVector(x,y,z));
+        };
+        constexpr uint32 Necks[]={0x4b5250,0x903f33,0x383c55,0xdbcaab};
+        PropPoses.FindOrAdd(Oval|Necks[Rank.key%4]).Emplace(
+            BodyTurn,At(0.,0.,151.),FVector(.232,.245,.106));
+        PropPoses.FindOrAdd(Rank.key%2?0x513722:0x765337).Emplace(
+            BodyTurn,At(-7.,-21.,92.),FVector(.197,.095,.159));
+        PropPoses.FindOrAdd(0x986f4a).Emplace(
+            BodyTurn,At(-7.,-21.,99.),FVector(.204,.111,.04));
+    }
     if(!Rank.flash)return;
-    const double Age=FMath::Clamp((6.-Rank.flash)/6.,0.,1.);
-    const double Spread=.115+.47*Age;
-    if(Age<.32)Part(Oval|0xffbd41,{136.5,0.,4.1},{.48,.165,.155});
-    if(Age>.10)Part(Oval|0xcac8b9,{141.5+64.*Age,14.*Age,4.1+29.*Age},
-                    {Spread*1.48,Spread,Spread*.89});
+    rev::cast::field::powder([&](const auto& P,bool Show) {
+        if(!Show)return;
+        const uint32 Shape=uint32(P.shape)<<24;
+        Part(Shape|(1u<<26)|P.tint,{118.5+P.x*100.,P.y*100.,4.1+P.z*100.},{P.w,P.d,P.h},P.pitch);
+    },Rank.flash,6,Rank.key);
 }

@@ -15,6 +15,9 @@ class URevolutionaryDeskWidget final : public UUserWidget
     GENERATED_BODY()
 public:
     void ResetDesk();
+    void ClearPowder() { Powder.items.clear(); }
+    void DrawPowder(float X,float Y,float Size,float Alpha);
+    bool HasPowder() const {return PowderMask && !Powder.items.empty();}
     void ShowRider(rev::desk::Frame&& View) {
         if(View.items.empty() && Rider.items.empty())return;
         Rider=std::move(View);
@@ -45,7 +48,8 @@ private:
     void PreparePaintings();
     rev::desk::StoryDesk Desk;
     rev::desk::Frame FrameData;
-    rev::desk::Frame Tag, Rider;
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> PowderMask;
+    rev::desk::Frame Tag, Rider, Powder;
     bool bOverPanel = false;
     bool bToggleTeam = false, bTeamCamera = false;
     bool bConsumed = false;

@@ -26,6 +26,22 @@ FRESH = {
     "Try The Long Watch.cmd": ("LongWatch", "LongWatchTrial"),
     "Try Birch Road.cmd": ("BirchRun", "BirchTrial"),
 }
+# Each shortcut has a fallback chapter (A) and the main trial (B). The
+# resolution presets must share the same profile and resume the same chapter.
+BIRCH = b"ALDER11 BIRCH-1\n"
+FORK = b"ALDER11 BIRCH-2\n"
+RIDER = b"ALDER12 RIDER-1\n"
+BROOK = b"ALDER13 BROOK-1\n"
+SHORTCUTS = {
+    "HollowTrial": ("West Hollow", (BIRCH, BIRCH)),
+    "SawyerTrial": ("Sawyer at the Depot", (BIRCH, FORK)),
+    "HuntTrial": ("The British Hunt", (BIRCH, FORK)),
+    "ForkTrial": ("Sawyer at the Fork", (FORK, FORK)),
+    "PatrolTrial": ("Sawyer on Patrol", (RIDER, RIDER)),
+    "RiderTrial": ("Answer the Rider", (RIDER, RIDER)),
+    "StandTrial": ("Hold the Clearing", (RIDER, BROOK)),
+    "CareTrial": ("The Field Hospital", (BROOK, BROOK)),
+}
 
 
 def require(ok, message):
@@ -91,16 +107,11 @@ def slots(results):
 
 
 def shortcut_slots(folder):
-    for profile, title in (("HollowTrial", "West Hollow"), ("SawyerTrial", "Sawyer at the Depot"),
-                           ("HuntTrial", "The British Hunt"), ("ForkTrial", "Sawyer at the Fork"),
-                           ("PatrolTrial", "Sawyer on Patrol"), ("RiderTrial", "Answer the Rider")):
-        for generation, letter in enumerate("AB", 1):
+    for profile, (title, chapters) in SHORTCUTS.items():
+        for generation, (letter, chapter) in enumerate(zip("AB", chapters), 1):
             raw = (folder / profile / "Saved/SaveGames" / f"Revolutionary_Workforce_v1_{letter}.sav").read_bytes()
             expected = (b"RVSL", 1, generation, len(raw) - 24, zlib.crc32(raw[:20] + raw[24:]))
-            require(struct.unpack_from("<4sIQII", raw) == expected and raw[24:].startswith(
-                    b"ALDER12 RIDER-1\n" if profile in ("PatrolTrial","RiderTrial") else
-                    b"ALDER11 BIRCH-2\n" if profile == "ForkTrial" or
-                    (generation == 2 and profile != "HollowTrial") else b"ALDER11 BIRCH-1\n"),
+            require(struct.unpack_from("<4sIQII", raw) == expected and raw[24:].startswith(chapter),
                     f"Corrupt {profile} slot {letter}")
             yield title, profile, letter, raw
 
@@ -136,7 +147,7 @@ def assemble(build, results, target, shortcuts=None):
         (dest / f"Revolutionary_Workforce_v1_{letter}.sav").write_bytes(data)
         if letter == "B":
             script = template.replace(" -d3d12", f' -UserDir="%~dp0{profile}" -d3d12')
-            if profile in ("HollowTrial", "SawyerTrial", "HuntTrial", "ForkTrial", "PatrolTrial", "RiderTrial"):
+            if profile in SHORTCUTS:
                 script = script.replace(" -d3d12", " -ResumeTrial -d3d12")
             guard = f'if not exist "%~dp0{profile}\\Saved\\SaveGames\\Revolutionary_Workforce_v1_B.sav" exit /b 3'
             script = script.replace('start ""', guard + '\nstart ""')
@@ -144,8 +155,7 @@ def assemble(build, results, target, shortcuts=None):
     # A player can change resolution without losing the state of the trial.
     ultra = (release / "Play 4K Ultra.cmd").read_text(encoding="ascii")
     require(ultra.count(" -d3d12") == 1 and " -VillageUltra " in ultra, "Unexpected 4K preset")
-    for title in ("Birch Road", "West Hollow", "Sawyer at the Depot", "The British Hunt", "Sawyer at the Fork",
-                  "Sawyer on Patrol", "Answer the Rider"):
+    for title in ("Birch Road", *(title for title, _ in SHORTCUTS.values())):
         original = target / f"Try {title}.cmd"
         if not original.exists():
             continue
@@ -161,6 +171,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("build", "results", "target"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--shortcuts", type=Path, help="Fresh Test-WarReplay output for the four scouting trials")
+    parser.add_argument("--shortcuts", type=Path, help="Fresh Test-WarReplay output for the eight scouting and household trials")
     args = parser.parse_args()
     assemble(args.build.resolve(), args.results.resolve(), args.target.resolve(), args.shortcuts)

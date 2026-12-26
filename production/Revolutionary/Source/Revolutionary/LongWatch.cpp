@@ -1,5 +1,6 @@
 #include "RevolutionaryMode.h"
 #include "Characters/RoadCast.h"
+#include "Characters/FieldArt.h"
 #include "Camera/CameraActor.h"
 #include "Components/StaticMeshComponent.h"
 #include "Interface/RevolutionaryDeskWidget.h"
@@ -145,6 +146,7 @@ void ARevolutionaryController::ReadWatch()
 
 void ARevolutionaryController::DrawWatch()
 {
+    Desk->ClearPowder();
     const auto Clear=[](auto& Pieces) {
         for(auto& Part:Pieces)if(Part)Part->DestroyComponent();
         Pieces.Reset();
@@ -181,7 +183,7 @@ void ARevolutionaryController::PoseWatch()
 {
     const auto& Fight=State.fieldFight();
 #include "WatchRanks.inl"
-    if(!State.officer || (bScoutMap && State.party.active) || bSelectParty || bRangerView) {
+    if(!State.officer || (bScoutMap && State.party.active) || bSelectParty || bRangerView || bHomeView) {
         for(auto& Part:WatchWeapon)Part->SetVisibility(false);
         for(auto& Part:WatchFire)Part->SetVisibility(false);
         return;
@@ -221,11 +223,12 @@ void ARevolutionaryController::PoseWatch()
         Make(TEXT("Sphere"),.423,-.012,-.055,{.111,.085,.068},0xaa6d48);
         for(int32 N=0;N<4;++N)Make(TEXT("Sphere"),.39+.022*N,.023,-.04,{.027,.035,.067},0xb57751,8.);
         Make(TEXT("Sphere"),.401,-.028,-.016,{.074,.028,.034},0xc4865c,14.);
-        for(int32 Index=0;Index<4;++Index) {
-            auto* Part=Piece(TEXT("Sphere"),{},0,{.1,.1,.1},Index?0xada99e:0xffbb51);
+        rev::cast::field::powder([&](const auto& P,bool) {
+            auto* Part=Piece(P.shape==rev::cast::field::Form::Cone?TEXT("Cone"):TEXT("Sphere"),
+                {},0,{.1,.1,.1},P.tint);
             Part->SetCastShadow(false);
             WatchFire.Add(Part);
-        }
+        },0,5,0);
         // Store initial construction poses under the first part before moving
         // it. Later updates move one root, preserving every local grip.
         for(int32 N=1;N<WatchWeapon.Num();++N)
@@ -243,13 +246,28 @@ void ARevolutionaryController::PoseWatch()
     const FTransform Grip=FTransform(Pose,Rest*100.)*Cam;
     WatchWeapon[0]->SetWorldLocationAndRotation(Grip.TransformPosition({44,0,-2.8}),Grip.GetRotation());
     for(auto& Part:WatchWeapon)Part->SetVisibility(true);
-    for(int32 N=0;N<WatchFire.Num();++N) {
-        auto* Puff=WatchFire[N].Get();
-        Puff->SetVisibility(Recoil>0 && (N>0 || Recoil>.6));
-        if(!Puff->IsVisible())continue;
-        const double Age=1.-Recoil;
-        const double Width=N?.12+.19*Age:.23;
-        Puff->SetWorldScale3D({Width*1.2,Width,Width});
-        Puff->SetWorldLocation(Grip.TransformPosition({117.+N*11.+Age*43.,4.*N,Age*25.+N*3.}));
-    }
+    int32 W=0,H=0;
+    GetViewportSize(W,H);
+    const rev::desk::Fit Fit{float(W),float(H)};
+    int32 Index=0;
+    rev::cast::field::powder([&](const auto& P,bool Show) {
+        auto* Puff=WatchFire[Index++].Get();
+        const bool Smoke=Index>3;
+        Puff->SetVisibility(Show && !Smoke);
+        if(!Show)return;
+        if(Smoke) {
+            const auto Location=Grip.TransformPosition(FVector(106.25+P.x*100.,P.y*100.,P.z*100.));
+            FVector2D Screen;
+            if(Fit.scale>0 && ProjectWorldLocationToScreen(Location,Screen)) {
+                const float Age=1.f-Fight.flash/5.f;
+                const float Size=(188.f+285.f*Age)*(bWatchAim?1.8f:1.f);
+                Desk->DrawPowder((float(Screen.X)-Fit.left)/Fit.scale,(float(Screen.Y)-Fit.top)/Fit.scale,
+                    Size*(Index==4?1.f:.81f),(.60f-.47f*Age)*(Index==4?1.f:.75f));
+            }
+            return;
+        }
+        const auto Axis=Grip.GetRotation()*FRotator(P.pitch,0.,0.).Quaternion();
+        Puff->SetWorldTransform(FTransform(Axis,Grip.TransformPosition(
+            FVector(106.25+P.x*100.,P.y*100.,P.z*100.)),FVector(P.w,P.d,P.h)));
+    },Fight.active()?Fight.flash:0,5,State.officer);
 }

@@ -2,6 +2,7 @@
 #include "Domain/Skirmish.h"
 #include "AlliedPatrol.h"
 #include "RoadCast.h"
+#include "FieldArt.h"
 #include "SaddleMotion.h"
 #include "FarmTraffic.h"
 #include "GrainConvoy.h"
@@ -100,8 +101,8 @@ void UVillageCastComponent::Prepare() {
         UE_LOG(LogTemp,Display,TEXT("RV_PORTRAIT skin=%s lods=%d bones=%d"),*Face->GetName(),
             Face->GetLODNum(),Face->GetRefSkeleton().GetRawBoneNum());
     }
-    // Same wardrobe order as Figure::wardrobe(). Ochre identifies released
-    // companies. The two coat tiles have different underlying weave colors.
+    // Same wardrobe order as Figure::wardrobe(). A released officer keeps
+    // his distinctive coat. His men wear their own homespun cloth.
     const FLinearColor Tints[] = {
         FLinearColor::White, FLinearColor::White, FLinearColor(11.f, .38f, .23f),
         FLinearColor(.46f, 1.6f, 1.65f), FLinearColor(2.87f, 2.75f, .68f),
@@ -176,6 +177,7 @@ void UVillageCastComponent::Bind(FRVStageFigure &Row, const rev::cast::Figure &P
             const double CivilWidth=.96+.02*double((CivilId*7)%5);
             Skin->SetRelativeScale3D(FVector(CivilWidth,CivilWidth,Stature));
         }
+        if(Appearance==Look::Militia && Person.independent)DyeIndex=rev::cast::field::dye(Person.key);
         Skin->SetMaterial(0, Coats[DyeIndex].Get());
         Skin->RegisterComponent();
         Row.Skin = Skin;
@@ -358,6 +360,7 @@ void UVillageCastComponent::UploadProps() {
             Batch=NewPart<UInstancedStaticMeshComponent>(GetOwner());
             UStaticMesh* Forms[]={BoxShape.Get(),BodyShape.Get(),HeadShape.Get(),EarShape.Get()};
             Batch->SetStaticMesh(Forms[(Group.Key>>24)&3u]);
+            if(Group.Key&(1u<<26))Batch->SetCastShadow(false);
             if(auto* Dye=Batch->CreateDynamicMaterialInstance(0,WorkTint.Get()))
                 Dye->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(
                     FColor(uint8(Group.Key>>16),uint8(Group.Key>>8),uint8(Group.Key))));
@@ -458,6 +461,25 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,re
         const FVector Feet(Position.x*100.,Position.y*100.,100.*rev::ridge::height(Position));
         if(Rank && Person.key==rev::Story::Sawyer)PosePennant(Feet,Row.DisplayYaw,Village.ticks);
         if(Rank && Rank->roaming && !Rank->mounted)PoseFieldKit(*Rank,Feet,Row.DisplayYaw,M.walk);
+        if(Expedition && Expedition->chests && !Occupied) {
+            for(int32 Slot=0;Slot<Expedition->chests;++Slot) {
+                if(Expedition->chestBearer(Slot)!=Person.key)continue;
+                // Lash the captured case to the actual carrier. Hand-offs and
+                // unloading are reflected immediately by the next frame.
+                const auto Turn=FRotator(0.,Row.DisplayYaw,0.).Quaternion();
+                const auto Lash=[&](uint32 Dye,FVector Local,FVector Size) {
+                    PropPoses.FindOrAdd(Dye).Emplace(Turn,Feet+Turn.RotateVector(Local),Size);
+                };
+                Lash(0x946239,{-26.,0.,124.},{.215,.441,.355});
+                Lash(0xba8c55,{-26.,0.,142.},{.228,.452,.046});
+                for(double Side:{-1.,1.}) {
+                    Lash(0x453b33,{-26.,Side*14.,125.},{.236,.029,.405});
+                    Lash(0x614433,{-5.,Side*14.,145.},{.31,.034,.034});
+                }
+                Lash(0xb68d4a,{-37.5,0.,137.},{.034,.064,.084});
+                break;
+            }
+        }
         if (Row.Skin) {
             Row.Skin->SetWorldLocationAndRotation(Feet, FRotator(0, Row.DisplayYaw - FrontYaw, 0));
             const int32 Clip = M.walk ? 1 : 0;

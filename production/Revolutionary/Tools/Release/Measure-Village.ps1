@@ -12,6 +12,7 @@ param(
     [switch]$ReviewOrders,
     [switch]$RoadContact,
     [switch]$Riders,
+    [switch]$HomeFront,
     [switch]$AfterRelief,
     [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Oath','Trades','Call','Portrait','Yard','Raising','Sawyer','War','Mill','Harvest','Orders','Ridge','Promise','Winter','Patrol','Birch')][string]$Journey
 )
@@ -72,6 +73,12 @@ $options = @($mode,'-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY
 if ($WestHollow) {
     if ($Journey -ne 'Birch') {throw 'Select the Birch journey for West Hollow.'}
     $options += '-WestHollow'
+}
+if ($HomeFront) {
+    if ($Journey -ne 'Birch' -or $ReviewOrders -or $RoadContact -or $WestHollow -or $Riders -or $AfterRelief) {
+        throw 'Choose Birch and HomeFront only.'
+    }
+    $options += '-HomeFront'
 }
 if ($AfterRelief -and !$Riders) {throw 'Use Riders to view the arrival.'}
 if ($Riders) {
@@ -187,6 +194,13 @@ if ($TraceFrames) {
     }
     if ($Journey -eq 'Birch' -and @($lines -match 'RV_BIRCH view=.*ok=1').Count -ne 4) {
         throw 'Missing Birch Road evidence.'
+    }
+    if ($HomeFront) {
+        foreach ($view in 0..3) {
+            if (@($lines -match "RV_BIRCH view=$view home=1 .*ok=1").Count -ne 1) {
+                throw "Missing HomeFront evidence at view $view."
+            }
+        }
     }
     if ($Journey -eq 'Patrol' -and @($lines -match 'RV_PATROL view=.*ok=1').Count -ne 4) {
         throw 'Missing patrol evidence.'

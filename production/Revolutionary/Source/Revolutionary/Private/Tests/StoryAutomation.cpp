@@ -82,10 +82,13 @@ bool FRevolutionaryBrookTest::RunTest(const FString &)
         if(Bank.read(0).status!=Status::Missing || Bank.read(1).status!=Status::Missing)return false;
         StoryJournal<UnrealStorySlots> Ledger(Bank);
         for(int Step=0;Step<(Path?5:4);++Step) {
-            const bool Valid=rev::desk::shiftScene(Live,Book,Path!=0,Step,true) &&
-                Ledger.save(Live)==Result::Saved && Ledger.restore(Restored)==Result::Loaded &&
-                Live.save()==Restored.save();
-            if(!TestTrue(FString::Printf(TEXT("Household %d stage %d save"),Path,Step),Valid))break;
+            const auto Stage=FString::Printf(TEXT("Household %d stage %d"),Path,Step);
+            if(!TestTrue(Stage+TEXT(" interaction"),rev::desk::shiftScene(Live,Book,Path!=0,Step,true)))break;
+            const auto Written=Ledger.save(Live);
+            if(!TestTrue(Stage+FString::Printf(TEXT(" write result %d"),int32(Written)),Written==Result::Saved))break;
+            const auto ReadBack=Ledger.restore(Restored);
+            if(!TestTrue(Stage+FString::Printf(TEXT(" read result %d"),int32(ReadBack)),ReadBack==Result::Loaded))break;
+            if(!TestTrue(Stage+TEXT(" restored bytes"),Live.save()==Restored.save()))break;
             Live=Restored;
         }
         for(int Index=0;Index<2;++Index)

@@ -1,4 +1,10 @@
-# Revolutionary 0.28 development | A Rider for Alder Brook
+# Revolutionary 0.29 development | Hold the Clearing
+
+[Field stores](Source/Revolutionary/Domain/FieldStores.inl) link the [counterattack](Source/Revolutionary/Domain/Counterattack.h), return to the depot and [household visit](Source/Revolutionary/Domain/Aftercare.h). The [BROOK-1 wrapper](Source/Revolutionary/Domain/HomeJournal.inl) contains the intact patrol chapter, care timer, cashable chests and fighting state. Delivering is atomic with the scout roll call. The other men on Sawyer's roster stay under his command.
+
+Use **-Journey Birch -HomeFront** with Measure-Village.ps1 for the choice, volley, request and hospital. [Homecoming](Tests/Homecoming.cpp) exercises the playable sequence. See the [guide](PLAY-WINDOWS.md) for the two new trial profiles.
+
+## A Rider for Alder Brook
 
 [Patrol simulation](Source/Revolutionary/Domain/Ranging.h) and [mounted dispatches](Source/Revolutionary/Domain/Relief.h) advance in the same Story loop as the village. The [rider journal](Source/Revolutionary/Domain/RiderJournal.inl) wraps an older chapter only once the first independent march begins. The wrapper preserves the current route, battle, mounted volunteer, relief column, decision and rescue order. The previous fork fight can finish before autonomous service starts.
 

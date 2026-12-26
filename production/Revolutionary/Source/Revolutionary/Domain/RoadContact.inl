@@ -25,6 +25,7 @@ bool aiding() const {
     return onRangerLine() || (party.active && op.phase==ambush::Phase::Idle && detachment.fight.active());
 }
 const skirmish::State& fieldFight() const {
+    if(counterattack.active())return counterattack.fight;
     if(!party.active)return patrol;
     if(pursuit.active())return pursuit.fight;
     if(onRangerLine())return rangingPatrol.fight;
@@ -32,7 +33,7 @@ const skirmish::State& fieldFight() const {
     return op.fight;
 }
 const skirmish::Enemy* roadTarget() const {
-    if(!aiding() && !pursuit.active())return nullptr;
+    if(!counterattack.active() && !aiding() && !pursuit.active())return nullptr;
     const skirmish::Enemy* closest=nullptr;
     const auto here=scoutPosition();
     for(const auto& e:fieldFight().enemies)

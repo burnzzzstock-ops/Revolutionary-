@@ -161,8 +161,65 @@ bool ARevolutionaryController::SetupRiders(int32 Index)
     return true;
 }
 
+// Four consecutive captures in the same live chapter. Every transition
+// uses a field order, including the ride out, the return and the spending.
+bool ARevolutionaryController::SetupHomeFront(int32 Index)
+{
+    using Care=rev::aftercare::Phase;
+    State.paused=false;
+    bRangerView=bScoutMap=bHomeView=bWatchAim=false;
+    if(Index==0) {
+        if(!SetupRiders(0) || !SetupRiders(1) || !SetupRiders(2) ||
+           !State.answerRider(rev::relief::Choice::Lead))return false;
+        bRangerView=false;
+        State.step(14*rev::Hz);
+        if(State.courier.result!=rev::relief::Result::Led || !State.supportVolley())return false;
+        for(int32 T=0;T<30*rev::Hz && !State.cacheWindow;++T)State.step();
+        if(!State.cacheWindow || !State.nearStores())return false;
+        FrameClearing();
+    } else if(Index==1) {
+        if(!State.takeChest(true))return false;
+        State.step(8*rev::Hz+rev::Hz/5);
+        const auto& Stand=State.counterattack;
+        for(int32 T=0;T<rev::counter::Last && Stand.active() && Stand.fight.volleyReload;++T)State.step();
+        if(!State.standVolley())return false;
+        const auto* Target=State.roadTarget();
+        if(!Target || !State.standShot(Target->pos,-1.6))return false;
+        State.step();
+        const auto* Enemy=State.roadTarget();
+        if(!Enemy)return false;
+        const auto At=State.scoutPosition();
+        Yaw=FMath::RadiansToDegrees(std::atan2(Enemy->pos.y-At.y,Enemy->pos.x-At.x));
+        Pitch=-1.6;
+    } else if(Index==2) {
+        for(int32 T=0;T<rev::counter::Last && State.counterattack.active();++T) {
+            State.step();
+            if(State.counterattack.active() && !State.counterattack.fight.volleyReload && !State.standVolley())return false;
+        }
+        if(State.chests!=2 || !State.chestBearer(0) || !State.chestBearer(1))return false;
+        State.followTrail(true);
+        for(int32 T=0;T<65*rev::Hz && State.leg;++T)State.step();
+        State.step(2*rev::Hz);
+        if(State.leg || !State.endRaid() || !State.control(0) || (State.onWatch && !State.switchWatch()))return false;
+        for(int32 T=0;T<36*rev::Hz && State.sickroom.phase!=Care::Request;++T)State.step();
+        if(!State.homeReady() || State.depotChests()!=2 || State.sickroom.phase!=Care::Request)return false;
+        bHomeView=true;
+    } else if(Index==3) {
+        if(!State.spendChest(true) || !State.spendChest(false) ||
+           !rev::aftercare::answer(State.sickroom,State,rev::aftercare::Choice::Treat))return false;
+        State.step(rev::aftercare::RecoveryTime);
+        if(!State.clinicBuilt || State.depotChests() || State.sickroom.phase!=Care::Resolved)return false;
+        bHomeView=true;
+    } else return false;
+    State.paused=true;
+    LastView=State.officer;
+    Desk->UpdateDesk(*this,State,false);
+    return true;
+}
+
 bool ARevolutionaryController::SetupBirch(int32 Index)
 {
+    if(FParse::Param(FCommandLine::Get(),TEXT("HomeFront")))return SetupHomeFront(Index);
     if(FParse::Param(FCommandLine::Get(),TEXT("Riders")))return SetupRiders(Index);
     auto& UI=Desk->SmokeDesk();
     if(FParse::Param(FCommandLine::Get(),TEXT("RoadContact"))) {
@@ -260,6 +317,24 @@ bool ARevolutionaryController::SetupBirch(int32 Index)
 
 bool ARevolutionaryController::CheckBirch(int32 Index)
 {
+    if(FParse::Param(FCommandLine::Get(),TEXT("HomeFront"))) {
+        rev::Story Copy;
+        const auto& Stand=State.counterattack;
+        const bool Field=Index<2;
+        bool Good=State.paused && !bRangerView && bHomeView==!Field && State.party.active==Field &&
+            bScoutMap==(Index==0) && State.onWatch==Field && State.cacheVisible()==!CachePieces.IsEmpty() &&
+            State.clinicBuilt==!ClinicPieces.IsEmpty() && Copy.load(State.save()) && Copy.save()==State.save();
+        if(Index==0)Good=Good && State.cacheWindow && State.nearStores();
+        if(Index==1)Good=Good && Stand.active() && Stand.alliedShots==3 && Stand.fight.volleyFlash &&
+            Stand.fight.flash && Desk->HasPowder() && !WatchFire.IsEmpty() && WatchFire[0]->IsVisible();
+        if(Index==2)Good=Good && State.depotChests()==2 && State.sickroom.phase==rev::aftercare::Phase::Request;
+        if(Index==3)Good=Good && State.clinicBuilt && !State.depotChests() &&
+            State.sickroom.phase==rev::aftercare::Phase::Resolved;
+        UE_LOG(LogTemp,Display,TEXT("RV_BIRCH view=%d home=1 cache=%d volley=%d chests=%d patient=%d clinic=%d ok=%d"),
+            Index,State.cacheWindow,Stand.fight.volleyShots,State.depotChests(),State.sickroom.patient,
+            int32(State.clinicBuilt),int32(Good));
+        return Good;
+    }
     if(FParse::Param(FCommandLine::Get(),TEXT("Riders"))) {
         rev::Story Copy;
         const bool Good=bRangerView && State.hasRangers() && !State.party.active && !State.onWatch &&

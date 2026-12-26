@@ -131,6 +131,14 @@ void ARevolutionaryController::RiderHud()
         Box(1142,Y,424,Waiting?92:62,Ink);Box(1142,Y,5,Waiting?92:62,Waiting?Gold:Sea);
         Text(1163,Y+6,389,"F7    SAWYER    /    "+Place,17,Waiting?Gold:Sea,true);
         Text(1163,Y+31,389,Report+(Contact?"     "+Remaining:""),17,Paper);
+        if(State.homeReady()) {
+            const float Base=Y+(Waiting?98.f:68.f);
+            const bool Calling=State.sickroom.phase==aftercare::Phase::Request;
+            const std::string Note=State.needsAid()?"Patrol needs aid":Calling?Name(State.sickroom.patient)+"     "+Time(State.sickroom.remaining):
+                State.depotChests()?N(State.depotChests())+" intact at depot":State.clinicBuilt?"Hospital ready":"Household";
+            Box(1142,Base,424,39,Ink);Box(1142,Base,5,39,Calling?Gold:Sea);
+            Text(1163,Base+8,386,"F8    CARE    /    "+Note,16,Calling?Gold:Sea,true);
+        }
         if(Waiting)Text(1163,Y+57,389,"F7    Hear "+Name(Post.rider)+" at the depot",16,Gold,true);
         Desk->ShowRider(std::move(Page));
         return;

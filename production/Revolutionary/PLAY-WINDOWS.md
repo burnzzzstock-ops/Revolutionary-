@@ -1,10 +1,39 @@
-# Revolutionary 0.28 · A Rider for Alder Brook
+# Revolutionary 0.29 · Hold the Clearing
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
 Extract the whole game folder and keep its neighboring folders together. Open **Try Birch Road.cmd** to take a scouting party north of Alder Brook. **Try The Long Watch.cmd** starts you at the bridge watch. Each launcher has its own save folder and starts fresh the first time. Press **F5** to save, **F9** for the latest save or **Shift + F9** for the previous one.
 
 Opening `Revolutionary.exe` uses your regular campaign saves. At the title press **H** for Birch Road, **P** for the watch, **Enter** to begin in the village or **F9** to continue. From the village, close any books and press **F6** to go on watch. Press **F6** again between patrols to return. The village keeps the same people, provisions, injuries and work in progress.
+
+## Hold the Clearing
+
+Start **Try Hold the Clearing.cmd**. You just helped Daniel Sawyer break the British line. He is taking his wounded home. Two chests lie in the clearing. The game opens paused. Make a choice, then press **Space**.
+
+- **1** takes one chest straight away. Press **F** to lead the scouts home. Use **E** when everyone catches up at the depot.
+- **2** starts a fight for both chests. Three men are coming from the west and two from the east. You have 24 seconds. Wait for the volley indicator to clear, then press **V**. The scouts hit harder inside 16 metres. Sawyer can give covering fire if he is still close and has ammunition.
+- **Tab** switches between the map and your officer. In person, **C** faces the nearest enemy. Aim with the right mouse button, fire with the left and press **R** to reload. Use **T** for slow motion. Return to the stores for cover if you move away.
+- **F** during the stand abandons the cargo. After a win, **F** brings your men and both chests back. Wait for the scouts, then **E** delivers the load. The trip takes longer with two chests.
+
+To reach this in your own campaign, answer the rider with **2** to lead a relief party. Follow him and help win the firefight. Stay near the clearing with at least three fit scouts until the British break. You get 20 seconds to claim the stores. A relief column sent without you cannot claim them.
+
+## The Field Hospital
+
+**Try The Field Hospital.cmd** opens paused after a successful two-chest return. Benjamin Webb is wounded and Ezra Pike has taken him in. **F8** visits the household and stores in your own game once your party comes home. One injured volunteer can need help each time Sawyer regroups. The family clock starts when the patrol returns, even if your scouts are still on the road.
+
+| Key | Decision | Effect |
+| --- | --- | --- |
+| **1** | Call the surgeon for 8 funds and 2 food | Up to 30 health and 4 loyalty |
+| **2** | Share 6 food | Up to 8 health and 3 village support |
+| **3** | Keep the stores | Lose 2 loyalty. Staying silent loses 3. |
+| **4** | Commit one chest and 12 timber | Build a permanent hospital in 6 seconds. Each household visit completed with it open adds up to 10 health. |
+| **5** | Open a chest for the village | Gain 16 food, 12 timber, 48 cartridges and 12 funds |
+
+Try **4**, **5**, **2** and **Space**. Ten seconds later, read the family's answer and check Benjamin's health. He can return to 100 with the new hospital. Health never exceeds 100. Press **F8** to leave or **F7** to see Sawyer.
+
+If the company finishes resting and still lacks food or fit volunteers, look for **F8 · Patrol needs aid**. Visit the depot and press **6**. Each treatment costs 2 food and 4 funds. It restores up to 12 health, or 22 with the hospital, up to the duty threshold of 40. If food is the issue, **6** instead transfers one ration per living volunteer from village stores. Repeat if another man needs help, then resume time. Sawyer chooses when to depart.
+
+Both new scenarios have a **4K Ultra** launcher. Each pair shares its own saves, separate from your campaign. Use **Shift + F9** before saving to try the previous moment in that scenario. Saves with household visits or captured stores require 0.29 or later. Keep a copy if you plan to return to an older build.
 
 ## When Sawyer calls
 
@@ -26,7 +55,7 @@ Look at the travel time before you commit. A late column still transfers its sup
 
 **Keeping them out there.** A funded patrol that returns from combat can draw up to six food and replenish its rounds up to 15, always leaving 60 of each in town. One injured volunteer can recover eight health for a ration if the force has enough food. Keep an eye on the stores. A shortage, a recall or too few fit volunteers can interrupt patrols.
 
-The two new launchers each have a 4K Ultra version that shares the same saves. Each profile is separate from your regular campaign. Patrol saves require 0.28 or later. Use a copy of your old campaign if you still play the earlier build.
+The two patrol launchers each have a 4K Ultra version that shares the same saves. Each profile is separate from your regular campaign. Patrol saves require 0.28 or later. Use a copy of your old campaign if you still play the earlier build.
 
 ## The British hunt
 

@@ -1,4 +1,4 @@
-// Included by PoseWatch. The same six slots always use the same shape
+// Included by PoseWatch. Each slot always uses the same shape
 // and pigment, even as wounded soldiers leave the firing line.
 {
     int32 RankCursor=0;
@@ -32,12 +32,10 @@
         RankPart(TEXT("Cylinder"),0x433f39,Pivot+Barrel*.565+UpSide*.041,FVector(.045,.045,1.24),-90.);
         RankPart(TEXT("Cube"),0xc7a261,Pivot+RightSide*.044+UpSide*.022,FVector(.124,.02,.064),0.);
         const FVector Muzzle=Pivot+Barrel*1.185+UpSide*.041;
-        const double Age=FMath::Clamp(((British?6.:7.)-Burst)/6.,0.,1.);
-        const double Plume=.115+.47*Age;
-        RankPart(TEXT("Sphere"),0xffbd41,Muzzle+Barrel*.18,FVector(.48,.165,.155),0.,
-            Burst>0 && Age<.32,false);
-        RankPart(TEXT("Sphere"),0xcac8b9,Muzzle+Barrel*(.23+.64*Age)+FVector(0,.14*Age,.29*Age),
-            FVector(Plume*1.48,Plume,Plume*.89),0.,Burst>0 && Age>.1,false);
+        rev::cast::field::powder([&](const auto& P,bool Show) {
+            RankPart(P.shape==rev::cast::field::Form::Cone?TEXT("Cone"):TEXT("Sphere"),P.tint,
+                Muzzle+Barrel*P.x+RightSide*P.y+UpSide*P.z,FVector(P.w,P.d,P.h),P.pitch,Show,false);
+        },Burst,British?6:7,RankCursor);
     };
     const auto RoadLine=rev::cast::road::sample(State);
     for(int32 Index=0;Index<RoadLine.count;++Index) {

@@ -26,8 +26,40 @@ void URevolutionaryDeskWidget::PreparePaintings()
     UE_LOG(LogTemp,Display,TEXT("RV_CAMPAIGN_IMAGES count=%d"),Verified);
 }
 
+// Soft smoke projected from the physical muzzle, behind the sight and
+// status text. The lobes share a single alpha mask for the whole session.
+void URevolutionaryDeskWidget::DrawPowder(float X,float Y,float Size,float Alpha)
+{
+    if(!FApp::CanEverRender() || Alpha<=0.f || Size<1.f)return;
+    if(!PowderMask) {
+        constexpr int32 Side=128;
+        TArray64<uint8> Pixels;
+        Pixels.SetNumUninitialized(Side*Side*4);
+        for(int32 J=0;J<Side;++J)for(int32 I=0;I<Side;++I) {
+            const float U=(I+.5f)/64.f-1.f,V=(J+.5f)/64.f-1.f;
+            float Density=0.f;
+            float Scale=2.7f,Weight=.65f;
+            for(int32 N=0;N<5;++N) {
+                Density+=Weight*FMath::PerlinNoise2D(FVector2D(U*Scale+7.,V*Scale+11.));
+                Scale*=2.04f;
+                Weight*=.55f;
+            }
+            const float Air=FMath::Clamp(1.f-U*U-V*V,0.f,1.f);
+            const float Opacity=FMath::Clamp(Air*Air*(.76f+Density*1.6f),0.f,1.f);
+            const int32 K=(J*Side+I)*4;
+            Pixels[K]=226;Pixels[K+1]=238;Pixels[K+2]=242;
+            Pixels[K+3]=uint8(Opacity*255.f);
+        }
+        PowderMask=UTexture2D::CreateTransient(Side,Side,PF_B8G8R8A8,NAME_None,Pixels);
+        if(!PowderMask)return;
+        PowderMask->UpdateResource();
+    }
+    Powder.items.push_back({{X-.5f*Size,Y-.45f*Size,Size,.90f*Size},0xffffff,{},0,false,-FMath::RoundToInt(Alpha*255.f)});
+}
+
 void URevolutionaryDeskWidget::ResetDesk()
 {
+    ClearPowder();
     Desk.reset();
     FrameData = {};
     Rider.items.clear();
@@ -182,7 +214,7 @@ int32 URevolutionaryDeskWidget::NativePaint(const FPaintArgs &Args, const FGeome
     if (Fit.scale <= 0)
         return Top;
     const FSlateBrush *White = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
-    for (const auto* Page : {&Tag,&FrameData,&Rider})
+    for (const auto* Page : {&Powder,&Tag,&FrameData,&Rider})
     for (const auto &Item : Page->items)
     {
         const auto Box = Fit.place(Item.box);
@@ -192,6 +224,14 @@ int32 URevolutionaryDeskWidget::NativePaint(const FPaintArgs &Args, const FGeome
                                                              static_cast<uint8>(Item.rgb >> 8),
                                                              static_cast<uint8>(Item.rgb), 255));
         ++Top;
+        if (Page==&Powder && PowderMask) {
+            FSlateBrush Cloud;
+            Cloud.DrawAs=ESlateBrushDrawType::Image;
+            Cloud.SetResourceObject(PowderMask.Get());
+            FSlateDrawElement::MakeBox(Elements,Top,PaintGeo,&Cloud,ESlateDrawEffect::None,
+                FLinearColor(1.f,1.f,1.f,float(-Item.plate)/255.f));
+            continue;
+        }
         if (Item.plate>0)
         {
             const int32 Cell=Item.plate-1;

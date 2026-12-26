@@ -105,7 +105,7 @@ bool restoreRiders(const std::string& line,const std::string& rider) {
     message="Sawyer's patrol restored. F7 follows the road.";
     return true;
 }
-std::string save() const {
+std::string savePatrol() const {
     const auto base=saveBirch();
     if(!hasRangers() || base.empty())return base;
     std::string body="ALDER12 RIDER-1\n";
@@ -113,14 +113,14 @@ std::string save() const {
     for(const auto& layer:{route,relief::save(courier)})body+=std::to_string(layer.size())+"\n"+layer;
     return disk::pack(1,body+base);
 }
-bool load(const std::string& data) {
+bool loadPatrol(const std::string& data) {
     const auto record=disk::unpack(data);
     if(record.status!=disk::Status::Valid || record.generation!=1)return false;
     if(record.body.compare(0,8,"ALDER12 "))return loadBirch(data);
     Story next;
     std::string line,rider,inner;
     if(splitRiders(record.body,line,rider,inner)!=disk::Status::Valid ||
-       !next.loadBirch(disk::pack(1,inner)) || !next.restoreRiders(line,rider) || next.save()!=data)return false;
+       !next.loadBirch(disk::pack(1,inner)) || !next.restoreRiders(line,rider) || next.savePatrol()!=data)return false;
     *this=std::move(next);
     return true;
 }
