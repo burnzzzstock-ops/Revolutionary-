@@ -30,6 +30,7 @@ void URevolutionaryDeskWidget::ResetDesk()
 {
     Desk.reset();
     FrameData = {};
+    Rider.items.clear();
     Tag.items.clear();
     bToggleTeam = bTeamCamera = false;
     LastTick = LastHover = -1;
@@ -181,7 +182,7 @@ int32 URevolutionaryDeskWidget::NativePaint(const FPaintArgs &Args, const FGeome
     if (Fit.scale <= 0)
         return Top;
     const FSlateBrush *White = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
-    for (const auto* Page : {&Tag,&FrameData})
+    for (const auto* Page : {&Tag,&FrameData,&Rider})
     for (const auto &Item : Page->items)
     {
         const auto Box = Fit.place(Item.box);

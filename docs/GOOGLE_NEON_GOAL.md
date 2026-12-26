@@ -2,11 +2,15 @@
 
 /swarm Build Revolutionary into a polished, playable American Revolution game. Use Gemini Neon for coding, integration, research and difficult debugging; use available Nano Banana image tools for original concept/reference, portraits, icons and appropriate texture work. Use Unreal for native production and Blender for actual editable 3D assets. Work from the latest master prompt, pinned goal, swarm ownership plan and verification reports in https://github.com/burnzzzstock-ops/Revolutionary- . The separate Spawn development target is https://www.spawn.co/@burnzzz0/revolutionary-the-founders-band@dev . Inspect actual tools and account access before claiming execution.
 
-## Active handoff · The British Hunt
+## Active handoff · A Rider for Alder Brook
 
-Play both 0.27.1 encounters through the **Try The British Hunt** and **Try Sawyer at the Fork** shortcuts. Verify light-pack evasion, a heavy wagon run, the cost of waiting, and a second raid. Sign Sawyer's commission and pass by him on one outing. Compare that outcome with a fight where the scouts supported him. Keep ALDER11 BIRCH-1 and BIRCH-2 readable.
+Start from Unreal 0.28. Open **Try Sawyer on Patrol**, press Space, return to the village with F7 and watch for the rider. Compare sending two reserves with leading your scouts, refusing, answering too late and staying silent. Check that the rider, officers, carried rounds and wounds stay with the same people through saves. Protect ALDER12 RIDER-1 and both older BIRCH formats.
 
-Next, let a wounded volunteer or a short company of cartridges bring a message back to a named household. Connect the response to the player's stores and the next patrol. Preserve both independent and personal rosters. Keep gameplay on the existing native terrain verifiable while expanding beyond the fork.
+Next, give a wounded patrol volunteer a household visit that recalls the decision. Keep the next commission and outgoing raid playable. Test the three local roads before expanding the territory. Document the actual runtime, test hardware and limitations. See the [player guide](../production/Revolutionary/PLAY-WINDOWS.md).
+
+## Earlier handoff · The British Hunt
+
+The 0.27.1 trials preserve the British wagon pursuit and the earlier encounter with Sawyer at the fork. Keep light-pack evasion, the heavy wagon run, the second raid and the ammunition and loyalty costs of intervention working.
 
 ## Earlier handoff · West Hollow
 

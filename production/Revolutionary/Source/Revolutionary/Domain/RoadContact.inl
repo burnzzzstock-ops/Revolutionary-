@@ -4,12 +4,30 @@
 hunt::State pursuit{};
 sawyer::State detachment{};
 int plundered=0;
+ranging::State rangingPatrol{};
+relief::State courier{};
+// This purpose belongs to one outing. A victory recorded on the courier
+// remains in memory after disbanding, but must never steer the next party.
+bool reliefTrip=false;
+bool hasRangers() const {return rangingPatrol.sortie>0;}
+bool leadingRelief() const {
+    return party.active && courier.phase==relief::Phase::Guiding && courier.result==relief::Result::None;
+}
+bool onRangerLine() const {
+    return party.active && op.phase==ambush::Phase::Idle && rangingPatrol.fight.active() &&
+        (leadingRelief() || inventory::nearby(scoutPosition(),ranging::centre(rangingPatrol),25.));
+}
+skirmish::State& friendlyFight() {
+    return onRangerLine()?rangingPatrol.fight:detachment.fight;
+}
+int& friendlyHits() {return onRangerLine()?rangingPatrol.helped:detachment.helped;}
 bool aiding() const {
-    return party.active && op.phase==ambush::Phase::Idle && detachment.fight.active();
+    return onRangerLine() || (party.active && op.phase==ambush::Phase::Idle && detachment.fight.active());
 }
 const skirmish::State& fieldFight() const {
     if(!party.active)return patrol;
     if(pursuit.active())return pursuit.fight;
+    if(onRangerLine())return rangingPatrol.fight;
     if(aiding())return detachment.fight;
     return op.fight;
 }
@@ -22,6 +40,7 @@ const skirmish::Enemy* roadTarget() const {
     return closest;
 }
 std::string sawyerWord() const {
+    if(hasRangers())return rangerWord();
     const auto& line=detachment;
     if(line.fight.active()) {
         if(line.hurt && find(line.hurt))return find(line.hurt)->name+" is hit! Cover the road while we move him.";
@@ -44,15 +63,15 @@ void advanceSawyer() {
 }
 bool supportShot(Point target,double pitch=0.) {
     if(!aiding() || !mayLead(officer))return false;
-    auto& fight=detachment.fight;
+    auto& fight=friendlyFight();
     const int before=fight.hits;
     if(!skirmish::fire(fight,*this,target,pitch,false))return false;
-    detachment.helped+=fight.hits-before;
+    friendlyHits()+=fight.hits-before;
     return true;
 }
 bool supportVolley() {
     if(!aiding() || paused || !mayLead(officer) || !inventory::valid(*this))return false;
-    auto& f=detachment.fight;
+    auto& f=friendlyFight();
     if(f.volleyReload)return skirmish::refuse(*this,"Hold a moment. The scouts are reloading.");
     int shots=0,hits=0;
     for(int id:party.ids) {
@@ -74,7 +93,7 @@ bool supportVolley() {
     f.volleyShots+=shots;
     f.volleyReload=skirmish::VolleyReload;
     f.volleyFlash=7;
-    detachment.helped+=hits;
+    friendlyHits()+=hits;
     message=std::to_string(shots)+" scouts fired in support. "+std::to_string(hits)+" redcoats down.";
     return true;
 }

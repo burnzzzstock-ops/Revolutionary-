@@ -47,6 +47,17 @@ struct StoryCodec {
     Status decode(const std::string &body, Story &target) const {
         if (body.empty() || body.size() > MaxBody)
             return Status::Invalid;
+        if(body.compare(0,8,"ALDER12 ")==0) {
+            std::string patrol,relief,inner;
+            const auto status=Story::splitRiders(body,patrol,relief,inner);
+            if(status!=Status::Valid)return status;
+            Story next;
+            const auto core=decode(inner,next);
+            if(core!=Status::Valid)return core;
+            if(!next.restoreRiders(patrol,relief) || next.save()!=pack(1,body))return Status::Invalid;
+            target=std::move(next);
+            return Status::Valid;
+        }
         if(body.compare(0,8,"ALDER11 ")==0) {
             std::array<std::string,4> layers;
             std::string inner;

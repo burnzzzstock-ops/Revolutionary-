@@ -1,6 +1,14 @@
 # Revolutionary
 
-**Unreal 0.27.1 · The British Hunt**
+**Unreal 0.28 · A Rider for Alder Brook**
+
+Josiah Hayes rides into the depot yard. Ephraim Ellis is hurt at Birch Fork. Will you spare two companions, lead your scouts into the woods, or keep everyone home? The fight carries on while you decide.
+
+- **Try Answer the Rider.cmd** opens paused with the request in hand. **1** permanently transfers the two named volunteers and provisions. **2** puts you in command of your own scouts. **3** declines. Press **Space** to resume.
+- **Try Sawyer on Patrol.cmd** opens on the march. Use **Space** to start, **F7** to switch between Sawyer and your own command, and **C** in patrol view to follow the messenger or the fight.
+- In a normal campaign, commission Daniel and keep playing. His company ranges between three sites near Alder Brook, spends real ammunition and brings its wounded home. Read the [Windows guide](production/Revolutionary/PLAY-WINDOWS.md) for the controls and costs.
+
+**The British Hunt**
 
 The moment you take British supplies, look back down the road. A light party can slip into the trees. The wagon leaves ruts all the way to the village pickets. Every successful theft brings more hunters, up to five.
 

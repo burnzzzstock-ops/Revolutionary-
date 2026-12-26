@@ -1,10 +1,16 @@
-# Revolutionary 0.27.1 development | The British Hunt
+# Revolutionary 0.28 development | A Rider for Alder Brook
+
+[Patrol simulation](Source/Revolutionary/Domain/Ranging.h) and [mounted dispatches](Source/Revolutionary/Domain/Relief.h) advance in the same Story loop as the village. The [rider journal](Source/Revolutionary/Domain/RiderJournal.inl) wraps an older chapter only once the first independent march begins. The wrapper preserves the current route, battle, mounted volunteer, relief column, decision and rescue order. The previous fork fight can finish before autonomous service starts.
+
+Use **-Journey Birch -Riders** with Measure-Village.ps1 to capture the march, mounted messenger, decision and column. Add **-AfterRelief** to see the last view at the fighting line. The [play guide](PLAY-WINDOWS.md) covers the command keys and separate Windows saves. Independent movement is local to Alder Brook.
+
+## The British Hunt
 
 On the return trip, **C** turns to the nearest redcoat. Cover Sawyer with **V** on a later outing or pass by and let his company fight on. The hunts and the independent patrol use separate combat records. Saves with those records use **ALDER11 BIRCH-2**. The reader accepts **BIRCH-1** and leaves earlier trips unchanged until they take new plunder or meet Sawyer.
 
 Use **-Journey Birch -RoadContact** in the measurement tool to capture both sides of the pursuit, Sawyer's first volley and a supporting volley. Add **-WestHollow** for the western fork.
 
-Select **1** or **2** on the roll for Birch Bend or West Hollow. Keep the two officers close in cover for the faster opening reload. Answer the petition with **7**, **8** or **9** at the depot, then review Daniel's company with **M** if he volunteers. [The trial generator](../../tools/WestStarts.cpp) creates four optional starting points. Run [the replay suite](../../tools/Test-WarReplay.ps1) into a fresh directory and pass that directory to [the assembler](../../tools/assemble_playtest.py) with the `--shortcuts` option.
+Select **1** or **2** on the roll for Birch Bend or West Hollow. Keep the two officers close in cover for the faster opening reload. Answer the petition with **7**, **8** or **9** at the depot, then review Daniel's company with **M** if he volunteers. [The trial generator](../../tools/WestStarts.cpp) creates six optional starting points. Run [the replay suite](../../tools/Test-WarReplay.ps1) into a fresh directory and pass that directory to [the assembler](../../tools/assemble_playtest.py) with the `--shortcuts` option.
 
 The packaged game supports `-BirchFrames -WestHollow` for an alternate camera sequence. Use `-PriorBirch` only to replay the 0.25 or 0.26.1 smoke pair through the new simulation. Standard current-build replays require identical saved states for both generations.
 

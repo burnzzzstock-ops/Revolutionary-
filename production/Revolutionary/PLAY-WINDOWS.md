@@ -1,10 +1,32 @@
-# Revolutionary 0.27.1 · The British Hunt
+# Revolutionary 0.28 · A Rider for Alder Brook
 
 A local Windows Development build made with Unreal Engine 5.9. You lead Alder Brook, a Massachusetts village whose households and company depend on the same food, workers and promises.
 
 Extract the whole game folder and keep its neighboring folders together. Open **Try Birch Road.cmd** to take a scouting party north of Alder Brook. **Try The Long Watch.cmd** starts you at the bridge watch. Each launcher has its own save folder and starts fresh the first time. Press **F5** to save, **F9** for the latest save or **Shift + F9** for the previous one.
 
 Opening `Revolutionary.exe` uses your regular campaign saves. At the title press **H** for Birch Road, **P** for the watch, **Enter** to begin in the village or **F9** to continue. From the village, close any books and press **F6** to go on watch. Press **F6** again between patrols to return. The village keeps the same people, provisions, injuries and work in progress.
+
+## When Sawyer calls
+
+Open **Try Answer the Rider.cmd** to go straight to a decision. Josiah Hayes has ridden from Birch Fork. Ephraim Ellis is hit. The British are still firing. This profile starts paused, so you can make a choice first, then press **Space** to let it play out.
+
+| Key | Order | Consequence |
+| --- | --- | --- |
+| **1** | Send help | The two named volunteers permanently join Sawyer. They take four food, 24 rounds and their issued cartridges. They muster immediately in the yard and travel on foot with the messenger. |
+| **2** | Lead the scouts | Your officers and four companions take the road. The usual scouting food cost applies on departure. An eligible party already in the woods can divert. Reach Sawyer with at least two others to help. |
+| **3** | Decline | The messenger carries back your refusal. His company remembers it. |
+
+Look at the travel time before you commit. A late column still transfers its supplies when the survivors regroup. If you leave the letter unanswered, the patrol resolves the fight and records your silence. **F9** reloads the latest save. Before saving over a trial, **Shift + F9** takes you back to the earlier moment with the messenger on the road.
+
+**Taking the field.** When you lead the scouts, let them follow the road automatically. Moving with **WASD** takes over. **C** turns toward the nearest enemy, **V** orders a volley, **Q** calls to Daniel nearby and **Tab** switches the view. Hold the right mouse button to aim, left-click to shoot and press **R** to reload. **F** returns the rescue party to Alder Brook. Wait for the others, then press **E** to report at the depot.
+
+**Following the patrol.** Open **Try Sawyer on Patrol.cmd** and press **Space**. Press **F7** to go back to village work. Sawyer keeps marching. Open **F7** again when a rider arrives to see the letter and use the number keys. While following, **C** switches between the rider and Sawyer, the left and right arrows orbit, the wheel zooms and **T** slows time. **Esc** or **F7** leaves this view. Pause and menus that hold the clock also pause the patrol.
+
+**Starting from the village.** For the quickest commission, open **Try Sawyer at the Depot.cmd**, press **7**, **M**, then **Enter**. After the clock advances, follow the patrol with **F7** or stay at home. The company visits Birch Fork, Smithy Ridge and West Hollow in turn. You can cross paths with it while scouting. If you find the fight first, a hit on the redcoats can answer the call before a letter reaches town.
+
+**Keeping them out there.** A funded patrol that returns from combat can draw up to six food and replenish its rounds up to 15, always leaving 60 of each in town. One injured volunteer can recover eight health for a ration if the force has enough food. Keep an eye on the stores. A shortage, a recall or too few fit volunteers can interrupt patrols.
+
+The two new launchers each have a 4K Ultra version that shares the same saves. Each profile is separate from your regular campaign. Patrol saves require 0.28 or later. Use a copy of your old campaign if you still play the earlier build.
 
 ## The British hunt
 
@@ -19,9 +41,9 @@ Opening your first bundle or hitching the team brings three British pursuers ont
 
 **Try Sawyer at the Fork.cmd** opens paused as Daniel's independent company fires from the tree line. **Space** resumes. Use **V** immediately to cover his flank or keep walking and see how his men fare alone. **C** turns to their opponents. **Tab** shows both lines. Look for Daniel's blue pennant with a gold stripe. Press **Q** within 17 metres to call across to him. **Shift + F9** takes you back to the depot just after signing his commission.
 
-To meet him in your own campaign, sign the commission described below, press **B**, choose a trail, press **Enter** and follow the trail with **F**. His fight starts as your scouts leave, so set off promptly. An unfit, recalled or undersupplied company may be absent. The patrol is at the fork before the wagon road. Help before reaching the wagon encounter, where your orders switch to the escort. If you pass by, Daniel's men fight on without your orders. They spend their ammunition and keep their wounds. A win with your help earns four loyalty, up to 100. Withdrawal costs Daniel two loyalty.
+This shortcut preserves the original fork fight. In a new campaign, Sawyer starts patrolling once the clock advances after his commission. His company can be out on the road well before your scouts leave. A recalled, wounded or undersupplied company may stay at the depot.
 
-Both new trials also have a **4K Ultra** launcher. The two presets share the saves for that trial. Your main campaign has its own folder.
+The Hunt and Fork trials also have a **4K Ultra** launcher. The two presets share the saves for that trial. Your main campaign has its own folder.
 
 ## West Hollow quick starts
 

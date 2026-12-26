@@ -6,7 +6,7 @@
 // One frame of the road fight. The bodies, two-handed grips and muzzle flashes
 // all use the same simulation samples, even if the player pauses during a shot.
 namespace rev::cast::road {
-constexpr int PursuerBase=39000,OpponentBase=40000;
+constexpr int PursuerBase=39000,OpponentBase=40000,WoodBase=41000;
 inline double elevation(double raised,int flash) {
     return 55.-56.*raised+(flash>3?2.5*(flash-3):0.);
 }
@@ -19,7 +19,7 @@ struct Rank {
     Point foot{},aim{};
     double raised=0.;
     int flash=0;
-    bool scout=false;
+    bool scout=false,roaming=false,mounted=false,wounded=false;
     bool british() const {return key>=PursuerBase;}
     double yaw() const {return std::atan2(aim.y-foot.y,aim.x-foot.x)*57.295779513;}
     craft::Hands hands() const {
@@ -40,7 +40,8 @@ struct Rank {
 
 struct Line {
     // A battle at the fork may continue behind the player on the wagon road.
-    std::array<Rank,18+sawyer::Opponents+company::PartySize+scouting::Maximum> ranks{};
+    // Reserve another complete encounter plus the men escorting a rider.
+    std::array<Rank,36+sawyer::Opponents+2*company::PartySize+2+scouting::Maximum> ranks{};
     int count=0,away=0;
     bool engaged=false;
     const Rank* find(int key) const {
@@ -59,25 +60,54 @@ struct Line {
 
 inline Line sample(const Story& s) {
     Line line;
-    if(!s.party.active)return line;
-    const auto& team=s.detachment;
-    if(!team.ids.empty())line.away=Story::Sawyer;
-    line.engaged=s.pursuit.active() || s.aiding();
-    const auto regulars=[&](const skirmish::State& battle,bool hunting) {
-        int key=hunting?PursuerBase:OpponentBase;
+    const auto regulars=[&](const skirmish::State& battle,int base,Point target) {
+        int key=base;
         for(const auto& red:battle.enemies) {
             ++key;
             if(!red.alive())continue;
             if(line.count>=int(line.ranks.size()))break;
             const double raised=red.flash?1.:red.windup?
                 std::clamp((skirmish::Windup+1.-red.windup)/7.,.15,1.):0.;
-            const auto mark=raised?red.aim:hunting?s.pursuit.lastSeen:
-                sawyer::position(team,Story::Sawyer);
-            line.ranks[line.count++]={key,red.pos,mark,raised,red.flash};
+            line.ranks[line.count++]={key,red.pos,raised?red.aim:target,raised,red.flash,false,base==WoodBase};
         }
     };
-    if(s.pursuit.active())regulars(s.pursuit.fight,true);
-    if(team.fight.active())regulars(team.fight,false);
+    const auto& patrol=s.rangingPatrol;
+    const auto& message=s.courier;
+    // Show just one instance of each volunteer. Dispatch moves a real man
+    // out of the ranks until his horse returns or the patrol regroups.
+    const auto courier=[&](int id) {
+        if(!id || !relief::away(message,id) || line.find(id))return;
+        const auto* person=s.find(id);
+        if(!person || person->health<=0 || person->force!=Story::Sawyer)return;
+        const auto at=relief::position(message,id),dir=relief::heading(message);
+        line.away=Story::Sawyer;
+        line.ranks[line.count++]={id,at,{at.x+dir.x,at.y+dir.y},0.,0,false,true,id==message.rider};
+    };
+    courier(message.rider);
+    for(int id:message.guards)courier(id);
+    if(ranging::visible(patrol)) {
+        line.away=Story::Sawyer;
+        if(patrol.fight.active())regulars(patrol.fight,WoodBase,ranging::centre(patrol));
+        const Point dir=ranging::heading(patrol);
+        int fit=0;
+        for(int id:patrol.ids) {
+            const auto* person=s.find(id);
+            if(!person || person->force!=Story::Sawyer || person->health<=0 || line.find(id))continue;
+            if(line.count>=int(line.ranks.size()))break;
+            const auto at=ranging::position(patrol,id);
+            const bool able=person->health>=generals::MinHealth;
+            const int flash=able && fit++<patrol.lastVolley?patrol.flash:0;
+            const bool raised=flash || (able && ranging::preparing(patrol));
+            const auto aim=raised?patrol.aim:Point{at.x+dir.x,at.y+dir.y};
+            line.ranks[line.count++]={id,at,aim,raised?1.:0.,flash,false,true,false,person->health<100};
+        }
+    }
+    if(!s.party.active)return line;
+    const auto& team=s.detachment;
+    if(!team.ids.empty())line.away=Story::Sawyer;
+    line.engaged=s.pursuit.active() || s.aiding();
+    if(s.pursuit.active())regulars(s.pursuit.fight,PursuerBase,s.pursuit.lastSeen);
+    if(team.fight.active())regulars(team.fight,OpponentBase,sawyer::position(team,Story::Sawyer));
     if(sawyer::visible(team)) {
         int fit=0;
         for(int id:team.ids) {

@@ -5,6 +5,7 @@
 #include "VillageCastComponent.generated.h"
 
 namespace rev::skirmish { struct State; }
+namespace rev::cast::road { struct Rank; }
 namespace rev { struct Story; }
 namespace rev::orchardeconomy { struct State; }
 namespace rev::regionalfarm { struct State; }
@@ -82,6 +83,7 @@ class UVillageCastComponent final : public UActorComponent {
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> BodyShape;
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> HeadShape;
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> BoxShape;
+    UPROPERTY(Transient) TObjectPtr<UStaticMesh> EarShape;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> WorkTint;
     UPROPERTY(Transient) TMap<uint32,TObjectPtr<UInstancedStaticMeshComponent>> PropBatches;
     TMap<uint32,TArray<FTransform>> PropPoses;
@@ -92,7 +94,9 @@ class UVillageCastComponent final : public UActorComponent {
     void Bind(FRVStageFigure &Row, const rev::cast::Figure &Person,int32 PortraitId);
     void Release(FRVStageFigure &Row);
     void PoseWorker(FRVStageFigure& Row,const rev::craft::Cue& Cue,const FVector& Feet,bool bRefresh);
-    void PoseHands(FRVStageFigure& Row,const rev::craft::Hands& Hands,double Weight,bool bRefresh);
+    void PoseHands(FRVStageFigure& Row,const rev::craft::Hands& Hands,double Weight,bool bRefresh,bool bMounted=false);
+    void PoseCourier(FRVStageFigure& Row,const FVector& Feet,double Speed,int32 Tick);
+    void PoseFieldKit(const rev::cast::road::Rank& Rank,const FVector& Feet,double Heading,bool bWalk);
     void PosePennant(const FVector& Feet,double Heading,int32 Tick);
     void UploadProps();
 };

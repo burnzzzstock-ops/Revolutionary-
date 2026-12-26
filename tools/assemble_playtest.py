@@ -92,11 +92,13 @@ def slots(results):
 
 def shortcut_slots(folder):
     for profile, title in (("HollowTrial", "West Hollow"), ("SawyerTrial", "Sawyer at the Depot"),
-                           ("HuntTrial", "The British Hunt"), ("ForkTrial", "Sawyer at the Fork")):
+                           ("HuntTrial", "The British Hunt"), ("ForkTrial", "Sawyer at the Fork"),
+                           ("PatrolTrial", "Sawyer on Patrol"), ("RiderTrial", "Answer the Rider")):
         for generation, letter in enumerate("AB", 1):
             raw = (folder / profile / "Saved/SaveGames" / f"Revolutionary_Workforce_v1_{letter}.sav").read_bytes()
             expected = (b"RVSL", 1, generation, len(raw) - 24, zlib.crc32(raw[:20] + raw[24:]))
             require(struct.unpack_from("<4sIQII", raw) == expected and raw[24:].startswith(
+                    b"ALDER12 RIDER-1\n" if profile in ("PatrolTrial","RiderTrial") else
                     b"ALDER11 BIRCH-2\n" if profile == "ForkTrial" or
                     (generation == 2 and profile != "HollowTrial") else b"ALDER11 BIRCH-1\n"),
                     f"Corrupt {profile} slot {letter}")
@@ -134,7 +136,7 @@ def assemble(build, results, target, shortcuts=None):
         (dest / f"Revolutionary_Workforce_v1_{letter}.sav").write_bytes(data)
         if letter == "B":
             script = template.replace(" -d3d12", f' -UserDir="%~dp0{profile}" -d3d12')
-            if profile in ("HollowTrial", "SawyerTrial", "HuntTrial", "ForkTrial"):
+            if profile in ("HollowTrial", "SawyerTrial", "HuntTrial", "ForkTrial", "PatrolTrial", "RiderTrial"):
                 script = script.replace(" -d3d12", " -ResumeTrial -d3d12")
             guard = f'if not exist "%~dp0{profile}\\Saved\\SaveGames\\Revolutionary_Workforce_v1_B.sav" exit /b 3'
             script = script.replace('start ""', guard + '\nstart ""')
@@ -142,7 +144,8 @@ def assemble(build, results, target, shortcuts=None):
     # A player can change resolution without losing the state of the trial.
     ultra = (release / "Play 4K Ultra.cmd").read_text(encoding="ascii")
     require(ultra.count(" -d3d12") == 1 and " -VillageUltra " in ultra, "Unexpected 4K preset")
-    for title in ("Birch Road", "West Hollow", "Sawyer at the Depot", "The British Hunt", "Sawyer at the Fork"):
+    for title in ("Birch Road", "West Hollow", "Sawyer at the Depot", "The British Hunt", "Sawyer at the Fork",
+                  "Sawyer on Patrol", "Answer the Rider"):
         original = target / f"Try {title}.cmd"
         if not original.exists():
             continue

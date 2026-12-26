@@ -15,6 +15,11 @@ class URevolutionaryDeskWidget final : public UUserWidget
     GENERATED_BODY()
 public:
     void ResetDesk();
+    void ShowRider(rev::desk::Frame&& View) {
+        if(View.items.empty() && Rider.items.empty())return;
+        Rider=std::move(View);
+        InvalidateLayoutAndVolatility();
+    }
     void ShowWatch(rev::desk::Frame&& View) {
         FrameData=std::move(View);
         Tag.items.clear();
@@ -40,7 +45,7 @@ private:
     void PreparePaintings();
     rev::desk::StoryDesk Desk;
     rev::desk::Frame FrameData;
-    rev::desk::Frame Tag;
+    rev::desk::Frame Tag, Rider;
     bool bOverPanel = false;
     bool bToggleTeam = false, bTeamCamera = false;
     bool bConsumed = false;

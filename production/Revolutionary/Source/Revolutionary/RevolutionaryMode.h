@@ -109,6 +109,14 @@ private:
     bool bBirchFrames=false, bSelectParty=false, bScoutMap=false, bWestTrail=false;
     rev::scouting::State Muster{};
     bool bReviewSawyer=false;
+    bool bRangerView=false,bStayWithSawyer=false;
+    double RangerOrbit=0.,RangerScale=1.;
+    int32 RangerNoteUntil=0;
+    std::string RangerNote;
+    bool ReadRiders();
+    void RangerCamera(float Seconds);
+    void RiderHud();
+    bool SetupRiders(int32 Index);
     int32 PickScout=0, RaidChatter=0, RaidSound=-1;
     int32 HeardCargo=0;
     rev::Point HeardTow{};

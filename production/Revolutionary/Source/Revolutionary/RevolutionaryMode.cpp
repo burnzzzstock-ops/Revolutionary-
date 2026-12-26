@@ -143,6 +143,40 @@ void ARevolutionaryController::BeginPlay()
         const bool Depot=FParse::Param(FCommandLine::Get(),TEXT("CheckDepotStart"));
         const bool Hunt=FParse::Param(FCommandLine::Get(),TEXT("CheckHuntStart"));
         const bool Fork=FParse::Param(FCommandLine::Get(),TEXT("CheckForkStart"));
+        const bool Patrol=FParse::Param(FCommandLine::Get(),TEXT("CheckPatrolStart"));
+        const bool Rider=FParse::Param(FCommandLine::Get(),TEXT("CheckRiderStart"));
+        if(Patrol || Rider) {
+            using Phase=rev::relief::Phase;
+            using ResultOfAid=rev::relief::Result;
+            bool Ok=Loaded && State.hasRangers() && State.paused && bRangerView &&
+                !State.party.active && !State.onWatch && !Desk->HoldsClock();
+            const auto Snapshot=State.save();
+            State.step(60);
+            Ok=Ok && Snapshot==State.save();
+            State.paused=false;
+            if(Patrol) {
+                Ok=Ok && State.rangingPatrol.phase==rev::ranging::Phase::March;
+                for(int32 Tick=0;Tick<60*rev::Hz && State.courier.phase!=Phase::Waiting;++Tick)State.step();
+                Ok=Ok && State.courier.phase==Phase::Waiting;
+                State.step(55*rev::Hz);
+                Ok=Ok && State.courier.result==ResultOfAid::Unanswered &&
+                    State.rangingPatrol.fight.outcome==rev::skirmish::Outcome::Breached;
+            } else {
+                auto Scouts=State;
+                Ok=Ok && Scouts.answerRider(rev::relief::Choice::Lead);
+                Scouts.step(14*rev::Hz);
+                Ok=Ok && Scouts.courier.result==ResultOfAid::Led && Scouts.supportVolley() &&
+                    State.answerRider(rev::relief::Choice::Send);
+                State.step(50*rev::Hz);
+                Ok=Ok && State.courier.result==ResultOfAid::Relieved &&
+                    State.rangingPatrol.fight.outcome==rev::skirmish::Outcome::Held;
+            }
+            Ok=Ok && RestorePlayer(true) && !State.paused && !bRangerView &&
+                (Patrol?State.rangingPatrol.phase==rev::ranging::Phase::March:State.courier.phase==Phase::Riding);
+            UE_LOG(LogTemp,Display,TEXT("RV_QUICK_START %s ok=%d"),Patrol?TEXT("Patrol"):TEXT("Rider"),int32(Ok));
+            FPlatformMisc::RequestExitWithStatus(false,Ok?0:1,TEXT("Mounted messenger replay"));
+            return;
+        }
         if(Hunt || Fork) {
             bool Ok=Loaded && State.onWatch && State.party.active && State.paused && State.roadTarget();
             const auto Record=State.save();
@@ -821,6 +855,8 @@ bool ARevolutionaryController::RestorePlayer(bool Previous)
         bPatrolCamera=false;
         Desk->ResetDesk();
         bReviewSawyer=bScoutMap=bSelectParty=false;
+        bRangerView=State.hasRangers() && !State.party.active && State.paused;
+        bStayWithSawyer=false;RangerNoteUntil=0;RangerOrbit=0.;RangerScale=1.;
         if(State.onWatch)FocusWatch();
         Desk->Notify(Loaded==Result::Loaded?(State.winterShare.active()?"Winter share restored. Press 9, O, P.":State.promise.active()?"Ridge appeal restored. Press 0, then P.":State.ridgeTick || State.ridgeClosed?"Orchard Ridge restored. Press 0 for the families.":State.contracts.active()?"Grain orders restored. Press 9, then O.":State.farm.active()?"Mill Hollow farm restored. Press 9 to inspect.":"Chapter restored."):Loaded==Result::Previous?
             "Restored previous chapter save.":"Recovered chapter from intact save.");
@@ -854,6 +890,11 @@ void ARevolutionaryController::ReadActions()
     if (!Desk->AtTitle() && WasInputKeyJustPressed(EKeys::F5))
     {
         const Result Saved=rev::disk::saveStory(State);
+        if(bRangerView) {
+            RangerNote=Saved==Result::Saved?"Patrol saved.":"Save failed. Existing slots protected.";
+            RangerNoteUntil=State.ticks+3*rev::Hz;
+            return;
+        }
         if(State.onWatch) {
             WatchLine=Saved==Result::Saved?"Long Watch saved.":"Save failed. Existing slots protected.";
             WatchSpeaker=0; WatchUntil=State.ticks+3*rev::Hz;
@@ -869,6 +910,7 @@ void ARevolutionaryController::ReadActions()
         RestorePlayer(IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::RightShift));
         return;
     }
+    if(ReadRiders())return;
     if(!bReviewSawyer && !bSelectParty && !Desk->HoldsClock() && WasInputKeyJustPressed(EKeys::F6)) {
         if(State.switchWatch()) {
             Desk->ResetDesk();
@@ -977,7 +1019,7 @@ bool ARevolutionaryController::SetWatchScene(int32 Index)
 
 void ARevolutionaryController::SetView(float Seconds)
 {
-    const auto* Person=bScoutMap && State.party.active?nullptr:State.find(State.officer);
+    const auto* Person=bRangerView || (bScoutMap && State.party.active)?nullptr:State.find(State.officer);
     if (Person || State.occupied()) { FollowTeam(false); bPatrolCamera=false; }
     const bool Pointer=!Person || Desk->HoldsClock() || bSelectParty;
     if (LastView!=State.officer || Pointer!=bPointerMode)
@@ -1005,6 +1047,7 @@ void ARevolutionaryController::SetView(float Seconds)
         }
         LastView=State.officer;
     }
+    if(bRangerView){RangerCamera(Seconds);return;}
     const double Forward=(IsInputKeyDown(EKeys::W)?1.:0.)-(IsInputKeyDown(EKeys::S)?1.:0.);
     const double Right=(IsInputKeyDown(EKeys::D)?1.:0.)-(IsInputKeyDown(EKeys::A)?1.:0.);
     const double Speed=IsInputKeyDown(EKeys::LeftShift)?1.8:1.;
@@ -1027,7 +1070,13 @@ void ARevolutionaryController::SetView(float Seconds)
                 } else State.walk({Move.X,Move.Y});
             }
         }
-        if(State.party.active && State.leg && !bVillageFrame && !State.paused && !bWatchAim && !State.roadTarget()) {
+        if(State.party.active && State.leg>=12 && !bVillageFrame && !State.paused && !bWatchAim) {
+            const auto Way=rev::ranging::path(State.rangingPatrol);
+            const auto Destination=State.leg==12?rev::Point{Way[1].x,0.}:Way[State.leg-11];
+            const auto Here=Person->pos;
+            const auto Look=FMath::RadiansToDegrees(std::atan2(Destination.y-Here.y,Destination.x-Here.x));
+            Yaw+=FRotator::NormalizeAxis(Look-Yaw)*FMath::Min(1.,double(Seconds)*5.);
+        } else if(State.party.active && State.leg && !bVillageFrame && !State.paused && !bWatchAim && !State.roadTarget()) {
             const auto& At=Person->pos;
             const double Look=State.leg==9?FMath::RadiansToDegrees(std::atan2(State.rally.y-At.y,State.rally.x-At.x)):
                 State.leg==10?(At.x>.35?180.:0.):State.leg==4?-151.:State.leg==1 || State.leg==8?-174.:State.leg<=3?-99.:89.;
@@ -1220,9 +1269,13 @@ void ARevolutionaryController::PlayerTick(float DeltaSeconds)
     SetView(DT);
     DrawVillage();
     if(State.watchStarted || !WatchStamp.empty()) DrawWatch();
-    if(State.raided || PrizeCart || !LodgeProps.IsEmpty() || !RoadProps.IsEmpty())DrawRaid();
-    if(State.onWatch) { WatchHud(); if(!bVillageFrame)WatchAudio(); }
-    else ShowWorkerMarker();
+    if(State.raided || State.hasRangers() || PrizeCart || !LodgeProps.IsEmpty() || !RoadProps.IsEmpty())DrawRaid();
+    if(!bRangerView) {
+        if(State.onWatch)WatchHud();
+        else ShowWorkerMarker();
+    }
+    if(!bVillageFrame && (State.onWatch || State.hasRangers()))WatchAudio();
+    RiderHud();
     if (bVillageFrame) TickVillageFrame();
 }
 

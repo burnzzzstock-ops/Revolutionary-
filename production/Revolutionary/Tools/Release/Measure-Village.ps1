@@ -11,6 +11,8 @@ param(
     [switch]$WestHollow,
     [switch]$ReviewOrders,
     [switch]$RoadContact,
+    [switch]$Riders,
+    [switch]$AfterRelief,
     [ValidateSet('Fare','Feed','Haul','Watch','Shelter','Care','Stand','Site','House','Residents','Oath','Trades','Call','Portrait','Yard','Raising','Sawyer','War','Mill','Harvest','Orders','Ridge','Promise','Winter','Patrol','Birch')][string]$Journey
 )
 # Measure a freshly started chapter in the cooked Development build.
@@ -70,6 +72,12 @@ $options = @($mode,'-d3d12','-RenderOffscreen','-windowed',"-ResX=$width","-ResY
 if ($WestHollow) {
     if ($Journey -ne 'Birch') {throw 'Select the Birch journey for West Hollow.'}
     $options += '-WestHollow'
+}
+if ($AfterRelief -and !$Riders) {throw 'Use Riders to view the arrival.'}
+if ($Riders) {
+    if ($Journey -ne 'Birch' -or $ReviewOrders -or $RoadContact -or $WestHollow) {throw 'Choose Birch and Riders only.'}
+    $options += '-Riders'
+    if ($AfterRelief) { $options += '-AfterRelief' }
 }
 if ($RoadContact) {
     if ($Journey -ne 'Birch' -or $ReviewOrders) { throw 'Use Birch without ReviewOrders for a road battle.' }

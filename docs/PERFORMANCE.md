@@ -1,5 +1,26 @@
 # Measured game performance
 
+## Unreal 0.28 · A Rider for Alder Brook
+
+Short offscreen Direct3D 12 measurements from the Windows 5.9 Development package. The first three views show Sawyer marching, Josiah in the saddle and the request in the yard. The last view follows the men on foot on integrated graphics. The 4K run follows the column through arrival at the firing line.
+
+On the RTX 5090 the four views averaged **79.23 to 89.66 FPS** with the 4K Ultra preset and 100% resolution. The integrated AMD Radeon adapter was much slower. It was used for visual inspection while a separate workload occupied the RTX. The other process was active during testing, so neither run represents an isolated hardware comparison. These are fixed camera samples with audio off, VSync off and a staged clock. Do not infer performance for long sessions, large battles or normal camera movement.
+
+| View | Resolution | Samples | Mean FPS | Median ms | 95th percentile ms | 99th percentile ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| On patrol | 3840 × 2160 | 397 | 79.23 | 12.676 | 17.739 | 21.533 |
+| Riding to town | 3840 × 2160 | 405 | 80.97 | 12.467 | 17.899 | 20.214 |
+| At the depot | 3840 × 2160 | 449 | 89.66 | 11.094 | 16.655 | 18.670 |
+| At the firing line | 3840 × 2160 | 404 | 80.65 | 12.225 | 17.813 | 20.821 |
+| On patrol | 1280 × 720 | 96 | 7.96 | 125.062 | 132.878 | 138.531 |
+| Riding to town | 1280 × 720 | 96 | 7.09 | 140.794 | 145.386 | 151.620 |
+| At the depot | 1280 × 720 | 96 | 7.61 | 131.221 | 136.653 | 137.435 |
+| Relief column | 1280 × 720 | 96 | 6.99 | 142.839 | 146.976 | 151.852 |
+
+Use Measure-Village.ps1 with **-Journey Birch -Riders -AfterRelief -Height 2160 -Ultra** for the RTX run. The integrated run used **-BirchFrames -Riders -graphicsadapter=1**, 1280 × 720, 100% render scale, temporal anti-aliasing, medium shadows, textures and foliage, and low effects. Adapter indices depend on the PC.
+
+These captures use input SHA-256 8011aa6d5eaacf2857268035556630f3922d4b96a89d90ac39b2cb54b20a50c5. The final package changes only the saved coordinate comparison in Ranging.h and its regression test. The rendered scene, camera and settings are identical.
+
 ## Unreal 0.27.1 · The British Hunt
 
 The final release rendered both trails offscreen at 1280 × 720 on the integrated AMD Radeon Graphics adapter. The RTX 5090 was busy with another workload. The Windows 5.9 Development build used Direct3D 12, 100% resolution, VSync off, temporal anti-aliasing, medium shadows, textures and foliage, and low effects. Audio was disabled for both runs. The RTX workload may also have affected these measurements.

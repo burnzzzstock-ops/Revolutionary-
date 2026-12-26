@@ -1,5 +1,9 @@
 # Twenty production workstreams
 
+## 0.28 integration checkpoint
+
+Three parallel owners implemented independent movement and combat, relief and supply accounting, and the mounted messenger and troops. Integration added the camera and orders, rescue duties, journal, launchers and engine checks. A second pass tested decisions from the actual trial saves. [Play the patrol](../production/Revolutionary/PLAY-WINDOWS.md).
+
 ## 0.27.1 integration checkpoint
 
 Three parallel owners developed British pursuit, Sawyer's independent engagement and battlefield figures. Integration connects them to one party, the field controls, compatible save records, two trial pairs, and the Windows build. [Tests and tradeoffs](VALIDATION.md) document the result.

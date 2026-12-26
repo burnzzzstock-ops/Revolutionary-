@@ -1,4 +1,4 @@
-// Run only in a newly created test directory. Produce four disposable shortcut
+// Run only in a newly created test directory. Produce six disposable shortcut
 // profiles using ordinary gameplay, then replay the issued slots from disk.
 #include "Interface/StoryJournal.h"
 #include "Interface/StoryDesk.h"
@@ -19,7 +19,7 @@ void checkpoint(Story& s,const char* folder,int n) {
     assert(!fs::exists(path));
     disk::StoryCodec codec;
     auto body=codec.encode(s);
-    assert(!body.empty() && body.find(s.hasRoadRecord()?"ALDER11 BIRCH-2":"ALDER11 BIRCH-1")==0);
+    assert(!body.empty() && body.find(s.hasRangers()?"ALDER12 RIDER-1":s.hasRoadRecord()?"ALDER11 BIRCH-2":"ALDER11 BIRCH-1")==0);
     auto record=disk::pack(n,body);
     {
         std::ofstream out(path,std::ios::binary);
@@ -87,6 +87,35 @@ int main() {
     assert(homefront::answer(s,s.sorties,1) && s.sawyerReady());
     assert(s.signSawyer() && !s.signSawyer());
     checkpoint(s,"ForkTrial",1);
+    {
+        auto patrol=s;
+        assert(patrol.switchWatch() && !patrol.onWatch);
+        patrol.step(2*Hz);
+        assert(patrol.hasRangers() && !patrol.party.active);
+        checkpoint(patrol,"PatrolTrial",1);
+        patrol.step(12*Hz);
+        patrol.paused=true;
+        checkpoint(patrol,"PatrolTrial",2);
+        patrol.paused=false;
+        for(int n=0;n<45*Hz && patrol.courier.phase!=relief::Phase::Riding;++n)patrol.step();
+        assert(patrol.courier.phase==relief::Phase::Riding);
+        patrol.step(relief::eta(patrol.courier)/2);
+        checkpoint(patrol,"RiderTrial",1);
+        patrol.step(relief::eta(patrol.courier));
+        assert(patrol.courier.phase==relief::Phase::Waiting);
+        patrol.paused=true;
+        checkpoint(patrol,"RiderTrial",2);
+        auto personal=patrol;
+        assert(personal.answerRider(relief::Choice::Lead));
+        personal.paused=false;
+        personal.step(14*Hz);
+        assert(personal.courier.result==relief::Result::Led && personal.supportVolley());
+        assert(patrol.answerRider(relief::Choice::Send));
+        patrol.paused=false;
+        patrol.step(50*Hz);
+        assert(patrol.courier.result==relief::Result::Relieved &&
+            patrol.rangingPatrol.fight.outcome==skirmish::Outcome::Held);
+    }
     scouting::State second;
     assert(scouting::prepare(second,s) && s.leaveBrook(second,true) && s.aiding());
     s.followTrail(false);
@@ -98,5 +127,5 @@ int main() {
     assert(s.supportVolley() && s.detachment.helped==2);
     s.step(7*Hz);
     assert(s.detachment.fight.outcome==skirmish::Outcome::Held && s.detachment.helped==2);
-    std::cout<<"PASS West Hollow and Sawyer trials. Eight disk restores. Escaped pursuit and helped at the fork.\n";
+    std::cout<<"PASS West Hollow and Sawyer trials. Twelve disk restores including the patrol and the mounted messenger. Escaped pursuit and helped at the fork.\n";
 }

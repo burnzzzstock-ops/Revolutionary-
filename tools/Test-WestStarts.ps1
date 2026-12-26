@@ -1,5 +1,5 @@
 #requires -Version 7.0
-# Replay only copies of the four distributed slot pairs. Never open the
+# Replay only copies of the six distributed slot pairs. Never open the
 # executable without a private user directory or write to the extraction.
 [CmdletBinding()]
 param(
@@ -21,6 +21,8 @@ $null=New-Item -Path $out -ItemType Directory
         'Sawyer at the Depot'='Depot'
         'The British Hunt'='Hunt'
         'Sawyer at the Fork'='Fork'
+        'Sawyer on Patrol'='Patrol'
+        'Answer the Rider'='Rider'
     }
     foreach ($title in $trials.Keys) {
         $tag=$trials[$title]

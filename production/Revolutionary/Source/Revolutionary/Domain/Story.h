@@ -16,6 +16,8 @@
 #include "HomeFront.h"
 #include "BritishHunt.h"
 #include "SawyerRoad.h"
+#include "Ranging.h"
+#include "Relief.h"
 #include "StoryContent.h"
 #include "CampaignClock.h"
 #include "WarCampaign.h"
@@ -64,6 +66,7 @@ struct Story : Village {
 #include "WinterJournal.inl"
 #include "WatchJournal.inl"
 #include "BirchJournal.inl"
+#include "RiderJournal.inl"
 
     bool afterWarAction(bool ok) {
         if(ok && warActive())syncWar();
@@ -263,6 +266,7 @@ struct Story : Village {
             if(recovery.enabled && !recovery.active() && page==4 && previous==Defense::Approaching && defense==Defense::Lost)
                 beginRecovery(true);
             if(sawyer::visible(detachment))advanceSawyer();
+            else advanceRangers();
             tickWar(previous);
             if(party.active)advanceRaid(oldScouts);
             if(watchStarted) {

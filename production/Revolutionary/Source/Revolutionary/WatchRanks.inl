@@ -42,6 +42,7 @@
     const auto RoadLine=rev::cast::road::sample(State);
     for(int32 Index=0;Index<RoadLine.count;++Index) {
         const auto& Man=RoadLine.ranks[Index];
+        if(Man.roaming)continue; // The village cast carries this kit in every view.
         RankMusket(Man.foot,Man.aim,Man.raised,Man.flash,Man.british());
     }
     const rev::skirmish::Enemy* FrontRank=nullptr;
@@ -62,7 +63,7 @@
     const auto* Commander=State.find(State.officer);
     for(const auto& Militia:State.people)
     {
-        if((Militia.id==State.officer && !bScoutMap) || !rev::skirmish::fit(Militia) ||
+        if((Militia.id==State.officer && (!bScoutMap || bRangerView)) || !rev::skirmish::fit(Militia) ||
            RoadLine.find(Militia.id))continue;
         const bool FiringParty=!RoadLine.engaged && FrontRank && Shooters<6 && !rev::company::fieldOffice(Militia.role) &&
             (Militia.issuedAmmo || Fight.volleyFlash) && (State.party.active?rev::scouting::contains(State.party,Militia.id):rev::inventory::nearby(Militia.pos,State.band,9.)) &&

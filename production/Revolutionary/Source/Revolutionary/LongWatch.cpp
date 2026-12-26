@@ -181,7 +181,7 @@ void ARevolutionaryController::PoseWatch()
 {
     const auto& Fight=State.fieldFight();
 #include "WatchRanks.inl"
-    if(!State.officer || (bScoutMap && State.party.active) || bSelectParty) {
+    if(!State.officer || (bScoutMap && State.party.active) || bSelectParty || bRangerView) {
         for(auto& Part:WatchWeapon)Part->SetVisibility(false);
         for(auto& Part:WatchFire)Part->SetVisibility(false);
         return;

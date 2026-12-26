@@ -126,8 +126,44 @@ bool ARevolutionaryController::TestBirch()
     return true;
 }
 
+bool ARevolutionaryController::SetupRiders(int32 Index)
+{
+    using Phase=rev::relief::Phase;
+    if(Index==0) {
+        auto& UI=Desk->SmokeDesk();
+        if(UI.atTitle() && !UI.key(State,"P"))return false;
+        FocusWatch();
+        OpenScoutRoll();
+        if(!bSelectParty)return false;
+        bSelectParty=false;
+        if(!State.leaveBrook(Muster,true) || !BirchApproach(State) || !BirchOpenFire(State) ||
+           !BirchTow(State) || !BirchHome(State) || !State.control(0) ||
+           !rev::homefront::answer(State,State.sorties,1) || !State.signSawyer() || !State.switchWatch())return false;
+        State.step(14*rev::Hz);
+        bRangerView=true;
+        if(!State.hasRangers())return false;
+    } else if(Index==1) {
+        for(int32 T=0;T<50*rev::Hz && State.courier.phase!=Phase::Riding;++T)State.step();
+        if(State.courier.phase!=Phase::Riding)return false;
+        State.step(rev::relief::eta(State.courier)/2);
+    } else if(Index==2) {
+        State.step(rev::relief::eta(State.courier));
+        if(State.courier.phase!=Phase::Waiting)return false;
+    } else if(Index==3) {
+        if(!State.answerRider(rev::relief::Choice::Send))return false;
+        if(FParse::Param(FCommandLine::Get(),TEXT("AfterRelief"))) {
+            State.step(rev::relief::eta(State.courier));
+            for(int32 T=0;T<13*rev::Hz && !State.rangingPatrol.flash && State.rangingPatrol.fight.active();++T)State.step();
+            if(!State.rangingPatrol.relieved)return false;
+        } else State.step(rev::relief::eta(State.courier)*3/5);
+    } else return false;
+    Desk->UpdateDesk(*this,State,false);
+    return true;
+}
+
 bool ARevolutionaryController::SetupBirch(int32 Index)
 {
+    if(FParse::Param(FCommandLine::Get(),TEXT("Riders")))return SetupRiders(Index);
     auto& UI=Desk->SmokeDesk();
     if(FParse::Param(FCommandLine::Get(),TEXT("RoadContact"))) {
         // Run both encounters in one chapter. Only the camera is staged.
@@ -224,6 +260,14 @@ bool ARevolutionaryController::SetupBirch(int32 Index)
 
 bool ARevolutionaryController::CheckBirch(int32 Index)
 {
+    if(FParse::Param(FCommandLine::Get(),TEXT("Riders"))) {
+        rev::Story Copy;
+        const bool Good=bRangerView && State.hasRangers() && !State.party.active && !State.onWatch &&
+            !Desk->HoldsClock() && Copy.load(State.save()) && Copy.save()==State.save();
+        UE_LOG(LogTemp,Display,TEXT("RV_BIRCH view=%d patrol=%d rider=%d phase=%d ok=%d"),Index,
+            int32(State.rangingPatrol.phase),State.courier.rider,int32(State.courier.phase),int32(Good));
+        return Good;
+    }
     if(FParse::Param(FCommandLine::Get(),TEXT("RoadContact"))) {
         rev::Story Restored;
         const bool Passed=State.party.active && State.onWatch && State.officer && !Desk->HoldsClock() &&

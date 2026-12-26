@@ -28,7 +28,7 @@ try {
             & "$out/$name.exe"
             if ($LASTEXITCODE) {throw 'West Hollow trial failed'}
             if ($TrialFolder -and (Test-Path -LiteralPath "$TrialFolder/HollowTrial")) {
-                foreach ($profile in 'HollowTrial','SawyerTrial','HuntTrial','ForkTrial') {
+                foreach ($profile in 'HollowTrial','SawyerTrial','HuntTrial','ForkTrial','PatrolTrial','RiderTrial') {
                     foreach ($letter in 'A','B') {
                         $slot="$profile/Saved/SaveGames/Revolutionary_Workforce_v1_$letter.sav"
                         if ((Get-FileHash "$out/$slot").Hash -ne (Get-FileHash "$TrialFolder/$slot").Hash) {

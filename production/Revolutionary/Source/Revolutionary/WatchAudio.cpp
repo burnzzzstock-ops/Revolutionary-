@@ -214,6 +214,19 @@ void ARevolutionaryController::WatchAudio()
     const int32 Now=State.ticks;
     if(!State.paused && RaidSound>=0 && RaidSound<=Now)
     {
+        if(State.hasRangers() && Now>RaidSound) {
+            const auto& Line=State.rangingPatrol;
+            const auto& Post=State.courier;
+            const auto Location=rev::ranging::centre(Line);
+            if(Line.flash && Now-RaidSound>=7-Line.flash)PlayCue(this,ECue::Volley,.64f,.93f,&Location);
+            if((Post.phase==rev::relief::Phase::Riding || Post.phase==rev::relief::Phase::Dispatch ||
+                Post.phase==rev::relief::Phase::Guiding || Post.phase==rev::relief::Phase::Returning) && Now/6>RaidSound/6) {
+                const auto At=rev::relief::position(Post,Post.rider);
+                PlayCue(this,ECue::Hooves,.41f,1.02f+.04f*(Now/6%3),&At);
+            }
+            if(!State.aiding())for(const auto& Foe:Line.fight.enemies)
+                if(Foe.flash && Now-RaidSound>=7-Foe.flash)PlayCue(this,ECue::Redcoat,.48f,.95f,&Foe.pos);
+        }
         if(Cargo>HeardCargo)
             PlayCue(this,ECue::Loading,.44f,.92f+.018f*Cargo,&State.op.wagon);
         if(HeardCargo && State.loot.delivered)

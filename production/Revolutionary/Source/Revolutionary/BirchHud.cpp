@@ -116,8 +116,8 @@ void ARevolutionaryController::RaidHud()
         } else Box(X-5,Y,10,4,Teal);
     }
     const bool AtDrop=Captured && inventory::nearby(Here,Op.wagon);
-    const bool Seeking=Op.phase==ambush::Phase::Idle;
-    const bool Returning=Loaded || Op.phase==ambush::Phase::Escaped || Op.phase==ambush::Phase::Defeated;
+    const bool Seeking=!State.reliefTrip && Op.phase==ambush::Phase::Idle;
+    const bool Returning=State.reliefTrip || Loaded || Op.phase==ambush::Phase::Escaped || Op.phase==ambush::Phase::Defeated;
     const bool EnRoute=Seeking || (Combat && !Op.revealed && !Hidden && State.leg>0 && State.leg<=4);
     const bool Drill=Combat && ambush::drilled(Op,State,Crew);
     const Point Goal=Returning?Depot:EnRoute?State.lookout():Op.wagon;
@@ -128,7 +128,7 @@ void ARevolutionaryController::RaidHud()
         Box(LabelX-91,LabelY-20,182,27,Deep);
         Line(LabelX-79,LabelY-16,165,Name+"   "+Distance(Goal),15,Gold,true);
     }
-    if(!bScoutMap && Officer && (!Returning || Chase)) {
+    if(!bScoutMap && Officer && (!Returning || Chase || Aid)) {
         const bool Mark=(Combat || Contact) && skirmish::sight(Fight,Here,WatchAim(),Pitch);
         const auto Tint=Mark?Red:Ink;
         Box(798,448,4,4,Tint);
@@ -155,7 +155,7 @@ void ARevolutionaryController::RaidHud()
     Box(445,24,710,93,Deep);
     const std::string StageName=State.paused?"PAUSED   /   Space to continue":
         Chase?State.pursuit.lost?"LOSING THEM    /    Hold fire":"PURSUIT    /    The British are on your trail":
-        Aid?"GUNFIRE    /    Sawyer at the fork":EnRoute?(State.westTrail?"WEST HOLLOW    /    Amber markers":"BIRCH BEND    /    North trail"):
+        State.onRangerLine()?"GUNFIRE    /    Sawyer on patrol":Aid?"GUNFIRE    /    Sawyer at the fork":EnRoute?(State.westTrail?"WEST HOLLOW    /    Amber markers":"BIRCH BEND    /    North trail"):
         Captured?Loaded?"THE RETURN    /    Bring the cargo home":"WAGON CAPTURED    /    Gather the scouts":
         Combat?Op.revealed?"THE ESCORT IS ALERTED":Drill?"IN RANGE    /    Surprise volley ready":Hidden?"HIDDEN    /    Wait for the wagon":"KEEP OUT OF SIGHT":"RETURN TO ALDER BROOK";
     Line(469,38,661,StageName+(State.slow?"     1/4 speed":""),20,Chase || (Combat && Op.revealed)?Red:Gold,true);
@@ -192,6 +192,12 @@ void ARevolutionaryController::RaidHud()
     else if(Chase)Hint=State.pursuit.lost?"Stay out of sight. Fire only if they find you again.":
         spoils::hauling(State.loot)?"C    Face the pursuit.    V    Fire back.    F    Run the wagon south to the village pickets.":
         "H    Hide beyond 9 m.    V    Turn and fight.    F    Run for the village.";
+    else if(State.reliefTrip && Home && !State.leg)Hint="E    Report to the quartermaster once all scouts have returned.";
+    else if(State.reliefTrip && State.leg>=12)Hint="Following the rider.    C    Face British.    V    Cover Sawyer.    WASD    Take over.";
+    else if(State.reliefTrip && State.leg>0 && State.leg<=8)Hint="Heading home. Wait for everyone at the depot and press E.";
+    else if(State.onRangerLine())Hint=State.reliefTrip?
+        "V    Cover Sawyer.    C    Face British.    H    Hold here.    Q    Call out.    F    Return home.":
+        "V    Cover Sawyer.    C    Face British.    H    Hold here.    Q    Call out.    F    Continue to the wagon.";
     else if(Aid)Hint="V    Cover Sawyer.    C    Face the patrol.    H    Hold here.    Q    Call out.    F    Press on.";
     else if(EnRoute)Hint=State.leg?"Follow the trail to the log pile. Press H as soon as your officer reaches cover.":
         "F    Take the trail to the ambush.    Q    Talk to your people.";
@@ -228,7 +234,7 @@ void ARevolutionaryController::RaidHud()
     }
     Box(120,750,1360,72,Pine);Box(120,750,4,72,Gold);
     const bool Talking=State.ticks<WatchUntil && !WatchLine.empty() && (!Contact || WatchSpeaker==8);
-    const bool Dispatch=Aid && !Talking && !Friends.helped;
+    const bool Dispatch=Aid && !Talking && !(State.onRangerLine()?State.rangingPatrol.helped:Friends.helped);
     const bool Shown=Talking && WatchSpeaker>0;
     if(Shown)Face(WatchSpeaker,135,757,57);
     Line(Shown?207:144,757,1249,Hint,18,Gold,true);

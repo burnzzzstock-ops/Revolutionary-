@@ -2,6 +2,7 @@
 #include "Domain/Skirmish.h"
 #include "AlliedPatrol.h"
 #include "RoadCast.h"
+#include "SaddleMotion.h"
 #include "FarmTraffic.h"
 #include "GrainConvoy.h"
 #include "Animation/AnimSequence.h"
@@ -64,6 +65,7 @@ void UVillageCastComponent::Prepare() {
     BodyShape = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     HeadShape = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
     BoxShape = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+    EarShape = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cone.Cone"));
     if (FParse::Param(FCommandLine::Get(), TEXT("VillageBlockout")))
         return;
     Officer = CharacterAsset<USkeletalMesh>(TEXT("SK_RV_Officer"));
@@ -203,7 +205,7 @@ void UVillageCastComponent::ResetPoses() {
 // Solve in the imported component frame. Bone distances and the anatomical
 // left/right signs come from the reference skeleton, not an assumed FBX axis.
 static void PoseWorkingArms(UPoseableMeshComponent& Mesh,const FReferenceSkeleton& Rig,
-                            double Front,const rev::craft::Hands& Hands,double Weight) {
+                            double Front,const rev::craft::Hands& Hands,double Weight,bool bMounted) {
     const auto& Local=Rig.GetRefBonePose();
     if(Local.Num()!=22)return;
     const FQuat Basis=FRotator(0,Front,0).Quaternion();
@@ -258,11 +260,38 @@ static void PoseWorkingArms(UPoseableMeshComponent& Mesh,const FReferenceSkeleto
         Apply(Lower,FQuat::FindBetweenNormals(Second.GetSafeNormal(),Forearm.GetSafeNormal()));
         Bones[Hand].SetTranslation(Shoulder+Direction*D);
         Apply(Hand,Grip);
+
+        // Leave the arm rig unchanged. Bend both legs around the saddle
+        // using the actual thigh and calf lengths of this volunteer.
+        const int32 Thigh=Rig.FindBoneIndex(FName(*(FString(TEXT("thigh"))+Suffix)));
+        const int32 Calf=Rig.FindBoneIndex(FName(*(FString(TEXT("calf"))+Suffix)));
+        const int32 Foot=Rig.FindBoneIndex(FName(*(FString(TEXT("foot"))+Suffix)));
+        if(Thigh<0 || Calf<0 || Foot<0)continue;
+        if(!bMounted) {
+            // The same person can dismount and fire a volley on this tick.
+            for(int32 I:{Thigh,Calf,Foot})Apply(I,FQuat::Identity);
+            continue;
+        }
+        const FVector Hip=Bones[Thigh].GetTranslation();
+        const FVector Femur=Bones[Calf].GetTranslation()-Hip;
+        const FVector Shin=Bones[Foot].GetTranslation()-Bones[Calf].GetTranslation();
+        const auto Boot=rev::cast::courier::boot(Sign);
+        const FVector Target=Basis.RotateVector(FVector(Boot.x,Boot.y,Boot.z)*100.);
+        const FVector Leg=(Target-Hip).GetSafeNormal();
+        const double Span=FMath::Clamp((Target-Hip).Size(),1.,Femur.Size()+Shin.Size()-.1);
+        const double ForwardReach=(Femur.SizeSquared()-Shin.SizeSquared()+Span*Span)/(2.*Span);
+        const FVector PoleOut=FVector::VectorPlaneProject(Forward+Side*(.57*Sign),Leg).GetSafeNormal();
+        const FVector Knee=Leg*ForwardReach+PoleOut*FMath::Sqrt(FMath::Max(0.,Femur.SizeSquared()-ForwardReach*ForwardReach));
+        Apply(Thigh,FQuat::FindBetweenNormals(Femur.GetSafeNormal(),Knee.GetSafeNormal()));
+        Bones[Calf].SetTranslation(Hip+Knee);
+        Apply(Calf,FQuat::FindBetweenNormals(Shin.GetSafeNormal(),(Leg*Span-Knee).GetSafeNormal()));
+        Bones[Foot].SetTranslation(Hip+Leg*Span);
+        Apply(Foot,FQuat::Identity);
     }
 }
 
 void UVillageCastComponent::PoseHands(FRVStageFigure& Row,const rev::craft::Hands& Hands,
-                                     double Weight,bool bRefresh) {
+                                     double Weight,bool bRefresh,bool bMounted) {
     if(!Row.WorkSkin) {
         auto* Pose=NewPart<UPoseableMeshComponent>(GetOwner());
         Pose->SetSkinnedAssetAndUpdate(Row.Skin->GetSkeletalMeshAsset());
@@ -272,7 +301,7 @@ void UVillageCastComponent::PoseHands(FRVStageFigure& Row,const rev::craft::Hand
     }
     if(bRefresh || !Row.WorkSkin->IsVisible() || Row.Skin->IsVisible()) {
         Row.WorkSkin->SetWorldTransform(Row.Skin->GetComponentTransform());
-        PoseWorkingArms(*Row.WorkSkin,Row.Skin->GetSkeletalMeshAsset()->GetRefSkeleton(),FrontYaw,Hands,Weight);
+        PoseWorkingArms(*Row.WorkSkin,Row.Skin->GetSkeletalMeshAsset()->GetRefSkeleton(),FrontYaw,Hands,Weight,bMounted);
     }
     Row.Skin->SetVisibility(false);
     Row.WorkSkin->SetVisibility(true);
@@ -320,12 +349,15 @@ void UVillageCastComponent::PosePennant(const FVector& Feet,double Heading,int32
     }
 }
 
+#include "MountedCast.inl"
+
 void UVillageCastComponent::UploadProps() {
     for(auto& Group:PropPoses) {
         auto& Batch=PropBatches.FindOrAdd(Group.Key);
         if(!Batch) {
             Batch=NewPart<UInstancedStaticMeshComponent>(GetOwner());
-            Batch->SetStaticMesh((Group.Key>>24)?BodyShape.Get():BoxShape.Get());
+            UStaticMesh* Forms[]={BoxShape.Get(),BodyShape.Get(),HeadShape.Get(),EarShape.Get()};
+            Batch->SetStaticMesh(Forms[(Group.Key>>24)&3u]);
             if(auto* Dye=Batch->CreateDynamicMaterialInstance(0,WorkTint.Get()))
                 Dye->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(
                     FColor(uint8(Group.Key>>16),uint8(Group.Key>>8),uint8(Group.Key))));
@@ -410,7 +442,7 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,re
         }
         M.update(Person, Village.ticks);
         const auto* Rank=RoadLine.find(Person.key);
-        if(Rank)M.yaw=Rank->yaw();
+        if(Rank && (!Rank->roaming || !M.walk || Rank->raised>0.))M.yaw=Rank->yaw();
         if(OldTick<0 || OldTick>Village.ticks || Village.ticks-OldTick>3 ||
            std::hypot(M.at.x-Row.From.x,M.at.y-Row.From.y)>1.) {
             Row.From=M.at;Row.OldYaw=M.yaw;
@@ -418,12 +450,14 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,re
         // The grips and wheel spokes share the very same saved sample.
         const bool CarrierOnTrip=Freight.visible && Person.key==10000+Freight.worker;
         if(CarrierOnTrip)M.yaw=Freight.workerYaw;
-        const double Blend=M.at.x>45. && !CarrierOnTrip?FMath::Clamp(Fraction,0.,1.):1.;
+        const bool FieldMove=Rank && Rank->roaming && M.walk;
+        const double Blend=(M.at.x>45. || FieldMove) && !CarrierOnTrip?FMath::Clamp(Fraction,0.,1.):1.;
         Row.Display={FMath::Lerp(Row.From.x,M.at.x,Blend),FMath::Lerp(Row.From.y,M.at.y,Blend)};
         Row.DisplayYaw=Row.OldYaw+std::remainder(M.yaw-Row.OldYaw,360.)*Blend;
         const auto& Position=Row.Display;
         const FVector Feet(Position.x*100.,Position.y*100.,100.*rev::ridge::height(Position));
-        if(Rank && Person.key==rev::Story::Sawyer)PosePennant(Feet,M.yaw,Village.ticks);
+        if(Rank && Person.key==rev::Story::Sawyer)PosePennant(Feet,Row.DisplayYaw,Village.ticks);
+        if(Rank && Rank->roaming && !Rank->mounted)PoseFieldKit(*Rank,Feet,Row.DisplayYaw,M.walk);
         if (Row.Skin) {
             Row.Skin->SetWorldLocationAndRotation(Feet, FRotator(0, Row.DisplayYaw - FrontYaw, 0));
             const int32 Clip = M.walk ? 1 : 0;
@@ -437,7 +471,9 @@ void UVillageCastComponent::Present(const rev::Village &Village,bool Occupied,re
                 Row.Skin->SetPosition(static_cast<float>(M.seconds), false);
             // Keep the bench, grip and tool through a breather. A worker
             // who has left, lost supplies or changed jobs cannot keep it.
-            if(Rank && Rank->raised>0. && (!M.walk || Rank->flash))
+            if(Rank && Rank->mounted)
+                PoseCourier(Row,Feet,rev::relief::speed(Expedition->courier),Village.ticks);
+            else if(Rank && (Rank->raised>0. || Rank->roaming) && (!M.walk || Rank->flash))
                 PoseHands(Row,Rank->hands(),1.,OldTick!=M.tick);
             else if(Person.task.equipped() && !M.walk)
                 PoseWorker(Row,Person.task,Feet,OldTick!=M.tick);

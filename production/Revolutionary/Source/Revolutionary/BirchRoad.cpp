@@ -60,7 +60,7 @@ void ARevolutionaryController::ReadRaid()
                 Focus.y=(Focus.y+Contact->pos.y)*.5;
             }
             Height=17.;Orbit=0.;Obliquity=State.roadTarget()?1.2:.6;HomeViewZ=.5;
-            if(State.aiding()) {
+            if(State.aiding() && !State.onRangerLine()) {
                 Focus=rev::sawyer::ForkCentre;
                 Focus.y+=2.2;Height=14.;
             }
@@ -80,7 +80,7 @@ void ARevolutionaryController::ReadRaid()
             if(bScoutMap) {
                 Focus={(Here.x+Contact->pos.x)*.5,(Here.y+Contact->pos.y)*.5};
                 Height=19.;Obliquity=1.2;
-                if(State.aiding()) {
+                if(State.aiding() && !State.onRangerLine()) {
                     Focus=rev::sawyer::ForkCentre;
                     Focus.y+=2.2;Height=14.;
                 }
@@ -94,6 +94,11 @@ void ARevolutionaryController::ReadRaid()
     }
     if(State.paused || !State.officer)return;
     if(Key(EKeys::Q)) {
+        if(rev::ranging::visible(State.rangingPatrol) &&
+           rev::inventory::nearby(State.scoutPosition(),rev::ranging::centre(State.rangingPatrol),17.)) {
+            WatchLine=State.rangerWord();WatchSpeaker=8;WatchUntil=State.ticks+5*rev::Hz;
+            return;
+        }
         if(rev::sawyer::visible(State.detachment) &&
             rev::inventory::nearby(State.scoutPosition(),rev::sawyer::position(State.detachment,8),17.)) {
             WatchLine=State.sawyerWord();WatchSpeaker=8;WatchUntil=State.ticks+5*rev::Hz;
@@ -111,7 +116,7 @@ void ARevolutionaryController::ReadRaid()
             State.message="Gather at the captured wagon.";
         } else if(Op.active() && !Op.revealed && State.leg>0 && State.leg<=4) {
             State.message="Stay on the trail. The ambush point is just ahead.";
-        } else State.followTrail(Op.phase!=rev::ambush::Phase::Idle);
+        } else State.followTrail(Op.phase!=rev::ambush::Phase::Idle || State.reliefTrip);
         return;
     }
     if(Key(EKeys::H)) {
@@ -149,7 +154,7 @@ void ARevolutionaryController::ReadRaid()
         }
         if(Key(EKeys::R)) {
             if(Chase)rev::hunt::reload(State.pursuit,State,Party);
-            else rev::skirmish::reload(State.detachment.fight,State);
+            else rev::skirmish::reload(State.friendlyFight(),State);
         }
         if(!bScoutMap && Key(EKeys::LeftMouseButton)) {
             WatchUntil=0;
@@ -184,9 +189,10 @@ void ARevolutionaryController::DrawRaid()
 #include "ScoutsLodge.inl"
         }
     } else Clear(LodgeProps);
-    if(State.party.active && RoadProps.IsEmpty()) {
+    const bool Woods=State.party.active || rev::ranging::visible(State.rangingPatrol);
+    if(Woods && RoadProps.IsEmpty()) {
 #include "BirchWoods.inl"
-    } else if(!State.party.active && !RoadProps.IsEmpty())Clear(RoadProps);
+    } else if(!Woods && !RoadProps.IsEmpty())Clear(RoadProps);
     const auto& Op=State.op;
     const bool Visible=State.party.active && (Op.active() || Op.captured());
     if(!Visible) {

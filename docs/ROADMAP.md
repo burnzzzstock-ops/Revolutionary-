@@ -1,6 +1,12 @@
 # Revolutionary roadmap
 
-## Current milestone · Unreal 0.27.1 for Windows
+## Current milestone · Unreal 0.28 for Windows
+
+Sawyer leads the volunteers on three routes near Alder Brook. They spend supplies and fight independently. A messenger can ride to town and return with two new recruits, or the player can take a party to the fight. The village retains the consequences. [Try both starting points](../production/Revolutionary/PLAY-WINDOWS.md).
+
+Next, let the player visit the injured volunteer at home. Tie treatment and the household's response to the decision at the depot. Longer journeys and a continuous thirteen-colony map remain future work.
+
+## Earlier milestone · Unreal 0.27.1 for Windows
 
 British hunters track the returning party. Follow the team, hide with packs or fight back. At the fork, a supplied independent company can spend its own rounds, suffer injuries and withdraw or win without intervention. Sawyer remembers a flank saved. Both encounters use the native scouting ground and live rosters.
 
